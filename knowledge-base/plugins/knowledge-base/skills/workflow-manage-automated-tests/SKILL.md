@@ -1,6 +1,6 @@
 ---
 name: workflow-manage-automated-tests
-description: Use when deciding whether automated tests are owed, writing new tests, or reviewing, diagnosing, or changing existing tests or test execution.
+description: Use when deciding whether automated tests are owed, planning or designing automated tests or test seams, writing new tests, or reviewing, diagnosing, or changing existing or proposed tests or test execution.
 ---
 
 # Manage automated tests
@@ -16,10 +16,11 @@ description: Use when deciding whether automated tests are owed, writing new tes
    redefine their own review.
 2. Define the in-scope production behavior, bounded coverage need, test, file,
    component, suite, change, harness, runner, or symptom boundary without
-   silently expanding it. Discover the owning code, production contracts,
-   existing tests and static gates, project-declared test locations and
-   commands, runner configuration, installed test dependencies, local testing
-   conventions, and supplied execution evidence.
+   silently expanding it. Discover any existing owning code, proposed or
+   established production contracts, existing tests and static gates,
+   project-declared test locations and commands, runner configuration, installed
+   test dependencies, local testing conventions, and supplied execution
+   evidence.
    - When the task concerns an actual production change, inventory every
      behaviorally relevant change so no required protection disappears behind
      the proposed tests.
@@ -28,8 +29,10 @@ description: Use when deciding whether automated tests are owed, writing new tes
 3. Choose the evidence mode. Reproduce current behavior when execution is
    permitted and practical. For a fixed-point review, inspect immutable source,
    diffs, and exact-revision logs without modifying the active working tree to
-   manufacture evidence. State what was directly observed, reproduced, or not
-   established.
+   manufacture evidence. For pre-implementation planning or proposed tests,
+   inspect the specification, target contracts, and project test environment
+   without inventing runtime results. State what was directly observed,
+   reproduced, or not established.
 4. Resolve paths relative to this `SKILL.md` and read the applicable canonical
    Knowledge and shared references before making dependent decisions:
    - Read
@@ -50,8 +53,8 @@ description: Use when deciding whether automated tests are owed, writing new tes
      obligation changes or ends.
    - Read
      [Module responsibility and interfaces](../../knowledge/software-design/module-responsibility-and-interfaces.md)
-     when test structure suggests mixed module responsibilities or a missing
-     seam.
+     when designing or changing production seams for testability, or when test
+     structure suggests mixed module responsibilities or a missing seam.
    - Read
      [Trustworthy test execution](../../knowledge/software-testing/trustworthy-test-execution.md)
      when test discovery, collection, selection, skips, asynchronous behavior,

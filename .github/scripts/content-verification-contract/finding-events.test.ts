@@ -225,6 +225,13 @@ describe("reduceFindingEvents", () => {
             runtime_envelope: { transport: "external" },
           }),
           add({
+            finding_id: "kept-add",
+            finding: "Unmodified finding prose.",
+            related_target_ids: undefined,
+            output_id: "so_keptAdd00001",
+            runtime_envelope: { kept: true },
+          }),
+          add({
             finding_id: "to-delete",
             output_id: "so_deleteTarget",
           }),
@@ -247,6 +254,13 @@ describe("reduceFindingEvents", () => {
           classification: "modification-required",
           finding: "Updated finding prose.",
           findingId: "duplicate-owner",
+          relatedTargetIds: [],
+          targetId: "knowledge/a.md",
+        },
+        {
+          classification: "modification-required",
+          finding: "Unmodified finding prose.",
+          findingId: "kept-add",
           relatedTargetIds: [],
           targetId: "knowledge/a.md",
         },
@@ -275,6 +289,15 @@ describe("reduceFindingEvents", () => {
         { type: "report_incomplete", reason: "Selected target unreadable." },
       ]),
       output([{ type: "noop" }]),
+      { errors: [], items: "not-an-array" },
+    ]) {
+      assert.throws(
+        () => reduceFindingEvents(manifest, candidate),
+        /Content verification findings/u,
+      );
+    }
+
+    for (const candidate of [
       output([{ ...add(), message: "No action is needed." }]),
       output([add(), { ...add(), type: "update_finding", reason: "Blocked." }]),
       output([
@@ -284,12 +307,12 @@ describe("reduceFindingEvents", () => {
           finding_id: "duplicate-owner",
           finding: "Unexpected prose.",
         },
+        { type: "noop", message: "No findings." },
       ]),
-      { errors: [], items: "not-an-array" },
     ]) {
       assert.throws(
         () => reduceFindingEvents(manifest, candidate),
-        /Content verification findings/u,
+        /Content verification findings: .* contains conflicting fields:/u,
       );
     }
   });

@@ -103,9 +103,11 @@ inspector, or WebSocket sidecar) is subject to the same bad-port and
 ephemeral-range restrictions as the primary port `p`. For example, a primary
 range of `3500–4999` hits 3 blocked primary ports (`3659`, `4045`, `4190`),
 while a `+2000` companion offset (`5500–6999`) hits 9 additional blocked ports
-(`6000`, `6566`, `6665–6669`, `6679`, `6697`)—making 12 primary slots (such as
-`4000`, whose companion is `6000`) unreachable from browsers or enforcing
-`fetch()` clients.
+(`6000`, `6566`, `6665–6669`, `6679`, `6697`)—so 12 primary slots (such as
+`4000`, whose companion is `6000`) intersect the conservative WHATWG baseline
+in their primary or companion port, with actual blocking depending on each
+client's enforced set (for instance, Chromium's static list omits `4190` and
+`6679`).
 
 ## References
 

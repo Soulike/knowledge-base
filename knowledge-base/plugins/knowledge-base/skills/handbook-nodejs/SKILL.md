@@ -65,3 +65,12 @@ or when directly learning or explaining those Node.js conversions and
 primitives, read
 [Node.js file URLs and filesystem paths](../../knowledge/nodejs/file-urls-and-filesystem-paths.md)
 in full.
+
+### Node.js outbound HTTP requests
+
+When designing, implementing, reviewing, or diagnosing Node.js code that makes
+outbound HTTP or HTTPS requests, or when directly learning or explaining
+Node.js outbound HTTP client behavior (built-in `fetch`, `node:http`, or
+`node:https`), read
+[Node.js outbound HTTP requests](../../knowledge/nodejs/outbound-http-requests.md)
+in full.

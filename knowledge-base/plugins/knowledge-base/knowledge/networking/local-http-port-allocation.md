@@ -74,9 +74,10 @@ table represents the conservative cross-client baseline:
 
 ## Port-space bands and derived port offsets
 
-Local HTTP port availability is bounded at the bottom by IANA System Ports, OS
-binding-privilege policy, and the WHATWG bad-port ceiling, and at the top by
-operating-system ephemeral port ranges:
+Local HTTP port selection interacts with IANA port bands, OS binding-privilege
+policy, the WHATWG bad-port ceiling, and operating-system ephemeral port pools
+(automatic-assignment pools whose overlap risks port collisions, rather than
+hard upper limits on valid listening ports):
 
 | TCP port band | Characteristics and restrictions                                                                                                                                                |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -84,7 +85,7 @@ operating-system ephemeral port ranges:
 | `1024–10080`  | Lower IANA User/Registered range overlapping the remaining 19 WHATWG bad ports (`1719` through `10080`). Fixed ranges in this band can intersect blocked ports unless filtered. |
 | `10081–32767` | Strictly above all current WHATWG bad ports and below default Linux, macOS, and Windows ephemeral ranges; individual ports may still be used by other local services.           |
 | `32768–60999` | Default Linux ephemeral port range (`net.ipv4.ip_local_port_range`, configurable per host or container). Fixed allocations here risk colliding with OS ephemeral bindings.      |
-| `49152–65535` | IANA dynamic / ephemeral range, used by default on macOS and modern Windows.                                                                                                    |
+| `49152–65535` | IANA Dynamic/Private range, used by default as the ephemeral pool on macOS and modern Windows (overlapping Linux's `32768–60999` default pool).                                 |
 
 Both binding-privilege thresholds and OS ephemeral ranges are defaults governed
 by OS and network-namespace policy rather than universal numeric constants. On

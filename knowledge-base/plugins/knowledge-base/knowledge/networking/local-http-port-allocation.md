@@ -78,13 +78,13 @@ Local HTTP port availability is bounded at the bottom by privileged ports and
 the WHATWG bad-port ceiling, and at the top by operating-system ephemeral port
 ranges:
 
-| TCP port band | Characteristics and restrictions                                                                                                                                           |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0–1023`      | IANA well-known / privileged ports; contains 64 of the 83 WHATWG bad ports (including `0`). Binding `0` asks the OS to pick an ephemeral port rather than using `0`.       |
-| `1024–10080`  | Non-privileged registered space overlapping the remaining 19 WHATWG bad ports (`1719` through `10080`). Fixed ranges in this band intersect blocked ports unless filtered. |
-| `10081–32767` | Strictly above all current WHATWG bad ports and below default Linux, macOS, and Windows ephemeral ranges; individual ports may still be used by other local services.      |
-| `32768–60999` | Default Linux ephemeral port range (`net.ipv4.ip_local_port_range`, configurable per host or container). Fixed allocations here risk colliding with OS ephemeral bindings. |
-| `49152–65535` | IANA dynamic / ephemeral range, used by default on macOS and modern Windows.                                                                                               |
+| TCP port band | Characteristics and restrictions                                                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `0–1023`      | IANA well-known / privileged ports; contains 64 of the 83 WHATWG bad ports (including `0`). Binding `0` asks the OS to pick an ephemeral port rather than using `0`.           |
+| `1024–10080`  | Non-privileged registered space overlapping the remaining 19 WHATWG bad ports (`1719` through `10080`). Fixed ranges in this band can intersect blocked ports unless filtered. |
+| `10081–32767` | Strictly above all current WHATWG bad ports and below default Linux, macOS, and Windows ephemeral ranges; individual ports may still be used by other local services.          |
+| `32768–60999` | Default Linux ephemeral port range (`net.ipv4.ip_local_port_range`, configurable per host or container). Fixed allocations here risk colliding with OS ephemeral bindings.     |
+| `49152–65535` | IANA dynamic / ephemeral range, used by default on macOS and modern Windows.                                                                                                   |
 
 OS ephemeral ranges are defaults rather than universal constants. On default
 Linux, macOS, and Windows configurations, OS-assigned ephemeral ports (bound

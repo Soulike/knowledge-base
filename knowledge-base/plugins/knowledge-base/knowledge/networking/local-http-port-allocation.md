@@ -5,11 +5,11 @@
 This document defines the TCP port-space restrictions that affect listening
 ports allocated for local HTTP, HTTPS, and WebSocket services. It covers the
 WHATWG Fetch and browser bad-port blocklist, enforcement differences across
-browsers and JavaScript `fetch()` runtimes, operating-system privileged and
-ephemeral port ranges, and how derived companion ports inherit those
-restrictions. Outbound HTTP client API selection, application compatibility or
-migration policies, testing procedures, and pure non-HTTP transport protocols
-are outside its scope.
+browsers and JavaScript `fetch()` runtimes, IANA port bands and
+operating-system binding-privilege and ephemeral port defaults, and how derived
+companion ports inherit those restrictions. Outbound HTTP client API selection,
+application compatibility or migration policies, testing procedures, and pure
+non-HTTP transport protocols are outside its scope.
 
 ## When to update
 
@@ -30,9 +30,9 @@ ports before opening a socket, regardless of whether the target host is
 `localhost`, a LAN address, or a remote server.
 
 The standard table currently lists **83** bad ports (`0` plus 82 non-zero ports
-from `1` through `10080`). Well-known privileged ports span `0–1023`; in the
-non-privileged range (`>= 1024`), **19** ports are blocked, with **`10080`** as
-the current maximum:
+from `1` through `10080`). IANA System (well-known) Ports span `0–1023`; in the
+User/Registered range (`>= 1024`), **19** ports are blocked, with **`10080`**
+as the current maximum:
 
 `1719`, `1720`, `1723`, `2049`, `3659`, `4045`, `4190`, `5060`, `5061`, `6000`,
 `6566`, `6665`, `6666`, `6667`, `6668`, `6669`, `6679`, `6697`, `10080`.
@@ -74,22 +74,27 @@ table represents the conservative cross-client baseline:
 
 ## Port-space bands and derived port offsets
 
-Local HTTP port availability is bounded at the bottom by privileged ports and
-the WHATWG bad-port ceiling, and at the top by operating-system ephemeral port
-ranges:
+Local HTTP port availability is bounded at the bottom by IANA System Ports, OS
+binding-privilege policy, and the WHATWG bad-port ceiling, and at the top by
+operating-system ephemeral port ranges:
 
-| TCP port band | Characteristics and restrictions                                                                                                                                               |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `0–1023`      | IANA well-known / privileged ports; contains 64 of the 83 WHATWG bad ports (including `0`). Binding `0` asks the OS to pick an ephemeral port rather than using `0`.           |
-| `1024–10080`  | Non-privileged registered space overlapping the remaining 19 WHATWG bad ports (`1719` through `10080`). Fixed ranges in this band can intersect blocked ports unless filtered. |
-| `10081–32767` | Strictly above all current WHATWG bad ports and below default Linux, macOS, and Windows ephemeral ranges; individual ports may still be used by other local services.          |
-| `32768–60999` | Default Linux ephemeral port range (`net.ipv4.ip_local_port_range`, configurable per host or container). Fixed allocations here risk colliding with OS ephemeral bindings.     |
-| `49152–65535` | IANA dynamic / ephemeral range, used by default on macOS and modern Windows.                                                                                                   |
+| TCP port band | Characteristics and restrictions                                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0–1023`      | IANA System (well-known) Ports; contains 64 of the 83 WHATWG bad ports (including `0`). Binding `0` asks the OS to pick an ephemeral port rather than using `0`.                |
+| `1024–10080`  | Lower IANA User/Registered range overlapping the remaining 19 WHATWG bad ports (`1719` through `10080`). Fixed ranges in this band can intersect blocked ports unless filtered. |
+| `10081–32767` | Strictly above all current WHATWG bad ports and below default Linux, macOS, and Windows ephemeral ranges; individual ports may still be used by other local services.           |
+| `32768–60999` | Default Linux ephemeral port range (`net.ipv4.ip_local_port_range`, configurable per host or container). Fixed allocations here risk colliding with OS ephemeral bindings.      |
+| `49152–65535` | IANA dynamic / ephemeral range, used by default on macOS and modern Windows.                                                                                                    |
 
-OS ephemeral ranges are defaults rather than universal constants. On default
-Linux, macOS, and Windows configurations, OS-assigned ephemeral ports (bound
-via port `0`) sit strictly above `10080`. However, Linux hosts or containers
-can lower `net.ipv4.ip_local_port_range`, and FreeBSD defaults to
+Both binding-privilege thresholds and OS ephemeral ranges are defaults governed
+by OS and network-namespace policy rather than universal numeric constants. On
+Linux, `net.ipv4.ip_unprivileged_port_start` defaults to `1024` per network
+namespace—raising it (for example to `20000`) requires privilege for ports above
+`1023`, while lowering it permits unprivileged binds below `1024`—and other
+operating systems enforce their own port-binding policies. Similarly,
+OS-assigned ephemeral ports (bound via port `0`) sit strictly above `10080` on
+default Linux, macOS, and Windows configurations, whereas Linux hosts or
+containers can lower `net.ipv4.ip_local_port_range` and FreeBSD defaults to
 `10000–65535`, which overlaps `10080`.
 
 Every **derived companion port** (such as `p + 1` or `p + 2000` for an API,
@@ -105,6 +110,7 @@ while a `+2000` companion offset (`5500–6999`) hits 9 additional blocked ports
 
 - [WHATWG Fetch Standard: Port blocking](https://fetch.spec.whatwg.org/#port-blocking)
 - [IANA Service Name and Transport Protocol Port Number Registry](https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml)
+- [Linux Kernel IP Sysctl documentation](https://docs.kernel.org/networking/ip-sysctl.html)
 - [Node.js global `fetch()` documentation](https://nodejs.org/api/globals.html#fetch)
 - [Undici Fetch `badPorts` constants](https://github.com/nodejs/undici/blob/main/lib/web/fetch/constants.js)
 - [Chromium `net/base/port_util.cc`](https://github.com/chromium/chromium/blob/main/net/base/port_util.cc)

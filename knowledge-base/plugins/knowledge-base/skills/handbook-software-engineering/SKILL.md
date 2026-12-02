@@ -96,6 +96,16 @@ environments, read these complete documents:
 - [Runtime APIs and external commands](../../knowledge/software-design/runtime-apis-and-external-commands.md)
 - [Executable selection and PATH](../../knowledge/software-design/executable-selection-and-path.md)
 
+### Local HTTP port allocation
+
+When designing, implementing, reviewing, or diagnosing software or test
+harnesses that choose, allocate, or migrate listening ports or port ranges for
+local HTTP, HTTPS, or WebSocket services, or when directly learning or
+explaining browser or WHATWG Fetch port blocking and local HTTP port-range
+selection, read
+[Local HTTP port allocation](../../knowledge/networking/local-http-port-allocation.md)
+in full.
+
 ### Native programs from PowerShell
 
 When developing, maintaining, reviewing, or diagnosing PowerShell code that

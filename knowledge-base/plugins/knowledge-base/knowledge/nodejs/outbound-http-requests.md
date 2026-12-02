@@ -141,13 +141,16 @@ guard explicitly against three failure modes that callback wrappers commonly
 miss:
 
 - **Silent hangs on mid-body disconnects:** If a peer sends response headers
-  and closes or resets the TCP connection before completing the body, `req`
-  emits neither `'error'` nor `'timeout'` (closing the socket clears its idle
-  timer), `res` never emits `'end'`, and Node.js does not emit an unhandled
-  `'error'` on `res` unless a listener is attached—leaving a Promise wrapper
-  hanging indefinitely. Consume `res` through `node:stream/consumers`
-  (`text(res)`, `buffer(res)`, `json(res)`) or attach both `res.on('error')`
-  and `res.on('close')` rejecting whenever `!res.complete`.
+  and closes the TCP connection prematurely without triggering a socket error
+  on the request, `req` emits neither `'error'` nor `'timeout'` (closing the
+  socket clears its idle timer), `res` never emits `'end'`, and Node.js does
+  not emit an unhandled `'error'` on `res` unless a listener is attached—leaving
+  a Promise wrapper hanging indefinitely. Always keep a `req.on('error')`
+  handler attached (socket, TLS, and abort errors can still emit on `req` even
+  after response headers arrive, and reading `res` does not catch errors on
+  `req`), and either consume `res` through `node:stream/consumers` (`text(res)`,
+  `buffer(res)`, `json(res)`) or attach both `res.on('error')` and
+  `res.on('close')` rejecting whenever `!res.complete`.
 - **Socket inactivity timers versus total deadlines:** `http.request({ timeout })`
   and `req.setTimeout(ms)` track only per-chunk socket inactivity and do not
   abort the request unless a `'timeout'` listener explicitly calls

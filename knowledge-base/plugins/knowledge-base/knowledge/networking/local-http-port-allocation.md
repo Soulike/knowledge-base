@@ -39,8 +39,8 @@ the current maximum:
 
 This restriction governs `http:`, `https:`, and browser `ws:`/`wss:` endpoints
 (navigation, subresources, `fetch()`, `XHR`, and `WebSocket`). Pure non-HTTP
-binary protocols (such as internal database or gRPC sockets never accessed via
-browsers or WHATWG `fetch()`) are outside this blocklist, though ordinary
+binary protocols (such as internal database or raw TCP sockets never accessed
+via browsers or WHATWG `fetch()`) are outside this blocklist, though ordinary
 well-known port and OS ephemeral-range collision constraints still apply.
 
 Because the WHATWG Fetch Standard is a living specification and can add higher

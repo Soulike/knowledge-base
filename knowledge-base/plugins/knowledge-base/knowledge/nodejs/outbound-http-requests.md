@@ -71,13 +71,28 @@ subtle regressions if overlooked during new authoring or migration:
   may close an HTTP/1.1 connection instead of returning it to the pool),
   whereas consuming the body verifies full delivery and allows keep-alive
   reuse.
-- **Error shapes:** `AbortSignal.timeout()` rejects with a `DOMException` whose
-  `name` is `'TimeoutError'`, not `AbortError` or `ETIMEDOUT`. Transport, TLS,
-  bad-port, and Undici internal timeout failures reject with
-  `TypeError('fetch failed', { cause })`, where `cause` carries the actual
-  failure (such as `ECONNREFUSED`, `UND_ERR_HEADERS_TIMEOUT`, or
-  `Error('bad port')`). Error classifiers and formatters that stop at a
-  non-empty `err.message` collapse distinct failures into `"fetch failed"`.
+- **Error shapes across headers and body consumption:** `fetch()` fulfills as
+  soon as response headers arrive, so response-body consumption (`.text()`,
+  `.json()`, `.arrayBuffer()`, `.bytes()`, or reading `response.body`) is a
+  separate rejection boundary with distinct error shapes:
+  - _Deadlines and cancellation:_ Before headers arrive, `AbortSignal.timeout()`
+    rejects `fetch()` with a `DOMException` whose `name` is `'TimeoutError'`
+    (not `AbortError` or `ETIMEDOUT`). After headers arrive, abort handling is
+    version-dependent: newer Node.js releases propagate `TimeoutError`, whereas
+    Node.js v22's bundled Undici throws `DOMException` (`'AbortError'`) if the
+    deadline expires before body reading begins even though the timeout
+    signal's `.reason` is `TimeoutError`. Retain the deadline signal and check
+    its `.aborted`/`.reason` alongside `err.name` when distinguishing a timeout
+    from caller cancellation.
+  - _Transport and Undici failures:_ Pre-header transport, TLS, bad-port,
+    `connectTimeout`, and `headersTimeout` failures reject `fetch()` with
+    `TypeError('fetch failed', { cause })`. Post-header mid-body disconnects
+    and `bodyTimeout` failures instead reject body consumption with
+    `TypeError('terminated', { cause })`. In both cases `cause` carries the
+    underlying failure (such as `ECONNREFUSED`, `UND_ERR_HEADERS_TIMEOUT`,
+    `UND_ERR_BODY_TIMEOUT`, `UND_ERR_SOCKET`, or `Error('bad port')`); error
+    classifiers and formatters that stop at a non-empty `err.message` collapse
+    distinct failures into `"fetch failed"` or `"terminated"`.
 - **Fixed built-in Undici defaults:** Node.js's built-in Undici dispatcher
   enforces per-phase internal ceilings—`connectTimeout` (10s to establish TCP
   and TLS), `headersTimeout` (300s to receive complete response headers), and
@@ -85,11 +100,12 @@ subtle regressions if overlooked during new authoring or migration:
   transfer time). `AbortSignal.timeout()` caps total wall-clock duration and
   can tighten deadlines below those defaults, but a larger
   `AbortSignal.timeout()` cannot extend them; whichever fires first aborts the
-  request, and an Undici internal timeout rejects as
-  `TypeError('fetch failed', { cause })` with an `UND_ERR_*_TIMEOUT` cause code
-  rather than `TimeoutError`. Built-in `fetch` also transparently decompresses
-  `Content-Encoding` responses (`gzip`, `deflate`, `br`, and `zstd` on
-  supporting releases).
+  request. When an Undici internal ceiling fires, it rejects with a `TypeError`
+  (`'fetch failed'` for `connectTimeout`/`headersTimeout`, or `'terminated'`
+  during body consumption for `bodyTimeout`) whose `cause.code` is an
+  `UND_ERR_*_TIMEOUT` code rather than `TimeoutError`. Built-in `fetch` also
+  transparently decompresses `Content-Encoding` responses (`gzip`, `deflate`,
+  `br`, and `zstd` on supporting releases).
 - **WHATWG bad-port blocking:** `fetch` rejects the 82 non-zero WHATWG Fetch
   bad ports (including 19 ports `>= 1024` up to `10080`, such as `3659`,
   `4045`, `4190`, `5060`, `5061`, `6000`, `6566`, `6665`–`6669`, `6679`,

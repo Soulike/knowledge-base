@@ -215,6 +215,59 @@ describe("reduceFindingEvents", () => {
     );
   });
 
+  it("ignores runtime envelope metadata without forwarding it into reduced findings", () => {
+    assert.deepEqual(
+      reduceFindingEvents(
+        manifest,
+        output([
+          add({
+            output_id: "so_2rNcXN0vTCO_",
+            runtime_envelope: { transport: "external" },
+          }),
+          add({
+            finding_id: "to-delete",
+            output_id: "so_deleteTarget",
+          }),
+          {
+            ...add(),
+            type: "update_finding",
+            finding: "Updated finding prose.",
+            related_target_ids: undefined,
+            output_id: "custom-envelope-id",
+          },
+          {
+            type: "delete_finding",
+            finding_id: "to-delete",
+            output_id: "so_deletedEvent",
+          },
+        ]),
+      ),
+      [
+        {
+          classification: "modification-required",
+          finding: "Updated finding prose.",
+          findingId: "duplicate-owner",
+          relatedTargetIds: [],
+          targetId: "knowledge/a.md",
+        },
+      ],
+    );
+    assert.deepEqual(
+      reduceFindingEvents(
+        manifest,
+        output([
+          {
+            type: "noop",
+            message: "No findings.",
+            output_id: "so_noopEvent001",
+            runtime_envelope: "ignored",
+          },
+        ]),
+      ),
+      [],
+    );
+  });
+
   it("fails closed at the Agent-output artifact boundary", () => {
     for (const candidate of [
       { errors: ["invalid item"], items: [] },
@@ -222,7 +275,16 @@ describe("reduceFindingEvents", () => {
         { type: "report_incomplete", reason: "Selected target unreadable." },
       ]),
       output([{ type: "noop" }]),
-      output([{ ...add(), unsupported: true }]),
+      output([{ ...add(), message: "No action is needed." }]),
+      output([add(), { ...add(), type: "update_finding", reason: "Blocked." }]),
+      output([
+        add(),
+        {
+          type: "delete_finding",
+          finding_id: "duplicate-owner",
+          finding: "Unexpected prose.",
+        },
+      ]),
       { errors: [], items: "not-an-array" },
     ]) {
       assert.throws(

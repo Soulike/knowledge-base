@@ -38,16 +38,31 @@ function boundedString(
   return value;
 }
 
-function exactKeys(
+const CONTENT_VERIFICATION_EVENT_FIELDS = [
+  "finding_id",
+  "target_id",
+  "classification",
+  "finding",
+  "related_target_ids",
+  "message",
+  "reason",
+] as const;
+
+function rejectConflictingFields(
   value: JsonObject,
-  allowedKeys: readonly string[],
+  allowedFields: readonly string[],
   description: string,
 ): void {
-  const allowed = new Set(allowedKeys);
-  const unexpected = Object.keys(value).filter((key) => !allowed.has(key));
-  if (unexpected.length > 0) {
+  const allowed = new Set(allowedFields);
+  const conflicting = CONTENT_VERIFICATION_EVENT_FIELDS.filter(
+    (field) =>
+      !allowed.has(field) &&
+      Object.hasOwn(value, field) &&
+      value[field] !== undefined,
+  );
+  if (conflicting.length > 0) {
     fail(
-      `${description} contains unsupported fields: ${unexpected.join(", ")}.`,
+      `${description} contains conflicting fields: ${conflicting.join(", ")}.`,
     );
   }
 }
@@ -107,10 +122,9 @@ function parseFinding(
   reviewTargetIds: ReadonlySet<string>,
   catalogTargetIds: ReadonlySet<string>,
 ): VerificationFinding {
-  exactKeys(
+  rejectConflictingFields(
     item,
     [
-      "type",
       "finding_id",
       "target_id",
       "classification",
@@ -173,7 +187,7 @@ export function reduceFindingEvents(
       fail(`Agent reported incomplete work through '${type}'.`);
     }
     if (type === "noop") {
-      exactKeys(item, ["type", "message"], "noop");
+      rejectConflictingFields(item, ["message"], "noop");
       boundedString(item.message, "noop message", 65000);
       if (findings.size > 0) {
         fail("noop conflicts with active findings.");
@@ -182,7 +196,7 @@ export function reduceFindingEvents(
       continue;
     }
     if (type === "delete_finding") {
-      exactKeys(item, ["type", "finding_id"], "delete_finding");
+      rejectConflictingFields(item, ["finding_id"], "delete_finding");
       const id = findingId(item.finding_id);
       if (!findings.delete(id)) {
         fail(`delete_finding requires an earlier active add for '${id}'.`);

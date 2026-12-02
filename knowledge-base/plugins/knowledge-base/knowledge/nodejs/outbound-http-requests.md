@@ -90,10 +90,10 @@ subtle regressions if overlooked during new authoring or migration:
   rather than `TimeoutError`. Built-in `fetch` also transparently decompresses
   `Content-Encoding` responses (`gzip`, `deflate`, `br`, and `zstd` on
   supporting releases).
-- **WHATWG bad-port blocking:** `fetch` rejects the 82 WHATWG Fetch bad ports
-  (including 19 non-privileged ports up to `10080`, such as `3659`, `4045`,
-  `4190`, `5060`, `5061`, `6000`, `6566`, `6665`–`6669`, `6679`, `6697`, and
-  `10080`) with `TypeError('fetch failed', { cause: Error('bad port') })`
+- **WHATWG bad-port blocking:** `fetch` rejects the 82 non-zero WHATWG Fetch
+  bad ports (including 19 ports `>= 1024` up to `10080`, such as `3659`,
+  `4045`, `4190`, `5060`, `5061`, `6000`, `6566`, `6665`–`6669`, `6679`,
+  `6697`, and `10080`) with `TypeError('fetch failed', { cause: Error('bad port') })`
   before opening a socket, whereas `node:http` connects to them.
 
 ## Restrict `node:http` and `node:https` to capabilities `fetch` cannot express

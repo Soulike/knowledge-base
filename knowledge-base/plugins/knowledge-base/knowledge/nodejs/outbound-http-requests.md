@@ -50,12 +50,13 @@ subtle regressions if overlooked during new authoring or migration:
   whereas `fetch` defaults to `redirect: 'follow'`. Node.js's Undici-backed
   `fetch` strips `Authorization`, `Proxy-Authorization`, `Cookie`, and `Host`
   on cross-origin redirects, but it still forwards custom authentication
-  headers (such as `X-API-Key` or `X-Auth-Token`) across origins, preserves all
-  headers on same-origin redirects, can turn a cross-origin redirect into an
-  unexpected `401` after stripping `Authorization`, downgrades methods on
-  `301`/`302`/`303` (such as `POST` to `GET`) and drops bodies, and follows
-  `Location` targets without re-running caller URL checks (a loopback-probe and
-  SSRF hazard). Whenever the caller validates status codes, probes a fixed
+  headers (such as `X-API-Key` or `X-Auth-Token`) across origins, retains
+  credential headers on same-origin redirects, can turn a cross-origin redirect
+  into an unexpected `401` after stripping `Authorization`, downgrades methods
+  on `301`/`302`/`303` (such as `POST` to `GET`) while dropping request bodies
+  and body-related headers (such as `Content-Type` and `Content-Length`), and
+  follows `Location` targets without re-running caller URL checks (a
+  loopback-probe and SSRF hazard). Whenever the caller validates status codes, probes a fixed
   service, pins destinations, or sends sensitive credentials, pass
   `redirect: 'manual'` if the caller needs to inspect the actual `3xx` status
   and `Location` header (which Node.js exposes directly, unlike browser CORS

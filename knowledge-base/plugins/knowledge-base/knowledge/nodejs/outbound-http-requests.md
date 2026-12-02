@@ -24,44 +24,38 @@ timeout, and response-completion semantics.
 
 When a repository already standardizes on an HTTP client library or shared
 request helper, follow that convention. Otherwise, default to Node.js's
-built-in WHATWG `fetch` (unflagged since Node.js v18.0.0; stable since
-v21.0.0) paired with `AbortSignal.timeout()` (added in v17.3.0 / v16.14.0) and
-`AbortSignal.any()` (added in v20.3.0 / v18.17.0) for ordinary outbound HTTP
-and HTTPS requests, rather than writing callback-based `node:http` or
-`node:https` `request()` and `get()` wrappers. If a project must support an
-older Node.js runtime that predates those APIs, use a manual `AbortController`
-timer, the project's established HTTP client, or `node:http`/`node:https` with
-the guardrails below.
+built-in WHATWG `fetch` paired with `AbortSignal.timeout()` and
+`AbortSignal.any()` for ordinary outbound HTTP and HTTPS requests, rather than
+writing callback-based `node:http` or `node:https` `request()` and `get()`
+wrappers. Verify support for `fetch` and those `AbortSignal` helpers against
+the project's minimum supported Node.js version; on older runtimes that lack
+them, use a manual `AbortController` timer, the project's established HTTP
+client, or `node:http`/`node:https` with the guardrails below.
 
 Built-in `fetch` handles request/response stream wiring, total-deadline
-cancellation via `AbortSignal`, UTF-8 decoding, and truncated-body detection in
-one Promise-based interface. Handwritten `node:http` and `node:https` wrappers
-spread those responsibilities across separate `ClientRequest` and
-`IncomingMessage` event lifecycles, socket inactivity timers, and raw `Buffer`
-chunks, making silent hangs, timeout bypasses, and corrupted text easy to
-introduce.
+cancellation via `AbortSignal`, UTF-8 decoding, and framing-visible body
+truncation in one Promise-based interface. Handwritten `node:http` and
+`node:https` wrappers spread those responsibilities across separate
+`ClientRequest` and `IncomingMessage` event lifecycles, socket inactivity
+timers, and raw `Buffer` chunks, making silent hangs, timeout bypasses, and
+corrupted text easy to introduce.
 
 ## Account for built-in `fetch` semantics and runtime limits
 
 Built-in `fetch` differs from `node:http` and `node:https` in ways that cause
-subtle regressions if overlooked during new authoring or migration:
+subtle regressions if overlooked during authoring or migration; consult the
+Node.js, Undici, and WHATWG Fetch references below when exact edge-case rules
+matter:
 
 - **Explicit redirect policy:** `node:http` never follows `3xx` responses,
-  whereas `fetch` defaults to `redirect: 'follow'`. Node.js's Undici-backed
-  `fetch` strips `Authorization`, `Proxy-Authorization`, `Cookie`, and `Host`
-  on cross-origin redirects, but it still forwards custom authentication
-  headers (such as `X-API-Key` or `X-Auth-Token`) across origins, retains
-  credential headers on same-origin redirects, can turn a cross-origin redirect
-  into an unexpected `401` after stripping `Authorization`, downgrades methods
-  on `301`/`302`/`303` (such as `POST` to `GET`) while dropping request bodies
-  and body-related headers (such as `Content-Type` and `Content-Length`), and
-  follows `Location` targets without re-running caller URL checks (a
-  loopback-probe and SSRF hazard). Whenever the caller validates status codes, probes a fixed
-  service, pins destinations, or sends sensitive credentials, pass
-  `redirect: 'manual'` if the caller needs to inspect the actual `3xx` status
-  and `Location` header (which Node.js exposes directly, unlike browser CORS
-  opaque redirects), or `redirect: 'error'` if any redirect should fail closed
-  as a rejected request.
+  whereas `fetch` defaults to `redirect: 'follow'`. Automatic redirects can
+  follow unexpected `Location` targets without re-running caller URL validation
+  (a loopback-probe and SSRF hazard), rewrite methods and drop request bodies
+  or body headers, and either strip or forward authentication headers depending
+  on origin and header name. Whenever the caller validates status codes, probes
+  a fixed service, pins destinations, or sends sensitive credentials, pass
+  `redirect: 'manual'` (to inspect the `3xx` status and `Location` header) or
+  `redirect: 'error'` (to fail closed on any redirect).
 - **Response body lifecycle:** Always consume (`text()`, `json()`,
   `arrayBuffer()`, `bytes()`, or drain `response.body`) or explicitly cancel
   (`await response.body?.cancel()`) every response body. In Node.js, garbage
@@ -70,48 +64,34 @@ subtle regressions if overlooked during new authoring or migration:
   `response.body?.cancel()` only when header-only acknowledgement is enough:
   cancelling discards unread data without detecting mid-body truncation (and
   may close an HTTP/1.1 connection instead of returning it to the pool),
-  whereas consuming the body verifies full delivery and allows keep-alive
-  reuse.
-- **Error shapes across headers and body consumption:** `fetch()` fulfills as
-  soon as response headers arrive, so response-body consumption (`.text()`,
-  `.json()`, `.arrayBuffer()`, `.bytes()`, or reading `response.body`) is a
-  separate rejection boundary with distinct error shapes:
-  - _Deadlines and cancellation:_ Before headers arrive, `AbortSignal.timeout()`
-    rejects `fetch()` with a `DOMException` whose `name` is `'TimeoutError'`
-    (not `AbortError` or `ETIMEDOUT`). After headers arrive, abort handling is
-    version-dependent: newer Node.js releases propagate `TimeoutError`, whereas
-    Node.js v22's bundled Undici throws `DOMException` (`'AbortError'`) if the
-    deadline expires before body reading begins even though the timeout
-    signal's `.reason` is `TimeoutError`. Retain the deadline signal and check
-    its `.aborted`/`.reason` alongside `err.name` when distinguishing a timeout
-    from caller cancellation.
-  - _Transport and Undici failures:_ Pre-header transport, TLS, bad-port,
-    `connectTimeout`, and `headersTimeout` failures reject `fetch()` with
-    `TypeError('fetch failed', { cause })`. Post-header mid-body disconnects
-    and `bodyTimeout` failures instead reject body consumption with
-    `TypeError('terminated', { cause })`. In both cases `cause` carries the
-    underlying failure (such as `ECONNREFUSED`, `UND_ERR_HEADERS_TIMEOUT`,
-    `UND_ERR_BODY_TIMEOUT`, `UND_ERR_SOCKET`, or `Error('bad port')`); error
-    classifiers and formatters that stop at a non-empty `err.message` collapse
-    distinct failures into `"fetch failed"` or `"terminated"`.
+  whereas consuming the body detects framing-visible truncation (such as a
+  dropped `Content-Length` or chunked stream) and allows keep-alive reuse.
+- **Error boundaries and `cause` inspection:** `fetch()` fulfills once response
+  headers arrive, so reading the body is a separate rejection boundary:
+  - _Timeouts and cancellation:_ `AbortSignal.timeout()` rejects `fetch()` with
+    `DOMException` (`'TimeoutError'`), not `AbortError` or `ETIMEDOUT`, while
+    post-header abort error names can vary across Node.js releases. Retain the
+    effective signal passed to `fetch` (for example, the composed
+    `AbortSignal.any(...)` signal) and inspect its `.reason` alongside
+    `err.name` when distinguishing a timeout from caller cancellation.
+  - _Transport and Undici failures:_ Transport, TLS, bad-port, and Undici
+    internal errors reject with generic `TypeError` messages (`"fetch failed"`
+    before headers, or `"terminated"` while reading the body) and attach the
+    underlying failure to `err.cause`. Error classifiers and formatters that
+    stop at `err.message` collapse distinct failures into `"fetch failed"` or
+    `"terminated"`.
 - **Fixed built-in Undici defaults:** Node.js's built-in Undici dispatcher
-  enforces per-phase internal ceilings—`connectTimeout` (10s to establish TCP
-  and TLS), `headersTimeout` (300s to receive complete response headers), and
-  `bodyTimeout` (300s of idle time between consecutive body chunks, not total
-  transfer time). `AbortSignal.timeout()` caps total wall-clock duration and
-  can tighten deadlines below those defaults, but a larger
-  `AbortSignal.timeout()` cannot extend them; whichever fires first aborts the
-  request. When an Undici internal ceiling fires, it rejects with a `TypeError`
-  (`'fetch failed'` for `connectTimeout`/`headersTimeout`, or `'terminated'`
-  during body consumption for `bodyTimeout`) whose `cause.code` is an
-  `UND_ERR_*_TIMEOUT` code rather than `TimeoutError`. Built-in `fetch` also
-  transparently decompresses `Content-Encoding` responses (`gzip`, `deflate`,
-  `br`, and `zstd` on supporting releases).
-- **WHATWG bad-port blocking:** `fetch` rejects the 82 non-zero WHATWG Fetch
-  bad ports (including 19 ports `>= 1024` up to `10080`, such as `3659`,
-  `4045`, `4190`, `5060`, `5061`, `6000`, `6566`, `6665`–`6669`, `6679`,
-  `6697`, and `10080`) with `TypeError('fetch failed', { cause: Error('bad port') })`
-  before opening a socket, whereas `node:http` connects to them.
+  enforces fixed per-phase ceilings—currently 10s to connect, 300s for response
+  headers, and 300s of idle time between body chunks. `AbortSignal.timeout()`
+  caps total wall-clock duration and can tighten deadlines below those
+  defaults, but a larger `AbortSignal.timeout()` cannot extend them; when an
+  internal ceiling fires, it rejects with `TypeError` (`cause`) rather than
+  `TimeoutError`. Built-in `fetch` also transparently decompresses standard
+  `Content-Encoding` responses.
+- **WHATWG bad-port blocking:** Unlike `node:http`, `fetch` enforces the WHATWG
+  Fetch bad-port blocklist before opening a socket, rejecting blocked ports
+  (including several ports `>= 1024`) with a `TypeError` whose `cause` reports
+  a bad port.
 
 ## Restrict `node:http` and `node:https` to capabilities `fetch` cannot express
 
@@ -123,8 +103,8 @@ the request genuinely requires low-level transport control that built-in
 `fetch` cannot provide:
 
 - Unix domain sockets or Windows named pipes (`socketPath`);
-- connect (>10s), response-header (>300s), or body-chunk inactivity (>300s)
-  budgets exceeding built-in Undici defaults;
+- connect, response-header, or body-idle timeout budgets exceeding built-in
+  Undici defaults;
 - DNS IP pinning with a custom `Host` header and TLS `servername` (SNI) for
   SSRF defense;
 - per-request TLS options (custom `ca`, mTLS `cert`/`key`, or

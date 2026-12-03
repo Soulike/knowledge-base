@@ -20,10 +20,7 @@ output truncation policy, or project-instruction file cap.
 
 ## Evidence boundary
 
-The GitHub Copilot CLI limits below were observed empirically on `v1.0.114` and
-align with open upstream reports
-([`github/copilot-cli#5476`](https://github.com/github/copilot-cli/issues/5476),
-[`github/copilot-cli#5003`](https://github.com/github/copilot-cli/issues/5003)).
+The GitHub Copilot CLI limits below were observed empirically on `v1.0.114`.
 The OpenAI Codex CLI limits were verified in
 [`openai/codex` commit `7ce4437`](https://github.com/openai/codex/tree/7ce4437488c69950fe87f1d8ab4b00bdb4bbd193).
 Treat these figures as current empirical baselines rather than permanent client
@@ -159,8 +156,6 @@ workarounds or host-event warnings:
 
 ## References
 
-- [`github/copilot-cli#5476`: Built-in `functions.view` returns no content for large files despite documenting automatic truncation](https://github.com/github/copilot-cli/issues/5476)
-- [`github/copilot-cli#5003`: Large tool output is spilled to an OS temp file without a stable session artifact or paging interface](https://github.com/github/copilot-cli/issues/5003)
 - [`openai/codex` commit `7ce4437`: Skill prompt truncation (`MAX_SKILL_PROMPT_BYTES`)](https://github.com/openai/codex/blob/7ce4437488c69950fe87f1d8ab4b00bdb4bbd193/codex-rs/ext/skills/src/render.rs#L25)
 - [`openai/codex` commit `7ce4437`: Fallback model truncation policy (`model_info.rs`)](https://github.com/openai/codex/blob/7ce4437488c69950fe87f1d8ab4b00bdb4bbd193/codex-rs/models-manager/src/model_info.rs#L126)
 - [`openai/codex` commit `7ce4437`: Project doc byte cap (`DEFAULT_PROJECT_DOC_MAX_BYTES`)](https://github.com/openai/codex/blob/7ce4437488c69950fe87f1d8ab4b00bdb4bbd193/codex-rs/config/src/config_toml.rs#L76) and [cumulative `AGENTS.md` chain loading (`agents_md.rs`)](https://github.com/openai/codex/blob/7ce4437488c69950fe87f1d8ab4b00bdb4bbd193/codex-rs/core/src/agents_md.rs#L69-L165)

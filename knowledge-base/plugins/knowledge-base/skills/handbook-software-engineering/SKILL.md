@@ -13,11 +13,12 @@ decisions in the active working directory.
 ## Select the required reading
 
 1. Resolve every link relative to this `SKILL.md`.
-2. For primary code or developer-facing API work, read the complete foundation
-   before making dependent design, implementation, diagnosis, or review
-   decisions. A direct learning or explanation request about one foundation
-   subject may read its matching unit without loading the rest of the
-   foundation when no software artifact work is present.
+2. For primary production code, automated test code, or developer-facing API
+   work, read the complete foundation before making dependent design,
+   implementation, refactoring, diagnosis, or review decisions. A direct
+   learning or explanation request about one foundation subject may read its
+   matching unit without loading the rest of the foundation when no software
+   artifact work is present.
 3. Evaluate every conditional package from the observable work and current
    materials. Read every matching package cumulatively; do not choose only the
    closest match. A direct learning or explanation request about a package's
@@ -30,15 +31,16 @@ applying the required understanding.
 
 ## Foundation for code work
 
-For developing, maintaining, restructuring, reviewing, or diagnosing software
-code or developer-facing APIs, read these complete documents:
+For developing, maintaining, restructuring, reviewing, or diagnosing production
+code, automated test code, or developer-facing APIs, read these complete
+documents:
 
-- [Meaningful names in code](../../knowledge/programming/meaningful-naming.md)
-- [Understandable function interfaces and decomposition](../../knowledge/programming/function-design.md)
-- [Source-code layout for reading](../../knowledge/programming/source-code-layout.md)
-- [Exhaustive branching over finite variants](../../knowledge/programming/exhaustive-branching.md)
-- [Failure signals and handling in code](../../knowledge/programming/failure-signals-and-handling.md)
-- [Module responsibility and interfaces](../../knowledge/software-design/module-responsibility-and-interfaces.md)
+- [Meaningful names in code](../../knowledge/code-foundation/meaningful-naming.md)
+- [Understandable function interfaces and decomposition](../../knowledge/code-foundation/function-design.md)
+- [Source-code layout for reading](../../knowledge/code-foundation/source-code-layout.md)
+- [Exhaustive branching over finite variants](../../knowledge/code-foundation/exhaustive-branching.md)
+- [Failure signals and handling in code](../../knowledge/code-foundation/failure-signals-and-handling.md)
+- [Module responsibility and interfaces](../../knowledge/code-foundation/module-responsibility-and-interfaces.md)
 
 ## Conditional required-reading packages
 
@@ -48,7 +50,7 @@ When planning, evaluating, or restructuring software components and their
 composition, or directly learning or explaining that subject, read these
 complete documents:
 
-- [Module responsibility and interfaces](../../knowledge/software-design/module-responsibility-and-interfaces.md)
+- [Module responsibility and interfaces](../../knowledge/code-foundation/module-responsibility-and-interfaces.md)
 - [Defensive scope and boundary ownership](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md)
 - [Application composition](../../knowledge/software-design/application-composition.md)
 

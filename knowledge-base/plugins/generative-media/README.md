@@ -6,10 +6,10 @@ design Knowledge, prompting guidance, shared Skill references, Handbook Skills,
 and prompt design/improvement Workflow Skills for people-focused media work.
 
 Install `generative-media` alongside the always-installed `knowledge-base`
-base plugin, which provides general collaboration principles and shared reading
-lifecycle rules. Packaged guidance is supplemental: instructions,
-requirements, context, and Skills in the Agent's active working directory take
-precedence when they conflict.
+base plugin, which provides shared foundation principles (collaboration,
+reading lifecycle, and maintained-artifact coherence). Packaged guidance is
+supplemental: instructions, requirements, context, and Skills in the Agent's
+active working directory take precedence when they conflict.
 
 ## What is included
 

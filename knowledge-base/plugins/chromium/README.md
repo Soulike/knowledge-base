@@ -4,10 +4,11 @@ An optional curated Chromium Knowledge plugin for Codex and GitHub Copilot CLI
 from the `knowledge-base` marketplace.
 
 Install this plugin alongside the always-installed `knowledge-base` base plugin
-(`knowledge-base@knowledge-base`), which supplies shared collaboration
-principles and reading-lifecycle behavior across tasks. Packaged guidance is
-supplemental: instructions, requirements, context, and Skills in the Agent's
-active working directory take precedence when they conflict.
+(`knowledge-base@knowledge-base`), which supplies shared foundation principles
+(collaboration, reading lifecycle, and maintained-artifact coherence) across
+tasks. Packaged guidance is supplemental: instructions, requirements, context,
+and Skills in the Agent's active working directory take precedence when they
+conflict.
 
 ## Contents
 

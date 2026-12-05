@@ -38,7 +38,7 @@ watch: stay in the selected wait until that round ends.
    through expected result publication).
 2. For each new or materially changed feedback batch (and after resumed work or
    changed evidence; an earlier batch never decides a new one), ensure
-   [Independent collaboration](../../references/agents/independent-collaboration.md)
+   [Independent collaboration](../../references/foundation/independent-collaboration.md)
    is in context (read in full when missing or changed), then read
    [Code review feedback handling](../../references/code-review/feedback-handling.md)
    and apply it using the contract and captured work.

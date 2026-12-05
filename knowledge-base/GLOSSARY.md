@@ -16,12 +16,14 @@ An Agent Skill that owns a user task's decisions, actions, failure and stopping
 behavior, outputs, and completion criteria.
 
 **Handbook Skill**:
-An installed reading entrypoint for one user task family, technical domain, or
-stable platform context. It owns selection and required-reading obligations for
-canonical Knowledge, but does not own the user's task procedure or completion.
+An installed reading entrypoint for a universal working foundation, user task
+family, technical domain, or stable platform context. It owns selection and
+required-reading obligations for canonical Knowledge or shared foundation
+references, but does not own the user's task procedure or completion.
 
 **Skill reference**:
-Supporting material selected by a step in a Skill. Its responsibility and
+Supporting material selected by a Skill step, or a shared foundation reference
+routed by a universal working-foundation Handbook Skill. Its responsibility and
 lifecycle follow that selecting behavior; sharing it among Skills does not
 create an independent Knowledge reading responsibility.
 

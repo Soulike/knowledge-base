@@ -19,15 +19,15 @@ facilities that change with their Knowledge model.
 Each installable package under `plugins/<plugin-name>/` must remain usable on
 disk without `lib/`, `tools/`, the repository root, or static links into
 another plugin. Optional sibling plugins assume the base `knowledge-base`
-plugin is installed at runtime for shared collaboration reading-lifecycle
-behavior. Repository-wide automation may consume the source-only facilities
-through the root pnpm workspace.
+plugin is installed at runtime for shared foundation guidance and
+reading-lifecycle behavior. Repository-wide automation may consume the
+source-only facilities through the root pnpm workspace.
 
 ## Available plugins
 
 | Plugin                                                 | Role            | Selector                          | Purpose                                                                                             |
 | ------------------------------------------------------ | --------------- | --------------------------------- | --------------------------------------------------------------------------------------------------- |
-| [knowledge-base](plugins/knowledge-base/README.md)     | Base plugin     | `knowledge-base@knowledge-base`   | Curated Knowledge, collaboration principles, and reusable Agent workflows for general tasks.        |
+| [knowledge-base](plugins/knowledge-base/README.md)     | Base plugin     | `knowledge-base@knowledge-base`   | Curated Knowledge, universal foundation principles, and reusable Agent workflows for general tasks. |
 | [generative-media](plugins/generative-media/README.md) | Optional plugin | `generative-media@knowledge-base` | People-focused still-image and continuous-shot design Knowledge, prompting guidance, and workflows. |
 | [chromium](plugins/chromium/README.md)                 | Optional plugin | `chromium@knowledge-base`         | Curated Chromium architecture Knowledge and Handbook guidance.                                      |
 | [azure-devops](plugins/azure-devops/README.md)         | Optional plugin | `azure-devops@knowledge-base`     | Curated Azure DevOps Knowledge and Handbook guidance.                                               |

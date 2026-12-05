@@ -15,6 +15,12 @@ Update this catalog when a leaf Knowledge document is added, removed, renamed, m
 | [knowledge/agents/client-document-size-limits.md](agents/client-document-size-limits.md)                                         | time-sensitive |
 | [knowledge/agents/tool-interface-design.md](agents/tool-interface-design.md)                                                     | time-sensitive |
 | [knowledge/automation/workflow-outcome-integrity.md](automation/workflow-outcome-integrity.md)                                   | evergreen      |
+| [knowledge/code-foundation/exhaustive-branching.md](code-foundation/exhaustive-branching.md)                                     | evergreen      |
+| [knowledge/code-foundation/failure-signals-and-handling.md](code-foundation/failure-signals-and-handling.md)                     | evergreen      |
+| [knowledge/code-foundation/function-design.md](code-foundation/function-design.md)                                               | evergreen      |
+| [knowledge/code-foundation/meaningful-naming.md](code-foundation/meaningful-naming.md)                                           | evergreen      |
+| [knowledge/code-foundation/module-responsibility-and-interfaces.md](code-foundation/module-responsibility-and-interfaces.md)     | evergreen      |
+| [knowledge/code-foundation/source-code-layout.md](code-foundation/source-code-layout.md)                                         | evergreen      |
 | [knowledge/documentation/engineering-accomplishment-reports.md](documentation/engineering-accomplishment-reports.md)             | evergreen      |
 | [knowledge/documentation/maintained-document-quality.md](documentation/maintained-document-quality.md)                           | evergreen      |
 | [knowledge/documentation/software-development-documentation.md](documentation/software-development-documentation.md)             | evergreen      |
@@ -40,11 +46,6 @@ Update this catalog when a leaf Knowledge document is added, removed, renamed, m
 | [knowledge/nodejs/outbound-http-requests.md](nodejs/outbound-http-requests.md)                                                   | time-sensitive |
 | [knowledge/npm/clean-install-cache.md](npm/clean-install-cache.md)                                                               | time-sensitive |
 | [knowledge/powershell/native-process-arguments.md](powershell/native-process-arguments.md)                                       | time-sensitive |
-| [knowledge/programming/exhaustive-branching.md](programming/exhaustive-branching.md)                                             | evergreen      |
-| [knowledge/programming/failure-signals-and-handling.md](programming/failure-signals-and-handling.md)                             | evergreen      |
-| [knowledge/programming/function-design.md](programming/function-design.md)                                                       | evergreen      |
-| [knowledge/programming/meaningful-naming.md](programming/meaningful-naming.md)                                                   | evergreen      |
-| [knowledge/programming/source-code-layout.md](programming/source-code-layout.md)                                                 | evergreen      |
 | [knowledge/react/avoiding-unnecessary-effects.md](react/avoiding-unnecessary-effects.md)                                         | time-sensitive |
 | [knowledge/react/effect-callback-isolation.md](react/effect-callback-isolation.md)                                               | time-sensitive |
 | [knowledge/software-design/application-composition.md](software-design/application-composition.md)                               | evergreen      |
@@ -53,7 +54,6 @@ Update this catalog when a leaf Knowledge document is added, removed, renamed, m
 | [knowledge/software-design/executable-selection-and-path.md](software-design/executable-selection-and-path.md)                   | evergreen      |
 | [knowledge/software-design/failure-diagnostic-evidence.md](software-design/failure-diagnostic-evidence.md)                       | evergreen      |
 | [knowledge/software-design/human-decision-authorization.md](software-design/human-decision-authorization.md)                     | evergreen      |
-| [knowledge/software-design/module-responsibility-and-interfaces.md](software-design/module-responsibility-and-interfaces.md)     | evergreen      |
 | [knowledge/software-design/operation-failure-and-recovery.md](software-design/operation-failure-and-recovery.md)                 | evergreen      |
 | [knowledge/software-design/overlapping-mutation-admission.md](software-design/overlapping-mutation-admission.md)                 | evergreen      |
 | [knowledge/software-design/runtime-apis-and-external-commands.md](software-design/runtime-apis-and-external-commands.md)         | evergreen      |

@@ -59,7 +59,7 @@ execution costs.
 
 ### Keep domain policy at its semantic owner
 
-Keep product eligibility, trust classification, migration normalization, presentation, and other domain policy with the modules whose contracts make those decisions. The [semantic owner](module-responsibility-and-interfaces.md#organize-a-module-around-owned-meaning) is the module whose contract must state the decision and whose consumers depend on it, rather than whichever module already handles a related domain noun or integration. An adapter should carry such policy only when translation into or out of the external system is itself the current owned decision. Sharing a domain object or anticipating a future caller does not transfer ownership.
+Keep product eligibility, trust classification, migration normalization, presentation, and other domain policy with the modules whose contracts make those decisions. The [semantic owner](../code-foundation/module-responsibility-and-interfaces.md#organize-a-module-around-owned-meaning) is the module whose contract must state the decision and whose consumers depend on it, rather than whichever module already handles a related domain noun or integration. An adapter should carry such policy only when translation into or out of the external system is itself the current owned decision. Sharing a domain object or anticipating a future caller does not transfer ownership.
 
 ## Admit defensive behavior through a reachable owned effect
 
@@ -111,7 +111,7 @@ For each proposed branch, type, export, validation, fallback, compatibility rule
 4. What independent event or policy change would require this behavior to change?
 5. Does an upstream dependency or another domain module already own the behavior?
 6. Can the state occur through the real interface and supported execution path?
-7. If this module disappeared, would required complexity spread to callers, remain with another owner, or disappear because no current capability needs it? Evaluating [caller leverage](module-responsibility-and-interfaces.md#measure-depth-by-caller-leverage)—whether the module concentrates real complexity rather than passing calls through or adding caller burden—still permits a deliberately thin adapter when it isolates an external contract, translates representations and failures, or keeps technology volatility out of a domain module.
+7. If this module disappeared, would required complexity spread to callers, remain with another owner, or disappear because no current capability needs it? Evaluating [caller leverage](../code-foundation/module-responsibility-and-interfaces.md#measure-depth-by-caller-leverage)—whether the module concentrates real complexity rather than passing calls through or adding caller burden—still permits a deliberately thin adapter when it isolates an external contract, translates representations and failures, or keeps technology volatility out of a domain module.
 
 Keep the behavior in the proposed module only when the answers identify one coherent current responsibility there. Otherwise move it to its semantic owner, rely on the authoritative upstream contract, include it in a defined staged responsibility, or defer it until a real requirement establishes the missing decision.
 

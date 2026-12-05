@@ -114,7 +114,7 @@ After selecting a suitable installed package or reaching an explicit choice,
 read
 [Defensive scope and boundary ownership](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md)
 (and
-[Module responsibility and interfaces](../../knowledge/software-design/module-responsibility-and-interfaces.md)
+[Module responsibility and interfaces](../../knowledge/code-foundation/module-responsibility-and-interfaces.md)
 when evaluating seam placement, interface exposure, or caller leverage) when the
 selected approach uses or proposes an adapter, requires deciding whether one is
 justified, or must place validation, compatibility, migration, trust,

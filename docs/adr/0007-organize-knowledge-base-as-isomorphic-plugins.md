@@ -26,9 +26,9 @@ Catalog model, Skill conventions, verification targets, and product-owned
 tooling.
 
 Additionally, an earlier authoring fallback instructed Handbooks in any bundle
-lacking a co-packaged collaboration Handbook to duplicate reading-lifecycle
+lacking a co-packaged foundation Handbook to duplicate reading-lifecycle
 rules locally. Because `knowledge-base` itself is the always-installed base
-plugin that owns the collaboration Handbook, duplicating lifecycle prose in
+plugin that owns the foundation Handbook, duplicating lifecycle prose in
 optional sibling plugins would create unnecessary drift.
 
 ## Decision
@@ -56,12 +56,12 @@ static package isolation:
 2. **Always-installed base plugin.** `knowledge-base`
    (`knowledge-base/plugins/knowledge-base/`) is the always-installed base
    plugin with its stable marketplace selector (`knowledge-base@knowledge-base`).
-   It owns `handbook-collaboration` and the shared reading-lifecycle rules in
-   [Keep guidance current](../../knowledge-base/plugins/knowledge-base/references/agents/independent-collaboration.md#keep-guidance-current).
+   It owns `handbook-foundation` and the shared reading-lifecycle rules in
+   [Keep guidance current](../../knowledge-base/plugins/knowledge-base/references/foundation/independent-collaboration.md#keep-guidance-current).
 3. **Optional sibling plugins.** Optional plugins under
    `knowledge-base/plugins/<name>/` assume the base `knowledge-base` plugin is
-   installed at runtime for shared collaboration reading-lifecycle behavior and
-   do not duplicate those rules locally.
+   installed at runtime for shared foundation guidance and reading-lifecycle
+   behavior and do not duplicate those rules locally.
 4. **Strict static intra-package isolation.** Every plugin under
    `knowledge-base/plugins/<name>/` must remain strictly self-contained on disk:
    no Markdown link or runtime reading route inside any plugin may cross into a

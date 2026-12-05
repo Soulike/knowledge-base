@@ -6,10 +6,11 @@ without a `knowledge/` directory or Knowledge Catalog.
 
 Keep the always-installed `knowledge-base` base plugin
 (`knowledge-base@knowledge-base`) installed alongside this plugin at runtime so
-its collaboration Handbook continues to supply general collaboration principles,
-shared reading-lifecycle rules, and informed cooperation across tasks. Packaged
-guidance is supplemental: instructions, requirements, context, and Skills in
-the Agent's active working directory take precedence when they conflict.
+its foundation Handbook continues to supply general collaboration principles,
+shared reading-lifecycle rules, informed cooperation, and maintained-artifact
+coherence across tasks. Packaged guidance is supplemental: instructions,
+requirements, context, and Skills in the Agent's active working directory take
+precedence when they conflict.
 
 ## What is included
 

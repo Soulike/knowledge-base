@@ -18,7 +18,7 @@ and implement and verify only authorized remedies.
    [Security boundaries and trust transitions](../../references/security/security-boundaries.md)
    before investigating or acting on feedback.
 3. Ensure
-   [Independent collaboration](../../references/agents/independent-collaboration.md)
+   [Independent collaboration](../../references/foundation/independent-collaboration.md)
    is available in the current context before judging the feedback or selecting
    a response. Read it in full when the guidance is missing or has changed.
 4. Read

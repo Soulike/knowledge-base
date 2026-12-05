@@ -103,22 +103,44 @@ For every required test:
    available seams. When the production design prevents effective testing,
    report the missing seam rather than hiding it behind a larger fixture or
    more mocks.
-9. When edits are authorized, implement the smallest coherent coverage change.
-   For a planning or assessment request, report the disposition and proposed
-   test without editing.
+9. Perform an iterative append-bloat check before adding new cases or
+   assertions—especially during follow-up edits or repeated review-remediation
+   rounds—against the criteria and four boundaries in
+   [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md#maintain-tests-as-first-class-code):
+   - Inspect the target file and adjacent cases for avoidable test-side
+     repetition, multi-behavior sprawl, or mixed semantic owners.
+   - When growing unrelated collaborator wiring points to production coupling,
+     report the missing production seam (step 8) instead of wrapping it in a
+     test helper.
+   - Otherwise, before appending new coverage, refactor or place the touched
+     tests within the authorized test scope and active-project test layout
+     conventions—reusing or extracting compliant local helpers, parameterizing
+     uniform matrices, or splitting cases or suites—while preserving existing
+     behavioral protection, independent oracles, and per-case isolation.
+10. When edits are authorized, implement the smallest coherent coverage change.
+    That boundary scopes which behavioral risks and contracts receive coverage;
+    it never licenses copy-pasting inline setup blocks, leaving duplicated
+    baselines unfactored, or appending unrelated assertions into an existing
+    case to minimize the line diff. For a planning or assessment request, report
+    the disposition, structural placement or helper-reuse plan, and proposed
+    test without editing.
 
 Finish this step when each new or modified test can fail for its named fault,
-pass for the intended behavior, tolerate relevant permitted changes, and has an
-independently established requirement and expected result.
+pass for the intended behavior, tolerate relevant permitted changes, has an
+independently established requirement and expected result, keeps fault-relevant
+inputs explicit without avoidable setup duplication, and sits with its semantic
+owner.
 
 ## Prove execution and protection
 
 1. For each disposition that relies on automated protection, run the narrowest
    project-declared entrypoint and confirm that the runner reports every relied-
-   upon test as collected.
+   upon test—including any existing tests reorganized or refactored alongside
+   the addition—as collected.
 2. For a new or modified test, use a safe, reversible mutation when it is
    required by the active project or needed to establish that the test catches
-   its named fault. Restore every temporary change and inspect the working tree
+   its named fault (or that refactored existing cases preserved fault
+   sensitivity). Restore every temporary change and inspect the working tree
    afterward.
 3. For a **No automated test owed** disposition, perform the applicable static,
    schema, external-integration, or other non-test validation instead of test

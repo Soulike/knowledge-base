@@ -1,9 +1,9 @@
 # Review and improve tests
 
 Use this procedure when [Route by task intent](../SKILL.md#route-by-task-intent)
-selects review, diagnosis, updating, repair, consolidation, or retirement of
-existing or proposed tests, suites, harnesses, runners, or test execution.
-Complete
+selects review, diagnosis, updating, refactoring, repair, consolidation, or
+retirement of existing or proposed tests, suites, harnesses, runners, or test
+execution. Complete
 [Establish authority, scope, and reading](../SKILL.md#establish-authority-scope-and-reading)
 first so authority rules, scope, evidence mode, and all Knowledge and shared
 references needed by the identified concerns are loaded.
@@ -50,23 +50,36 @@ and rewritten.
    obligation, or forms part of a final migration assessment, apply
    [Migration retirement assessment](../../../references/software-design/migration-retirement-assessment.md)
    and carry its artifact dispositions and completion gate through the review.
-5. Classify every item by the concerns that actually apply:
+5. Inspect test-code structure and maintainability against the criteria in
+   [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md#maintain-tests-as-first-class-code).
+   Separate test-side structural defects from growing unrelated collaborator
+   wiring that signals a missing production seam or mixed module
+   responsibility.
+6. Classify every item by the concerns that actually apply:
 
-   | Concern                 | Evidence required                                                                                                 |
-   | ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
-   | Effectiveness           | Established requirement, fault and permitted variation, independent oracle, owning seam, and competing protection |
-   | Consistent failure      | Stable signature and evidence locating the defect in production, test, harness, or infrastructure                 |
-   | Intermittent outcome    | Exact execution conditions, attempt outcomes, and a bounded comparison protocol                                   |
-   | Collection or selection | Expected and actual identities plus honest run, fail, and legitimate-skip paths                                   |
-   | Execution cost          | Comparable baseline and candidate using the same cost basis                                                       |
+   | Concern                 | Evidence required                                                                                                             |
+   | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+   | Effectiveness           | Established requirement, fault and permitted variation, independent oracle, owning seam, and competing protection             |
+   | Maintainability         | Specific test-side structural defect distinct from missing production seams, plus protection and isolation invariants to keep |
+   | Consistent failure      | Stable signature and evidence locating the defect in production, test, harness, or infrastructure                             |
+   | Intermittent outcome    | Exact execution conditions, attempt outcomes, and a bounded comparison protocol                                               |
+   | Collection or selection | Expected and actual identities plus honest run, fail, and legitimate-skip paths                                               |
+   | Execution cost          | Comparable baseline and candidate using the same cost basis                                                                   |
 
-6. Assign each test or behavior a supported disposition: keep, strengthen,
-   replace, consolidate, delete, add coverage, no test owed, or unresolved.
-   Do not infer protection from test count or line coverage, and do not assume a
-   failing or flaky test is defective merely because its outcome is disruptive.
-7. Record production seams or module responsibilities that prevent direct,
-   effective testing as design findings rather than hiding them behind more
-   mocks or broader fixtures.
+7. Assign each test or behavior a supported disposition: `keep`, `strengthen`,
+   `replace`, `refactor`, `consolidate`, `delete`, `add coverage`,
+   `no test owed`, or `unresolved`. Use **`refactor`** strictly for
+   behavior-preserving structural improvements that retain every distinct
+   behavioral case and fault check while improving clarity, isolation, or
+   organization; reserve **`consolidate`** strictly for redundant tests where
+   retained coverage already catches the same realistic fault and overlapping
+   cases are removed. Do not infer protection from test count or line coverage,
+   and do not assume a failing or flaky test is defective merely because its
+   outcome is disruptive.
+8. Record production seams or module responsibilities that prevent direct,
+   effective testing—including growing unrelated collaborator wiring across
+   tests—as design findings rather than hiding them behind more mocks, broader
+   fixtures, or test-only wrapper builders.
 
 Finish this step when every scoped item has its own concern set and disposition
 tied to concrete evidence. An unresolved value decision blocks deletion,
@@ -74,6 +87,14 @@ suppression, assertion weakening, or replacement with less protection.
 
 ## Establish branch-specific evidence
 
+- For **maintainability**, locate each concrete test-side structural defect
+  against
+  [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md#maintain-tests-as-first-class-code),
+  confirm the underlying production seam is sound (recording any missing
+  production seam separately as a design finding rather than wrapping it), and
+  record the exact collected test identities, behavioral protections,
+  independent oracles, and isolation/cleanup invariants that refactoring must
+  preserve unchanged.
 - For a **consistent failure**, reproduce the stable signature when practical,
   form competing hypotheses, and identify whether the owner is production, the
   test, its fixture or harness, runner configuration, or infrastructure.
@@ -106,6 +127,13 @@ Handle every item according to its own evidence and disposition:
 - Strengthen or replace an ineffective test at the seam that owns the behavior.
 - For an **add coverage** disposition on uncovered live behavior, apply
   [Write effective tests](write-effective-tests.md).
+- For a **`refactor`** disposition, restructure the affected tests, helpers, or
+  suite layout within authorized scope and active-project test layout
+  conventions following the four boundaries in
+  [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md#maintain-tests-as-first-class-code).
+  Keep the refactoring behavior-preserving: never drop distinct behavioral
+  cases, weaken assertions or oracle independence, introduce shared mutable
+  state, or conceal a missing production seam behind a test helper.
 - Consolidate or delete only when retained evidence catches the same realistic
   fault or no live contract remains.
 - Repair a retained unreliable or brittle test at the diagnosed owner: test,
@@ -125,7 +153,8 @@ Handle every item according to its own evidence and disposition:
 - Leave unresolved protection intact while gathering evidence.
 
 When edits are authorized, apply the smallest coherent changes that satisfy all
-in-scope dispositions and preserve unrelated behavior and user work. For a
+in-scope dispositions—including behavior-preserving test refactoring within
+authorized scope—and preserve unrelated behavior and user work. For a
 diagnostic or review-only request, report the disposition, evidence, proposed
 change, and validation still required without editing.
 
@@ -140,17 +169,32 @@ change, and validation still required without editing.
    consolidation or deletion must leave equivalent protection or establish that
    no test is owed. Preserve unresolved protection when its requirement remains
    uncertain.
-3. For a reliability repair, compare relevant pre- and post-change executions
+3. For a **`refactor`** disposition, prove that behavioral protection and
+   execution trust remain unchanged:
+   - **Test collection:** compare pre- and post-refactor collected test
+     identities through the relevant project-declared entrypoints (accounting
+     explicitly for split single-behavior cases or parameterized rows) so no
+     behavioral case is silently dropped or uncollected.
+   - **Fault sensitivity:** verify that every distinct fault check, independent
+     oracle, and failure detection remains intact, using safe, reversible
+     temporary mutations when extracting builders, splitting cases, or
+     parameterizing tables could obscure or weaken a branch check.
+   - **Per-case isolation and cleanup:** confirm that extracted builders produce
+     fresh per-case mutable state with owned lifecycle cleanup on success and
+     failure under
+     [Trustworthy test execution](../../../knowledge/software-testing/trustworthy-test-execution.md),
+     with no newly shared mutable state or order dependence.
+4. For a reliability repair, compare relevant pre- and post-change executions
    under the bounded protocol. Exercise owned cleanup on success and failure and
    state when a pre-change sample could not be obtained. Report the result as
    verified only when the evidence establishes both trustworthy execution and
    preserved protection; otherwise report the exact inconclusive gap.
-4. For collection, selection, skip, or runner changes, prove the affected
+5. For collection, selection, skip, or runner changes, prove the affected
    inventories and result paths rather than relying on a green aggregate.
-5. For cost changes, compare the same metric and aggregate under comparable
+6. For cost changes, compare the same metric and aggregate under comparable
    conditions, report environmental limits, and recheck effectiveness and
    execution trust.
-6. Restore every temporary mutation, perturbation, sentinel, clock, resource,
+7. Restore every temporary mutation, perturbation, sentinel, clock, resource,
    process, fixture, and environment change. Run the focused and broader checks
    required by the active project and changed scope.
 

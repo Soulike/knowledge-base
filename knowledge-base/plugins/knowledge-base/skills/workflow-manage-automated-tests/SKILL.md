@@ -39,8 +39,9 @@ description: Use when deciding whether automated tests are owed, planning or des
      [Test effectiveness](../../knowledge/software-testing/test-effectiveness.md)
      when deciding whether automated protection is owed, designing or writing
      new tests, judging coverage, assertions, ownership, doubles, or test value,
+     refactoring test structure, duplicated fixtures, or overgrown test files,
      or before retaining, strengthening, replacing, consolidating, or deleting
-     a reported failing or intermittent test.
+     a failing or intermittent test.
    - Read
      [Defensive scope and boundary ownership](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md)
      when a test or request is offered as evidence that production should own
@@ -102,7 +103,8 @@ Select the reference that owns the task's direction:
   reviewing existing or proposed tests, suites, coverage, or fixed-point test
   diffs; diagnosing consistent failures, intermittent outcomes,
   collection/selection/skip/runner behavior, or execution cost; or updating,
-  repairing, consolidating, or retiring existing tests or test harnesses.
+  refactoring, repairing, consolidating, or retiring existing tests or test
+  harnesses.
 - When a task spans both (such as reviewing an existing suite and adding
   coverage for newly identified gaps, or updating existing tests alongside new
   production behavior), apply

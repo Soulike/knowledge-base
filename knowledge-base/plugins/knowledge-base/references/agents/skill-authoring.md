@@ -78,11 +78,11 @@ instructions, requirements, Skills, or domain decisions conflict.
 When a textual reference to another Skill is necessary, use its registered name
 rather than an installation path.
 
-Organize the bundle by responsibility, selection timing, consumers, and
-maintenance lifecycle. Keep one authoritative copy of each rule. Split a
-reference only when its selecting decision, consumers, responsibility, or
-lifecycle differs; merge references when those properties coincide. File
-length, step count, and reference count are not structural rules.
+Organize the bundle by selection timing, consumers, responsibility, and
+maintenance lifecycle. Split a reference only when its selecting decision,
+consumers, responsibility, or lifecycle differs; merge references when those
+properties coincide. File length, step count, and reference count are not
+structural rules.
 
 ## Name and assemble the entrypoint
 
@@ -94,7 +94,7 @@ without requiring readers to know the bundle's internal organization.
 Keep the entrypoint and its supporting resources self-contained under the
 distribution boundary that will travel together. When an authorized change
 renames, replaces, or removes an entrypoint, update every known invocation and
-consumer, remove superseded authoritative copies, and handle any compatibility
+consumer, remove the obsolete entrypoint, and handle any compatibility
 obligation through the owning package's explicit contract rather than assuming
 one universal directory or naming scheme.
 
@@ -162,9 +162,8 @@ hidden until after the decision that would need to select it.
 Trace description selection, conditional reading or reference choices, actual
 reading and application, actions, stopping behavior, outputs, and completion as
 distinct events as applicable to the Skill's design. Remove obsolete routes,
-superseded behavior, duplicated authority, patch-layered qualifications, and
-references no current step selects. Intentional semantic change and reader
-suitability require separate judgments.
+superseded Skill behavior, and references no current step selects. Intentional
+semantic change and reader suitability require separate judgments.
 
 ## Prove the behavior
 
@@ -209,5 +208,4 @@ Skill, provide a concise summary covering:
   what changed in the Skill.
 
 Omit raw transcripts, model capability justifications, reasoning-effort tables,
-and full attempt rosters unless a specific disputed finding requires them. Keep
-review history in the pull request or handoff and durable rules in the Skill.
+and full attempt rosters unless a specific disputed finding requires them.

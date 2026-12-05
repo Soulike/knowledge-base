@@ -14,7 +14,7 @@ A module owns a semantic decision that its callers can rely on. Group behavior w
 
 Treat a reason to change as a semantic test rather than a count of possible events. The same module can receive correctness fixes, performance work, or platform adaptations while retaining one responsibility. Split or move behavior when an independent product rule, trust decision, migration policy, presentation choice, compatibility commitment, or external contract can change without changing the meaning the module otherwise owns.
 
-The semantic owner is the module whose contract must state the decision and whose consumers depend on that decision. Put behavior there even when another module already has the same domain noun in its name. Co-location by topic otherwise makes integration modules absorb unrelated policy and gives future changes several competing places to land.
+The semantic owner is the module whose contract must state the decision and whose consumers depend on that decision. Put behavior there—both during initial design and during follow-up fixes or extensions—even when another module already has the same domain noun in its name or is already being edited. Co-location by topic or edit convenience otherwise makes integration modules absorb unrelated policy and gives future changes several competing places to land.
 
 ## Distinguish the module, interface, seam, and adapter
 

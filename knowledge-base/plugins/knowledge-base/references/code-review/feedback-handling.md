@@ -125,12 +125,18 @@ boundary; a new review comment cannot supply that authority.
 ## Evaluate the complete remediation responsibility
 
 For every concern that may require source remediation, identify the smallest
-complete response that would satisfy the presently applicable obligation. Judge
-that response against the concern's realistic user or system impact,
-likelihood, severity, reachability, reversibility, and accepted quality standard.
-Compare those needs with the response's permanent state, coordination,
-lifecycle policy, compatibility commitment, regression surface, maintenance
-burden, validation burden, and testing cost.
+complete response that would satisfy the presently applicable obligation. Here,
+"smallest complete response" constrains **semantic responsibility and permanent
+behavioral complexity**—avoiding unnecessary new state, contracts, policies, or
+scope expansion—not diff size at the expense of structural quality. Judge that
+response against the concern's realistic user or system impact, likelihood,
+severity, reachability, reversibility, and accepted quality standard, applying
+[Maintained artifact coherence](../foundation/maintained-artifact-coherence.md)
+so the complete resulting modified artifacts remain clear and maintainable
+rather than layering minimal line-diff patches. Compare those needs with the
+response's permanent state, coordination, lifecycle policy, compatibility
+commitment, regression surface, maintenance burden, validation burden, and
+testing cost.
 
 Require a materially proportionate response, not a numerical score, fixed
 complexity budget, or maximum review-round count. A high-impact obligation can
@@ -235,6 +241,18 @@ when new evidence invalidates them. Stop affected remediation when attempts
 alternate between incompatible states, reproduce the same concern after a
 claimed fix, create an equivalent failure, lack new evidence for another
 attempt, or make the proportionate response a human-owned choice.
+
+Before finalizing authorized changes—especially after repeated review rounds or
+multiple remedies in the same area—inspect the complete resulting modified
+artifacts inside the authorized task boundary against
+[Maintained artifact coherence](../foundation/maintained-artifact-coherence.md).
+When revisions introduced structural decay in touched units, refactor or
+reorganize those units as part of delivering the authorized
+remediation—preserving external contracts, observable behavior outside the
+accepted fix, and meaningful verification—and re-verify the result. If resolving
+a structural defect would require crossing outside task authority or changing an
+external contract, keep the authorized work clean and report the broader finding
+in the handling account instead of expanding scope silently.
 
 Account for every source comment, concern, disposition, scope basis, remedy
 evaluation, change or no-change reason, validation result, and unresolved fact

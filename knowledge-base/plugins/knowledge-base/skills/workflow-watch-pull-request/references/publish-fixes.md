@@ -40,6 +40,23 @@ passing or the latest comment being resolved cannot establish that an
 additional consumer, policy, or permanent coordination mechanism belongs in the
 PR.
 
+Alongside scope drift and proportionality, inspect the PR's aggregate modified
+artifacts from the captured base SHA through the proposed local head against
+[Maintained artifact coherence](../../../references/foundation/maintained-artifact-coherence.md).
+When multi-cycle fixes have accumulated structural decay inside the PR's owned
+changes and cleanup stays inside the autonomy gate—with no scope expansion into
+unrelated modules, external-contract change, published-history rewrite, or
+human-owned decision—prepare an ordinary behavior-preserving cleanup commit on
+top of the current cycle's fix commits while preserving external contracts and
+meaningful coverage. Repeat aggregate validation and reapply the complete
+autonomy gate and aggregate diff check to the updated proposed local head before
+the pre-push check. If resolving cumulative decay would cross any of those
+boundaries, do not expand scope or rewrite published history: keep the
+authorized changes clean within the watch boundary, return any affected
+admission change to classification, and record the broader structural finding
+for handoff when the PR otherwise remains within accepted intent and
+proportionality.
+
 When that recheck changes admission, preserve the unpublished work and return
 the new evidence to classification before any dependent operation. Apply its
 stop scope to the publication candidate:

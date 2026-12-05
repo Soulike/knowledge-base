@@ -44,8 +44,7 @@ Every material fact, rule, decision, or explanation needs an appropriate
 authority: direct observation, a controlled source, primary evidence, an
 applicable rule, or qualified subject judgment. Determine which source should
 change when the information changes. Let the document state a claim only when
-it owns that claim; otherwise link readers to the authority instead of creating
-a hand-maintained copy.
+it owns that claim; otherwise link readers to the authoritative source.
 
 A generated view can project facts from another source when generation is part
 of the same update path. It remains evidence of that source at generation time,
@@ -55,11 +54,12 @@ own the answers.
 
 Authoring evidence and reader-facing content have different responsibilities.
 Research, source collection, review evidence, rejected alternatives, drafts,
-and task history may justify what an author writes without belonging in the
-maintained document. Keep them in the work record that owns the authoring event
-unless the intended reader needs them to find, understand, judge, maintain, or
-act on the document's content. When traceability is itself part of the
-document's responsibility, include only the provenance needed for that use
+one-time plans, rollout status, investigations, and task history may justify
+what an author writes without belonging in the maintained document. Promote
+only durable conclusions or constraints into reader-facing documentation unless
+the intended reader needs specific provenance to find, understand, judge,
+maintain, or act on the document's content. When traceability is itself part of
+the document's responsibility, include only the provenance needed for that use
 rather than reproducing the research process.
 
 Distinguish established facts and requirements from interpretation, examples,
@@ -67,10 +67,6 @@ uncertainty, and preference. When readers must evaluate an analytical result,
 expose the material evidence, assumptions, method, limitations, and uncertainty
 needed to judge it. Scale subject-matter and evidence review to the information's
 importance, volatility, and consequences.
-
-Keep one-time plans, rollout status, investigations, and review evidence in the
-record that owns that event. Move only durable conclusions or constraints into
-maintained documentation.
 
 ## Design for reader use
 
@@ -120,27 +116,29 @@ requirement, or turn one incident into universal guidance.
 
 ## Keep revisions coherent
 
-Judge a revision by the clarity and coherence of the complete resulting
-content. The size of its diff does not establish quality or justify retaining
-an unsuitable structure. Preserve an existing organization when it serves the
-revised reader task; reshape the complete affected unit when that produces a
-clearer current account. Keep historical status in records meant to preserve
-history rather than layering old and new behavior into the current explanation.
+Revise documentation by superseding obsolete prose in place so the document
+reads as one current account, rather than appending revision notes, addenda, or
+old-versus-new explanations. Preserve an existing document organization when it
+still serves the revised reader task; reshape the affected documentation unit
+when that produces a clearer path for the reader, while preserving unchanged
+meaning outside the accepted semantic change.
 
-Structure follows the relationships the reader needs to understand or use.
-Explanations need concepts and prerequisites in a comprehensible order;
+Document structure follows the relationships the reader needs to understand or
+use. Explanations need concepts and prerequisites in a comprehensible order;
 procedures need clear decision ownership, branch entry and return points, and
-completion conditions; references need predictable lookup and unambiguous
-claim ownership. Assess those relationships across the affected content and
-its routes, not just the heading hierarchy or the paragraph receiving new text.
+completion conditions; references need predictable lookup and unambiguous claim
+ownership. Assess those relationships across the affected documentation and its
+navigation routes, not just the heading hierarchy or the paragraph receiving
+new text.
 
-A structural change can be justified by a concrete reduction in understanding
-or maintenance cost even when the old account remains correct. Scattered
-conditions that readers must assemble into one decision, repeated rules that
-must be patched together, or later qualifications that overturn earlier
-instructions indicate such costs. Several changed files, greater length, or a
-preference for a neater layout do not establish the need. Clear ownership with
-explicit references can make content across several files coherent.
+Restructure documentation when it concretely reduces reader comprehension,
+lookup, or maintenance cost—even if the previous wording remained technically
+accurate—such as when readers must assemble scattered conditions into one
+decision, reconcile repeated prose rules, or backtrack past later
+qualifications that overturn earlier instructions. Several changed files,
+greater length, or a preference for a neater layout do not justify
+restructuring; clear claim ownership with explicit links can keep multi-file
+documentation coherent.
 
 A substantive revision needs a brief, reviewable structural judgment when
 proposing the revision, before selecting insertion points: the complete
@@ -153,12 +151,9 @@ diagram, or template. Reassess the cumulative revision when new requirements,
 feedback, or the composed result invalidate the judgment. Purely mechanical
 edits need only confirm that meaning and structure are unchanged.
 
-Structural changes must preserve meaning outside the authorized semantic
-change. Rewrite as much of the affected responsibility as clarity requires,
-while keeping independent responsibilities outside the change boundary. Give
-maintained information an owner or update path, observable change triggers,
-applicable versions or conditions, and a way to revise, consolidate, redirect,
-archive, or retire it.
+Give maintained documentation an owner or update path, observable change
+triggers, applicable versions or conditions, and a way to revise, consolidate,
+redirect, archive, or retire it.
 
 ## Validate the result
 

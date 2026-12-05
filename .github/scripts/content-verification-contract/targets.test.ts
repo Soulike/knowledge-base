@@ -348,8 +348,8 @@ describe("discoverVerificationTargets", () => {
       "knowledge-base/plugins/knowledge-base/GLOSSARY-MAP.md",
       "knowledge-base/plugins/knowledge-base/docs/agents/domain.md",
       "knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md",
-      "knowledge-base/plugins/knowledge-base/skills/handbook-collaboration/SKILL.md",
-      "knowledge-base/plugins/knowledge-base/skills/handbook-collaboration/tests/case.md",
+      "knowledge-base/plugins/knowledge-base/skills/handbook-foundation/SKILL.md",
+      "knowledge-base/plugins/knowledge-base/skills/handbook-foundation/tests/case.md",
       "knowledge-base/plugins/generative-media/knowledge/index.md",
       "knowledge-base/plugins/generative-media/knowledge/a.md",
       "knowledge-base/plugins/generative-media/references/still-image-prompt-contract.md",
@@ -424,9 +424,9 @@ describe("discoverVerificationTargets", () => {
         },
         {
           files: [
-            "knowledge-base/plugins/knowledge-base/skills/handbook-collaboration/SKILL.md",
+            "knowledge-base/plugins/knowledge-base/skills/handbook-foundation/SKILL.md",
           ],
-          id: "knowledge-base/plugins/knowledge-base/skills/handbook-collaboration/SKILL.md",
+          id: "knowledge-base/plugins/knowledge-base/skills/handbook-foundation/SKILL.md",
           kind: "skill",
         },
       ],
@@ -516,7 +516,7 @@ describe("discoverVerificationTargets", () => {
       "knowledge-base/plugins/knowledge-base/knowledge/index.md",
       "knowledge-base/plugins/knowledge-base/knowledge/a.md",
       "knowledge-base/plugins/knowledge-base/knowledge/b.md",
-      "knowledge-base/plugins/knowledge-base/skills/handbook-collaboration/SKILL.md",
+      "knowledge-base/plugins/knowledge-base/skills/handbook-foundation/SKILL.md",
       "knowledge-base/plugins/utilities/LICENSE",
       "knowledge-base/plugins/utilities/README.md",
       "knowledge-base/plugins/utilities/plugin.json",
@@ -563,9 +563,9 @@ describe("discoverVerificationTargets", () => {
       [
         {
           files: [
-            "knowledge-base/plugins/knowledge-base/skills/handbook-collaboration/SKILL.md",
+            "knowledge-base/plugins/knowledge-base/skills/handbook-foundation/SKILL.md",
           ],
-          id: "knowledge-base/plugins/knowledge-base/skills/handbook-collaboration/SKILL.md",
+          id: "knowledge-base/plugins/knowledge-base/skills/handbook-foundation/SKILL.md",
           kind: "skill",
         },
         {

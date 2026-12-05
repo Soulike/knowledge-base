@@ -52,7 +52,7 @@ description: Use when deciding whether automated tests are owed, planning or des
      or when reassessing retained code and test support as a migration
      obligation changes or ends.
    - Read
-     [Module responsibility and interfaces](../../knowledge/software-design/module-responsibility-and-interfaces.md)
+     [Module responsibility and interfaces](../../knowledge/code-foundation/module-responsibility-and-interfaces.md)
      when designing or changing production seams for testability, or when test
      structure suggests mixed module responsibilities or a missing seam.
    - Read

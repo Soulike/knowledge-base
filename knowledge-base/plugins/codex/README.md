@@ -5,10 +5,11 @@ provides curated Codex Knowledge together with the Codex Handbook and
 Codex-specific Agent Workflow Skills.
 
 Keep the base `knowledge-base` plugin installed alongside this plugin so the
-collaboration Handbook continues to supply general collaboration principles,
-shared reading lifecycle, and informed cooperation across tasks. Packaged
-guidance is supplemental: instructions, requirements, context, and Skills in
-the Agent's active working directory take precedence when they conflict.
+foundation Handbook continues to supply general collaboration principles,
+shared reading lifecycle, informed cooperation, and maintained-artifact
+coherence across tasks. Packaged guidance is supplemental: instructions,
+requirements, context, and Skills in the Agent's active working directory take
+precedence when they conflict.
 
 ## What is included
 

@@ -8,10 +8,11 @@ Install the `knowledge-base` base plugin and work normally (keep it installed
 alongside any optional sibling plugins from the `knowledge-base` marketplace).
 Workflow Skills own complete user tasks, while Handbook Skills select required
 reading for a task family, technical domain, or platform context. The
-collaboration Handbook supplies principles for independent judgment, shared
-reading lifecycle, and informed cooperation on every task. Packaged guidance is
-supplemental: instructions, requirements, context, and Skills in the Agent's
-active working directory take precedence when they conflict.
+foundation Handbook supplies principles for independent judgment, shared
+reading lifecycle, informed cooperation, and maintained-artifact coherence on
+every task. Packaged guidance is supplemental: instructions, requirements,
+context, and Skills in the Agent's active working directory take precedence
+when they conflict.
 
 ## How it works
 
@@ -67,7 +68,7 @@ If the current Agent session does not discover newly installed or updated Skills
 
 No special command or repository path is required in normal use. Describe the
 task to the Agent as usual. The Agent selects Workflow and Handbook Skills from
-their descriptions. [`handbook-collaboration`](skills/handbook-collaboration/SKILL.md)
+their descriptions. [`handbook-foundation`](skills/handbook-foundation/SKILL.md)
 applies to every task, while other Handbooks add required reading for the work
 described by their semantic applicability rules. Workflows may also read
 canonical Knowledge directly when an execution step requires it. Installation
@@ -75,7 +76,7 @@ alone does not guarantee that a client loads every applicable entrypoint.
 
 You can also ask explicitly when you want to inspect or control that process:
 
-- “Use the collaboration Handbook before working on this task.”
+- “Use the foundation Handbook before working on this task.”
 - “Use the software engineering Handbook while restructuring this module.”
 - “Use the documentation maintenance workflow while reviewing this guide.”
 - “Contribute this correction to the knowledge base.”

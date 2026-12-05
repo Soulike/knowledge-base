@@ -7,10 +7,10 @@ to select required reading when working in Azure DevOps or understanding Azure
 DevOps behavior.
 
 Keep the `knowledge-base` base plugin (`knowledge-base@knowledge-base`)
-installed alongside this plugin for shared collaboration and reading-lifecycle
-principles. Packaged guidance is supplemental: instructions, requirements,
-context, and Skills in the Agent's active working directory take precedence when
-they conflict.
+installed alongside this plugin for shared foundation principles (collaboration,
+reading lifecycle, and maintained-artifact coherence). Packaged guidance is
+supplemental: instructions, requirements, context, and Skills in the Agent's
+active working directory take precedence when they conflict.
 
 ## How it works
 

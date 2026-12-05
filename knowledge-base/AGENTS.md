@@ -10,7 +10,7 @@ without the rest of this source module, a repository checkout, or static links
 into another plugin.
 
 At runtime, optional sibling plugins under `plugins/<plugin-name>/` assume the
-base `knowledge-base` plugin is installed for shared collaboration
+base `knowledge-base` plugin is installed for shared foundation guidance and
 reading-lifecycle behavior, while preserving strict static intra-package link
 isolation.
 
@@ -94,30 +94,31 @@ selects that task from the user's requested result. A Workflow may read
 canonical Knowledge directly when an execution step requires it and cannot
 safely depend on native co-selection of a Handbook.
 
-A Handbook Skill owns required reading for one user task family, technical
-domain, or stable platform context. Its description is one short semantic
-applicability rule decidable from the user's work or current material; it does
-not enumerate internal Knowledge or package branches. Reuse an existing
-Handbook when it already owns the reading scene. Add another only for a distinct
-task family, technical domain, or stable platform context—never as a narrow
-1:1 wrapper for one Knowledge leaf's specific practice. A distinct,
-self-contained domain, framework, or platform entry may start sparsely with a
-single curated Knowledge leaf (and explicitly non-exhaustive coverage) even when
-a broader language or engineering Handbook also co-selects on the same work,
-provided that broader Handbook does not itself own that specialized domain
-scene. A sparse domain or platform entry must include a valid no-match path for
-unrelated work within that domain or platform.
+A Handbook Skill owns required reading for the base plugin's universal working
+foundation or for one user task family, technical domain, or stable platform
+context. Its description is one short semantic applicability rule decidable from
+the user's work or current material; it does not enumerate internal Knowledge or
+package branches. Reuse an existing Handbook when it already owns the reading
+scene. Add another only for a distinct task family, technical domain, or stable
+platform context—never as a narrow 1:1 wrapper for one Knowledge leaf's specific
+practice. A distinct, self-contained domain, framework, or platform entry may
+start sparsely with a single curated Knowledge leaf (and explicitly
+non-exhaustive coverage) even when a broader language or engineering Handbook
+also co-selects on the same work, provided that broader Handbook does not itself
+own that specialized domain scene. A sparse domain or platform entry must
+include a valid no-match path for unrelated work within that domain or platform.
 
-A Handbook may define a foundation required for its primary artifact work and
-conditional required-reading packages selected from observable work, material,
-language, platform, or task stage. Read the entire foundation when it applies
-and every matching package cumulatively. A valid Handbook may have no
-foundation when no current Knowledge is common to the family. Give a direct
-learning or explanation request about a package's subject its own matching
-route, without forcing an unrelated artifact-work foundation. Use complete
-canonical files or complete context-sufficient sections as reading units. The
-always-installed base plugin's collaboration Handbook and its required
-[shared reading lifecycle](plugins/knowledge-base/references/agents/independent-collaboration.md#keep-guidance-current)
+A Handbook may define a foundation required for its primary artifact work (or
+every task in the universal working foundation) and conditional required-reading
+packages selected from observable work, material, language, platform, or task
+stage. Read the entire foundation when it applies and every matching package
+cumulatively. A valid Handbook may have no foundation when no current Knowledge
+is common to the family. Give a direct learning or explanation request about a
+package's subject its own matching route, without forcing an unrelated
+artifact-work foundation. Use complete canonical files or complete
+context-sufficient sections as reading units. The always-installed base plugin's
+foundation Handbook (`handbook-foundation`) and its required
+[shared reading lifecycle](plugins/knowledge-base/references/foundation/independent-collaboration.md#keep-guidance-current)
 own reuse, rereading, and reassessment as work or context changes. Keep that
 policy at its shared owner rather than copying it into each subject Handbook
 (including in optional sibling plugins), and verify its independent selection
@@ -133,9 +134,19 @@ Each plugin's `references/` directory (such as the base plugin's
 [references/](plugins/knowledge-base/references/)) holds non-indexed supporting
 material shared by that plugin's Skills, including references also read one-way
 by repository-maintenance workflows. Keep a reference used by only one Skill
-inside that Skill's own `references/` directory. Select each reference at the
-Skill step that needs it; reuse does not turn step-selected material into
-Knowledge.
+inside that Skill's own `references/` directory. Select task-supporting
+references at the Skill step that needs them; place universal cross-domain Agent
+working-charter rules (such as collaboration, reading lifecycle, and
+maintained-artifact coherence) in the base plugin's
+[references/foundation/](plugins/knowledge-base/references/foundation/)
+directory routed by `handbook-foundation`, rather than in `knowledge/` or
+duplicated in optional sibling plugins. Sharing a reference across Skills does
+not turn it into Knowledge. Broad domain foundations (such as
+[knowledge/code-foundation/](plugins/knowledge-base/knowledge/code-foundation/)
+under `handbook-software-engineering`) remain canonical `knowledge/` leaves
+routed by their owning Handbook through independent co-selection rather than
+copied into narrow domain Handbooks or chained via Knowledge-to-Knowledge links
+to guarantee loading.
 
 ## Agent document size limits
 

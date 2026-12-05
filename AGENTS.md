@@ -27,10 +27,11 @@ or reviewing Knowledge plugins, read the
   module's development tooling, repository-root files, or static links into
   sibling plugins.
 - Designate `knowledge-base` (`knowledge-base/plugins/knowledge-base/`) as the
-  always-installed base plugin owning `handbook-collaboration` and shared
-  reading-lifecycle rules. Optional sibling plugins assume the base plugin is
-  installed at runtime without duplicating those lifecycle rules locally or
-  adding static cross-plugin links.
+  always-installed base plugin owning `handbook-foundation` and its universal
+  working-charter references (`references/foundation/`, including shared
+  reading-lifecycle and maintained-artifact coherence rules). Optional sibling
+  plugins assume the base plugin is installed at runtime without duplicating
+  those foundation rules locally or adding static cross-plugin links.
 - Keep product-specific development instructions, domain documents, tooling,
   and libraries in the owning source module beside `knowledge-base/plugins/`.
   Root [docs/](docs/) owns repository-wide development rules and architectural

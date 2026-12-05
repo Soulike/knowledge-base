@@ -105,7 +105,7 @@ Handbook reads them together. Apply the complete Handbook reading-selection,
 package, reading-unit, sparse-entry, and lifecycle-ownership contract in
 [Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references),
 using the always-installed base plugin's
-[Keep guidance current](../../../../knowledge-base/plugins/knowledge-base/references/agents/independent-collaboration.md#keep-guidance-current)
+[Keep guidance current](../../../../knowledge-base/plugins/knowledge-base/references/foundation/independent-collaboration.md#keep-guidance-current)
 as the shared reading-lifecycle owner.
 
 Delegate generic guidance-Skill modeling (including keeping reading-only Skills
@@ -148,7 +148,7 @@ Apply these Knowledge-plugin Handbook body rules:
 - Make every modeled reading and no-match path from
   [Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references)
   explicit in `SKILL.md`, keeping shared reading-lifecycle rules at
-  [Keep guidance current](../../../../knowledge-base/plugins/knowledge-base/references/agents/independent-collaboration.md#keep-guidance-current)
+  [Keep guidance current](../../../../knowledge-base/plugins/knowledge-base/references/foundation/independent-collaboration.md#keep-guidance-current)
   in the always-installed base plugin.
 
 ## Handbook and Workflow selection triggers
@@ -202,7 +202,7 @@ probes:
   direct canonical Knowledge reading, and Knowledge application distinct across
   composed-bundle traces and any warranted probes. Trace later-stage
   reassessment and reuse at the shared reading-lifecycle owner
-  ([Keep guidance current](../../../../knowledge-base/plugins/knowledge-base/references/agents/independent-collaboration.md#keep-guidance-current))
+  ([Keep guidance current](../../../../knowledge-base/plugins/knowledge-base/references/foundation/independent-collaboration.md#keep-guidance-current))
   when it governs the scene.
 - **Domain-connection probes vs shared lifecycle unit:** Keep generic
   reading-lifecycle checks at the authoritative shared owner. Focus subject

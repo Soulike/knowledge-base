@@ -35,28 +35,34 @@ and completion criteria that produce the user's result.
 
 ### Handbook Skill
 
-A Handbook Skill is an installed reading entrypoint for one user task family,
-technical domain, or stable platform context. It owns when canonical Knowledge
-must be read, including a common foundation and cumulative conditional packages,
-but does not own the user's task procedure or completion. Its lifecycle follows
-the reading scene and routes rather than the subjects explained by the Knowledge.
+A Handbook Skill is an installed reading entrypoint for a universal working
+foundation, user task family, technical domain, or stable platform context. It
+owns when canonical Knowledge—or, for a universal working foundation, shared
+foundation references—must be read, including a common foundation and cumulative
+conditional packages, but does not own the user's task procedure or completion.
+Its lifecycle follows the reading scene and routes rather than the subjects
+explained by the Knowledge.
 
 ### Skill reference
 
 A Skill reference supplies facts, criteria, examples, or decision support to a
-particular Skill step. The executing Skill selects it after invocation. It may
-be shared by several Skills without acquiring an independent Knowledge reading
-responsibility, and its lifecycle follows the selecting behavior.
+particular Skill step, or supplies universal cross-domain Agent working-charter
+rules routed as a shared foundation reference by a universal working-foundation
+Handbook. The invoking Skill selects it after entry. It may be shared by several
+Skills without acquiring an independent subject-Knowledge reading
+responsibility, and its lifecycle follows that selecting or working-charter
+behavior.
 
 ## Boundary
 
 Classify content by subject, execution, and routing responsibility rather than
 Markdown form or expository style. Algorithms, criteria, and principles can be
 Knowledge when user work independently gives an Agent reason to retrieve them.
-The same forms are Skill references when their only route is a Skill step. A
-list of Knowledge links becomes a Handbook only when it owns a coherent reading
-scene and executable selection obligations; topic similarity alone does not
-create that responsibility.
+The same forms are Skill references when their only route is a Skill step or
+universal working-charter routing rather than subject understanding. A list of
+Knowledge links becomes a Handbook only when it owns a coherent reading scene
+and executable selection obligations; topic similarity alone does not create
+that responsibility.
 
 Apply four tests to each distinct part:
 
@@ -65,17 +71,22 @@ Apply four tests to each distinct part:
 2. **Workflow removal:** If every Workflow Skill disappeared, would a concrete
    reason to retrieve the understanding remain?
 3. **Owned behavior:** Does the part explain a subject, execute a user task,
-   select required reading for a coherent scene, or support one selected step?
+   select required reading for a coherent scene, or support one selected step or
+   a universal Agent working charter?
 4. **Lifecycle:** Does the part become stale when the subject changes, the user
    task procedure changes, the reading scene or routes change, or one selecting
-   step changes?
+   step or the universal working charter changes?
 
 Knowledge passes the first two tests, owns subject explanation in the third,
 and follows the subject lifecycle in the fourth. A Workflow owns task execution.
-A Handbook owns the reading scene and route. A Skill reference lacks an
-independent reading origin or follows one selecting step. Rewriting a Workflow
-step as `Read when ...` does not make the material Knowledge, and combining
-several Knowledge links does not make their subjects one Handbook responsibility.
+A Handbook owns the reading scene and route. A Skill reference either lacks an
+independent reading origin and follows a selecting step, or supplies universal
+cross-domain Agent working-charter rules routed by a working-foundation Handbook
+rather than subject understanding. Keep subject understanding in Knowledge
+rather than placing domain guidance in a foundation reference. Rewriting a
+Workflow step as `Read when ...` does not make the material Knowledge, and
+combining several Knowledge links does not make their subjects one Handbook
+responsibility.
 
 ## Classifying material
 
@@ -90,16 +101,17 @@ several Knowledge links does not make their subjects one Handbook responsibility
 4. Classify task decisions, actions, failure behavior, outputs, and completion
    as a Workflow Skill.
 5. Classify selection and mandatory reading obligations as a Handbook Skill only
-   when one user task family, technical domain, or stable platform context forms
-   a coherent native entry. First compare existing Handbooks; add another only
-   for a distinct, independently useful scene—never as a narrow wrapper for one
-   leaf's specific practice or condition. A distinct, self-contained domain or
-   platform may begin sparsely with a single curated Knowledge leaf even when a
-   broader language or general engineering Handbook also co-selects on that
-   work.
-6. Classify step-selected supporting material as an in-file or disclosed Skill
-   reference. Keep canonical Knowledge direct rather than copying it into a
-   Workflow, Handbook, or reference.
+   when a universal working foundation, user task family, technical domain, or
+   stable platform context forms a coherent native entry. First compare existing
+   Handbooks; add another only for a distinct, independently useful scene—never
+   as a narrow wrapper for one leaf's specific practice or condition. A
+   distinct, self-contained domain or platform may begin sparsely with a single
+   curated Knowledge leaf even when a broader language or general engineering
+   Handbook also co-selects on that work.
+6. Classify step-selected supporting material and universal Agent
+   working-charter rules routed by a working-foundation Handbook as in-file or
+   disclosed Skill references. Keep canonical Knowledge direct rather than
+   copying it into a Workflow, Handbook, or reference.
 7. Treat material containing several responsibilities as mixed and separate the
    authoritative subject explanation, task execution, reading route, and
    step-local support before choosing artifacts.

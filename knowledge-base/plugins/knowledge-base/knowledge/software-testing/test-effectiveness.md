@@ -123,7 +123,7 @@ After naming the live contract and realistic defect, identify states that vary
 independently and affect that defect—authority, derived store, persistence
 record, immutable artifact, cache, external dependency, or async step. Model
 only contract-participating dimensions; uniformly healthy, consistent fixtures
-miss the named fault.
+can miss the named fault.
 
 Choose reachable degraded, partial, stale, absent, or contradictory
 combinations exposing distinct live faults rather than a Cartesian product or

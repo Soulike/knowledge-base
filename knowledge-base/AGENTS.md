@@ -107,7 +107,8 @@ context. A single-domain Handbook Skill exposes one Handbook directly in
 `skills/handbook-<domain>/SKILL.md`, with its description written as one short
 semantic applicability rule decidable from the user's work or current material
 (without enumerating internal Knowledge or package branches). A multi-domain
-Handbook Skill—starting with the base plugin's `skills/handbooks/SKILL.md`—uses
+Handbook Skill—starting with the base plugin's
+[skills/handbooks/SKILL.md](plugins/knowledge-base/skills/handbooks/SKILL.md)—uses
 a two-level layout: one `SKILL.md` entrypoint whose concise description states
 its universal or multi-domain applicability rule without enumerating individual
 domains, paired with a **Handbook directory** routing Skill-local packaged

@@ -1572,3 +1572,145 @@ test("enforces Skill-local reference hygiene on both Knowledge-bearing and Skill
       "[utilities] knowledge-base/plugins/utilities/skills/workflow-helper/references/SKILL.md: Nested Skill entrypoint 'SKILL.md' is not allowed inside a Skill's references directory.\n",
   );
 });
+
+test("rejects a Skill references path that is a regular file instead of a directory", async (t) => {
+  const temporaryRoot = await mkdtemp(join(tmpdir(), "knowledge-check-"));
+  const pluginDirectory = join(temporaryRoot, "plugin");
+  const skillDirectory = join(pluginDirectory, "skills", "skill-a");
+  t.after(() => rm(temporaryRoot, { force: true, recursive: true }));
+
+  await mkdir(skillDirectory, { recursive: true });
+  await Promise.all([
+    writeFile(join(skillDirectory, "SKILL.md"), "# Skill A\n"),
+    writeFile(join(skillDirectory, "references"), "not a directory\n"),
+  ]);
+
+  const reachability = await checkKnowledgeReachability(pluginDirectory, []);
+
+  assert.deepEqual(reachability.diagnostics, [
+    {
+      filePath: "skills/skill-a/references",
+      message: "Skill references path is not a directory.",
+    },
+  ]);
+});
+
+test("rejects Skill references root and subdirectory symlinks resolving outside the plugin package", async (t) => {
+  const temporaryRoot = await mkdtemp(join(tmpdir(), "knowledge-check-"));
+  const pluginDirectory = join(temporaryRoot, "plugin");
+  const outsideDirectory = join(temporaryRoot, "outside");
+  const escapedRootSkill = join(pluginDirectory, "skills", "escaped-root");
+  const escapedSubdirSkill = join(pluginDirectory, "skills", "escaped-subdir");
+  const escapedSubdirReferences = join(escapedSubdirSkill, "references");
+  t.after(() => rm(temporaryRoot, { force: true, recursive: true }));
+
+  await Promise.all([
+    mkdir(outsideDirectory, { recursive: true }),
+    mkdir(escapedRootSkill, { recursive: true }),
+    mkdir(escapedSubdirReferences, { recursive: true }),
+  ]);
+  await Promise.all([
+    writeFile(join(outsideDirectory, "outside-note.md"), "# Outside note\n"),
+    writeFile(join(escapedRootSkill, "SKILL.md"), "# Escaped root\n"),
+    symlink("../../../outside", join(escapedRootSkill, "references")),
+    writeFile(
+      join(escapedSubdirSkill, "SKILL.md"),
+      "Read [Valid](references/valid.md).\n",
+    ),
+    writeFile(join(escapedSubdirReferences, "valid.md"), "# Valid\n"),
+    symlink(
+      "../../../../outside",
+      join(escapedSubdirReferences, "linked-outside"),
+    ),
+    symlink(
+      "../../../../outside/outside-note.md",
+      join(escapedSubdirReferences, "outside-file.md"),
+    ),
+  ]);
+
+  const reachability = await checkKnowledgeReachability(pluginDirectory, []);
+
+  assert.deepEqual(reachability.diagnostics, [
+    {
+      filePath: "skills/escaped-root/references",
+      message:
+        "Skill references directory resolves outside the plugin package.",
+    },
+    {
+      filePath: "skills/escaped-subdir/references/linked-outside",
+      message: "Skill reference directory resolves outside the plugin package.",
+    },
+    {
+      filePath: "skills/escaped-subdir/references/outside-file.md",
+      message:
+        "Skill reference Markdown file is not reachable from its owning Skill entrypoint 'skills/escaped-subdir/SKILL.md' through package-local Markdown links.",
+    },
+  ]);
+});
+
+test("rejects unlinked dangling and looping Markdown symlinks inside Skill-local references", async (t) => {
+  const temporaryRoot = await mkdtemp(join(tmpdir(), "knowledge-check-"));
+  const pluginDirectory = join(temporaryRoot, "plugin");
+  const skillDirectory = join(pluginDirectory, "skills", "skill-a");
+  const referencesDirectory = join(skillDirectory, "references");
+  const nestedDirectory = join(referencesDirectory, "nested");
+  t.after(() => rm(temporaryRoot, { force: true, recursive: true }));
+
+  await mkdir(nestedDirectory, { recursive: true });
+  await Promise.all([
+    writeFile(join(skillDirectory, "SKILL.md"), "# Skill A\n"),
+    symlink("./missing.md", join(referencesDirectory, "dangling.md")),
+    symlink("loop.md", join(referencesDirectory, "loop.md")),
+    symlink("./missing.json", join(referencesDirectory, "dangling-asset.json")),
+    symlink("./missing.md", join(nestedDirectory, "SKILL.md")),
+  ]);
+
+  const reachability = await checkKnowledgeReachability(pluginDirectory, []);
+
+  assert.deepEqual(reachability.diagnostics, [
+    {
+      filePath: "skills/skill-a/references/dangling.md",
+      message:
+        "Skill reference Markdown file is not reachable from its owning Skill entrypoint 'skills/skill-a/SKILL.md' through package-local Markdown links.",
+    },
+    {
+      filePath: "skills/skill-a/references/loop.md",
+      message:
+        "Skill reference Markdown file is not reachable from its owning Skill entrypoint 'skills/skill-a/SKILL.md' through package-local Markdown links.",
+    },
+    {
+      filePath: "skills/skill-a/references/nested/SKILL.md",
+      message:
+        "Nested Skill entrypoint 'SKILL.md' is not allowed inside a Skill's references directory.",
+    },
+  ]);
+});
+
+test("terminates on in-package symlinked directory cycles inside Skill-local references while auditing sibling files", async (t) => {
+  const temporaryRoot = await mkdtemp(join(tmpdir(), "knowledge-check-"));
+  const pluginDirectory = join(temporaryRoot, "plugin");
+  const skillDirectory = join(pluginDirectory, "skills", "skill-a");
+  const referencesDirectory = join(skillDirectory, "references");
+  t.after(() => rm(temporaryRoot, { force: true, recursive: true }));
+
+  await mkdir(referencesDirectory, { recursive: true });
+  await Promise.all([
+    writeFile(
+      join(skillDirectory, "SKILL.md"),
+      "Read [Linked](references/linked.md).\n",
+    ),
+    writeFile(join(referencesDirectory, "linked.md"), "# Linked\n"),
+    writeFile(join(referencesDirectory, "orphan.md"), "# Orphan\n"),
+    symlink(".", join(referencesDirectory, "self-cycle")),
+  ]);
+
+  const reachability = await checkKnowledgeReachability(pluginDirectory, []);
+
+  assert.deepEqual(reachability.diagnostics, [
+    {
+      filePath: "skills/skill-a/references/orphan.md",
+      message:
+        "Skill reference Markdown file is not reachable from its owning Skill entrypoint 'skills/skill-a/SKILL.md' through package-local Markdown links.",
+    },
+  ]);
+});

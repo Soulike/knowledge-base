@@ -27,11 +27,14 @@ and multiplies slot usage as curated domains grow.
 
 Consolidate the base `knowledge-base` plugin's universal working foundation and
 all of its domain **Handbooks** under a single installed **Handbook Skill**
-named `handbooks` (`skills/handbooks/SKILL.md`), using the terminology in
+named `handbooks`
+([skills/handbooks/SKILL.md](../../knowledge-base/plugins/knowledge-base/skills/handbooks/SKILL.md)),
+using the terminology in
 [knowledge-base/GLOSSARY.md](../../knowledge-base/GLOSSARY.md):
 
 1. **Single base Handbook Skill entrypoint.** Replace `handbook-foundation` and
-   the 8 domain `handbook-*` Skills in the base plugin with `skills/handbooks/SKILL.md`.
+   the 8 domain `handbook-*` Skills in the base plugin with
+   [skills/handbooks/SKILL.md](../../knowledge-base/plugins/knowledge-base/skills/handbooks/SKILL.md).
    Keep its frontmatter `description` as one concise universal applicability
    rule (without enumerating individual domains) and include a **Handbook
    directory** table inside `SKILL.md` routing each domain **Handbook**
@@ -41,9 +44,12 @@ named `handbooks` (`skills/handbooks/SKILL.md`), using the terminology in
    plugin's non-Skill domain **Handbooks** at
    `skills/handbooks/references/handbook-<domain>.md` without YAML frontmatter.
    Keep each domain's semantic applicability trigger solely in the
-   **Handbook directory** of `skills/handbooks/SKILL.md` so triggers have a
-   single authoritative owner. Keep shared foundation references under
-   `references/foundation/` because multiple Skills consume them.
+   **Handbook directory** of
+   [skills/handbooks/SKILL.md](../../knowledge-base/plugins/knowledge-base/skills/handbooks/SKILL.md)
+   so triggers have a single authoritative owner. Keep shared foundation
+   references under
+   [references/foundation/](../../knowledge-base/plugins/knowledge-base/references/foundation/)
+   because multiple Skills consume them.
 3. **Multi-domain plugin pattern and cross-plugin naming.** Allow any
    multi-domain Knowledge plugin to adopt the same two-level pattern
    (`skills/<entrypoint>/SKILL.md` routing `references/handbook-<domain>.md`),
@@ -87,14 +93,15 @@ named `handbooks` (`skills/handbooks/SKILL.md`), using the terminology in
 ## Consequences
 
 - Base `knowledge-base` plugin Skills drop from 21 to 13 (saving 8 Skill
-  slots), while `skills/handbooks/SKILL.md` stays well below Codex CLI's
-  8,000-byte Skill prompt cap and keeps every base domain trigger untruncated
-  once opened.
+  slots), while
+  [skills/handbooks/SKILL.md](../../knowledge-base/plugins/knowledge-base/skills/handbooks/SKILL.md)
+  stays well below Codex CLI's 8,000-byte Skill prompt cap and keeps every base
+  domain trigger untruncated once opened.
 - Reading a base domain **Handbook** adds one concurrent file read from
-  `skills/handbooks/SKILL.md` into `references/handbook-<domain>.md`, and
-  `handbooks` becomes the single activation gate for base-plugin domain
-  **Handbooks** (mitigated by its universal applicability trigger and explicit
-  invocation when needed).
+  [skills/handbooks/SKILL.md](../../knowledge-base/plugins/knowledge-base/skills/handbooks/SKILL.md)
+  into `references/handbook-<domain>.md`, and `handbooks` becomes the single
+  activation gate for base-plugin domain **Handbooks** (mitigated by its
+  universal applicability trigger and explicit invocation when needed).
 - Optional sibling plugins remain strictly self-contained with zero static
   cross-plugin links per
   [ADR 0007](0007-organize-knowledge-base-as-isomorphic-plugins.md).

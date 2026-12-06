@@ -23,10 +23,12 @@ when they conflict.
   complete file-and-type maintenance inventory; installed Skills own runtime
   reading routes.
 - **Workflow Skills** tell an Agent when and how to perform a task.
-- **Handbook Skills** expose a single Handbook directly or combine a universal
-  working foundation with a Handbook directory routing packaged domain
-  Handbooks for coherent task families, technical domains, or platform contexts
-  without taking over the task procedure.
+- **Handbook Skills** expose a single Handbook directly or provide a Handbook
+  directory routing Skill-local packaged domain Handbooks for coherent task
+  families, technical domains, or platform contexts without taking over the
+  task procedure (the base [`handbooks`](skills/handbooks/SKILL.md) Handbook
+  Skill also combines its Handbook directory with the universal working
+  foundation).
 - **Skill references** support particular workflow steps. Shared references live in a package-level `references/` directory and are routed directly by their consuming Skills rather than by the Knowledge catalog.
 
 User-facing Knowledge and Skills are independent of any particular downstream project. They may target a general product, platform, protocol, or engineering domain, while discovering project-specific structure and requirements from the Agent's active working directory.

@@ -44,12 +44,14 @@ completion. Its lifecycle follows the reading scene and routes rather than the
 subjects explained by the Knowledge.
 
 A **Handbook Skill** is an installed Agent Skill entrypoint that either exposes
-a single Handbook directly or combines a universal working foundation with a
-**Handbook directory**—a runtime routing table mapping observable work,
-material, language, platform, or task stage to multiple packaged domain
-Handbooks. In a two-level Handbook Skill, the Handbook directory owns each
-packaged domain Handbook's semantic selection trigger while each packaged
-domain Handbook owns direct canonical Knowledge routes for its domain.
+a single Handbook directly or exposes a **Handbook directory**—a runtime
+routing table mapping observable work, material, language, platform, or task
+stage to multiple Skill-local packaged domain Handbooks (and, when acting as a
+universal foundation entrypoint, combines that directory with universal
+working-foundation reading). In a two-level Handbook Skill, the Handbook
+directory owns each packaged domain Handbook's semantic selection trigger while
+each packaged domain Handbook owns direct canonical Knowledge routes for its
+domain.
 
 ### Skill reference
 

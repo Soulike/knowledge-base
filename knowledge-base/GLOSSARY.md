@@ -24,8 +24,11 @@ references, but does not own the user's task procedure or completion.
 
 **Handbook Skill**:
 An installed Agent Skill entrypoint that exposes a single **Handbook** directly
-or combines a universal working foundation with a **Handbook directory**
-routing multiple packaged **Handbooks**.
+or exposes a **Handbook directory** routing multiple Skill-local packaged
+domain **Handbooks**. The always-installed base `knowledge-base` plugin's
+`handbooks` entrypoint combines its universal working foundation with its
+**Handbook directory**, whereas optional multi-domain sibling plugins adopt a
+**Handbook directory** without duplicating that universal working foundation.
 
 **Handbook directory**:
 A runtime routing table inside a multi-domain **Handbook Skill** that maps

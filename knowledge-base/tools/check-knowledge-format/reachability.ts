@@ -1,3 +1,4 @@
+import type { Dirent } from "node:fs";
 import { readdir, readFile, realpath, stat } from "node:fs/promises";
 import {
   dirname,
@@ -256,6 +257,7 @@ export async function checkKnowledgeReachability(
       relative(resolvedPluginDirectory, entrypoint),
     );
     const visited = new Set<string>();
+    const attemptedLocalTargets = new Set<string>();
 
     function addDiagnostic(message: string): void {
       diagnostics.push({ filePath: entrypointPath, message });
@@ -309,6 +311,10 @@ export async function checkKnowledgeReachability(
       route: readonly string[],
       incomingLink?: IncomingLink,
     ): Promise<void> {
+      if (incomingLink !== undefined) {
+        attemptedLocalTargets.add(displayPath);
+      }
+
       const resolved = await resolveInPackageFile(
         filePath,
         displayPath,
@@ -420,7 +426,192 @@ export async function checkKnowledgeReachability(
       }
     }
 
+    async function auditSkillLocalReferences(): Promise<void> {
+      const referencesDirectory = join(dirname(entrypoint), "references");
+      const referencesRelativePath = toPortablePath(
+        relative(resolvedPluginDirectory, referencesDirectory),
+      );
+
+      let initialEntries;
+      try {
+        initialEntries = await readdir(referencesDirectory, {
+          withFileTypes: true,
+        });
+      } catch (error) {
+        const code = errorCode(error);
+        if (code === "ENOENT") {
+          return;
+        }
+        if (code === "ENOTDIR") {
+          diagnostics.push({
+            filePath: referencesRelativePath,
+            message: "Skill references path is not a directory.",
+          });
+          return;
+        }
+        throw error;
+      }
+
+      const realReferencesDirectory = await realpath(referencesDirectory);
+      if (
+        isOutsidePackage(
+          toPortablePath(
+            relative(realPluginDirectory, realReferencesDirectory),
+          ),
+        )
+      ) {
+        diagnostics.push({
+          filePath: referencesRelativePath,
+          message:
+            "Skill references directory resolves outside the plugin package.",
+        });
+        return;
+      }
+
+      const visitedDirectories = new Set<string>([realReferencesDirectory]);
+
+      function reportUnreachableReference(filePath: string): void {
+        diagnostics.push({
+          filePath,
+          message: `Skill reference Markdown file is not reachable from its owning Skill entrypoint '${entrypointPath}' through package-local Markdown links.`,
+        });
+      }
+
+      function isUnlinkedReferenceMarkdown(
+        entryName: string,
+        pluginRelativeEntryPath: string,
+      ): boolean {
+        return (
+          entryName.toLowerCase().endsWith(".md") &&
+          isPackageReference(pluginRelativeEntryPath) &&
+          !attemptedLocalTargets.has(pluginRelativeEntryPath)
+        );
+      }
+
+      async function walkDirectory(
+        directoryPath: string,
+        entries: readonly Dirent[],
+      ): Promise<void> {
+        for (const entry of [...entries].sort((left, right) =>
+          left.name.localeCompare(right.name),
+        )) {
+          const entryPath = join(directoryPath, entry.name);
+          const pluginRelativeEntryPath = toPortablePath(
+            relative(resolvedPluginDirectory, entryPath),
+          );
+
+          if (entry.name.toLowerCase() === "skill.md") {
+            diagnostics.push({
+              filePath: pluginRelativeEntryPath,
+              message:
+                "Nested Skill entrypoint 'SKILL.md' is not allowed inside a Skill's references directory.",
+            });
+            continue;
+          }
+
+          if (entry.isDirectory()) {
+            const realSubdir = await realpath(entryPath);
+            if (
+              isOutsidePackage(
+                toPortablePath(relative(realPluginDirectory, realSubdir)),
+              )
+            ) {
+              diagnostics.push({
+                filePath: pluginRelativeEntryPath,
+                message:
+                  "Skill reference directory resolves outside the plugin package.",
+              });
+              continue;
+            }
+            if (visitedDirectories.has(realSubdir)) {
+              continue;
+            }
+            visitedDirectories.add(realSubdir);
+            const subEntries = await readdir(entryPath, {
+              withFileTypes: true,
+            });
+            await walkDirectory(entryPath, subEntries);
+            continue;
+          }
+
+          if (entry.isSymbolicLink()) {
+            let realTargetPath: string;
+            let targetStats;
+            try {
+              realTargetPath = await realpath(entryPath);
+              targetStats = await stat(realTargetPath);
+            } catch (error) {
+              const code = errorCode(error);
+              if (code === "ENOENT" || code === "ELOOP") {
+                if (
+                  isUnlinkedReferenceMarkdown(
+                    entry.name,
+                    pluginRelativeEntryPath,
+                  )
+                ) {
+                  reportUnreachableReference(pluginRelativeEntryPath);
+                }
+                continue;
+              }
+              throw error;
+            }
+
+            const realTargetRelative = toPortablePath(
+              relative(realPluginDirectory, realTargetPath),
+            );
+            if (isOutsidePackage(realTargetRelative)) {
+              if (targetStats.isDirectory()) {
+                diagnostics.push({
+                  filePath: pluginRelativeEntryPath,
+                  message:
+                    "Skill reference directory resolves outside the plugin package.",
+                });
+              } else if (
+                targetStats.isFile() &&
+                isUnlinkedReferenceMarkdown(entry.name, pluginRelativeEntryPath)
+              ) {
+                reportUnreachableReference(pluginRelativeEntryPath);
+              }
+              continue;
+            }
+
+            if (targetStats.isDirectory()) {
+              if (!visitedDirectories.has(realTargetPath)) {
+                visitedDirectories.add(realTargetPath);
+                const subEntries = await readdir(entryPath, {
+                  withFileTypes: true,
+                });
+                await walkDirectory(entryPath, subEntries);
+              }
+              continue;
+            }
+
+            if (
+              targetStats.isFile() &&
+              isUnlinkedReferenceMarkdown(entry.name, pluginRelativeEntryPath)
+            ) {
+              reportUnreachableReference(pluginRelativeEntryPath);
+            }
+            continue;
+          }
+
+          if (
+            entry.isFile() &&
+            isUnlinkedReferenceMarkdown(entry.name, pluginRelativeEntryPath)
+          ) {
+            const realFilePath = await realpath(entryPath);
+            if (!visited.has(realFilePath)) {
+              reportUnreachableReference(pluginRelativeEntryPath);
+            }
+          }
+        }
+      }
+
+      await walkDirectory(referencesDirectory, initialEntries);
+    }
+
     await visitRoute(entrypoint, entrypointPath, [entrypointPath]);
+    await auditSkillLocalReferences();
   }
 
   const reachableKnowledgeFilePaths = [...reachableKnowledgePaths].sort();

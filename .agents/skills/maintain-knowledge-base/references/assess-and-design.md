@@ -27,9 +27,9 @@ evaluating placement or selection conditions:
    [Establish coverage before drafting](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md#establish-coverage-before-drafting)
    before proposing wording or rewriting the target, applying
    [Handbook and Workflow selection triggers](maintain-skill.md#handbook-and-workflow-selection-triggers)
-   for Knowledge-plugin Workflow descriptions, Handbook descriptions, and
-   Handbook package conditions. Carry its coverage boundaries and request cases
-   into the artifact-specific workflows.
+   for Knowledge-plugin Workflow descriptions, Handbook Skill descriptions,
+   Handbook directory triggers, and Handbook package conditions. Carry its
+   coverage boundaries and request cases into the artifact-specific workflows.
 
 ## Design and select operations
 

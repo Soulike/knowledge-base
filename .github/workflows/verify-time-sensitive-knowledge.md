@@ -99,13 +99,14 @@ independently and preserve its exact `id` in all notes and safe outputs.
    Type authority, then search for actual incoming routes from installed
    Workflows and Handbooks within that same plugin package. A Workflow may
    select the leaf directly or through an explicitly selected same-package
-   reference; a Handbook must link it directly. Trace the consumer, selecting
-   condition or step, task stage, and complete file or context-sufficient
-   section. A catalog entry, repository-maintenance workflow, README or
-   research document, test or fixture, another plugin, or another Knowledge
-   leaf does not establish an installed runtime consumer. Report static
-   reachability separately from observations of selection, reading, and
-   application.
+   reference; a Handbook (including a packaged domain Handbook routed by a
+   multi-domain Handbook Skill's Handbook directory) must link it directly.
+   Trace the consumer, selecting condition or step, task stage, and complete
+   file or context-sufficient section. A catalog entry, repository-maintenance
+   workflow, README or research document, test or fixture, another plugin, or
+   another Knowledge leaf does not establish an installed runtime consumer.
+   Report static reachability separately from observations of selection,
+   reading, and application.
 5. Identify each current `modification-required` or
    `verification-inconclusive` finding under the shared rules. A correction must
    identify its reasoning or evidence, the smallest coherent change, and

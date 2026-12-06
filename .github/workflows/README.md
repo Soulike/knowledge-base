@@ -168,11 +168,13 @@ The tasks retain distinct emphases:
 
 Knowledge route review starts from an installed same-plugin consumer. A
 Workflow may read Knowledge directly or through a reference selected by one of
-its steps; a Handbook links required Knowledge directly. The verifier checks
-the selecting condition or task stage and whether the route supplies a complete
-file or context-sufficient section. Catalog inventory and static reachability
-show that content and a path exist; behavioral evidence separately establishes
-whether an Agent selected, read, and applied the material.
+its steps; a Handbook (including a packaged domain Handbook routed by a
+multi-domain Handbook Skill's Handbook directory) links required Knowledge
+directly. The verifier checks the selecting condition or task stage and whether
+the route supplies a complete file or context-sufficient section. Catalog
+inventory and static reachability show that content and a path exist;
+behavioral evidence separately establishes whether an Agent selected, read, and
+applied the material.
 
 The [shared review and evidence rules](shared/content-verification.md#review-phase)
 select evidence for the question: contracts for requirements, implementation or

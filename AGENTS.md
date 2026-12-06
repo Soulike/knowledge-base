@@ -27,11 +27,13 @@ or reviewing Knowledge plugins, read the
   module's development tooling, repository-root files, or static links into
   sibling plugins.
 - Designate `knowledge-base` (`knowledge-base/plugins/knowledge-base/`) as the
-  always-installed base plugin owning `handbook-foundation` and its universal
-  working-charter references (`references/foundation/`, including shared
-  reading-lifecycle and maintained-artifact coherence rules). Optional sibling
-  plugins assume the base plugin is installed at runtime without duplicating
-  those foundation rules locally or adding static cross-plugin links.
+  always-installed base plugin owning the `handbooks` base Handbook Skill, its
+  universal working-charter references (`references/foundation/`, including
+  shared reading-lifecycle and maintained-artifact coherence rules), and its
+  packaged base domain Handbooks (`skills/handbooks/references/`). Optional
+  sibling plugins assume the base plugin is installed at runtime without
+  duplicating those foundation rules locally or adding static cross-plugin
+  links.
 - Keep product-specific development instructions, domain documents, tooling,
   and libraries in the owning source module beside `knowledge-base/plugins/`.
   Root [docs/](docs/) owns repository-wide development rules and architectural
@@ -67,11 +69,12 @@ Repository-maintenance workflows and their references delegate **one-way** to
 `knowledge-base/plugins/`) without restating, paraphrasing, splitting, or
 locally overriding general-purpose guidance, quality rules, or evaluation
 procedures owned there. Within any plugin package, a reference used by one Skill
+(including packaged domain Handbooks routed by a multi-domain Handbook Skill)
 belongs in that Skill's `references/` directory, and a reference shared by
 Skills in the same plugin belongs under that plugin's `references/<domain>/`.
-Route directly from the consuming Skill step and do not create reference
-indexes. Sharing across plugin packages requires reconsidering ownership rather
-than adding a repository-global route.
+Route directly from the consuming Skill step or Handbook directory and do not
+create reference indexes. Sharing across plugin packages requires reconsidering
+ownership rather than adding a repository-global route.
 
 General-purpose installed plugin content—installed subject guidance, usage
 Skills, and shared references—must preserve symmetric **downstream-project
@@ -191,8 +194,8 @@ The [marketplace](.claude-plugin/marketplace.json) selects the base
 [knowledge-base manifest](knowledge-base/plugins/knowledge-base/plugin.json)
 through `./knowledge-base/plugins/knowledge-base`, alongside any optional
 sibling plugins under `./knowledge-base/plugins/<plugin-name>`. Relative links
-inside installed Skills resolve from their own `SKILL.md`, independently of the
-repository checkout location.
+inside installed Skills resolve from their own `SKILL.md` or packaged reference
+file, independently of the repository checkout location.
 
 ## Authoritative sources
 

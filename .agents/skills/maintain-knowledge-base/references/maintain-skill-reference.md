@@ -37,9 +37,11 @@
    For references under `knowledge-base/plugins/*/`, verify
    package isolation
    ([knowledge-base/AGENTS.md](../../../../knowledge-base/AGENTS.md)) and
-   Knowledge Catalog
-   reachability (`pnpm knowledge:check`), noting that only step-selected
-   eligible packaged references participate in reachability.
+   Knowledge Catalog reachability (`pnpm knowledge:check`), noting that only
+   step-selected or Handbook-directory-routed eligible packaged references
+   participate in reachability and that `pnpm knowledge:check` rejects unlinked
+   eligible Markdown files and nested `SKILL.md` entrypoints inside
+   `skills/*/references/`.
 6. After adding, rewriting, splitting, merging, moving, or removing a
    reference, reconcile every affected repository consumer—Skills, manifests,
    `.github/` prompts and workflows, and documentation—and delete obsolete

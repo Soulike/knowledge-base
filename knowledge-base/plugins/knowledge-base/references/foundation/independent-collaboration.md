@@ -65,24 +65,29 @@ or a consequential decision.
 ## Keep guidance current
 
 Before proposing or starting work, and whenever the task or its available
-context changes, re-evaluate all available Skills from the current work. Changes
-can affect the task stage, scope, artifact, audience, language, platform,
-production method, or source material without introducing a distinct
-responsibility or a new task. Following an already-loaded Skill—including an
-external, project, or general-purpose process Skill—does not make that Skill
-self-sufficient or exempt its sub-steps from co-selecting other matching Skills
-when a sub-step enters another domain or decision boundary. Drafting or
-proposing a section of a plan, design, or specification that makes substantive
-decisions in a domain covered by available Skills (for example, test strategy or
-seams, security boundaries, failure recovery, or documentation contracts) already
-crosses the proposal boundary: load and apply the matching Skills before
+context changes, re-evaluate both available Skills and applicable Handbooks
+from the current work. Changes can affect the task stage, scope, artifact,
+audience, language, platform, production method, or source material without
+introducing a distinct responsibility or a new task. Following an
+already-loaded Skill—including an external, project, or general-purpose process
+Skill—does not make that Skill self-sufficient or exempt its sub-steps from
+co-selecting other matching Skills or Handbooks when a sub-step enters another
+domain or decision boundary. Drafting or proposing a section of a plan, design,
+or specification that makes substantive decisions in a domain covered by
+available Skills or Handbooks (for example, test strategy or seams, security
+boundaries, failure recovery, or documentation contracts) already crosses the
+proposal boundary: load and apply the matching Skills and Handbooks before
 drafting that section rather than waiting for implementation or file edits.
 
-For every applicable Handbook, evaluate its foundation and every package
-condition against the current work and any newly entered sub-step. Load all
-newly required reading before the decisions it informs. Keep each Handbook's
-direct canonical reading routes; do not invoke one Handbook through another or
-use the maintenance Catalog as a runtime reading route.
+For every applicable Handbook—including any directory of domain Handbooks
+routed by a multi-domain Handbook entrypoint—re-evaluate its foundation,
+conditional reading, and every package condition against the current work and
+any newly entered sub-step (for example, when a read-only session transitions
+into planning, editing, refactoring, or reviewing maintained artifacts, or
+enters another language, framework, or platform). Load all newly required
+reading before the decisions it informs. Keep each domain Handbook's direct
+canonical reading routes; do not invoke one domain Handbook through another or
+use a maintenance catalog as a runtime reading route.
 
 Reuse a reading unit that is already loaded, current, and available. A task
 change calls for reassessment, not automatically rereading everything. Reread

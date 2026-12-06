@@ -4,6 +4,8 @@
 
 Accepted. Supersedes
 [ADR 0005](0005-organize-the-primary-product-as-a-top-level-source-module.md).
+Base foundation entrypoint name amended by
+[ADR 0008](0008-consolidate-base-handbooks-under-one-skill-entrypoint.md).
 
 ## Context
 
@@ -56,7 +58,10 @@ static package isolation:
 2. **Always-installed base plugin.** `knowledge-base`
    (`knowledge-base/plugins/knowledge-base/`) is the always-installed base
    plugin with its stable marketplace selector (`knowledge-base@knowledge-base`).
-   It owns `handbook-foundation` and the shared reading-lifecycle rules in
+   It owns the `handbooks` base **Handbook Skill** (originally named
+   `handbook-foundation`; see
+   [ADR 0008](0008-consolidate-base-handbooks-under-one-skill-entrypoint.md))
+   and the shared reading-lifecycle rules in
    [Keep guidance current](../../knowledge-base/plugins/knowledge-base/references/foundation/independent-collaboration.md#keep-guidance-current).
 3. **Optional sibling plugins.** Optional plugins under
    `knowledge-base/plugins/<name>/` assume the base `knowledge-base` plugin is

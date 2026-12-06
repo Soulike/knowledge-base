@@ -125,32 +125,41 @@ notes and safe outputs.
    boundaries,
    [symmetric domain-model neutrality and product-interface isolation](AGENTS.md#repository-architecture),
    and current tool or API assumptions.
-4. For each Handbook across `knowledge-base/plugins/*/`, reconstruct the
-   universal working foundation, task family, technical domain, or stable
-   platform context that makes its reading useful under
+4. For each Handbook Skill and packaged domain Handbook across
+   `knowledge-base/plugins/*/`, reconstruct the universal working foundation,
+   task family, technical domain, or stable platform context that makes its
+   reading useful under
    [plugin Skills and references](knowledge-base/AGENTS.md#skills-and-references),
    [Model a Handbook Skill](.agents/skills/maintain-knowledge-base/references/maintain-skill.md#model-a-handbook-skill),
    [Write a Handbook body](.agents/skills/maintain-knowledge-base/references/maintain-skill.md#write-a-handbook-body),
    and
    [Prove Handbook and Workflow behavior](.agents/skills/maintain-knowledge-base/references/maintain-skill.md#prove-handbook-and-workflow-behavior).
-   Confirm that its description uses one semantic applicability rule rather than
-   enumerating internal packages. Check that it owns required-reading selection
-   only: a foundation is common to the primary artifact work (or every task for
-   the base plugin's foundation Handbook), every matching conditional package is
-   cumulative and mandatory, focused learning need not load an unrelated
-   foundation, and a sparse platform no-match remains valid. Require direct
-   complete-file or context-sufficient-section links within the same plugin
-   package to every selected canonical Knowledge unit—or, for the base plugin's
-   foundation Handbook (`handbook-foundation`), to its shared foundation
-   references—without a Handbook-to-Handbook or cross-plugin dependency. Check
-   reuse or rereading and re-evaluation after relevant task, stage, language,
+   Confirm that its top-level description uses one concise semantic
+   applicability rule rather than enumerating internal domains or packages. For
+   a two-level multi-domain Handbook Skill (such as the base plugin's
+   `handbooks`), also check that its **Handbook directory** is the single
+   authoritative owner of each packaged domain Handbook's semantic trigger,
+   that packaged domain Handbooks under `skills/*/references/handbook-*.md`
+   omit YAML frontmatter, and that matching domain Handbooks are selected
+   cumulatively in parallel with a valid no-match path. Check that every
+   Handbook owns required-reading selection only: a foundation is common to the
+   primary artifact work (or every task for the base plugin's universal working
+   foundation in `handbooks`), every matching conditional package is cumulative
+   and mandatory, focused learning need not load an unrelated foundation, and a
+   sparse platform no-match remains valid. Require direct complete-file or
+   context-sufficient-section links within the same plugin package from each
+   domain Handbook to every selected canonical Knowledge unit—or, for the base
+   plugin's universal working foundation (`handbooks`), to its shared
+   foundation references—without a domain Handbook-to-Handbook or cross-plugin
+   dependency. Check reuse or rereading and re-evaluation of both available
+   Skills and applicable Handbooks after relevant task, stage, language,
    platform, artifact, production-method, or available-context changes, keeping
-   shared reading-lifecycle rules at the base plugin's foundation Handbook
-   (`handbook-foundation`) rather than duplicating them locally. Treat native
-   selection, package choice, actual reading, application, and later
-   supplementary reading as separate observations; do not require a Handbook to
-   contain a task procedure, failure contract, output artifact, or completion
-   gate. Verify
+   shared reading-lifecycle rules at the base plugin's `handbooks` entrypoint
+   and shared foundation reference rather than duplicating them locally. Treat
+   native selection, Handbook directory choice, package choice, actual reading,
+   application, and later supplementary reading as separate observations; do
+   not require a Handbook to contain a task procedure, failure contract, output
+   artifact, or completion gate. Verify
    [domain-model neutrality and product-interface isolation](AGENTS.md#repository-architecture)
    for general-purpose Handbooks.
 5. Review repository-maintenance workflows under their own instructions,

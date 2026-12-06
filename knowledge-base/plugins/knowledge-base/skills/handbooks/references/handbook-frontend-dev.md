@@ -1,16 +1,11 @@
----
-name: handbook-frontend-dev
-description: Use when engineering, maintaining, reviewing, diagnosing, or understanding frontend web applications, UI frameworks, or client-side components and Hooks.
----
-
 # Frontend-development Handbook
 
 This Handbook routes the curated frontend-development guidance currently
 available in this plugin. Its coverage is intentionally non-exhaustive, with an
 empty foundation because no current Knowledge applies across all frontend work.
 It owns required-reading selection, not the procedure or completion of the
-user's task. Resolve every packaged link relative to this `SKILL.md`, and apply
-selected Knowledge as supplemental guidance under the instructions,
+user's task. Resolve every packaged link relative to this Handbook file, and
+apply selected Knowledge as supplemental guidance under the instructions,
 requirements, Skills, and project-specific decisions in the active working
 directory.
 
@@ -24,14 +19,14 @@ all matching packages.
   interactions, synchronize with external systems, or use Effects (`useEffect`,
   `useLayoutEffect`), or when directly learning or explaining when a React
   Effect is needed and what alternatives replace unnecessary Effects, read
-  [Avoiding unnecessary React Effects](../../knowledge/react/avoiding-unnecessary-effects.md)
+  [Avoiding unnecessary React Effects](../../../knowledge/react/avoiding-unnecessary-effects.md)
   in full.
 - When writing, reviewing, diagnosing, or testing React components or custom
   Hooks that invoke callbacks or non-reactive logic inside React Effects
   (`useEffect`, `useLayoutEffect`), or when directly learning or explaining how
   to isolate non-reactive callbacks from React Effect dependencies across
   React versions, read
-  [Isolating non-reactive callbacks in React Effects](../../knowledge/react/effect-callback-isolation.md)
+  [Isolating non-reactive callbacks in React Effects](../../../knowledge/react/effect-callback-isolation.md)
   in full.
 
 If no current package matches, the Handbook's reading selection is validly

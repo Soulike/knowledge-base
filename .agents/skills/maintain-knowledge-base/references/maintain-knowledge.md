@@ -8,7 +8,8 @@ except commands explicitly run from the repository root.
 1. Read the owning plugin's `knowledge/index.md` (such as the base plugin's
    [`knowledge/index.md`](../../../../knowledge-base/plugins/knowledge-base/knowledge/index.md)),
    [Design selection triggers](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md),
-   and the installed Handbook and Workflow entrypoints under
+   and the installed Workflow and Handbook entrypoints (including any packaged
+   domain Handbooks under `skills/<entrypoint>/references/`) in
    [`knowledge-base/plugins/knowledge-base/skills/`](../../../../knowledge-base/plugins/knowledge-base/skills/)
    (or the owning plugin's `skills/`) that can route the affected user work. When assessing or maintaining Knowledge
    about user interfaces, also read [Maintain UI Knowledge](ui-knowledge.md).

@@ -1,13 +1,13 @@
 # Knowledge-base plugin authoring
 
-Use the [plugin glossary](GLOSSARY.md) for Knowledge, Workflow Skills, Handbook
-Skills, and Skill references. This directory is the `knowledge-base` product's
-source module. Its isomorphic installable packages live under
-`plugins/<plugin-name>/`, anchored by the always-installed base
-[knowledge-base plugin](plugins/knowledge-base/). Every package under
-`plugins/<plugin-name>/` is a complete installed plugin and must remain usable
-without the rest of this source module, a repository checkout, or static links
-into another plugin.
+Use the [plugin glossary](GLOSSARY.md) for Knowledge, Workflow Skills,
+Handbooks, Handbook Skills, Handbook directories, and Skill references. This
+directory is the `knowledge-base` product's source module. Its isomorphic
+installable packages live under `plugins/<plugin-name>/`, anchored by the
+always-installed base [knowledge-base plugin](plugins/knowledge-base/). Every
+package under `plugins/<plugin-name>/` is a complete installed plugin and must
+remain usable without the rest of this source module, a repository checkout, or
+static links into another plugin.
 
 At runtime, optional sibling plugins under `plugins/<plugin-name>/` assume the
 base `knowledge-base` plugin is installed for shared foundation guidance and
@@ -64,12 +64,15 @@ Skill-only plugin with no Knowledge leaves (such as
 catalog while still passing Skills-directory and isolation validation.
 
 Every leaf must remain reachable from at least one installed Workflow or
-Handbook in the same plugin package through direct package-local Markdown links
-and eligible packaged references. Runtime traversal stops at Knowledge; Catalog
-membership, repository-maintenance content, tests, research, README files,
-sibling plugins, and links between Knowledge leaves do not establish an
-installed reading route. The required `pnpm knowledge:check` command enforces
-this contract across every marketplace-registered plugin.
+Handbook Skill in the same plugin package through direct package-local Markdown
+links and eligible packaged references (including packaged domain Handbooks in
+a multi-domain Handbook Skill's local `references/` directory). Runtime
+traversal stops at Knowledge; Catalog membership, repository-maintenance
+content, tests, research, README files, sibling plugins, and links between
+Knowledge leaves do not establish an installed reading route. The required
+`pnpm knowledge:check` command enforces this contract across every
+marketplace-registered plugin, and also rejects unlinked Markdown files and
+nested `SKILL.md` entrypoints inside `skills/*/references/`.
 
 Each leaf must supply enough context for its independent reading responsibility
 and for every complete-file or context-sufficient-section route that selects
@@ -82,11 +85,15 @@ applied and state the necessary context there.
 Each plugin's `skills/` directory (such as the base plugin's
 [skills/](plugins/knowledge-base/skills/)) owns installed Workflow and Handbook
 entrypoints. Keep each entrypoint in an immediate child directory with one
-`SKILL.md`, and match the directory name to its frontmatter `name`. The target
-model uses `workflow-` and `handbook-` prefixes without custom kind metadata,
-aliases, wrapper Skills, or a prefix-kind checker. When an authorized change
-renames, replaces, or removes an entrypoint, update every consumer and remove
-the obsolete registered name rather than preserving a compatibility route.
+`SKILL.md`, and match the directory name to its frontmatter `name`. Reserve the
+bare registered name `handbooks` exclusively for the always-installed base
+`knowledge-base` plugin's consolidated Handbook Skill; use `workflow-` for
+Workflow Skills and plugin-unique `handbook-` names for optional sibling
+plugins' Handbook Skills (and single-domain Handbook Skills), without custom
+kind metadata, aliases, wrapper Skills, or a prefix-kind checker. When an
+authorized change renames, replaces, or removes an entrypoint, update every
+consumer and remove the obsolete registered name rather than preserving a
+compatibility route.
 
 A Workflow Skill owns an independently invoked user task's decisions, actions,
 failure and stopping behavior, outputs, and completion criteria. Its description
@@ -94,12 +101,24 @@ selects that task from the user's requested result. A Workflow may read
 canonical Knowledge directly when an execution step requires it and cannot
 safely depend on native co-selection of a Handbook.
 
-A Handbook Skill owns required reading for the base plugin's universal working
+A Handbook owns required reading for the base plugin's universal working
 foundation or for one user task family, technical domain, or stable platform
-context. Its description is one short semantic applicability rule decidable from
-the user's work or current material; it does not enumerate internal Knowledge or
-package branches. Reuse an existing Handbook when it already owns the reading
-scene. Add another only for a distinct task family, technical domain, or stable
+context. A single-domain Handbook Skill exposes one Handbook directly in
+`skills/handbook-<domain>/SKILL.md`, with its description written as one short
+semantic applicability rule decidable from the user's work or current material
+(without enumerating internal Knowledge or package branches). A multi-domain
+Handbook Skill—starting with the base plugin's
+[skills/handbooks/SKILL.md](plugins/knowledge-base/skills/handbooks/SKILL.md)—uses
+a two-level layout: one `SKILL.md` entrypoint whose concise description states
+its universal or multi-domain applicability rule without enumerating individual
+domains, paired with a **Handbook directory** routing Skill-local packaged
+domain Handbooks at `skills/<entrypoint>/references/handbook-<domain>.md`.
+Packaged domain Handbooks omit YAML frontmatter so the **Handbook directory**
+remains the single authoritative owner of each domain's semantic trigger; an
+optional multi-domain sibling plugin adopting this pattern must still use a
+plugin-unique `handbook-` entrypoint name rather than bare `handbooks`.
+
+Reuse an existing Handbook when it already owns the reading scene. Add another only for a distinct task family, technical domain, or stable
 platform context—never as a narrow 1:1 wrapper for one Knowledge leaf's specific
 practice. A distinct, self-contained domain, framework, or platform entry may
 start sparsely with a single curated Knowledge leaf (and explicitly
@@ -111,42 +130,47 @@ include a valid no-match path for unrelated work within that domain or platform.
 A Handbook may define a foundation required for its primary artifact work (or
 every task in the universal working foundation) and conditional required-reading
 packages selected from observable work, material, language, platform, or task
-stage. Read the entire foundation when it applies and every matching package
-cumulatively. A valid Handbook may have no foundation when no current Knowledge
-is common to the family. Give a direct learning or explanation request about a
-package's subject its own matching route, without forcing an unrelated
-artifact-work foundation. Use complete canonical files or complete
-context-sufficient sections as reading units. The always-installed base plugin's
-foundation Handbook (`handbook-foundation`) and its required
+stage. Read the entire foundation when it applies and every matching domain
+Handbook and conditional package cumulatively. A valid Handbook may have no
+foundation when no current Knowledge is common to the family. Give a direct
+learning or explanation request about a package's subject its own matching
+route, without forcing an unrelated artifact-work foundation. Use complete
+canonical files or complete context-sufficient sections as reading units. The
+always-installed base plugin's `handbooks` Handbook Skill and its required
 [shared reading lifecycle](plugins/knowledge-base/references/foundation/independent-collaboration.md#keep-guidance-current)
-own reuse, rereading, and reassessment as work or context changes. Keep that
-policy at its shared owner rather than copying it into each subject Handbook
-(including in optional sibling plugins), and verify its independent selection
-and application alongside them.
+own reuse, rereading, and reassessment of both available Skills and applicable
+Handbooks as work or context changes. Keep that policy at its shared owner
+rather than copying it into each subject Handbook (including in optional
+sibling plugins), and verify its independent selection and application
+alongside them.
 
-Resolve packaged links relative to each Skill's `SKILL.md`. Handbooks and
-Workflows read canonical packaged files directly; a Handbook must not invoke,
-depend on, or hide a required route through another Handbook. Treat packaged
-guidance as supplemental to instructions, requirements, Skills, and domain
-decisions in the Agent's active working directory.
+Resolve packaged links relative to the containing file (`SKILL.md` or a
+packaged domain Handbook or reference file). Workflows and domain Handbooks
+read canonical packaged Knowledge directly; a domain Handbook must not invoke,
+depend on, or hide a required route through another domain Handbook (only a
+multi-domain Handbook Skill's Handbook directory routes its packaged domain
+Handbooks). Treat packaged guidance as supplemental to instructions,
+requirements, Skills, and domain decisions in the Agent's active working
+directory.
 
 Each plugin's `references/` directory (such as the base plugin's
 [references/](plugins/knowledge-base/references/)) holds non-indexed supporting
 material shared by that plugin's Skills, including references also read one-way
 by repository-maintenance workflows. Keep a reference used by only one Skill
-inside that Skill's own `references/` directory. Select task-supporting
-references at the Skill step that needs them; place universal cross-domain Agent
+(including packaged domain Handbooks in a multi-domain Handbook Skill) inside
+that Skill's own `references/` directory. Select task-supporting references at
+the Skill step that needs them; place universal cross-domain Agent
 working-charter rules (such as collaboration, reading lifecycle, and
 maintained-artifact coherence) in the base plugin's
 [references/foundation/](plugins/knowledge-base/references/foundation/)
-directory routed by `handbook-foundation`, rather than in `knowledge/` or
-duplicated in optional sibling plugins. Sharing a reference across Skills does
-not turn it into Knowledge. Broad domain foundations (such as
+directory routed by `handbooks`, rather than in `knowledge/` or duplicated in
+optional sibling plugins. Sharing a reference across Skills does not turn it
+into Knowledge. Broad domain foundations (such as
 [knowledge/code-foundation/](plugins/knowledge-base/knowledge/code-foundation/)
-under `handbook-software-engineering`) remain canonical `knowledge/` leaves
-routed by their owning Handbook through independent co-selection rather than
-copied into narrow domain Handbooks or chained via Knowledge-to-Knowledge links
-to guarantee loading.
+under the software engineering domain Handbook) remain canonical `knowledge/`
+leaves routed by their owning Handbook through independent co-selection or
+cumulative directory selection rather than copied into narrow domain Handbooks
+or chained via Knowledge-to-Knowledge links to guarantee loading.
 
 ## Agent document size limits
 

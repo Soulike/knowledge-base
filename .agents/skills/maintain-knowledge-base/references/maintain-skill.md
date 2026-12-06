@@ -37,9 +37,15 @@
      follow
      [Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references):
      place each entrypoint in an immediate child directory with one `SKILL.md`
-     and matching frontmatter `name` prefixed with `workflow-` or `handbook-`,
-     without custom kind metadata, aliases, wrapper Skills, or a prefix-kind
-     checker.
+     and matching frontmatter `name` (`handbooks` reserved exclusively for the
+     base `knowledge-base` plugin, `workflow-` for Workflow Skills, and
+     plugin-unique `handbook-` names for optional sibling plugins and
+     single-domain Handbook Skills), without custom kind metadata, aliases,
+     wrapper Skills, or a prefix-kind checker. In a multi-domain Handbook
+     Skill, place packaged domain Handbooks at
+     `skills/<entrypoint>/references/handbook-<domain>.md` without YAML
+     frontmatter, keeping each domain's trigger solely in the **Handbook
+     directory** of `SKILL.md`.
    - Keep `knowledge-base/plugins/*/skills/**` inside its package boundary and free
      of `.agents/`, source-checkout tooling (`knowledge-base/lib/`,
      `knowledge-base/tools/`), and static cross-plugin links into sibling
@@ -54,12 +60,13 @@
    ([`.claude-plugin/marketplace.json`](../../../../.claude-plugin/marketplace.json),
    `plugin.json`), `.github/` prompts and verification workflows, and repository
    docs—then remove obsolete routes and wrappers.
-6. Verify Knowledge Catalog reachability (`pnpm knowledge:check`) when
-   plugin Skills or routes change so every leaf in each plugin's
-   `knowledge/index.md` (such as the base plugin's
+6. Verify Knowledge Catalog reachability and Skill-local reference hygiene
+   (`pnpm knowledge:check`) when plugin Skills or routes change so every leaf
+   in each plugin's `knowledge/index.md` (such as the base plugin's
    [knowledge/index.md](../../../../knowledge-base/plugins/knowledge-base/knowledge/index.md))
-   remains
-   reachable through that plugin's package-local graph
+   remains reachable through that plugin's package-local graph, every eligible
+   Markdown file under `skills/*/references/` is linked from its owning
+   `SKILL.md`, and no nested `SKILL.md` exists inside `skills/*/references/`
    ([Knowledge](../../../../knowledge-base/AGENTS.md#knowledge)).
 7. Run `pnpm check` and `git diff --check`. Apply risk-based trigger and
    behavior checks per
@@ -131,7 +138,8 @@ registered-name references, and reference split-or-merge rules one-way to
 
 ## Write a Handbook body
 
-Follow the Handbook structure, reading-unit, and lifecycle-ownership contract in
+Follow the Handbook structure, two-level Handbook directory, reading-unit, and
+lifecycle-ownership contract in
 [Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references)
 alongside [Model a Handbook Skill](#model-a-handbook-skill), and delegate
 generic instruction and condition craft one-way to
@@ -141,13 +149,20 @@ and
 Apply these Knowledge-plugin Handbook body rules:
 
 - Link directly to complete canonical Knowledge files or context-sufficient
-  sections relative to `SKILL.md` within the same plugin, never through
-  `knowledge/index.md` (such as the base plugin's
-  [knowledge/index.md](../../../../knowledge-base/plugins/knowledge-base/knowledge/index.md)) or
-  another Handbook.
+  sections relative to the Handbook file (`SKILL.md` for a single-domain
+  Handbook Skill, or `references/handbook-<domain>.md` for a packaged domain
+  Handbook) within the same plugin, never through `knowledge/index.md` (such as
+  the base plugin's
+  [knowledge/index.md](../../../../knowledge-base/plugins/knowledge-base/knowledge/index.md))
+  or another domain Handbook.
+- In a multi-domain Handbook Skill, keep each packaged domain Handbook's
+  semantic trigger solely in the **Handbook directory** of `SKILL.md`, omit
+  YAML frontmatter from `references/handbook-<domain>.md`, and make cumulative
+  parallel selection plus the no-match path explicit in `SKILL.md`.
 - Make every modeled reading and no-match path from
   [Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references)
-  explicit in `SKILL.md`, keeping shared reading-lifecycle rules at
+  explicit in the Handbook Skill and packaged domain Handbooks, keeping shared
+  reading-lifecycle rules at
   [Keep guidance current](../../../../knowledge-base/plugins/knowledge-base/references/foundation/independent-collaboration.md#keep-guidance-current)
   in the always-installed base plugin.
 
@@ -167,16 +182,19 @@ and apply the Workflow and Handbook selection contract in
 [Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references).
 Apply these Knowledge-plugin taxonomy rules:
 
-- **Coverage separation:** Keep a Handbook's native description scoped to its
-  owning scene independently of internal package conditions, and omit
-  `workflow-`/`handbook-` names from descriptions.
-- **Package condition hygiene:** Enforce
+- **Coverage separation:** Keep a Handbook Skill's native description scoped to
+  its owning scene independently of internal Handbook directory rows or package
+  conditions (never enumerating individual domains or internal packages in a
+  multi-domain Handbook Skill's description), and omit `workflow-`,
+  `handbook-`, and `handbooks` registered names from descriptions.
+- **Directory and package condition hygiene:** Enforce
   [Write the condition](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md#write-the-condition)
-  on every Handbook conditional package condition just as strictly as on
-  top-level Handbook descriptions.
+  on every Handbook directory row and every Handbook conditional package
+  condition just as strictly as on top-level Handbook descriptions.
 - **Package routing verification:** Apply
   [Check selection from requests](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md#check-selection-from-requests)
-  proportionately to affected Handbook routes required by
+  proportionately to affected Handbook routes (including two-level Handbook
+  directory routing) required by
   [Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references),
   running blind routing probes when new or revised conditions create plausible
   overlap or trigger risk.

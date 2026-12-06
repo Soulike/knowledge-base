@@ -52,19 +52,20 @@ event wakes it. Within one persistent execution, retain the complete round
 until it ends. A runtime yield, tool return, or execution continuation does not
 end the round or resume a checkpointed watch.
 
-Prefer a runtime mechanism that can deliver a relevant event without
-periodically retrieving provider state. Treat a monitor that refreshes provider
-state periodically as polling and apply the selected polling interval; repeated
-provider requests are not an event mechanism. When no non-polling event
-mechanism is available, wait for the deadline alone. Race an available relevant
-event against the scheduled deadline.
+Prefer a non-polling event mechanism—such as a runtime push mechanism or a
+provider CLI event listener when supported (for example, `gh event listen` on
+`github.com` when available)—and race it against the scheduled deadline. Treat
+a monitor that refreshes provider state periodically as polling and apply the
+selected polling interval; repeated provider requests are not an event
+mechanism. When no non-polling event mechanism is available or usable, wait
+for the deadline alone.
 
 Treat the complete interval as one passive wait. Request the complete remaining
 duration in one waiting operation when the runtime supports it. Do not
 voluntarily divide the interval into shorter waits or create a short
-wake-and-check loop. If the runtime forces a return before the deadline without
-a relevant PR event, distinguish an unrelated internal event (such as a
-speculative draft subagent finishing per
+wake-and-check loop. If the runtime forces a return or an event listener fails
+before the deadline without a relevant PR event, distinguish an unrelated
+internal event (such as a speculative draft subagent finishing per
 [Speculate on a confirmed next subtask](speculate-next-task.md)) from a
 relevant PR wake-up: record any completed internal draft state without
 retrieving provider PR state, reclassifying the PR, recalculating the interval,

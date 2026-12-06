@@ -35,23 +35,33 @@ and completion criteria that produce the user's result.
 
 ### Handbook Skill
 
-A Handbook Skill is an installed reading entrypoint for a universal working
+A **Handbook** is a curated reading-route document for a universal working
 foundation, user task family, technical domain, or stable platform context. It
 owns when canonical Knowledge—or, for a universal working foundation, shared
-foundation references—must be read, including a common foundation and cumulative
-conditional packages, but does not own the user's task procedure or completion.
-Its lifecycle follows the reading scene and routes rather than the subjects
-explained by the Knowledge.
+foundation references—must be read, including a common foundation and
+cumulative conditional packages, without owning the user's task procedure or
+completion. Its lifecycle follows the reading scene and routes rather than the
+subjects explained by the Knowledge.
+
+A **Handbook Skill** is an installed Agent Skill entrypoint that either exposes
+a single Handbook directly or combines a universal working foundation with a
+**Handbook directory**—a runtime routing table mapping observable work,
+material, language, platform, or task stage to multiple packaged domain
+Handbooks. In a two-level Handbook Skill, the Handbook directory owns each
+packaged domain Handbook's semantic selection trigger while each packaged
+domain Handbook owns direct canonical Knowledge routes for its domain.
 
 ### Skill reference
 
 A Skill reference supplies facts, criteria, examples, or decision support to a
 particular Skill step, or supplies universal cross-domain Agent working-charter
-rules routed as a shared foundation reference by a universal working-foundation
-Handbook. The invoking Skill selects it after entry. It may be shared by several
-Skills without acquiring an independent subject-Knowledge reading
+rules routed as a shared foundation reference by the universal working
+foundation. The invoking Skill selects it after entry. It may be shared by
+several Skills without acquiring an independent subject-Knowledge reading
 responsibility, and its lifecycle follows that selecting or working-charter
-behavior.
+behavior. Packaged domain Handbooks stored inside a multi-domain Handbook
+Skill's local references directory keep Handbook responsibility rather than
+ordinary step-selected Skill-reference responsibility.
 
 ## Boundary
 
@@ -79,14 +89,15 @@ Apply four tests to each distinct part:
 
 Knowledge passes the first two tests, owns subject explanation in the third,
 and follows the subject lifecycle in the fourth. A Workflow owns task execution.
-A Handbook owns the reading scene and route. A Skill reference either lacks an
-independent reading origin and follows a selecting step, or supplies universal
-cross-domain Agent working-charter rules routed by a working-foundation Handbook
-rather than subject understanding. Keep subject understanding in Knowledge
-rather than placing domain guidance in a foundation reference. Rewriting a
-Workflow step as `Read when ...` does not make the material Knowledge, and
-combining several Knowledge links does not make their subjects one Handbook
-responsibility.
+A Handbook owns the reading scene and route (exposed directly as a Handbook
+Skill or routed through a multi-domain Handbook Skill's Handbook directory). A
+Skill reference either lacks an independent reading origin and follows a
+selecting step, or supplies universal cross-domain Agent working-charter rules
+routed by the universal working foundation rather than subject understanding.
+Keep subject understanding in Knowledge rather than placing domain guidance in
+a foundation reference. Rewriting a Workflow step as `Read when ...` does not
+make the material Knowledge, and combining several Knowledge links does not
+make their subjects one Handbook responsibility.
 
 ## Classifying material
 
@@ -100,17 +111,19 @@ responsibility.
    preserve one authoritative Knowledge owner for each responsibility.
 4. Classify task decisions, actions, failure behavior, outputs, and completion
    as a Workflow Skill.
-5. Classify selection and mandatory reading obligations as a Handbook Skill only
-   when a universal working foundation, user task family, technical domain, or
-   stable platform context forms a coherent native entry. First compare existing
-   Handbooks; add another only for a distinct, independently useful scene—never
-   as a narrow wrapper for one leaf's specific practice or condition. A
-   distinct, self-contained domain or platform may begin sparsely with a single
-   curated Knowledge leaf even when a broader language or general engineering
-   Handbook also co-selects on that work.
+5. Classify selection and mandatory reading obligations as a Handbook (exposed
+   directly as a Handbook Skill or packaged under a multi-domain Handbook
+   Skill's Handbook directory) only when a universal working foundation, user
+   task family, technical domain, or stable platform context forms a coherent
+   reading scene. First compare existing Handbooks; add another only for a
+   distinct, independently useful scene—never as a narrow wrapper for one
+   leaf's specific practice or condition. A distinct, self-contained domain or
+   platform may begin sparsely with a single curated Knowledge leaf even when a
+   broader language or general engineering Handbook also co-selects on that
+   work.
 6. Classify step-selected supporting material and universal Agent
-   working-charter rules routed by a working-foundation Handbook as in-file or
-   disclosed Skill references. Keep canonical Knowledge direct rather than
+   working-charter rules routed by the universal working foundation as in-file
+   or disclosed Skill references. Keep canonical Knowledge direct rather than
    copying it into a Workflow, Handbook, or reference.
 7. Treat material containing several responsibilities as mixed and separate the
    authoritative subject explanation, task execution, reading route, and

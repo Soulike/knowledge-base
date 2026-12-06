@@ -1,14 +1,9 @@
----
-name: handbook-agents
-description: Use when designing, implementing, reviewing, diagnosing, or understanding AI agent architectures, LLM tool calling, or Model Context Protocol (MCP) server development, excluding client-host configuration.
----
-
 # Agents handbook
 
 This domain Handbook routes the curated AI agent engineering guidance currently
 available in this plugin. Its coverage is intentionally non-exhaustive. It owns
 required-reading selection, not the procedure or completion of the user's task.
-Resolve every packaged link relative to this `SKILL.md`, and apply selected
+Resolve every packaged link relative to this Handbook file, and apply selected
 Knowledge as supplemental guidance under the instructions, requirements,
 Skills, and project-specific decisions in the active working directory.
 
@@ -33,14 +28,14 @@ linked canonical material.
 When designing, implementing, reviewing, evaluating, diagnosing, or explaining
 tools invoked by a language model (across function calling, agent SDKs, or
 MCP), read
-[Tool interface design for AI agents](../../knowledge/agents/tool-interface-design.md)
+[Tool interface design for AI agents](../../../knowledge/agents/tool-interface-design.md)
 in full.
 
 ### Model Context Protocol (MCP) tool contracts
 
 When defining, implementing, reviewing, diagnosing, or explaining Model Context
 Protocol (MCP) tool wire semantics and contracts, read
-[Model Context Protocol tool contracts](../../knowledge/mcp/tool-contracts.md)
+[Model Context Protocol tool contracts](../../../knowledge/mcp/tool-contracts.md)
 in full.
 
 ### Model Context Protocol (MCP) server architecture
@@ -48,5 +43,5 @@ in full.
 When structuring, implementing, reviewing, diagnosing, or testing the runtime
 composition, transport lifecycles, and test seams of a Model Context Protocol
 (MCP) server, or explaining that server architecture, read
-[Model Context Protocol server architecture](../../knowledge/mcp/server-architecture.md)
+[Model Context Protocol server architecture](../../../knowledge/mcp/server-architecture.md)
 in full.

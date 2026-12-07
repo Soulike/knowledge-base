@@ -1,38 +1,15 @@
 # JavaScript and TypeScript Handbook
 
-This Handbook supplies required understanding for JavaScript and TypeScript
-work. It selects reading rather than owning the user's task. Treat the guidance
-as supplemental to instructions, requirements, Skills, and project-specific
-decisions in the active working directory.
-
-## Select the required reading
-
-1. Resolve every link relative to this Handbook file.
-2. For work on JavaScript or TypeScript code, read the complete foundation
-   before making dependent design, implementation, diagnosis, or review
-   decisions. A direct learning or explanation request about one foundation
-   subject may read its matching unit without loading the rest of the
-   foundation when no code artifact work is present.
-3. Evaluate every conditional package from the observable work and current
-   materials. Read every matching package cumulatively; do not choose only the
-   closest match. A direct learning or explanation request about a package's
-   subject also matches that package without automatically loading the language
-   code-work foundation.
-
-This Handbook has no dependency on another Handbook. Continue the user's task
-under the applicable Workflow or active-project process after loading and
-applying the required understanding.
-
-## Foundation for JavaScript and TypeScript code
+## Foundation
 
 For developing, maintaining, reviewing, or diagnosing JavaScript or TypeScript
-code, read these complete documents:
+code, read all three documents in full:
 
 - [TypeScript and JavaScript coding principles](../../../knowledge/typescript/coding-principles.md)
 - [Modeling optionality and variants in TypeScript](../../../knowledge/typescript/optionality-and-variant-modeling.md)
 - [Cohesive JavaScript and TypeScript module organization](../../../knowledge/javascript/cohesive-module-organization.md)
 
-## Conditional required-reading packages
+## Conditional packages
 
 ### Promise coordination
 

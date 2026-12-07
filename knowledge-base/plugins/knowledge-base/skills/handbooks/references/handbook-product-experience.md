@@ -1,20 +1,5 @@
 # Product-experience Handbook
 
-This Handbook supplies required understanding for product-interface work. It
-does not own the procedure or completion of the user's task. Resolve every
-packaged link relative to this Handbook file, and apply its packaged guidance
-as supplemental to instructions, requirements, Skills, and project-specific
-decisions in the active working directory.
-
-## Select required reading
-
-Evaluate the foundation and every package condition from the current interface,
-platform, artifact, task stage, and requested result. Read the complete
-foundation whenever it applies and every matching package before the decisions
-they inform; do not choose only the nearest match. A focused request to learn or
-explain a package subject matches that package directly without forcing an
-unrelated foundation.
-
 ## Foundation
 
 When designing, implementing, reviewing, diagnosing, or evaluating an
@@ -26,7 +11,7 @@ about cross-platform interface design as a whole, read all four files in full:
 - [User goodwill in interface design](../../../knowledge/user-interface/user-goodwill.md)
 - [Resilient interface layouts](../../../knowledge/user-interface/layout-resilience.md)
 
-## Conditional required-reading packages
+## Conditional packages
 
 ### Small touch-screen interfaces
 

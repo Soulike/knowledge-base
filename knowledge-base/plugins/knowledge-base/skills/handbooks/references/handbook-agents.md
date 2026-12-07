@@ -1,27 +1,6 @@
-# Agents handbook
+# Agents Handbook
 
-This domain Handbook routes the curated AI agent engineering guidance currently
-available in this plugin. Its coverage is intentionally non-exhaustive. It owns
-required-reading selection, not the procedure or completion of the user's task.
-Resolve every packaged link relative to this Handbook file, and apply selected
-Knowledge as supplemental guidance under the instructions, requirements,
-Skills, and project-specific decisions in the active working directory.
-
-## Select required reading
-
-This Handbook currently has no common foundation. Evaluate every condition
-below from the observable work, protocol, artifacts, and requested result. Every
-matching package is required and cumulative; do not choose only the closest
-match. A focused learning or explanation request about a package's subject
-matches that package directly.
-
-If no current package matches, the Handbook's reading selection is validly
-complete with no package to read. Continue the task without applying unrelated
-narrow material, inventing guidance, or implying that this Handbook documents
-all of AI agent engineering. Do not copy or infer rules in place of reading the
-linked canonical material.
-
-## Conditional required-reading packages
+## Conditional packages
 
 ### Model-invoked tool interfaces
 

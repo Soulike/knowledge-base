@@ -139,9 +139,13 @@ notes and safe outputs.
    a two-level multi-domain Handbook Skill (such as the base plugin's
    `handbooks`), also check that its **Handbook directory** is the single
    authoritative owner of each packaged domain Handbook's semantic trigger,
-   that packaged domain Handbooks under `skills/*/references/handbook-*.md`
-   omit YAML frontmatter, and that matching domain Handbooks are selected
-   cumulatively in parallel with a valid no-match path. Check that every
+   that shared reading-protocol and no-match behavioral rules live centrally in
+   `SKILL.md` rather than duplicated inside each packaged domain Handbook, that
+   packaged domain Handbooks under `skills/*/references/handbook-*.md` omit YAML
+   frontmatter and stay declarative (retaining only `Foundation`,
+   `Conditional packages`, and genuine domain-specific routing or bundling
+   exceptions), and that matching domain Handbooks are selected cumulatively in
+   parallel with a valid no-match path. Check that every
    Handbook owns required-reading selection only: a foundation is common to the
    primary artifact work (or every task for the base plugin's universal working
    foundation in `handbooks`), every matching conditional package is cumulative

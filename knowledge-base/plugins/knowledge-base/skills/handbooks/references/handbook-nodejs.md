@@ -1,28 +1,6 @@
-# Node.js handbook
+# Node.js Handbook
 
-This domain Handbook routes the curated Node.js runtime and npm package-manager
-guidance currently available in this plugin. Its coverage is intentionally
-non-exhaustive. It owns required-reading selection, not the procedure or
-completion of the user's task. Resolve every packaged link relative to this
-Handbook file, and apply selected Knowledge as supplemental guidance under the
-instructions, requirements, Skills, and project-specific decisions in the
-active working directory.
-
-## Select required reading
-
-This Handbook currently has no common foundation. Evaluate every condition
-below from the observable work, artifacts, and requested result. Every
-matching package is required and cumulative; do not choose only the closest
-match. A direct learning or explanation request about a package's subject
-matches that package directly.
-
-If no current package matches, the Handbook's reading selection is validly
-complete with no package to read. Continue the task without applying unrelated
-narrow material, inventing guidance, or implying that this Handbook documents
-all of Node.js or npm. Do not copy or infer rules in place of reading the
-linked canonical material.
-
-## Conditional required-reading packages
+## Conditional packages
 
 ### npm clean installation
 
@@ -46,10 +24,7 @@ When designing, implementing, reviewing, or directly learning about a
 multi-step Node.js filesystem operation or Node.js `FileHandle` identity and
 open-flag primitives, read
 [Node.js filesystem identity primitives](../../../knowledge/nodejs/filesystem-identity-primitives.md)
-in full. General filesystem and pathname-identity semantics live in their own
-domain rather than in this Handbook, so evaluate general filesystem guidance
-separately when filesystem work is present without treating this Handbook as a
-substitute for it.
+in full.
 
 ### Node.js `file:` URLs and filesystem paths
 

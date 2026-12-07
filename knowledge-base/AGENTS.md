@@ -116,7 +116,18 @@ domain Handbooks at `skills/<entrypoint>/references/handbook-<domain>.md`.
 Packaged domain Handbooks omit YAML frontmatter so the **Handbook directory**
 remains the single authoritative owner of each domain's semantic trigger; an
 optional multi-domain sibling plugin adopting this pattern must still use a
-plugin-unique `handbook-` entrypoint name rather than bare `handbooks`.
+plugin-unique `handbook-` entrypoint name rather than bare `handbooks`. In a
+multi-domain Handbook Skill, keep all shared reading-protocol rules—supplemental
+precedence, relative link resolution, complete foundation and cumulative
+conditional package selection, focused-learning defaults, non-exhaustive
+coverage and valid no-match behavior, no rule inference without reading, and
+domain independence—centralized in `SKILL.md`, and keep each packaged domain
+Handbook (`skills/<entrypoint>/references/handbook-<domain>.md`) as a pure
+declarative routing manifest containing only its `Foundation` (when present),
+`Conditional packages`, and genuine domain-specific routing or bundling
+exceptions. Single-domain standalone Handbook Skills
+(`skills/handbook-<domain>/SKILL.md`) keep their own self-contained reading
+protocol.
 
 Reuse an existing Handbook when it already owns the reading scene. Add another only for a distinct task family, technical domain, or stable
 platform context—never as a narrow 1:1 wrapper for one Knowledge leaf's specific

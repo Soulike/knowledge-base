@@ -3,4 +3,4 @@ packages:
   - "knowledge-base/lib/*"
   - "knowledge-base/tools/*"
 
-minimumReleaseAge: 20160
+minimumReleaseAge: 10080

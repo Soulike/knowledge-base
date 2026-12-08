@@ -58,14 +58,60 @@ unavailable external system lack a local seam. Parsing an external declaration
 locally to assert a literal restates source without exercising external
 behavior; apply platform syntax or schema validation and verify the real
 integration when proportionate. Test local interpretation, transformation,
-validation, or transmission through the owning interface; otherwise use
-non-test validation instead of manufacturing a test.
+validation, or assembly and transport logic through the owning interface;
+otherwise use non-test validation instead of manufacturing a test.
 
 Execute local scripts, CLI tools, or hooks and assert outputs, exit status, or
 side effects rather than matching source text, which can pass when behavior
 breaks. Assert source form only when form itself is the contract (such as
 compatibility with a parser unavailable locally), using a structural parser
 when structure matters.
+
+### Separate local emission logic from static external-consumer text
+
+Moving external-consumer text—such as agent instruction blocks, generated
+workflow manifests, or rendered platform configurations—from a standalone file
+into a static string constant emitted by local code does not transfer ownership
+of its external-runtime semantics to the local emitter. Local ownership covers
+assembly, transformation, and transport behavior: injecting the block,
+preserving required delimiters, encoding, or structure, escaping or formatting
+values, writing to the expected destination, and handling conditional
+selection, filtering, merging, or overrides—not the semantic effect of each
+clause inside an unconditionally emitted static payload.
+
+When no existing test verifies that the local emitter assembles and delivers
+the static block with valid delimiters, encoding, and destination, cover that
+assembly and transport contract once (observing structure or placement without
+importing the constant as its own oracle or asserting every static sentence
+individually). Once existing tests already cover that local path, editing or
+adding a clause inside the unconditional static constant introduces no new
+locally testable behavior: adding a substring or regex assertion that the new
+wording appears verbatim merely restates the source constant without verifying
+external-runtime compliance. Rely on existing assembly coverage for local
+transport, keep platform syntax, schema, or structural validation whenever a
+static edit in a structured artifact can break external parsing or a
+contract-fixed form, and validate actual compliance at the external runtime or
+integration evaluation boundary when proportionate.
+
+Keep this boundary narrow: when local code conditionally selects, computes,
+filters, escapes, or merges content based on inputs or configuration—or locally
+interprets or enforces a rule inside the emitted text—that branching,
+transformation, or enforcement logic is locally owned behavior and still earns
+automated tests observing semantic differences across inputs.
+
+For example, suppose a staging module unconditionally prepends a static
+instruction constant to generated profile files, and an existing test already
+verifies that staged profiles include the preamble with valid frontmatter.
+Appending a new prose rule to that static constant does not warrant a new unit
+test asserting that the new sentence appears verbatim in the staged file: that
+check only proves the constant was copied intact (already covered by the
+injection test) without proving the external runtime obeys the rule. By
+contrast, conditionally emitting that rule from configuration, escaping special
+characters during rendering, enforcing the restriction in local code, or
+checking that a generated manifest still conforms to its external schema each
+protects a distinct locally owned or contractual failure mode.
+
+### Bound coverage to supported contracts and inputs
 
 Evaluate a reusable module from its established interface contract separately
 from current caller conventions; a consumer test proves one caller's
@@ -102,6 +148,9 @@ Common test shapes add little or no independent protection when:
 - A test repeats a guarantee whose accept-or-reject shape is directly readable
   from a declaration; non-obvious refinements, transformations, security
   boundaries, and unchecked runtime seams remain worth exercising.
+- A substring or regex check asserts verbatim clauses inside an unconditionally
+  emitted static payload whose assembly and transport are already covered
+  ([Separate local emission logic from static external-consumer text](#separate-local-emission-logic-from-static-external-consumer-text)).
 - A test retests an upstream framework mechanism without asserting local
   transformation, arguments, side effects, failure propagation, or wiring.
 - Extra inputs hit an already-covered branch without exposing a distinct

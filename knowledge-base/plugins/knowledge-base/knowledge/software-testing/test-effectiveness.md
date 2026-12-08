@@ -4,16 +4,15 @@
 
 This document defines framework-independent principles for deciding whether an
 automated test provides useful behavioral protection and for choosing the fault
-scenario, fixture, seam, oracle, assertions, doubles, and test structure that
-keep that protection effective and maintainable.
+scenario, fixture, seam, oracle, assertions, and doubles that keep that
+protection effective.
 
 ## When to update
 
 Update this document when evidence from real defects, test maintenance, module
 decomposition, or mutation analysis changes criteria for valuable coverage,
 fault-revealing scenarios, redundant assertions, misleading oracles, test
-layers, fixture builders, suite organization, test-structure design signals, or
-realistic faults a test should expose.
+layers, or realistic faults a test should expose.
 
 ## Protect behavior, not inventory
 
@@ -59,14 +58,60 @@ unavailable external system lack a local seam. Parsing an external declaration
 locally to assert a literal restates source without exercising external
 behavior; apply platform syntax or schema validation and verify the real
 integration when proportionate. Test local interpretation, transformation,
-validation, or transmission through the owning interface; otherwise use
-non-test validation instead of manufacturing a test.
+validation, or assembly and transport logic through the owning interface;
+otherwise use non-test validation instead of manufacturing a test.
 
 Execute local scripts, CLI tools, or hooks and assert outputs, exit status, or
 side effects rather than matching source text, which can pass when behavior
 breaks. Assert source form only when form itself is the contract (such as
 compatibility with a parser unavailable locally), using a structural parser
 when structure matters.
+
+### Separate local emission logic from static external-consumer text
+
+Moving external-consumer text—such as agent instruction blocks, generated
+workflow manifests, or rendered platform configurations—from a standalone file
+into a static string constant emitted by local code does not transfer ownership
+of its external-runtime semantics to the local emitter. Local ownership covers
+assembly, transformation, and transport behavior: injecting the block,
+preserving required delimiters, encoding, or structure, escaping or formatting
+values, writing to the expected destination, and handling conditional
+selection, filtering, merging, or overrides—not the semantic effect of each
+clause inside an unconditionally emitted static payload.
+
+When no existing test verifies that the local emitter assembles and delivers
+the static block with valid delimiters, encoding, and destination, cover that
+assembly and transport contract once (observing structure or placement without
+importing the constant as its own oracle or asserting every static sentence
+individually). Once existing tests already cover that local path, editing or
+adding a clause inside the unconditional static constant introduces no new
+locally testable behavior: adding a substring or regex assertion that the new
+wording appears verbatim merely restates the source constant without verifying
+external-runtime compliance. Rely on existing assembly coverage for local
+transport, keep platform syntax, schema, or structural validation whenever a
+static edit in a structured artifact can break external parsing or a
+contract-fixed form, and validate actual compliance at the external runtime or
+integration evaluation boundary when proportionate.
+
+Keep this boundary narrow: when local code conditionally selects, computes,
+filters, escapes, or merges content based on inputs or configuration—or locally
+interprets or enforces a rule inside the emitted text—that branching,
+transformation, or enforcement logic is locally owned behavior and still earns
+automated tests observing semantic differences across inputs.
+
+For example, suppose a staging module unconditionally prepends a static
+instruction constant to generated profile files, and an existing test already
+verifies that staged profiles include the preamble with valid frontmatter.
+Appending a new prose rule to that static constant does not warrant a new unit
+test asserting that the new sentence appears verbatim in the staged file: that
+check only proves the constant was copied intact (already covered by the
+injection test) without proving the external runtime obeys the rule. By
+contrast, conditionally emitting that rule from configuration, escaping special
+characters during rendering, enforcing the restriction in local code, or
+checking that a generated manifest still conforms to its external schema each
+protects a distinct locally owned or contractual failure mode.
+
+### Bound coverage to supported contracts and inputs
 
 Evaluate a reusable module from its established interface contract separately
 from current caller conventions; a consumer test proves one caller's
@@ -103,6 +148,9 @@ Common test shapes add little or no independent protection when:
 - A test repeats a guarantee whose accept-or-reject shape is directly readable
   from a declaration; non-obvious refinements, transformations, security
   boundaries, and unchecked runtime seams remain worth exercising.
+- A substring or regex check asserts verbatim clauses inside an unconditionally
+  emitted static payload whose assembly and transport are already covered
+  ([Separate local emission logic from static external-consumer text](#separate-local-emission-logic-from-static-external-consumer-text)).
 - A test retests an upstream framework mechanism without asserting local
   transformation, arguments, side effects, failure propagation, or wiring.
 - Extra inputs hit an already-covered branch without exposing a distinct
@@ -257,65 +305,6 @@ state rather than internal wrapper or visual-state classes, and assert an
 ORM-backed repository's documented outputs or persisted state rather than
 internal query aliases.
 
-## Maintain tests as first-class code
-
-Automated test code is first-class maintained code governed by the same naming,
-decomposition, anti-duplication, semantic-owner organization, and
-iterative-refactoring standards as production code. Relax only non-critical
-runtime or memory micro-optimization for readability when isolation, execution
-trust, behavioral protection, and suite resource limits hold.
-
-Keep each test's situation, action, and expected consequence clear: separate
-setup, action, and checking visually without rigid labelled blocks, name
-helpers after meaningful test operations, and prefer named expectations over
-opaque composite strings.
-
-Naive production DRY breaks tests when applied mechanically. Respect four
-test-specific boundaries:
-
-1. **Independent oracles vs. verification plumbing.** Never extract or call
-   production logic to compute expected results
-   ([Use an independent oracle](#use-an-independent-oracle)). Local assertion
-   or verification plumbing helpers (checking repeated error envelopes,
-   invariant shapes, or protocol mechanics) are safe only when each test passes
-   independently derived expected values.
-2. **Local override builders vs. hidden defaults and shared mutable state.**
-   Factor repeated valid baselines—domain records, dependency wiring,
-   synchronization barriers, or assertion setups—into small local builders
-   accepting explicit overrides. Keep every fault-relevant dimension (malformed
-   fields, stale state, boundary inputs, forbidden fallbacks, failing
-   collaborators) explicit at the call site rather than in builder defaults:
-   `makeOrder({ status: "expired" })` shows the trigger while eliding valid
-   baseline fields, whereas a default `makeOrder()` silently setting
-   `status: "expired"`, a fallback cache, or a failing stub hides what drives
-   the outcome. Each builder call must create fresh per-case mutable state with
-   owned lifecycle cleanup.
-3. **Production-seam signal before wrapping wiring.** When unrelated
-   collaborators or broad environment wiring keep growing across tests, treat
-   that first as a missing production-seam or mixed-responsibility signal
-   ([Test at the owning seam](#test-at-the-owning-seam)) before wrapping it in
-   a builder. A local wiring builder factors valid defaults around a sound seam
-   (one unit's direct collaborators); it must not conceal an over-coupled
-   interface forcing unrelated subsystems into tests.
-4. **Semantic-owner suites, single-behavior cases, and uniform parameterized
-   tables.** Organize and split test suites by independently changing semantic
-   owners under active-project test layout conventions—never PR-, ticket-, or
-   change-event-themed mega-files. Keep a single-file home for a genuinely
-   shared cross-cutting mechanism (e.g., shared error mapping or telemetry) or
-   a representative end-to-end composed seam whose contract changes together;
-   split when subsystems, collaborators, and setup diverge. Split
-   multi-behavior cases instead of appending unrelated assertions. Limit
-   parameterized tables to uniform, non-redundant matrices where each row tests
-   a distinct equivalence class, boundary, or fault branch—no redundant rows or
-   conditional flags hiding divergent setup.
-
-Trigger extraction, parameterization, and splitting from qualitative repetition
-and clarity signals—duplicated baselines obscuring the fault delta, divergent
-collaborator setup in one file, or one case diagnosing independent failures—not
-universal line-count caps or mechanical occurrence-count thresholds. Refactor
-helpers, fixtures, and suite layout iteratively as coverage grows while
-preserving independent oracles, fault sensitivity, and per-case isolation.
-
 ## Remove spent migration scaffolding
 
 Migration comparison tests, fixtures, and test-only adapters verify a cutover
@@ -342,6 +331,6 @@ absent contracts establish redundancy directly. When retained coverage is
 claimed to catch the same fault, a realistic mutation proves it; a surviving
 mutation exposes unprotected behavior or a toothless assertion.
 
-## Source for early feedback and test readability
+## Source for early feedback
 
 Robert C. Martin, “Unit Tests,” chapter 9 in _Clean Code: A Handbook of Agile Software Craftsmanship_, ISBN 978-0-13-235088-4. Chinese edition: _代码整洁之道_, translated by 韩磊, 人民邮电出版社, 2010, ISBN 978-7-115-21687-8.

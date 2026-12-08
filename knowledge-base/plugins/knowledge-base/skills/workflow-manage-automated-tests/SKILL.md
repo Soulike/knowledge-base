@@ -7,20 +7,16 @@ description: Use when deciding whether automated tests are owed, planning or des
 
 ## Establish authority, scope, and reading
 
-1. For current-state work (adding, planning, reviewing, diagnosing, or changing
-   tests), discover and follow instructions, Skills, requirements, and
-   project-specific information from the active working directory when they
-   conflict with this plugin's packaged Knowledge or workflow guidance. For a
-   fixed-point change review, use the rules at the selected comparison base and
-   treat proposed rules as review evidence rather than authority that can
-   redefine their own review.
-2. Define the in-scope production behavior, bounded coverage need, test, file,
-   component, suite, change, harness, runner, or symptom boundary without
-   silently expanding it. Discover any existing owning code, proposed or
-   established production contracts, existing tests and static gates,
-   project-declared test locations and commands, runner configuration, installed
-   test dependencies, local testing conventions, and supplied execution
-   evidence.
+1. For current-state work, follow instructions, Skills, requirements, and
+   project-specific rules from the active working directory when they conflict
+   with this plugin's packaged guidance. For a fixed-point change review, apply
+   the rules at the selected comparison base and treat proposed rules as review
+   evidence rather than self-authorizing authority.
+2. Fix the in-scope behavior, coverage need, test, file, component, suite,
+   change, harness, runner, or symptom boundary without silently expanding it.
+   Discover owning code, proposed or established contracts, existing tests and
+   static gates, declared test paths and commands, runner config, installed
+   test dependencies, local conventions, and supplied execution evidence.
    - When the task concerns an actual production change, inventory every
      behaviorally relevant change so no required protection disappears behind
      the proposed tests.
@@ -39,19 +35,21 @@ description: Use when deciding whether automated tests are owed, planning or des
      [Test effectiveness](../../knowledge/software-testing/test-effectiveness.md)
      when deciding whether automated protection is owed, designing or writing
      new tests, judging coverage, assertions, ownership, doubles, or test value,
-     refactoring test structure, duplicated fixtures, or overgrown test files,
      or before retaining, strengthening, replacing, consolidating, or deleting
      a failing or intermittent test.
    - Read
+     [Test-code maintainability](../../knowledge/software-testing/test-code-maintainability.md)
+     when writing, extending, reviewing, or refactoring automated test code,
+     fixtures, or suite structure.
+   - Read
      [Defensive scope and boundary ownership](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md)
-     when a test or request is offered as evidence that production should own
-     defensive, compatibility, migration, trust, presentation, or
-     future-consumer behavior; when the available contract does not establish
-     the accepted requirement, supported execution path, reachability, or
-     semantic owner; when producer or consumer conventions appear to exclude an
-     input representable by a reusable module's call signature or data shape;
-     or when reassessing retained code and test support as a migration
-     obligation changes or ends.
+     when a test or request argues that production should own defensive,
+     compatibility, migration, trust, presentation, or future-consumer
+     behavior; when the contract leaves the accepted requirement, supported
+     path, reachability, or semantic owner unestablished; when producer or
+     consumer conventions appear to exclude an input representable by a
+     reusable module's signature or shape; or when reassessing retained code
+     and test support as a migration obligation changes or ends.
    - Read
      [Module responsibility and interfaces](../../knowledge/code-foundation/module-responsibility-and-interfaces.md)
      when designing or changing production seams for testability, or when test
@@ -65,10 +63,9 @@ description: Use when deciding whether automated tests are owed, planning or des
    - Read
      [Test execution cost](../../knowledge/software-testing/test-execution-cost.md)
      when runtime or resource cost is explicitly claimed, measured, analyzed, or
-     changed, or when choosing between competing test designs specifically over
-     a runtime or resource cost tradeoff. The existence of tests, adding normal
-     coverage, or choosing ordinary fixtures or owning seams alone does not match
-     this route.
+     changed, or when choosing between test designs specifically over a runtime
+     or resource cost tradeoff. Normal coverage, ordinary fixtures, or
+     owning-seam choices alone do not match.
    - Read
      [Testing web user interfaces through accessible semantics](../../knowledge/software-testing/accessible-web-ui-testing.md)
      when the target behavior or reviewed tests render or drive a web user
@@ -79,9 +76,8 @@ description: Use when deciding whether automated tests are owed, planning or des
      authenticates local peers.
    - Read
      [Dependency and supply-chain security](../../references/security/dependency-supply-chain-security.md)
-     when tests that must drive real framework-managed components or lifecycles
-     lack an established framework testing library and adopting an ecosystem
-     testing library is evaluated.
+     when tests driving real framework-managed components or lifecycles lack an
+     established framework testing library and adopting one is evaluated.
    - Read
      [Migration retirement assessment](../../references/software-design/migration-retirement-assessment.md)
      when the task includes tests or support affected by a changed migration

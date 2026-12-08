@@ -106,7 +106,7 @@ For every required test:
 9. Perform an iterative append-bloat check before adding new cases or
    assertions—especially during follow-up edits or repeated review-remediation
    rounds—against the criteria and four boundaries in
-   [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md#maintain-tests-as-first-class-code):
+   [Test-code maintainability](../../../knowledge/software-testing/test-code-maintainability.md):
    - Inspect the target file and adjacent cases for avoidable test-side
      repetition, multi-behavior sprawl, or mixed semantic owners.
    - When growing unrelated collaborator wiring points to production coupling,

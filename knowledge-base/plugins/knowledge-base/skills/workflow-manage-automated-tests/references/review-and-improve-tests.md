@@ -51,7 +51,7 @@ and rewritten.
    [Migration retirement assessment](../../../references/software-design/migration-retirement-assessment.md)
    and carry its artifact dispositions and completion gate through the review.
 5. Inspect test-code structure and maintainability against the criteria in
-   [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md#maintain-tests-as-first-class-code).
+   [Test-code maintainability](../../../knowledge/software-testing/test-code-maintainability.md).
    Separate test-side structural defects from growing unrelated collaborator
    wiring that signals a missing production seam or mixed module
    responsibility.
@@ -89,7 +89,7 @@ suppression, assertion weakening, or replacement with less protection.
 
 - For **maintainability**, locate each concrete test-side structural defect
   against
-  [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md#maintain-tests-as-first-class-code),
+  [Test-code maintainability](../../../knowledge/software-testing/test-code-maintainability.md),
   confirm the underlying production seam is sound (recording any missing
   production seam separately as a design finding rather than wrapping it), and
   record the exact collected test identities, behavioral protections,
@@ -130,7 +130,7 @@ Handle every item according to its own evidence and disposition:
 - For a **`refactor`** disposition, restructure the affected tests, helpers, or
   suite layout within authorized scope and active-project test layout
   conventions following the four boundaries in
-  [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md#maintain-tests-as-first-class-code).
+  [Test-code maintainability](../../../knowledge/software-testing/test-code-maintainability.md).
   Keep the refactoring behavior-preserving: never drop distinct behavioral
   cases, weaken assertions or oracle independence, introduce shared mutable
   state, or conceal a missing production seam behind a test helper.

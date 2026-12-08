@@ -4,16 +4,15 @@
 
 This document defines framework-independent principles for deciding whether an
 automated test provides useful behavioral protection and for choosing the fault
-scenario, fixture, seam, oracle, assertions, doubles, and test structure that
-keep that protection effective and maintainable.
+scenario, fixture, seam, oracle, assertions, and doubles that keep that
+protection effective.
 
 ## When to update
 
 Update this document when evidence from real defects, test maintenance, module
 decomposition, or mutation analysis changes criteria for valuable coverage,
 fault-revealing scenarios, redundant assertions, misleading oracles, test
-layers, fixture builders, suite organization, test-structure design signals, or
-realistic faults a test should expose.
+layers, or realistic faults a test should expose.
 
 ## Protect behavior, not inventory
 
@@ -257,65 +256,6 @@ state rather than internal wrapper or visual-state classes, and assert an
 ORM-backed repository's documented outputs or persisted state rather than
 internal query aliases.
 
-## Maintain tests as first-class code
-
-Automated test code is first-class maintained code governed by the same naming,
-decomposition, anti-duplication, semantic-owner organization, and
-iterative-refactoring standards as production code. Relax only non-critical
-runtime or memory micro-optimization for readability when isolation, execution
-trust, behavioral protection, and suite resource limits hold.
-
-Keep each test's situation, action, and expected consequence clear: separate
-setup, action, and checking visually without rigid labelled blocks, name
-helpers after meaningful test operations, and prefer named expectations over
-opaque composite strings.
-
-Naive production DRY breaks tests when applied mechanically. Respect four
-test-specific boundaries:
-
-1. **Independent oracles vs. verification plumbing.** Never extract or call
-   production logic to compute expected results
-   ([Use an independent oracle](#use-an-independent-oracle)). Local assertion
-   or verification plumbing helpers (checking repeated error envelopes,
-   invariant shapes, or protocol mechanics) are safe only when each test passes
-   independently derived expected values.
-2. **Local override builders vs. hidden defaults and shared mutable state.**
-   Factor repeated valid baselines—domain records, dependency wiring,
-   synchronization barriers, or assertion setups—into small local builders
-   accepting explicit overrides. Keep every fault-relevant dimension (malformed
-   fields, stale state, boundary inputs, forbidden fallbacks, failing
-   collaborators) explicit at the call site rather than in builder defaults:
-   `makeOrder({ status: "expired" })` shows the trigger while eliding valid
-   baseline fields, whereas a default `makeOrder()` silently setting
-   `status: "expired"`, a fallback cache, or a failing stub hides what drives
-   the outcome. Each builder call must create fresh per-case mutable state with
-   owned lifecycle cleanup.
-3. **Production-seam signal before wrapping wiring.** When unrelated
-   collaborators or broad environment wiring keep growing across tests, treat
-   that first as a missing production-seam or mixed-responsibility signal
-   ([Test at the owning seam](#test-at-the-owning-seam)) before wrapping it in
-   a builder. A local wiring builder factors valid defaults around a sound seam
-   (one unit's direct collaborators); it must not conceal an over-coupled
-   interface forcing unrelated subsystems into tests.
-4. **Semantic-owner suites, single-behavior cases, and uniform parameterized
-   tables.** Organize and split test suites by independently changing semantic
-   owners under active-project test layout conventions—never PR-, ticket-, or
-   change-event-themed mega-files. Keep a single-file home for a genuinely
-   shared cross-cutting mechanism (e.g., shared error mapping or telemetry) or
-   a representative end-to-end composed seam whose contract changes together;
-   split when subsystems, collaborators, and setup diverge. Split
-   multi-behavior cases instead of appending unrelated assertions. Limit
-   parameterized tables to uniform, non-redundant matrices where each row tests
-   a distinct equivalence class, boundary, or fault branch—no redundant rows or
-   conditional flags hiding divergent setup.
-
-Trigger extraction, parameterization, and splitting from qualitative repetition
-and clarity signals—duplicated baselines obscuring the fault delta, divergent
-collaborator setup in one file, or one case diagnosing independent failures—not
-universal line-count caps or mechanical occurrence-count thresholds. Refactor
-helpers, fixtures, and suite layout iteratively as coverage grows while
-preserving independent oracles, fault sensitivity, and per-case isolation.
-
 ## Remove spent migration scaffolding
 
 Migration comparison tests, fixtures, and test-only adapters verify a cutover
@@ -342,6 +282,6 @@ absent contracts establish redundancy directly. When retained coverage is
 claimed to catch the same fault, a realistic mutation proves it; a surviving
 mutation exposes unprotected behavior or a toothless assertion.
 
-## Source for early feedback and test readability
+## Source for early feedback
 
 Robert C. Martin, “Unit Tests,” chapter 9 in _Clean Code: A Handbook of Agile Software Craftsmanship_, ISBN 978-0-13-235088-4. Chinese edition: _代码整洁之道_, translated by 韩磊, 人民邮电出版社, 2010, ISBN 978-7-115-21687-8.

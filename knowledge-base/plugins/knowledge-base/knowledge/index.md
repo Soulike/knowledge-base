@@ -41,10 +41,12 @@ Update this catalog when a leaf Knowledge document is added, removed, renamed, m
 | [knowledge/mcp/tool-contracts.md](mcp/tool-contracts.md)                                                                         | time-sensitive |
 | [knowledge/networking/local-http-port-allocation.md](networking/local-http-port-allocation.md)                                   | time-sensitive |
 | [knowledge/nodejs/asynchronous-filesystem-apis.md](nodejs/asynchronous-filesystem-apis.md)                                       | time-sensitive |
+| [knowledge/nodejs/child-process-stdio-and-lifetime.md](nodejs/child-process-stdio-and-lifetime.md)                               | time-sensitive |
 | [knowledge/nodejs/file-urls-and-filesystem-paths.md](nodejs/file-urls-and-filesystem-paths.md)                                   | time-sensitive |
 | [knowledge/nodejs/filesystem-identity-primitives.md](nodejs/filesystem-identity-primitives.md)                                   | time-sensitive |
 | [knowledge/nodejs/outbound-http-requests.md](nodejs/outbound-http-requests.md)                                                   | time-sensitive |
 | [knowledge/npm/clean-install-cache.md](npm/clean-install-cache.md)                                                               | time-sensitive |
+| [knowledge/powershell/native-command-handles-and-redirection.md](powershell/native-command-handles-and-redirection.md)           | time-sensitive |
 | [knowledge/powershell/native-process-arguments.md](powershell/native-process-arguments.md)                                       | time-sensitive |
 | [knowledge/react/avoiding-unnecessary-effects.md](react/avoiding-unnecessary-effects.md)                                         | time-sensitive |
 | [knowledge/react/effect-callback-isolation.md](react/effect-callback-isolation.md)                                               | time-sensitive |

@@ -95,54 +95,79 @@ descendants may legitimately outlive the direct child, rather than defaulting to
     termination (such as `taskkill /T /F`) when descendants must not survive.
 - **Detached descendants may legitimately outlive the direct child and output
   must be captured** (for example, service launchers, platform scripts, or
-  daemon-spawning CLIs): use `spawn` with piped `stdout` and `stderr` (and
-  `'ignore'` for `stdin` unless input is written) with **bounded post-exit stdio
-  draining**:
-  1. Collect `stdout` and `stderr` chunks with an explicit byte-size ceiling
-     (replacing `execFile`'s `maxBuffer` protection) and handle `'error'`
-     (spawn failures emit `'error'` without `'exit'`).
-  2. Listen to **both** `'close'` and `'exit'`:
-     - _Normal fast path (`'close'` arrives promptly):_ clear any post-exit
-       drain timer and settle with the complete drained output and the direct
-       child's exit code or signal.
-     - _Pipe-retained path (`'exit'` arrives without `'close'`):_ start a short
-       bounded post-exit grace timer so buffered OS pipe data can flush. If
-       `'close'` still has not arrived when the grace window expires, destroy
-       the remaining piped streams (`child.stdout?.destroy()`,
-       `child.stderr?.destroy()`) and settle on the direct child's recorded exit
-       code and signal (recording diagnostics when post-exit EOF did not arrive
-       if callers need visibility into pipe leakage).
-  3. Enforce overall execution deadlines and caller `AbortSignal` separately:
-     if the deadline or abort fires **before** `'exit'`, terminate the direct
-     child (or its contained process tree), destroy piped streams, and reject
-     with the timeout or abort error; if it fires **after** `'exit'`, destroy
-     remaining pipes and settle instead of hanging.
-  4. **Do not rely on `child.unref()` for post-exit settlement:** Once `'exit'`
-     fires, Node.js has already closed `child._handle` and destroyed
-     `child.stdin`, so calling `child.unref()` after `'exit'` is a no-op; open
-     `stdout`/`stderr` pipes (and any IPC channel) are what keep the event loop
-     alive. Calling `child.unref()` _before_ `'exit'` can let the parent Node.js
-     process exit prematurely while the direct child is still running. Always
-     clear (or `.unref()`) the post-exit drain timer on `'close'` and `'error'`
-     so the timer itself does not keep the event loop alive.
+  daemon-spawning CLIs): first verify whether surviving descendants can write to
+  the inherited `stdout` or `stderr` handles after the direct child exits.
+  Destroying `child.stdout` or `child.stderr` closes the pipe's read end, which
+  causes later writes to fail with `SIGPIPE` (terminating POSIX processes by
+  default) or `EPIPE` on POSIX, and `ERROR_BROKEN_PIPE` (`EPIPE`) on Windows.
+  - _Surviving descendants may keep writing to inherited `stdout`/`stderr`:_ do
+    **not** capture through a temporary parent pipe that you will destroy;
+    instead route output to a durable destination (such as a log file descriptor
+    or temporary file read by the caller) or retain a persistent reader for the
+    descendant's lifetime.
+  - _Surviving descendants direct their own output elsewhere (having inherited
+    parent pipes only incidentally), never write those inherited handles after
+    direct-child exit, or explicitly tolerate broken pipes:_ use `spawn` with
+    piped `stdout` and `stderr` (and `'ignore'` for `stdin` unless input is
+    written) with **bounded post-exit stdio draining**:
+    1. Collect `stdout` and `stderr` chunks with an explicit byte-size ceiling
+       (replacing `execFile`'s `maxBuffer` protection) and handle `'error'`
+       (spawn failures emit `'error'` without `'exit'`).
+    2. Listen to **both** `'close'` and `'exit'`:
+       - _Normal fast path (`'close'` arrives promptly):_ clear any post-exit
+         drain timer and settle with the complete drained output and the direct
+         child's exit code or signal.
+       - _Pipe-retained path (`'exit'` arrives without `'close'`):_ start a short
+         bounded post-exit grace timer so buffered OS pipe data can flush. If
+         `'close'` still has not arrived when the grace window expires, destroy
+         the remaining piped streams (`child.stdout?.destroy()`,
+         `child.stderr?.destroy()`) and settle on the direct child's recorded
+         exit code and signal (recording diagnostics when post-exit EOF did not
+         arrive if callers need visibility into pipe leakage).
+    3. Enforce overall execution deadlines and caller `AbortSignal` separately:
+       if the deadline or abort fires **before** `'exit'`, terminate the direct
+       child (or its contained process tree), destroy piped streams, and reject
+       with the timeout or abort error; if it fires **after** `'exit'` under the
+       same safe-abandonment precondition above, destroy remaining pipes and
+       settle instead of hanging (otherwise preserve the durable output
+       destination or reader rather than breaking an active writer's pipe).
+    4. **Do not rely on `child.unref()` for post-exit settlement:** Once
+       `'exit'` fires, Node.js has already closed `child._handle` and destroyed
+       `child.stdin`, so calling `child.unref()` after `'exit'` is a no-op; open
+       `stdout`/`stderr` pipes (and any IPC channel) are what keep the event
+       loop alive. Calling `child.unref()` _before_ `'exit'` can let the parent
+       Node.js process exit prematurely while the direct child is still running.
+       Always clear (or `.unref()`) the post-exit drain timer on `'close'` and
+       `'error'` so the timer itself does not keep the event loop alive.
 
 For example, a controller invoking a platform script via `promisify(execFile)`
 with a 15-minute timeout to start or query a local service can block for the
 entire 15 minutes and then resolve without error if the script exits `0` in 3
-seconds after a CLI inside it cold-spawns a detached daemon inheriting pipes.
-Switching to `spawn` with bounded post-exit draining and explicit
-`stdout.destroy()` / `stderr.destroy()` settles within milliseconds of the
-direct child's exit while leaving the intentional background service untouched.
+seconds after a CLI inside it cold-spawns a detached daemon that writes to its
+own dedicated log files while incidentally inheriting the parent's pipe handles.
+Because the daemon never writes to those inherited pipes, switching to `spawn`
+with bounded post-exit draining and explicit `stdout.destroy()` /
+`stderr.destroy()` settles within milliseconds of the direct child's exit while
+leaving the intentional background service untouched.
 
 ## Verify post-exit pipe-retention and deadline paths
 
 Exercise the real subprocess helper with a child process that writes output,
-spawns a `detached: true` grandchild inheriting `stdout` and `stderr` (sleeping
+spawns a `detached: true` grandchild inheriting `stdout` and `stderr` (living
 longer than the grace window), and exits `0` immediately. Assert that the helper
 returns the emitted output and exit code `0` promptly within the bounded
 post-exit grace window rather than waiting for the outer timeout or grandchild
 exit, that the parent event loop can exit cleanly afterward, and that the test
 cleans up the spawned grandchild.
+
+A silent sleeping grandchild does not prove that closing the parent's pipe
+reader leaves a surviving service intact. Also exercise descendant writes
+**after** the post-exit drain window expires: verify that a detached descendant
+writing to its own independent destination stays alive after the capture pipes
+are destroyed, and—whenever a command's detached descendant could still write to
+inherited `stdout` or `stderr`—test a post-drain write on those inherited
+handles to catch `SIGPIPE`, `EPIPE`, or `ERROR_BROKEN_PIPE` termination rather
+than assuming abandoned pipes are harmless.
 
 Separately verify the pre-exit timeout and `AbortSignal` paths (a child that
 remains alive past the deadline must reject and terminate cleanly) and spawn

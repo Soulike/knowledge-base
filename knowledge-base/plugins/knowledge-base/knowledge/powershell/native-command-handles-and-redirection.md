@@ -60,9 +60,12 @@ redirects output.
 Removing capture or redirection inside the `.ps1` script therefore does **not**
 prevent parent-pipe leakage. Any parent process capturing `pwsh` output via
 pipes on Windows when scripts may invoke commands that spawn detached
-descendants must bound post-exit stream draining rather than waiting
-indefinitely for pipe EOF/`close`, or avoid attaching capture pipes when output
-is not needed.
+descendants must either avoid attaching capture pipes when output is not needed,
+route output to a durable file destination or persistent reader when surviving
+descendants may keep writing to those inherited handles, or bound post-exit
+stream draining when surviving descendants do not rely on writing to those
+inherited pipes (since closing a pipe's read end causes broken-pipe failures for
+later writers).
 
 ## Account for PowerShell's own redirected-pipe EOF wait
 

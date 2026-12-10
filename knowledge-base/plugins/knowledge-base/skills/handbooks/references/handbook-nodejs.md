@@ -36,6 +36,15 @@ primitives, read
 [Node.js file URLs and filesystem paths](../../../knowledge/nodejs/file-urls-and-filesystem-paths.md)
 in full.
 
+### Node.js child-process execution
+
+When designing, implementing, reviewing, or diagnosing Node.js code that spawns
+or executes child processes (`node:child_process`), or when directly learning or
+explaining Node.js child-process stdio settlement, timeout or abort behavior, or
+descendant-lifetime handling, read
+[Node.js child-process stdio settlement and descendant lifetimes](../../../knowledge/nodejs/child-process-stdio-and-lifetime.md)
+in full.
+
 ### Node.js outbound HTTP requests
 
 When designing, implementing, reviewing, or diagnosing Node.js code that makes

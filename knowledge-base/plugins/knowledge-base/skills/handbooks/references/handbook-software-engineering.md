@@ -63,8 +63,9 @@ semantics](../../../knowledge/git/change-comparison-semantics.md) in full.
 ### External commands
 
 When calling command-line tools from code, migrating shell behavior into a
-language runtime, or directly learning or explaining those choices and lookup
-environments, read these complete documents:
+language runtime, or directly learning or explaining those choices,
+command-boundary side effects, and lookup environments, read these complete
+documents:
 
 - [Runtime APIs and external commands](../../../knowledge/software-design/runtime-apis-and-external-commands.md)
 - [Executable selection and PATH](../../../knowledge/software-design/executable-selection-and-path.md)
@@ -82,10 +83,20 @@ in full.
 ### Native programs from PowerShell
 
 When developing, maintaining, reviewing, or diagnosing PowerShell code that
-launches native programs, or directly learning or explaining how PowerShell
-process-launch interfaces pass arguments, read
-[Native-process arguments from PowerShell](../../../knowledge/powershell/native-process-arguments.md)
-in full.
+launches native programs—or diagnosing pipe hangs when a Windows caller runs
+PowerShell scripts invoking native programs—read these complete documents:
+
+- [Native-process arguments from PowerShell](../../../knowledge/powershell/native-process-arguments.md)
+- [Native-command handle inheritance and redirection in PowerShell](../../../knowledge/powershell/native-command-handles-and-redirection.md)
+
+For focused learning or explanation without a PowerShell artifact, match each
+document individually:
+
+- How PowerShell process-launch interfaces carry arguments to native programs:
+  [Native-process arguments from PowerShell](../../../knowledge/powershell/native-process-arguments.md).
+- How PowerShell on Windows handles native-command handle inheritance and
+  redirected-pipe EOF draining:
+  [Native-command handle inheritance and redirection in PowerShell](../../../knowledge/powershell/native-command-handles-and-redirection.md).
 
 ### GitHub API permissions
 

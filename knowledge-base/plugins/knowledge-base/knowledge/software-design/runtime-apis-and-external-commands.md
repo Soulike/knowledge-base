@@ -57,6 +57,16 @@ must preserve those boundaries through any required encoding or escaping.
 Verify the child's received values through the actual launch path rather than
 treating successful list construction as proof.
 
+Do not assume that nominally read-only, status, or metadata subcommands (such
+as `--version`, `list`, `info`, or `status`) of a daemon-backed CLI are
+side-effect-free. Client-daemon CLIs can automatically cold-spawn a detached
+background daemon whenever no daemon is already listening, inheriting the
+caller's working directory and environment and creating state directories or
+sockets (for example, `pm2 --version` or `pm2 jlist`, `adb devices`,
+`bazel info`, or `git status` with `core.fsmonitor` enabled). Verify the CLI's
+actual invocation lifecycle rather than inferring purity from the subcommand
+name.
+
 These costs belong in the comparison even when an existing subprocess helper
 makes invocation short. Conversely, a supported command can be the appropriate
 interface when the runtime lacks the capability or required semantics, the
@@ -89,6 +99,21 @@ to carry cancellation to the owned work and establish its required completion
 before dependent cleanup or reuse. Requesting cancellation or sending a
 termination signal does not establish that execution and effects have ended.
 
+When starting a persistent background daemon is not an intended effect of a
+daemon-backed CLI invocation, treat the call as side-effecting and account for
+it explicitly. Prefer a non-spawning interface or mode (such as a `--batch` or
+no-daemon flag, package metadata, or direct socket or PID inspection) when it
+satisfies the contract. When the CLI itself must be invoked, isolate its daemon
+state (such as a dedicated state directory or socket namespace) or contain
+detached descendants inside an OS job or container, and shut down only the
+caller-owned daemon on completion—without disrupting an unrelated pre-existing
+daemon owned by the host or user. Waiting for the direct CLI child to exit or
+terminating only that child does not stop a detached daemon. Unintended
+background daemons can hold open handles to temporary or disposable working
+directories (causing cleanup failures such as `EBUSY` on Windows), preserve a
+stripped or test-specific environment that breaks later operations, or leave a
+warm daemon running that silently masks cold-start defects in subsequent steps.
+
 ## Verify the selected semantics
 
 For argument transport, exercise the application's actual launch path with a
@@ -107,8 +132,11 @@ interface interprets a computed timeout: zero, rounding, units, and defaults can
 change an intended expiry into a different lifetime.
 
 Preserve relevant diagnostics and test the required failure, cancellation, and
-cleanup outcomes as well as success. When a compatibility claim depends on host
-command or interpreter behavior, apply
+cleanup outcomes as well as success. When a preflight, version, or read-only
+check invokes a daemon-backed CLI, verify that it does not leave an unowned
+background daemon running, lock temporary directories, or mutate ambient daemon
+state. When a compatibility claim depends on host command or interpreter
+behavior, apply
 [Trustworthy test execution](../software-testing/trustworthy-test-execution.md):
 exercise the real supported integration on that platform and report unavailable
 platform evidence as unverified.

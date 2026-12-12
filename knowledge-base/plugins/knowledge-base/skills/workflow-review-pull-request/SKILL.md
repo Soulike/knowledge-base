@@ -24,9 +24,12 @@ target and read shared code-review references once.
      in full.
    - Identify the target repository, PR/MR identifier, and hosting platform,
      then discover available CLI or MCP tools (such as `gh`, `glab`, `az`, or
-     hosting MCP servers). For GitHub PRs, read
-     [GitHub pull-request review specifics](references/github.md); for other
-     platforms, adapt directly to available tools.
+     hosting MCP servers). Read
+     [GitHub pull-request review specifics](references/github.md) for GitHub
+     PRs or
+     [Azure DevOps pull-request review specifics](references/azure-devops.md)
+     for Azure DevOps PRs; for other platforms, adapt directly to available
+     tools.
    - Bound publication authority before acting, reading
      [Human decision authorization](../../knowledge/software-design/human-decision-authorization.md)
      whenever remote publication is requested or authorized:
@@ -42,7 +45,8 @@ target and read shared code-review references once.
        publication, deliver the local review, report the restriction, and ask
        how to proceed rather than silently substituting another action.
      - **Never mutate PR metadata or others' threads:** Do not change labels,
-       assignees, reviewers, draft/ready or merge state, or thread resolution.
+       assignees, reviewers, draft/ready or merge state, or existing thread
+       resolution.
    - If tools, auth, target identity, or authorization scope are missing or
      ambiguous, stop and ask the user (or fail closed non-interactively).
 2. **Acquire PR endpoints and code context read-only:**
@@ -99,8 +103,9 @@ target and read shared code-review references once.
      2. Publish strictly within authorized scope (non-binding comment review +
         commit-pinned inline comments for new diff-anchorable findings by
         default; formal decision only if explicitly authorized), placing
-        unanchored/overflow findings once in the review body and never
-        re-posting untouched carried-over blockers inline.
+        unanchored/overflow findings once in the review body (or
+        platform-equivalent PR-level thread(s)) and never re-posting untouched
+        carried-over blockers inline.
      3. Verify published review and inline-comment identities directly from
         the platform response or re-read; report any partial/failed
         publication honestly.

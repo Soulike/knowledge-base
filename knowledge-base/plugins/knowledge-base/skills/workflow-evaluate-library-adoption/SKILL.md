@@ -13,14 +13,16 @@ description: Use before implementing or extending reusable technical functionali
    Knowledge as supplemental guidance and follow the active-working-directory
    source when they conflict.
 2. Identify any reusable technical mechanism or external-system integration in
-   the requested work before implementing it. Reusable mechanisms include
-   non-trivial test infrastructure or test harnesses (such as libraries that
-   mount, drive, or observe framework-managed components, lifecycles, or
-   protocol interactions) alongside runtime capabilities, scoped to the active
-   project's appropriate dependency group and policy. Pure logic or isolated
-   mocked unit tests that require no custom harness plumbing do not trigger
-   test-library adoption. When implementation reveals a qualifying mechanism or
-   integration, pause custom work at that boundary.
+   the requested work before implementing it (including parsing or validating
+   structured or standard formats where an established parser may already fit).
+   Reusable mechanisms include non-trivial test infrastructure or test
+   harnesses (such as libraries that mount, drive, or observe
+   framework-managed components, lifecycles, or protocol interactions)
+   alongside runtime capabilities, scoped to the active project's appropriate
+   dependency group and policy. Pure logic or isolated mocked unit tests that
+   require no custom harness plumbing do not trigger test-library adoption.
+   When implementation reveals a qualifying mechanism or integration, pause
+   custom work at that boundary.
 3. Separate product-specific behavior or test expectations from the technical
    capability that an established solution could supply. A client or SDK can
    qualify even when it targets one external platform. Keep business rules and
@@ -90,9 +92,10 @@ complexity, performance, and exit cost. Prefer an established solution when it
 satisfies the project's constraints and offers lower total ownership cost than
 custom code.
 
-Treat direct HTTP requests, hand-written protocol clients, and local wrappers
-that reproduce an SDK's supported behavior as custom implementation in this
-comparison.
+Treat direct HTTP requests, hand-written protocol clients, ad-hoc regex or
+string parsers and validators for structured or standard formats, and local
+wrappers that reproduce an SDK's supported behavior as custom implementation in
+this comparison.
 
 Present this broader comparison to the user with the material options,
 evidence, tradeoffs, and a recommendation before adding a dependency or

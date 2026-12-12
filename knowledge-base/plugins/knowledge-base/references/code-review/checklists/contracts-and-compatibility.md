@@ -20,8 +20,10 @@ safe to evolve across versions.
   compatibility during mixed-version reads/writes, and irreversible data loss.
 - **Error semantics and boundary ownership:** Verify that error types, codes,
   and rejection boundaries match caller expectations, distinguish caller error
-  from internal failure, and place validation at the authoritative boundary
-  rather than silently coercing invalid inputs.
+  from internal failure, expose stable machine-readable identifiers rather than
+  requiring callers to parse mutable or localizable error messages, and place
+  validation at the authoritative boundary rather than silently coercing
+  invalid inputs.
 - **LLM tool and MCP contracts:** Review MCP server interfaces, tool
   definitions, JSON schemas, argument validation, structured outputs, error
   payloads, capability boundaries, and host/client contract assumptions.

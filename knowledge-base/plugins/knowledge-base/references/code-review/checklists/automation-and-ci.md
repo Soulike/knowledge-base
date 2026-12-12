@@ -30,8 +30,8 @@ least-privilege configuration, determinism, and safe reruns.
   comparison semantics (avoiding two-dot `target_tip..head` diffs that surface
   post-fork target commits as phantom deletions), ensures fetch history deep
   enough to resolve `merge-base` (failing closed rather than silently falling
-  back to a two-dot diff), and keeps pre-change artifact baselines separate
-  from immutable target-tip governing policies.
+  back to a two-dot diff), and keeps baseline metadata reads aligned with the
+  selected comparison.
 - **Rerun idempotency and failure visibility:** Confirm that rerunning failed
   jobs or workflows cleanly resets transient state (staged directories,
   generated artifacts) without leaving stale files, duplicating side effects,

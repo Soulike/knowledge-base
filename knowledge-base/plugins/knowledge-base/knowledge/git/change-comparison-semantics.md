@@ -4,9 +4,8 @@
 
 This document defines how to translate a task that depends on a Git change set
 into the revisions or derived trees that must be compared, satisfy the Git
-history preconditions required to resolve those endpoints, and preserve the
-comparison—separating pre-change artifact baselines from current governing
-policies—through file selection, analysis, review, and downstream decisions.
+history preconditions required to resolve those endpoints, and preserve that
+comparison through file selection, analysis, review, and downstream decisions.
 It focuses on pull-request and branch comparisons whose plausible endpoint
 choices can produce different results.
 
@@ -14,8 +13,8 @@ choices can produce different results.
 
 Update this document when Git comparison semantics, repository-hosting change
 models, or a real diff-dependent failure exposes a missing distinction among
-task intent, revision identity, comparison endpoints, history preconditions,
-baseline roles, or validation evidence.
+task intent, revision identity, comparison endpoints, history preconditions, or
+validation evidence.
 
 ## Define the question before selecting revisions
 
@@ -105,40 +104,19 @@ changes the operands Git compares).
 
 ## Apply one comparison contract to each decision
 
-Keep every input to a diff-dependent decision aligned with the question that
-input answers, and separate two baseline roles that diverge when a target
-branch advances after fork:
+Every input to one diff-dependent decision must describe the same comparison.
+If a check identifies changed files from the merge base to the head, then reads
+a manifest, policy, version, or other baseline value to judge those changes,
+read that baseline from the revision selected by the same task question. Mixing
+a merge-base file set with metadata from the moving target tip creates a result
+that neither comparison defines.
 
-- **Pre-change artifact baseline** (pre-change source files, manifests,
-  version fields, lockfiles, or snapshots compared against `head` to determine
-  _what changed_): must match the comparison's starting point (`merge-base` for
-  a three-dot contribution diff; `A` for a direct `A..B` diff) so before-and-after
-  values belong to the same diff. Reading pre-change artifact metadata from the
-  target tip instead of the merge base mixes unrelated target-branch changes
-  into a merge-base change set.
-- **Current trusted governance or acceptance policy** (repository instructions,
-  review rules, security policies, or check configurations answering _which
-  rules a pull request must satisfy to land on the target branch now_—especially
-  in privileged workflows evaluating untrusted pull requests): answers a
-  separate question from "what changed", and legitimately comes from an
-  immutable **target tip** (such as an event payload's pinned `base` SHA)
-  rather than an outdated fork-point `merge-base`, so stale branches cannot
-  silently bypass newly landed rules. Pinning the target tip to an immutable
-  SHA prevents moving-branch drift without requiring a two-dot code diff.
-
-When a pull request modifies a policy or instruction file itself, diff that
-file from `merge-base..head` to determine what the pull request changed while
-still loading the trusted governing policy that evaluates the pull request from
-the immutable target tip (never from untrusted `head`). In comparisons without
-a separate target branch—such as uncommitted local edits against `HEAD` or a
-historical `A..B` range—follow the task contract for the governing revision.
-
-More generally, one workflow may legitimately answer several questions with
-different comparisons. Name each comparison, keep its inputs and conclusions
-separate, and transfer a fact between them only when its revision identity
-remains valid. For example, deciding what a pull request contributed and
-deciding whether a release identifier conflicts with current external state are
-separate decisions even when one workflow performs both.
+A larger workflow may legitimately answer several questions with different
+comparisons. Name each comparison, keep its inputs and conclusions separate,
+and transfer a fact between them only when its revision identity remains valid.
+For example, deciding what a pull request contributed and deciding whether a
+release identifier conflicts with current external state are separate decisions
+even when one workflow performs both.
 
 For an automated review, bind the prompt, checkout or object reads, changed-file
 selection, annotations, and final verdict to the review's selected comparison.

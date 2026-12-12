@@ -27,11 +27,9 @@ with GitHub's PR model:
 - Fetch minimal immutable revision metadata first—before reading PR prose in
   Pass 1—such as:
   `gh pr view <number> -R <owner/repo> --json baseRefOid,headRefOid,baseRefName,headRefName,state,isDraft,url`.
-- Read pre-change file and manifest baselines from the three-dot comparison
-  starting point (`merge-base(baseRefOid, headRefOid)`) to match GitHub's PR
-  diff and inline-comment hunks, while loading trusted repository instructions
-  and review policies from the immutable target tip (`baseRefOid` /
-  `base.sha`)—never from `headRefOid` or a mutable branch ref.
+- Read comparison-base repository instructions and baseline files from the
+  revision matching the review's comparison contract (avoid mixing a
+  merge-base diff with baseline metadata from an unrelated moving tip).
 - When working inside a matching local checkout, inspect the PR without
   switching branches or mutating the working tree: fetch
   `refs/pull/<number>/head` (or the exact `headRefOid`) into Git objects

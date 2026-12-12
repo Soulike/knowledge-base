@@ -35,7 +35,10 @@ with GitHub's PR model:
   `refs/pull/<number>/head` (or the exact `headRefOid`) into Git objects
   (for example `git fetch --no-tags origin refs/pull/<number>/head` and read
   via `FETCH_HEAD` / exact SHA with `git diff` and `git show`), never writing
-  credentials into `.git/config`.
+  credentials into `.git/config`. If local history cannot resolve
+  `merge-base(baseRefOid, headRefOid)` (for example in a shallow clone), deepen
+  history or inspect the PR diff through GitHub's API rather than silently
+  substituting two-dot `baseRefOid..headRefOid`.
 
 ## Reading PR context, checks, and prior reviews
 

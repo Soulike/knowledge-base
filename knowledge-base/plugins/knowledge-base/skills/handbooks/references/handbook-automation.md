@@ -22,12 +22,6 @@ only the relevant topic(s):
 
 ## Conditional packages
 
-### Git change-comparison semantics
-
-Automated decisions comparing branches, pull requests, or Git revisions:
-[Git change-comparison
-semantics](../../../knowledge/git/change-comparison-semantics.md).
-
 ### GitHub Actions permissions
 
 `GITHUB_TOKEN` permissions or permission scopes for a GitHub API operation:

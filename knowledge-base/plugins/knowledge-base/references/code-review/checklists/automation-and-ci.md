@@ -25,6 +25,13 @@ least-privilege configuration, determinism, and safe reruns.
   missing-file handling (`if-no-files-found`), reusable or cross-repository
   caller path resolution, and zero-dependency assumptions for steps that run
   before package installation.
+- **PR and branch diff endpoints:** When a workflow or script computes changed
+  files or diffs for a pull request, verify that it matches the task's
+  comparison semantics (avoiding two-dot `target_tip..head` diffs that surface
+  post-fork target commits as phantom deletions), ensures fetch history deep
+  enough to resolve `merge-base` (failing closed rather than silently falling
+  back to a two-dot diff), and keeps baseline metadata reads aligned with the
+  selected comparison.
 - **Rerun idempotency and failure visibility:** Confirm that rerunning failed
   jobs or workflows cleanly resets transient state (staged directories,
   generated artifacts) without leaving stale files, duplicating side effects,
@@ -34,8 +41,9 @@ least-privilege configuration, determinism, and safe reruns.
 
 - Trace every finding to the exact workflow job graph, step expression,
   checkout ref, artifact contract, or shell invocation and explain the concrete
-  trigger scenario (such as a skipped dependency, rerun, cross-repo caller, or
-  uninstalled `node_modules` environment) that breaks it.
+  trigger scenario (such as a diverged target branch, shallow checkout, skipped
+  dependency, rerun, cross-repo caller, or uninstalled `node_modules`
+  environment) that breaks it.
 - Verify repository compiler/tooling contracts and ADRs before flagging
   intentional workflow conventions (such as pinned versions or compiled lock
   structure).

@@ -88,6 +88,9 @@ and task stage—at task start and whenever work or context changes per
   Frontend web applications, UI frameworks, or client-side components and Hooks
   (evaluate Product-experience separately for interface hierarchy, interaction
   clarity, layout resilience, accessibility, or usability).
+- **[Git Handbook](references/handbook-git.md):** Git branches, diffs, merge
+  bases, revision history, or scripts and workflows operating on Git
+  repositories, excluding routine staging, commit, or status commands.
 - **[JavaScript and TypeScript Handbook](references/handbook-javascript-typescript.md):**
   JavaScript or TypeScript code and project checks.
 - **[Node.js Handbook](references/handbook-nodejs.md):** Node.js runtime or npm
@@ -96,8 +99,7 @@ and task stage—at task start and whenever work or context changes per
 - **[Product-experience Handbook](references/handbook-product-experience.md):**
   Interfaces, websites, interaction flows, and product usability.
 - **[Software engineering Handbook](references/handbook-software-engineering.md):**
-  Software behavior, architecture, interfaces, or semantic changes between
-  revisions.
+  Software behavior, architecture, or interfaces.
 
 ## Reading availability
 

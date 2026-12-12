@@ -2,24 +2,29 @@
 
 ## Foundation
 
-For developing, maintaining, restructuring, reviewing, or diagnosing production
-code, automated test code, or developer-facing APIs, read all six documents in
-full:
+Read all six documents in full for work on production code, automated test code,
+or developer-facing APIs; for a scoped question on one foundation topic, match
+only the relevant document:
 
-- [Meaningful names in code](../../../knowledge/code-foundation/meaningful-naming.md)
-- [Understandable function interfaces and decomposition](../../../knowledge/code-foundation/function-design.md)
-- [Source-code layout for reading](../../../knowledge/code-foundation/source-code-layout.md)
-- [Exhaustive branching over finite variants](../../../knowledge/code-foundation/exhaustive-branching.md)
-- [Failure signals and handling in code](../../../knowledge/code-foundation/failure-signals-and-handling.md)
-- [Module responsibility and interfaces](../../../knowledge/code-foundation/module-responsibility-and-interfaces.md)
+- **Identifier naming:**
+  [Meaningful names in code](../../../knowledge/code-foundation/meaningful-naming.md)
+- **Function interfaces, parameters, and decomposition:**
+  [Understandable function interfaces and decomposition](../../../knowledge/code-foundation/function-design.md)
+- **Visual grouping, proximity, and reading order:**
+  [Source-code layout for reading](../../../knowledge/code-foundation/source-code-layout.md)
+- **Closed-set variant dispatch:**
+  [Exhaustive branching over finite variants](../../../knowledge/code-foundation/exhaustive-branching.md)
+- **Failure representation, propagation, and handling:**
+  [Failure signals and handling in code](../../../knowledge/code-foundation/failure-signals-and-handling.md)
+- **Module cohesion, seams, and semantic ownership:**
+  [Module responsibility and interfaces](../../../knowledge/code-foundation/module-responsibility-and-interfaces.md)
 
 ## Conditional packages
 
 ### Components and composition
 
-When planning, evaluating, or restructuring software components and their
-composition, or directly learning or explaining that subject, read these
-complete documents:
+Software components and their composition (module boundaries, defensive scope,
+and application composition):
 
 - [Module responsibility and interfaces](../../../knowledge/code-foundation/module-responsibility-and-interfaces.md)
 - [Defensive scope and boundary ownership](../../../knowledge/software-design/defensive-scope-and-boundary-ownership.md)
@@ -27,9 +32,8 @@ complete documents:
 
 ### Features and externally observable operations
 
-When developing or maintaining a user feature, API, externally observable
-operation, or background task, or directly learning or explaining their failure
-and recovery behavior, read these complete documents:
+User features, APIs, externally observable operations, or background tasks
+(failure and recovery, failure communication, and diagnostic evidence):
 
 - [Failure and recovery in externally observable operations](../../../knowledge/software-design/operation-failure-and-recovery.md)
 - [Communicating failures to users and API consumers](../../../knowledge/software-design/user-facing-failure-communication.md)
@@ -37,8 +41,8 @@ and recovery behavior, read these complete documents:
 
 ### Asynchronous and concurrent behavior
 
-When working with asynchronous or concurrent behavior, or directly learning or
-explaining its lifecycle and coordination, read these complete documents:
+Asynchronous or concurrent behavior (lifecycle, coordination, cancellation,
+shared-state invariants, or overlapping mutations):
 
 - [Cancellation of asynchronous operations](../../../knowledge/software-design/asynchronous-operation-cancellation.md)
 - [Shared-state concurrency](../../../knowledge/software-design/shared-state-concurrency.md)
@@ -46,61 +50,43 @@ explaining its lifecycle and coordination, read these complete documents:
 
 ### Human authorization
 
-When designing, implementing, testing, or reviewing an approval, consent,
-confirmation, or preview-before-effect flow, or directly learning or explaining
-software authorization by a human decision, read
-[Human decisions that authorize software effects](../../../knowledge/software-design/human-decision-authorization.md)
-in full.
+Approval, consent, confirmation, or preview-before-effect flows, or software
+authorization by a human decision:
+[Human decisions that authorize software effects](../../../knowledge/software-design/human-decision-authorization.md).
 
 ### Source-change comparisons
 
-When designing, implementing, reviewing, or diagnosing a pull-request or
-Git-revision comparison used by a script, workflow, review, or analysis, or
-directly learning or explaining which revisions answer that comparison, read
+Pull-request or Git-revision comparisons used by a script, workflow, review, or
+analysis:
 [Git change-comparison
-semantics](../../../knowledge/git/change-comparison-semantics.md) in full.
+semantics](../../../knowledge/git/change-comparison-semantics.md).
 
 ### External commands
 
-When calling command-line tools from code, migrating shell behavior into a
-language runtime, or directly learning or explaining those choices,
-command-boundary side effects, and lookup environments, read these complete
-documents:
+Calling command-line tools from code, migrating shell behavior into a language
+runtime, command-boundary side effects, and executable selection or `PATH`:
 
 - [Runtime APIs and external commands](../../../knowledge/software-design/runtime-apis-and-external-commands.md)
 - [Executable selection and PATH](../../../knowledge/software-design/executable-selection-and-path.md)
 
 ### Local HTTP port allocation
 
-When designing, implementing, reviewing, or diagnosing software or test
-harnesses that choose, allocate, or migrate listening ports or port ranges for
-local HTTP, HTTPS, or WebSocket services, or when directly learning or
-explaining browser or WHATWG Fetch port blocking and local HTTP port-range
-selection, read
-[Local HTTP port allocation](../../../knowledge/networking/local-http-port-allocation.md)
-in full.
+Choosing, allocating, or migrating listening ports or port ranges for local
+HTTP, HTTPS, or WebSocket services, or browser/WHATWG Fetch port blocking:
+[Local HTTP port allocation](../../../knowledge/networking/local-http-port-allocation.md).
 
 ### Native programs from PowerShell
 
-When developing, maintaining, reviewing, or diagnosing PowerShell code that
-launches native programs—or diagnosing pipe hangs when a Windows caller runs
-PowerShell scripts invoking native programs—read these complete documents:
+Read both documents in full for PowerShell code or Windows pipe-hang diagnosis
+involving native programs; for a standalone question, match only the relevant
+topic:
 
-- [Native-process arguments from PowerShell](../../../knowledge/powershell/native-process-arguments.md)
-- [Native-command handle inheritance and redirection in PowerShell](../../../knowledge/powershell/native-command-handles-and-redirection.md)
-
-For focused learning or explanation without a PowerShell artifact, match each
-document individually:
-
-- How PowerShell process-launch interfaces carry arguments to native programs:
-  [Native-process arguments from PowerShell](../../../knowledge/powershell/native-process-arguments.md).
-- How PowerShell on Windows handles native-command handle inheritance and
-  redirected-pipe EOF draining:
-  [Native-command handle inheritance and redirection in PowerShell](../../../knowledge/powershell/native-command-handles-and-redirection.md).
+- **Carrying arguments from PowerShell launch interfaces to native programs:**
+  [Native-process arguments from PowerShell](../../../knowledge/powershell/native-process-arguments.md)
+- **Windows native-command handle inheritance and redirected-pipe EOF draining:**
+  [Native-command handle inheritance and redirection in PowerShell](../../../knowledge/powershell/native-command-handles-and-redirection.md)
 
 ### GitHub API permissions
 
-When integrating with the GitHub API and choosing or diagnosing operation
-permissions, or directly learning or explaining those permissions, read
-[GitHub Actions permissions](../../../knowledge/github-actions/permissions.md) in
-full.
+GitHub API integration and operation permission scopes:
+[GitHub Actions permissions](../../../knowledge/github-actions/permissions.md).

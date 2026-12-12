@@ -157,15 +157,22 @@ Apply these Knowledge-plugin Handbook body rules:
   or another domain Handbook.
 - In a multi-domain Handbook Skill, keep each packaged domain Handbook's
   semantic trigger solely in the **Handbook directory** of `SKILL.md`, keep
-  shared reading-protocol and no-match behavioral rules centralized once in
-  `SKILL.md`, omit YAML frontmatter from `references/handbook-<domain>.md`, and
-  keep each packaged domain Handbook purely declarative (its `Foundation` when
-  present, `Conditional packages`, and only genuine domain-specific routing or
-  bundling exceptions rather than repeated generic reading protocol).
+  shared reading-protocol and no-match behavioral rules—including that matching
+  conditions apply across artifact work and direct questions—centralized once
+  in `SKILL.md`, omit YAML frontmatter from `references/handbook-<domain>.md`,
+  and keep each packaged domain Handbook purely declarative (its `Foundation`
+  when present, `Conditional packages`, and only genuine domain-specific routing
+  or bundling exceptions rather than repeated generic reading protocol).
+  Delegate directory and package condition phrasing and unified splittable
+  bundle presentation one-way to
+  [Write the condition](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md#write-the-condition).
 - For a single-domain standalone Handbook Skill (`skills/handbook-<domain>/SKILL.md`),
   make every modeled reading and no-match path from
   [Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references)
-  explicit in its own `SKILL.md`. Keep shared reading-lifecycle rules at
+  explicit once in its own `SKILL.md` header, delegating condition phrasing and
+  unified splittable bundle presentation to
+  [Write the condition](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md#write-the-condition).
+  Keep shared reading-lifecycle rules at
   [Keep guidance current](../../../../knowledge-base/plugins/knowledge-base/references/foundation/independent-collaboration.md#keep-guidance-current)
   in the always-installed base plugin.
 

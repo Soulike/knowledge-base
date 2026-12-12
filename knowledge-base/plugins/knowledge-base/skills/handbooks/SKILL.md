@@ -50,12 +50,15 @@ and task stage—at task start and whenever work or context changes per
 ### Selection and reading rules
 
 - **Cumulative, independent selection:** Domains and their conditional packages
-  are independent and cumulative. Select **every** matching domain Handbook
-  (never only the closest match) and read all matches in parallel alongside
-  applicable foundation references above. Inside each matched domain Handbook,
-  read its complete `Foundation` (when present; no `Foundation` section means
-  no common domain foundation) for primary domain artifact work and every
-  matching conditional package in full before making dependent decisions.
+  are independent and cumulative. Every domain entry and conditional package
+  condition applies equally across creating, changing, reviewing, diagnosing,
+  and answering questions directly unless a `Foundation` section below states a
+  primary-artifact scope. Select **every** matching domain Handbook (never only
+  the closest match) and read all matches in parallel alongside applicable
+  foundation references above. Inside each matched domain Handbook, read its
+  complete `Foundation` (when present; no `Foundation` section means no common
+  domain foundation) for primary domain artifact work and every matching
+  conditional package in full before making dependent decisions.
 - **Focused learning and explanation:** For a focused read-only explanation or
   learning question with no artifact work, open only the domain Handbook(s)
   whose subject the question directly addresses (do not also open broader
@@ -73,35 +76,28 @@ and task stage—at task start and whenever work or context changes per
 
 ### Packaged domain Handbooks
 
-- **[Agents Handbook](references/handbook-agents.md):** When designing,
-  implementing, reviewing, diagnosing, or understanding AI agent architectures,
-  LLM tool calling, or Model Context Protocol (MCP) server development,
-  excluding client-host configuration.
-- **[Automation Handbook](references/handbook-automation.md):** When working
-  with or understanding CI/CD, GitHub Actions, gh-aw, scheduled jobs, or
-  multi-step automated workflows.
-- **[Filesystems Handbook](references/handbook-filesystems.md):** When
-  designing, implementing, reviewing, diagnosing, testing, or understanding
-  software or workflow behavior that operates on files, directories, or
-  pathname-based resources.
+- **[Agents Handbook](references/handbook-agents.md):** AI agent
+  architectures, LLM tool calling, or Model Context Protocol (MCP) server
+  development, excluding client-host configuration.
+- **[Automation Handbook](references/handbook-automation.md):** CI/CD, GitHub
+  Actions, gh-aw, scheduled jobs, or multi-step automated workflows.
+- **[Filesystems Handbook](references/handbook-filesystems.md):** Software or
+  workflow behavior operating on files, directories, or pathname-based
+  resources.
 - **[Frontend-development Handbook](references/handbook-frontend-dev.md):**
-  When engineering, maintaining, reviewing, diagnosing, or understanding
-  frontend web applications, UI frameworks, or client-side components and Hooks
+  Frontend web applications, UI frameworks, or client-side components and Hooks
   (evaluate Product-experience separately for interface hierarchy, interaction
   clarity, layout resilience, accessibility, or usability).
 - **[JavaScript and TypeScript Handbook](references/handbook-javascript-typescript.md):**
-  When developing, maintaining, reviewing, diagnosing, configuring, or
-  understanding JavaScript or TypeScript code and project checks.
-- **[Node.js Handbook](references/handbook-nodejs.md):** When developing,
-  maintaining, reviewing, configuring, diagnosing, or understanding Node.js
-  runtime or npm package-manager behavior (evaluate Filesystems separately when
-  filesystem or pathname semantics apply).
+  JavaScript or TypeScript code and project checks.
+- **[Node.js Handbook](references/handbook-nodejs.md):** Node.js runtime or npm
+  package-manager behavior (evaluate Filesystems separately when filesystem or
+  pathname semantics apply).
 - **[Product-experience Handbook](references/handbook-product-experience.md):**
-  When designing, implementing, reviewing, diagnosing, evaluating, or
-  understanding interfaces, websites, interaction flows, and product usability.
+  Interfaces, websites, interaction flows, and product usability.
 - **[Software engineering Handbook](references/handbook-software-engineering.md):**
-  When designing, implementing, reviewing, testing, or analyzing software
-  behavior, architecture, interfaces, or semantic changes between revisions.
+  Software behavior, architecture, interfaces, or semantic changes between
+  revisions.
 
 ## Reading availability
 

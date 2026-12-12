@@ -108,10 +108,12 @@ task-executing Skill, state the user-visible capability or result and a short
 condition beginning with `Use when` or `Use before`, using `Use before` when
 selection must precede a proposal or action the Skill constrains. For a
 guidance-focused Skill, write one short semantic applicability rule based on the
-user's work or current material so a reader can match it without knowing
-internal terms or the registered name. Keep examples, internal steps, and
-scenario lists out unless needed to distinguish an adjacent task. A single
-sentence is acceptable when it expresses the boundary clearly.
+user's work, current material, or subject (such as `Use for work or questions
+about ...`) so a reader can match it without knowing internal terms or the
+registered name, omitting action-verb lists and `"or understanding"` padding.
+Keep examples, internal steps, and scenario lists out unless needed to
+distinguish an adjacent task. A single sentence is acceptable when it expresses
+the boundary clearly.
 
 ## Write Skill instructions
 
@@ -122,9 +124,11 @@ contract, and completion criteria in `SKILL.md`. Disclose supporting material
 when a step selects it and keep enough local context to reach it at the right
 time, including when delayed retrieval improves a long sequence or overgrown
 information hierarchy. When a Skill instead routes conditional guidance or
-criteria without owning a task procedure, state that it remains supplemental to
-the active project, define each selection condition from observable work, and
-link directly to complete files or self-contained sections.
+criteria without owning a task procedure, state once that it remains supplemental
+to the active project and applies across both task work and direct questions,
+define each selection condition cleanly from the observable situation or subject
+boundary (without repeating verb lists or `"or learning/explaining"` on every
+entry), and link directly to complete files or self-contained sections.
 
 Make each consequential decision owned and observable. Tell the Agent when to
 investigate facts, inspect evidence, ask the user, follow an existing project

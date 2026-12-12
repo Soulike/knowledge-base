@@ -1,6 +1,6 @@
 ---
 name: handbook-codex
-description: Use when configuring, extending, diagnosing, or understanding Codex.
+description: Use for work or questions about Codex configuration, extensions, or Codex-specific behavior—not ordinary tasks merely run inside Codex.
 ---
 
 # Codex handbook
@@ -14,13 +14,13 @@ Skills, and project-specific decisions in the active working directory.
 
 ## Read the required material
 
-Evaluate every condition below. Every match is required and cumulative with
-any other matching package added to this Handbook later.
+Evaluate every condition below across configuration, troubleshooting, and direct
+questions. Read every matching entry in full, cumulatively with any other
+matching package added later:
 
-- When configuring or troubleshooting Codex to use a GitHub Copilot Enterprise
-  subscription as a custom model provider, or when the user asks to learn or
-  explain that provider setup, read [GitHub Copilot Enterprise provider for
-  Codex](../../knowledge/codex/github-copilot-enterprise-provider.md).
+- **GitHub Copilot Enterprise as a custom Codex model provider** (setup or
+  troubleshooting):
+  [GitHub Copilot Enterprise provider for Codex](../../knowledge/codex/github-copilot-enterprise-provider.md).
 
 If no current package matches, the Handbook's reading selection is validly
 complete with no package to read. Continue the task without applying unrelated

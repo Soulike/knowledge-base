@@ -145,7 +145,13 @@ stage. Read the entire foundation when it applies and every matching domain
 Handbook and conditional package cumulatively. A valid Handbook may have no
 foundation when no current Knowledge is common to the family. Give a direct
 learning or explanation request about a package's subject its own matching
-route, without forcing an unrelated artifact-work foundation. Use complete
+route, without forcing an unrelated artifact-work foundation. Centralize that
+work-and-question equivalence in the Handbook Skill's reading protocol so
+directory rows and conditional packages express each condition once as an
+observable situation or subject boundary—without repeating action-verb lists
+and `, or when learning or explaining ...` boilerplate—and present any splittable
+multi-file `Foundation` as one unified list with per-unit topic cues rather than
+duplicating the file list. Use complete
 canonical files or complete context-sufficient sections as reading units. The
 always-installed base plugin's `handbooks` Handbook Skill and its required
 [shared reading lifecycle](plugins/knowledge-base/references/foundation/independent-collaboration.md#keep-guidance-current)

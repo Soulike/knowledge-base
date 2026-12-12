@@ -23,11 +23,28 @@ complexity.
   runtime gaps (coercion, `undefined` vs. absent keys, async rejection
   handling, error causes), Node.js runtime nuances, and pathname, encoding,
   symlink, and cross-platform filesystem semantics when touched.
+- **Structured failure classification:** Flag code that classifies, branches
+  on, translates, or attributes failures by matching or parsing human-readable
+  error message strings (`err.message`, `err.Error()`, formatted prose) instead
+  of propagating structured error types, codes, enums, or `cause` chains from
+  the owning producer. Treat matching internal or propagatable error messages
+  as a blocking defect (`Medium`/`High`); for genuinely unstructured external
+  dependencies, verify that structured alternatives were exhausted, explicit
+  user authorization was obtained, and the fallback is quarantined in the
+  narrowest external adapter seam with boundary tests.
+- **Regular expressions and ad-hoc string matching:** Treat every newly
+  introduced regular expression or ad-hoc substring or split match as a
+  high-signal scrutiny trigger. Check whether structured data propagation,
+  simpler exact or structural primitives, or a standard-library or mature
+  parser should replace it, and verify anchoring, escaping, Unicode, and
+  edge-case behavior; escalate to a blocking defect when brittle text scraping,
+  a hand-rolled parser for a structured format, or a concrete matching defect
+  is confirmed rather than flagging bounded, justified lexical checks.
 - **Build-vs.-adopt judgment:** Flag hand-rolled reimplementations of
-  non-trivial technical machinery (parsers, validators, protocol clients,
-  schedulers) where an established dependency or platform primitive already
-  fits project constraints, and conversely flag unnecessary dependencies for
-  trivial logic.
+  non-trivial technical machinery (regex or string parsers for standard
+  formats, validators, protocol clients, schedulers) where an established
+  dependency or platform primitive already fits project constraints, and
+  conversely flag unnecessary dependencies for trivial logic.
 
 ## Evidence and verification bar
 

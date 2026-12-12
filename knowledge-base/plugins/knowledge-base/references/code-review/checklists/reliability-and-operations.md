@@ -11,18 +11,22 @@ faults stay bounded, diagnosable, and recoverable.
   keys, non-atomic multi-step updates, lost updates, deadlock/livelock risks,
   and broken invariants under duplicate or reordered delivery.
 - **Failure recovery, retries, and degradation:** Verify timeout budgets,
-  cancellation propagation, bounded retries with backoff/jitter, non-retryable
-  vs. retryable error classification, retry storms, circuit-breaking,
+  cancellation propagation, bounded retries with backoff/jitter, structured
+  non-retryable vs. retryable error classification (never matching
+  human-readable error message strings), retry storms, circuit-breaking,
   fallback integrity, and consumer recovery paths for failure-prone,
   multi-state, or background operations.
 - **Performance, scalability, and resource bounds:** Catch superlinear loops,
-  N+1 queries or RPC fan-out, unbounded queues/caches/buffers/concurrency,
-  blocking operations on shared event loops, memory or file-descriptor leaks,
-  and missing cleanup on error or abort paths.
+  catastrophic regular-expression backtracking (ReDoS), N+1 queries or RPC
+  fan-out, unbounded queues/caches/buffers/concurrency, blocking operations on
+  shared event loops, memory or file-descriptor leaks, and missing cleanup on
+  error or abort paths.
 - **Observability and diagnostic evidence:** Check that failures preserve
   actionable diagnostic context (causal errors, correlation identifiers,
-  phase/state attribution, bounded cardinality) and avoid silent swallowing or
-  misleading success reporting when work degraded or failed.
+  structured low-cardinality failure attribution rather than parsed or raw
+  error-message keys, phase/state attribution, bounded cardinality) and avoid
+  silent swallowing or misleading success reporting when work degraded or
+  failed.
 - **Rollout and rollback safety:** Verify that feature flags, config changes,
   cache formats, background workers, and staged deployments degrade safely
   during mixed-version operation and remain cleanly reversible on rollback.

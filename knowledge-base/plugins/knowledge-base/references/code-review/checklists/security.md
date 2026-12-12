@@ -17,16 +17,18 @@ dependencies cannot bypass security controls or expose sensitive data.
   removal of bypassable client-side-only enforcement.
 - **Injection and output encoding:** Inspect shell/command construction, SQL
   and query builders, template rendering, HTML sanitization and DOM XSS sinks,
-  header/CRLF injection, YAML/JSON parsing pitfalls, and prompt-injection
-  boundaries where untrusted text could override privileged instructions.
+  regex-based security validation or sanitization bypasses, header/CRLF
+  injection, YAML/JSON parsing pitfalls, and prompt-injection boundaries where
+  untrusted text could override privileged instructions.
 - **Secrets, cryptography, and privacy-safe telemetry:** Detect hardcoded
   secrets, credential leaks in logs/errors/artifacts/URLs/`.git/config`,
   weak or misused cryptographic primitives, predictable randomness, and
   excessive PII/secret persistence.
 - **Abuse cases and supply-chain security:** Check for attacker-triggered
-  resource exhaustion or quota bypass, unpinned or unverified external actions
-  and installers, risky lifecycle scripts, and vulnerable or suspicious changes
-  in dependency manifests and lockfiles.
+  resource exhaustion (including ReDoS / catastrophic regex backtracking on
+  untrusted input, CWE-1333) or quota bypass, unpinned or unverified external
+  actions and installers, risky lifecycle scripts, and vulnerable or suspicious
+  changes in dependency manifests and lockfiles.
 
 ## Evidence and verification bar
 

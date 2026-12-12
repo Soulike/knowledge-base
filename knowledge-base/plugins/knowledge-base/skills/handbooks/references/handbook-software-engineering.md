@@ -2,7 +2,7 @@
 
 ## Foundation
 
-Read all six documents in full for work on production code, automated test code,
+Read all seven documents in full for work on production code, automated test code,
 or developer-facing APIs; for a scoped question on one foundation topic, match
 only the relevant document:
 
@@ -14,10 +14,12 @@ only the relevant document:
   [Source-code layout for reading](../../../knowledge/code-foundation/source-code-layout.md)
 - **Closed-set variant dispatch:**
   [Exhaustive branching over finite variants](../../../knowledge/code-foundation/exhaustive-branching.md)
-- **Failure representation, propagation, and handling:**
+- **Failure representation, classification, propagation, and handling:**
   [Failure signals and handling in code](../../../knowledge/code-foundation/failure-signals-and-handling.md)
 - **Module cohesion, seams, and semantic ownership:**
   [Module responsibility and interfaces](../../../knowledge/code-foundation/module-responsibility-and-interfaces.md)
+- **Regular expressions, ad-hoc string matching, and text parsing:**
+  [Regular expressions and ad-hoc string matching](../../../knowledge/code-foundation/regular-expressions-and-string-matching.md)
 
 ## Conditional packages
 

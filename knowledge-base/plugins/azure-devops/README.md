@@ -3,8 +3,7 @@
 An optional Azure DevOps plugin from the `knowledge-base` marketplace for
 Codex and GitHub Copilot CLI. It packages curated Azure DevOps Knowledge
 together with [`handbook-azure-devops`](skills/handbook-azure-devops/SKILL.md)
-to select required reading when working in Azure DevOps or understanding Azure
-DevOps behavior.
+to select required reading for Azure DevOps work or questions.
 
 Keep the `knowledge-base` base plugin (`knowledge-base@knowledge-base`)
 installed alongside this plugin for shared foundation principles (collaboration,

@@ -2,33 +2,33 @@
 
 ## Foundation
 
-For developing, maintaining, reviewing, or diagnosing JavaScript or TypeScript
-code, read all three documents in full:
+Read all three documents in full for JavaScript or TypeScript code work; for a
+scoped question on one foundation topic, match only the relevant document:
 
-- [TypeScript and JavaScript coding principles](../../../knowledge/typescript/coding-principles.md)
-- [Modeling optionality and variants in TypeScript](../../../knowledge/typescript/optionality-and-variant-modeling.md)
-- [Cohesive JavaScript and TypeScript module organization](../../../knowledge/javascript/cohesive-module-organization.md)
+- **Runtime soundness, missing values, control flow, and Promises:**
+  [TypeScript and JavaScript coding principles](../../../knowledge/typescript/coding-principles.md)
+- **Optionality (`?`, `| undefined`, `?.`) and variant shapes:**
+  [Modeling optionality and variants in TypeScript](../../../knowledge/typescript/optionality-and-variant-modeling.md)
+- **Stateful module structure and interfaces:**
+  [Cohesive JavaScript and TypeScript module organization](../../../knowledge/javascript/cohesive-module-organization.md)
 
 ## Conditional packages
 
 ### Promise coordination
 
-When coordinating concurrent Promise outcomes or settlement across lifecycle
-boundaries, or directly learning or explaining that subject, read
-[Coordinating Promise outcomes](../../../knowledge/javascript/promises.md) in
-full.
+Coordinating concurrent Promise outcomes or settlement across lifecycle
+boundaries:
+[Coordinating Promise outcomes](../../../knowledge/javascript/promises.md).
 
 ### Date and time
 
-When working with date or time values, or directly learning or explaining their
-JavaScript or TypeScript behavior, read
-[JavaScript date and time](../../../knowledge/javascript/date-and-time.md) in
-full.
+Date or time values and their JavaScript or TypeScript behavior:
+[JavaScript date and time](../../../knowledge/javascript/date-and-time.md).
 
 ### TypeScript and ESLint project checks
 
-When establishing, sharing, or diagnosing TypeScript and ESLint checks, or
-directly learning or explaining those checks, read these complete documents:
+Establishing, sharing, or diagnosing TypeScript and ESLint project checks,
+composable policy rules, and typed-lint concurrency:
 
 - [Enforcing TypeScript coding principles](../../../knowledge/typescript/enforcing-coding-principles.md)
 - [Composable ESLint policy rules](../../../knowledge/eslint/composable-policy-rules.md)

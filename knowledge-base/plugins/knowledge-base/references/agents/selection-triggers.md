@@ -52,21 +52,34 @@ Express cases with the same selection reason as one general condition. Add a
 separate branch only when a request presenting that need alone should select the
 target and the general condition does not already cover it. Lists of techniques,
 examples, outcomes, or linked documents do not substitute for a semantic
-condition.
+condition. When guidance applies equally to building, maintaining, reviewing,
+diagnosing, or answering questions on the same subject, do not enumerate a list
+of action verbs followed by `, or when learning or explaining ...`—state the
+observable situation, decision, or subject boundary once.
 
 For a Skill's top-level description, state the complete applicability or task
 boundary—the promised result or work context that makes the Skill useful—without
 enumerating internal steps, example lists, or every linked resource. When a
 Skill must constrain a proposal or action before it begins, select from the
-preceding work or decision point.
+preceding work or decision point. For guidance Skills whose scope covers both
+artifact work and direct questions, use one concise applicability rule (such as
+`Use for work or questions about ...`, scoping product or tool entries to the
+product itself so ordinary tool use does not mis-trigger).
 
 For internal routing conditions inside a Skill, select from observable work,
 materials, or stage rather than requiring the reader to know a risk or
-diagnosis that the routed resource helps uncover. Express each condition as one
-concise semantic boundary (for example, "when designing or reviewing API input
-contracts" rather than "including field names, enums, bounds, defaults, or error
-text"); do not substitute a grab-bag list of fields, parameters, subtopics, or
-file paths. When
+diagnosis that the routed resource helps uncover, and avoid passive `"when you
+want to learn..."` phrasing that an Agent executing work may skip. When the
+Skill's reading protocol already states that matching conditions apply across
+artifact work and direct questions, express each internal entry directly as one
+concise observable situation or subject boundary (for example, `"API input
+contracts"` or `"React components managing state, responding to props, syncing
+external systems, or using Effects"`) rather than repeating boilerplate lead-ins
+or grab-bag lists of fields, parameters, subtopics, or file paths. When a
+multi-file baseline bundle applies whole to primary artifact work yet splits by
+topic for scoped questions, present the files as **one** unified list with
+per-document topic boundaries and a single scope-split rule rather than
+duplicating the file list. When
 multiple internal conditions can apply together, define each independently so
 matching conditions apply cumulatively rather than forcing a single closest
 match; do not duplicate an orthogonal resource into another branch with an

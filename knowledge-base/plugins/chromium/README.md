@@ -17,9 +17,8 @@ conflict.
   [Knowledge catalog](knowledge/index.md).
 - **Handbook Skill**
   [`handbook-chromium`](skills/handbook-chromium/SKILL.md) in
-  [skills/](skills/) selects required Chromium Knowledge when developing,
-  maintaining, reviewing, diagnosing, or understanding Chromium or a
-  Chromium-derived browser.
+  [skills/](skills/) selects required Chromium Knowledge for Chromium or
+  Chromium-derived browser source code, architecture, and development.
 
 ## Install with Codex
 

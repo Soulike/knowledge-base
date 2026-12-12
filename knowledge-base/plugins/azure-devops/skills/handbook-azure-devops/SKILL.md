@@ -1,6 +1,6 @@
 ---
 name: handbook-azure-devops
-description: Use when working in Azure DevOps or understanding Azure DevOps behavior.
+description: Use for work or questions about Azure DevOps behavior, workflows, or artifacts.
 ---
 
 # Azure DevOps handbook
@@ -14,13 +14,13 @@ Skills, and project-specific decisions in the active working directory.
 
 ## Read the required material
 
-Evaluate every condition below. Every match is required and cumulative with
-any other matching package added to this Handbook later.
+Evaluate every condition below across task work, review, and direct questions.
+Read every matching entry in full, cumulatively with any other matching package
+added later:
 
-- When preparing or reviewing diagrams in an Azure DevOps pull-request
-  description, or when the user asks to learn or explain how to publish and
-  verify diagrams there, read [Diagrams in Azure DevOps pull request
-  descriptions](../../knowledge/azure-devops/pull-request-diagrams.md).
+- **Diagrams in Azure DevOps pull-request descriptions** (authoring, rendering,
+  or verification):
+  [Diagrams in Azure DevOps pull request descriptions](../../knowledge/azure-devops/pull-request-diagrams.md).
 
 If no current package matches, the Handbook's reading selection is validly
 complete with no package to read. Continue the task without applying unrelated

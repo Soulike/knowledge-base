@@ -158,14 +158,21 @@ Apply these Knowledge-plugin Handbook body rules:
 - In a multi-domain Handbook Skill, keep each packaged domain Handbook's
   semantic trigger solely in the **Handbook directory** of `SKILL.md`, keep
   shared reading-protocol and no-match behavioral rules centralized once in
-  `SKILL.md`, omit YAML frontmatter from `references/handbook-<domain>.md`, and
-  keep each packaged domain Handbook purely declarative (its `Foundation` when
-  present, `Conditional packages`, and only genuine domain-specific routing or
-  bundling exceptions rather than repeated generic reading protocol).
+  `SKILL.md` (including that conditions match artifact work and direct
+  questions equally), omit YAML frontmatter from
+  `references/handbook-<domain>.md`, and keep each packaged domain Handbook
+  purely declarative (its `Foundation` when present, `Conditional packages`, and
+  only genuine domain-specific routing or bundling exceptions rather than
+  repeated generic reading protocol or duplicated `Foundation` file lists).
+  Write directory rows and conditional packages as concise observable
+  situations or subject boundaries rather than verb lists followed by `, or when
+learning or explaining ...`.
 - For a single-domain standalone Handbook Skill (`skills/handbook-<domain>/SKILL.md`),
   make every modeled reading and no-match path from
   [Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references)
-  explicit in its own `SKILL.md`. Keep shared reading-lifecycle rules at
+  explicit once in its own `SKILL.md` header, and write package conditions (and
+  any single unified splittable `Foundation` list) concisely without verb-list
+  plus learning/explaining repetition. Keep shared reading-lifecycle rules at
   [Keep guidance current](../../../../knowledge-base/plugins/knowledge-base/references/foundation/independent-collaboration.md#keep-guidance-current)
   in the always-installed base plugin.
 

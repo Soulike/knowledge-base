@@ -23,7 +23,8 @@ only the relevant document:
 
 ### Components and composition
 
-Software component boundaries, defensive scope, and application composition:
+Software components and their composition (module boundaries, defensive scope,
+and application composition):
 
 - [Module responsibility and interfaces](../../../knowledge/code-foundation/module-responsibility-and-interfaces.md)
 - [Defensive scope and boundary ownership](../../../knowledge/software-design/defensive-scope-and-boundary-ownership.md)
@@ -40,8 +41,8 @@ User features, APIs, externally observable operations, or background tasks
 
 ### Asynchronous and concurrent behavior
 
-Asynchronous or concurrent operation cancellation, shared-state concurrency,
-and overlapping mutations:
+Asynchronous or concurrent behavior (lifecycle, coordination, cancellation,
+shared-state invariants, or overlapping mutations):
 
 - [Cancellation of asynchronous operations](../../../knowledge/software-design/asynchronous-operation-cancellation.md)
 - [Shared-state concurrency](../../../knowledge/software-design/shared-state-concurrency.md)

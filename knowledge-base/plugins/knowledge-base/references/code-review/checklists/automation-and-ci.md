@@ -1,0 +1,41 @@
+# Automation and CI checklist
+
+Evaluate CI/CD pipelines, GitHub Actions and agentic workflows (such as
+`gh-aw`), and build or release automation for outcome integrity,
+least-privilege configuration, determinism, and safe reruns.
+
+## Focus areas
+
+- **Workflow outcome and gate integrity:** Inspect `needs:`, `if:` conditions
+  (especially `always()`, `failure()`, `cancelled()`, and skipped-job
+  propagation), matrix `fail-fast`, and required-check or release-gate wiring.
+  Catch false-green traps where a skipped, cancelled, or failed upstream stage
+  still allows a gate or release job to succeed.
+- **Least-privilege permissions and trigger hygiene:** Verify job- and
+  workflow-level `permissions:` scoping, event/branch/draft guards,
+  concurrency groups and cancellation safety, and explicit checkout
+  `persist-credentials: false` and ref pinning where appropriate.
+- **Compiled or generated workflow consistency:** Check source-vs.-compiled
+  lockfile synchronization (such as `gh-aw` workflows), shared import parity
+  across entry workflows, explicit checkout topology (`checkout: false` and
+  explicit checkouts), runtime mounts and path assumptions, safe-output
+  configuration, and compiler/tool version pinning.
+- **Build, packaging, artifacts, and caching:** Verify deterministic builds,
+  cache key scoping and invalidation, artifact upload/download naming and
+  missing-file handling (`if-no-files-found`), reusable or cross-repository
+  caller path resolution, and zero-dependency assumptions for steps that run
+  before package installation.
+- **Rerun idempotency and failure visibility:** Confirm that rerunning failed
+  jobs or workflows cleanly resets transient state (staged directories,
+  generated artifacts) without leaving stale files, duplicating side effects,
+  or hiding failure causes behind swallowed exit codes (`set -e`/`pipefail`).
+
+## Evidence and verification bar
+
+- Trace every finding to the exact workflow job graph, step expression,
+  checkout ref, artifact contract, or shell invocation and explain the concrete
+  trigger scenario (such as a skipped dependency, rerun, cross-repo caller, or
+  uninstalled `node_modules` environment) that breaks it.
+- Verify repository compiler/tooling contracts and ADRs before flagging
+  intentional workflow conventions (such as pinned versions or compiled lock
+  structure).

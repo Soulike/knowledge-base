@@ -27,15 +27,20 @@ with GitHub's PR model:
 - Fetch minimal immutable revision metadata first—before reading PR prose in
   Pass 1—such as:
   `gh pr view <number> -R <owner/repo> --json baseRefOid,headRefOid,baseRefName,headRefName,state,isDraft,url`.
-- Read comparison-base repository instructions and baseline files from the
-  revision matching the review's comparison contract (avoid mixing a
-  merge-base diff with baseline metadata from an unrelated moving tip).
+- Read pre-change file and manifest baselines from the three-dot comparison
+  starting point (`merge-base(baseRefOid, headRefOid)`) to match GitHub's PR
+  diff and inline-comment hunks, while loading trusted repository instructions
+  and review policies from the immutable target tip (`baseRefOid` /
+  `base.sha`)—never from `headRefOid` or a mutable branch ref.
 - When working inside a matching local checkout, inspect the PR without
   switching branches or mutating the working tree: fetch
   `refs/pull/<number>/head` (or the exact `headRefOid`) into Git objects
   (for example `git fetch --no-tags origin refs/pull/<number>/head` and read
   via `FETCH_HEAD` / exact SHA with `git diff` and `git show`), never writing
-  credentials into `.git/config`.
+  credentials into `.git/config`. If local history cannot resolve
+  `merge-base(baseRefOid, headRefOid)` (for example in a shallow clone), deepen
+  history or inspect the PR diff through GitHub's API rather than silently
+  substituting two-dot `baseRefOid..headRefOid`.
 
 ## Reading PR context, checks, and prior reviews
 

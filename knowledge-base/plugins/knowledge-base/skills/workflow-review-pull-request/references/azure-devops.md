@@ -28,9 +28,11 @@ with Azure Repos' pull-request model:
   `lastMergeTargetCommit.commitId`, `status`, `isDraft`, `sourceRefName`, and
   `targetRefName` (and PR iterations when checking diff updates or incremental
   eligibility).
-- Read comparison-base repository instructions and baseline files from the
-  revision matching the review's comparison contract without switching branches
-  or modifying the local working tree.
+- Read pre-change baseline files from the revision matching the PR diff's
+  comparison starting point while loading trusted governing repository
+  instructions and policies from the immutable target tip (such as
+  `lastMergeTargetCommit.commitId`, never `lastMergeSourceCommit.commitId`),
+  without switching branches or modifying the local working tree.
 - Preserve Pass 1 code-first discipline: defer reading PR title, description,
   linked work items, review threads, and policy/build evaluations until Pass 2,
   except inspecting a prior review thread's commit or iteration context when

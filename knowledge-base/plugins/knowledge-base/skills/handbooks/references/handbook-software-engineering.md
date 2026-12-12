@@ -54,13 +54,6 @@ Approval, consent, confirmation, or preview-before-effect flows, or software
 authorization by a human decision:
 [Human decisions that authorize software effects](../../../knowledge/software-design/human-decision-authorization.md).
 
-### Source-change comparisons
-
-Pull-request or Git-revision comparisons used by a script, workflow, review, or
-analysis:
-[Git change-comparison
-semantics](../../../knowledge/git/change-comparison-semantics.md).
-
 ### External commands
 
 Calling command-line tools from code, migrating shell behavior into a language

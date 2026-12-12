@@ -90,11 +90,15 @@ boundary contract.
 
 When a regular expression is justified, enforce four safeguards locally:
 
-- **Anchor boundaries deliberately:** Use explicit start and end anchors
-  appropriate to the engine (watching multiline mode and languages where `^`
-  and `$` match internal line boundaries rather than full-string anchors such
-  as `\A` and `\z`) so a matching substring inside invalid input does not pass
-  silently.
+- **Scope boundary matching to the operation:** For whole-input validation,
+  match the entire value using a full-match API or full-string start and end
+  anchors appropriate to the engine (watching multiline mode and languages
+  where `^` and `$` match internal line boundaries rather than full-string
+  anchors such as `\A` and `\z`) so a matching substring inside invalid input
+  does not pass silently. For bounded text search, replacement, or
+  tokenization, omit full-string anchors and match explicit boundaries suited
+  to the operation (such as word or delimiter boundaries, or sticky/cursor
+  anchors at the current lexer position).
 - **Guarantee bounded linear behavior:** Avoid nested or overlapping
   quantifiers on untrusted input, cap input length when appropriate, or use a
   linear-time regex engine where available.

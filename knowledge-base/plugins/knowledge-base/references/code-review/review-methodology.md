@@ -292,23 +292,21 @@ every lead against the diff, candidate revision, and comparison base.
 3. **Filter and deduplicate:** Reject false positives, speculation, and
    settled or explicitly deferred items; merge overlapping findings so each
    distinct defect appears once. Omit rejected false positives from output.
-4. **Severity tiers:**
-   - **`High` (blocking):** Concrete correctness defect, data corruption/loss,
-     exploitable security vulnerability, breaking contract regression, test
-     tampering/reward hacking, or foundational macro-design defect with high
-     user or system impact.
-   - **`Medium` (blocking):** Real functional bug, edge-case failure,
-     reliability/compatibility gap, significant missing automated test
-     protection for altered observable behavior, or concrete evidence-backed
-     macro design, reuse, scope, documentation, or Agent-guidance defect
-     within authorized scope (per
-     [Macro design review](macro-design-review.md#concrete-evidence-and-authorized-scope-blocking-bar))
-     that should be fixed before landing.
-   - **`Low` (optional):** Real low-impact improvement, minor edge hardening,
-     non-blocking clarity improvement, or a materially simpler alternative
-     design to contract-compliant, maintainable code (with explicit
-     tradeoffs).
-   - **`Nit` (optional):** Minor polish that is clearly non-blocking.
+4. **Severity tiers:** Grade confirmed findings on a domain-agnostic four-tier
+   scale; domain-specific severity boundaries and blocking calibrations belong
+   to [Macro design review](macro-design-review.md#concrete-evidence-and-authorized-scope-blocking-bar)
+   and the active Pass 3 checklists:
+   - **`High` (blocking):** Confirmed defect with severe, systemic, or
+     irreversible user, system, security, data, contract, or integrity impact
+     that must block landing.
+   - **`Medium` (blocking):** Confirmed defect within the authorized scope
+     causing material harm under any active review lens or checklist that
+     should be fixed before landing.
+   - **`Low` (optional):** Confirmed low-impact improvement or non-blocking
+     alternative where the change already satisfies its contract and quality
+     bar.
+   - **`Nit` (optional):** Minor polish with negligible impact that is clearly
+     non-blocking.
 5. **Cumulative blocking bar:** Combine newly verified findings, carried-over
    open blockers (in incremental mode), and any confirmed Pass 2 macro-design
    defect. Recommend **Needs changes** if **any** open `High` or `Medium`

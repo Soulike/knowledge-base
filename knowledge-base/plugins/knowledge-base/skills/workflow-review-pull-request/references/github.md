@@ -42,13 +42,14 @@ with GitHub's PR model:
 
 ## Reading PR context, checks, and prior reviews
 
-Preserve Pass 1 code-first discipline: defer reading PR title, body, issue
-comments, review summaries, and review threads until Pass 2—except for
-inspecting a prior review's `commit_id` when checking incremental eligibility.
+Preserve Pass 1 code-first discipline: defer reading PR title, body, commit
+prose, issue comments, review summaries, and review threads until Pass
+2—except for inspecting a prior review's `commit_id` when checking incremental
+eligibility.
 
 During Pass 2, gather complete PR context via `gh` or GitHub MCP:
 
-- PR title, body, linked issues, and timeline/issue comments;
+- PR title, body, commit messages, linked issues, and timeline/issue comments;
 - Reviews and inline review comments (`repos/{owner}/{repo}/pulls/{number}/reviews`
   and `/comments`), plus thread resolution and outdated status where GraphQL
   or MCP exposes them; and
@@ -68,9 +69,9 @@ When the user explicitly authorizes publishing the review to GitHub:
   use `side: "RIGHT"` for added or context lines in `head` (`side: "LEFT"` for
   removed lines, and `start_line` + `start_side` with `line` + `side` for
   multi-line ranges contained within one hunk). Place findings outside diff
-  hunks, cross-file architectural issues, change-rationale findings, or any
-  batch overflow in the consolidated review body rather than dropping them or
-  failing inline anchoring.
+  hunks, cross-file or macro-design findings, or any batch overflow in the
+  consolidated review body rather than dropping them or failing inline
+  anchoring.
 - **Use `suggestion` code fences only for exact single-hunk `RIGHT`-side
   edits** whose replacement lines you verified directly against `head`.
 

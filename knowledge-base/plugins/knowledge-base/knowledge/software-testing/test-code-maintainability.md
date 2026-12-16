@@ -67,11 +67,18 @@ test-specific boundaries:
    change-event-themed mega-files. Keep a single-file home for a genuinely
    shared cross-cutting mechanism (e.g., shared error mapping or telemetry) or
    a representative end-to-end composed seam whose contract changes together;
-   split when subsystems, collaborators, and setup diverge. Split
-   multi-behavior cases instead of appending unrelated assertions. Limit
-   parameterized tables to uniform, non-redundant matrices where each row tests
-   a distinct equivalence class, boundary, or fault branch—no redundant rows or
-   conditional flags hiding divergent setup.
+   split when subsystems, collaborators, and setup diverge. Treat the need to
+   copy another component's or subsystem's setup or mounting harness into an
+   unrelated owner's test file as a misplaced-owner signal: move the behavior
+   test into the semantic owner's test file where that harness belongs rather
+   than duplicating heavy harnesses across owner suites. Extend an existing
+   test case only when added assertions complete that same behavior; keep a
+   distinct behavior in a separate case (sharing valid baselines via a local
+   override builder or compact table) and split multi-behavior cases instead of
+   appending unrelated assertions. Limit parameterized tables to uniform,
+   non-redundant matrices where each row tests a distinct equivalence class,
+   boundary, or fault branch—no redundant rows or conditional flags hiding
+   divergent setup.
 
 ## Refactor iteratively from qualitative clarity signals
 

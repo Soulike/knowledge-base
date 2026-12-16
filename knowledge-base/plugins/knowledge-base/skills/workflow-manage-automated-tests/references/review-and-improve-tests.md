@@ -24,17 +24,29 @@ behavior.
    behavior and expected result; examine its name, author's retention rationale,
    and passing history as evidence rather than accepting them as justification.
    Identify its realistic fault, relevant permitted changes, independent oracle,
-   observable failure, and competing test or static evidence. Apply
-   [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md)
-   to representation and cross-artifact assertions before deciding their value.
-   Record tests with no established behavior and behaviors with no identified
-   protection instead of dropping either from the review. For a reusable
-   module, compare its established interface contract with protection supplied
-   through current consumers. Distinguish values excluded before the operation
-   by an enforced boundary, invalid values representable by its call signature
-   or data shape that a real supported path can deliver when the module owns
-   validation, and valid values unused by current consumers. Do not treat one
-   caller's convention as an enforced module boundary.
+   observable failure, and competing test or static evidence. When auditing
+   newly added, proposed, or downshifted test blocks—or verifying competing
+   protection before replacing or retiring a broader test—open and inspect the
+   target production implementation (or the specification and planned seam
+   boundaries when reviewing proposed pre-implementation tests) and search both
+   the local owning test file and the test suite of the downstream collaborator
+   or semantic owner that actually enforces the candidate fault (such as a
+   schema, validator, adapter, client, repository, or shared-handler suite,
+   stopping at that enforcing owner) for coverage catching the same production
+   fault, rather than judging coverage from test titles or diff text alone.
+   Apply
+   [Test coverage obligations](../../../knowledge/software-testing/test-coverage-obligations.md)
+   and [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md)
+   to local behavioral ownership, marginal protection, and representation or
+   cross-artifact assertions before deciding their value. Record tests with no
+   established behavior and behaviors with no identified protection instead of
+   dropping either from the review. For a reusable module, compare its
+   established interface contract with protection supplied through current
+   consumers. Distinguish values excluded before the operation by an enforced
+   boundary, invalid values representable by its call signature or data shape
+   that a real supported path can deliver when the module owns validation, and
+   valid values unused by current consumers. Do not treat one caller's
+   convention as an enforced module boundary.
 2. When a behavior-preserving change kept existing tests green while shifting
    where implementation or enforcement lives—such as delegating custom logic to
    a host runtime, framework, or library, moving runtime checks into a
@@ -42,18 +54,28 @@ behavior.
    independently tested owner, or collapsing redundant branches—re-evaluate
    existing tests targeting the replaced mechanism against the new boundary
    under
-   [Reassess tests after ownership shifts](../../../knowledge/software-testing/test-effectiveness.md#reassess-tests-after-ownership-shifts).
+   [Reassess tests after ownership shifts](../../../knowledge/software-testing/test-coverage-obligations.md#reassess-tests-after-ownership-shifts).
    First confirm the new owner satisfies the replaced contract across supported
    paths, coercion rules, options, and versions, then separate redundant
    upstream, static-engine, or cross-layer checks to retire or relocate from
    focused seam tests to retain or adapt (wiring, schema or option
    registration, forwarding, local transforms and failure mapping, un-delegated
    guards, and configured upstream contract reliance).
-3. For behavior that is stateful or spans an integration boundary, identify the
+3. When downshifting or retiring broader higher-layer tests (such as browser
+   end-to-end or broad integration tests) to narrower owning seams, inspect the
+   target production implementation and search both local and downstream owner
+   suites for each retired assertion's underlying fault under
+   [Find marginal protection](../../../knowledge/software-testing/test-coverage-obligations.md#find-marginal-protection)
+   rather than translating retired assertions 1:1 into `add coverage` or
+   `replace` items. Assign `consolidate` or `delete` where existing local or
+   downstream tests already catch the shared-handler or downstream fault, and
+   route only genuinely uncovered local behavior or unverified boundary wiring
+   to [Write effective tests](write-effective-tests.md).
+4. For behavior that is stateful or spans an integration boundary, identify the
    independently mutable boundaries represented or omitted by the fixture.
    Check whether assumed consistency, retained derived state, or an unexamined
    healthy fallback hides the named fault.
-4. For a module whose established contract admits materially varying input size or
+5. For a module whose established contract admits materially varying input size or
    shape, identify whether the current fixtures omit a depth, breadth, density,
    ordering, contention, failure-position, or other dimension that exposes a
    distinct live fault. Require the smallest bounded deterministic fixture and a
@@ -61,16 +83,16 @@ behavior.
    obligation from collection input alone, and apply
    [Test execution cost](../../../knowledge/software-testing/test-execution-cost.md)
    to runtime or resource claims.
-5. When the review includes tests or support affected by a changed migration
+6. When the review includes tests or support affected by a changed migration
    obligation, or forms part of a final migration assessment, apply
    [Migration retirement assessment](../../../references/software-design/migration-retirement-assessment.md)
    and carry its artifact dispositions and completion gate through the review.
-6. Inspect test-code structure and maintainability against the criteria in
+7. Inspect test-code structure and maintainability against the criteria in
    [Test-code maintainability](../../../knowledge/software-testing/test-code-maintainability.md).
    Separate test-side structural defects from growing unrelated collaborator
    wiring that signals a missing production seam or mixed module
    responsibility.
-7. Classify every item by the concerns that actually apply:
+8. Classify every item by the concerns that actually apply:
 
    | Concern                 | Evidence required                                                                                                             |
    | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -81,7 +103,7 @@ behavior.
    | Collection or selection | Expected and actual identities plus honest run, fail, and legitimate-skip paths                                               |
    | Execution cost          | Comparable baseline and candidate using the same cost basis                                                                   |
 
-8. Assign each test or behavior a supported disposition: `keep`, `strengthen`,
+9. Assign each test or behavior a supported disposition: `keep`, `strengthen`,
    `replace`, `refactor`, `consolidate`, `delete`, `add coverage`,
    `no test owed`, or `unresolved`. Use **`refactor`** strictly for
    behavior-preserving structural improvements that retain every distinct
@@ -94,10 +116,10 @@ behavior.
    independently tested owner. Do not infer protection from test count or line
    coverage, and do not assume a failing or flaky test is defective merely
    because its outcome is disruptive.
-9. Record production seams or module responsibilities that prevent direct,
-   effective testing—including growing unrelated collaborator wiring across
-   tests—as design findings rather than hiding them behind more mocks, broader
-   fixtures, or test-only wrapper builders.
+10. Record production seams or module responsibilities that prevent direct,
+    effective testing—including growing unrelated collaborator wiring across
+    tests—as design findings rather than hiding them behind more mocks, broader
+    fixtures, or test-only wrapper builders.
 
 Finish this step when every scoped item has its own concern set and disposition
 tied to concrete evidence. An unresolved value decision blocks deletion,
@@ -143,7 +165,8 @@ Handle every item according to its own evidence and disposition:
 - Preserve a production defect exposed by a correct test as product evidence;
   repair production rather than weakening the test.
 - Strengthen or replace an ineffective test at the seam that owns the behavior.
-- For an **add coverage** disposition on uncovered live behavior, apply
+- For an **add coverage** disposition on uncovered live behavior (including
+  verified gaps remaining after downshifting a higher-layer test), apply
   [Write effective tests](write-effective-tests.md).
 - For a **`refactor`** disposition, restructure the affected tests, helpers, or
   suite layout within authorized scope and active-project test layout
@@ -184,7 +207,8 @@ change, and validation still required without editing.
 1. Confirm affected tests are collected through the relevant project-declared
    entrypoints.
 2. Apply
-   [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md)
+   [Test coverage obligations](../../../knowledge/software-testing/test-coverage-obligations.md)
+   and [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md)
    to every final protection claim. A retained, strengthened, or replacement
    test must catch its named fault and tolerate relevant permitted changes. A
    consolidation or deletion must leave equivalent protection, confirm that an

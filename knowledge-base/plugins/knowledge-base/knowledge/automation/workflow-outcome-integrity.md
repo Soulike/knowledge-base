@@ -134,7 +134,7 @@ run and that missing successful evidence cannot authorize completion. Verify
 that cleanup and diagnostics preserve the primary outcome when they succeed
 or fail themselves.
 
-Apply [test effectiveness](../software-testing/test-effectiveness.md#establish-the-owned-behavior)
+Apply [test coverage obligations](../software-testing/test-coverage-obligations.md#establish-the-owned-behavior)
 to place detailed checks at the seam that owns each decision and a
 representative composed check where scheduling or status mapping can lose its
 meaning. Executing a final status command locally can establish its decisions

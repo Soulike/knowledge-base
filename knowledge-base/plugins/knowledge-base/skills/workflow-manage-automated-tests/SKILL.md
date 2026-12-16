@@ -32,11 +32,14 @@ description: Use when deciding whether automated tests are owed, planning or des
 4. Resolve paths relative to this `SKILL.md` and read the applicable canonical
    Knowledge and shared references before making dependent decisions:
    - Read
+     [Test coverage obligations](../../knowledge/software-testing/test-coverage-obligations.md)
+     when deciding whether tests are owed, judging ownership, marginal or
+     downshifted coverage, or test value, or before keeping, replacing,
+     consolidating, or deleting an existing, failing, or intermittent test.
+   - Read
      [Test effectiveness](../../knowledge/software-testing/test-effectiveness.md)
-     when deciding whether automated protection is owed, designing or writing
-     new tests, judging coverage, assertions, ownership, doubles, or test value,
-     or before retaining, strengthening, replacing, consolidating, or deleting
-     an existing, failing, or intermittent test.
+     when designing, writing, strengthening, or judging fault-revealing
+     scenarios, oracles, assertions, seams, doubles, or mutation proof.
    - Read
      [Test-code maintainability](../../knowledge/software-testing/test-code-maintainability.md)
      when writing, extending, reviewing, or refactoring automated test code,
@@ -102,8 +105,8 @@ Select the reference that owns the task's direction:
   refactoring, repairing, consolidating, or retiring existing tests or test
   harnesses.
 - When a task spans both (such as reviewing an existing suite and adding
-  coverage for newly identified gaps, or updating existing tests alongside new
-  production behavior), apply
+  coverage for newly identified gaps, updating existing tests alongside new
+  production behavior, or downshifting broader tests to narrower seams), apply
   [Review and improve tests](references/review-and-improve-tests.md) to each
   existing test and execution concern and
   [Write effective tests](references/write-effective-tests.md) to each new or

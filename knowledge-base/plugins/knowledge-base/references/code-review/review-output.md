@@ -63,10 +63,15 @@ approval or merge authorization:
 ### 2. Summary and scope
 
 Write 1–3 direct sentences covering what works well, the review mode (`Full`
-or `Incremental`, stating the compared range/SHAs or same-head rerun), and
-both change-rationale and implementation assessments. When recommending
-**Needs changes**, call out blocking issues prominently and separately from
-optional suggestions.
+or `Incremental`, stating the compared range/SHAs or same-head rerun), and a
+concise macro design and implementation assessment—without adding a verbose
+mandatory macro section or `N/A` lens boilerplate to clean reviews. When
+recommending **Needs changes**, call out blocking issues prominently and
+separately from optional suggestions. When **Scoped Early-Exit** triggered,
+explicitly list the superseded areas whose Pass 3 micro review was deferred
+and confirm that independent non-superseded changes and high-signal red lines
+(security/trust boundaries, irreversible data/migration hazards, and test
+honesty) were still checked.
 
 ### 3. Prior blocking findings (incremental reviews with prior blockers)
 
@@ -76,15 +81,19 @@ reference to its earlier comment or anchor.
 
 ### 4. Findings
 
-- **Local report:** Group findings under `Blocking findings` (`High` then
-  `Medium`) and `Optional suggestions` (`Low` then `Nit`), each with
-  location/anchor, evidence, and concrete fix.
+- **Severity ordering:** Group findings under `Blocking findings` (`High` then
+  `Medium`) and `Optional suggestions` (`Low` then `Nit`). Within each severity
+  tier, place foundational **macro findings first** ahead of
+  implementation-level findings so structural priorities stand out immediately.
+- **Local report:** Present every finding under `Blocking findings` and
+  `Optional suggestions` with location/anchor, evidence, and concrete fix.
 - **Authorized remote PR publication:** Post newly adopted diff-anchorable
-  findings as inline comments pinned to the reviewed head commit; place
-  unanchored findings (such as change-rationale, cross-file architectural, or
-  out-of-hunk findings) and any platform-limit overflow under
-  `Blocking findings` and/or `Optional suggestions` in the consolidated review
-  body.
+  findings as inline comments pinned to the reviewed head commit—including
+  macro findings whose concrete evidence lives cleanly inside a single diff
+  hunk (never duplicated in both body and inline). Place cross-file,
+  architectural, change-rationale, out-of-hunk, and platform-limit overflow
+  findings under `Blocking findings` and/or `Optional suggestions` in the
+  consolidated review body (or platform PR-level threads).
 
 ### 5. Compact metadata footer
 
@@ -93,6 +102,12 @@ End with a horizontal rule (`---`) and one concise metadata line containing:
 - **Mode and scope:** `Full` or `Incremental (<prev>..<head>` /
   `same-head rerun)`, plus the reviewed commit SHA or diff range;
 - **Findings:** severity counts (e.g., `1 high, 1 medium, 2 low`) or `none`;
+- **Macro:** orthogonal Pass 2 status token—`sound` (no blocking macro
+  defects; optional `Low`/`Nit` suggestions may still appear), `blocking`
+  (blocking macro defect(s) without Scoped Early-Exit),
+  `early-exit (micro deferred)` (foundational macro defect triggered Scoped
+  Early-Exit), `skipped (trivial change)`, or
+  `skipped (incremental fast path)`;
 - **Checklists:** sorted list of applied built-in checklist IDs (plus any
   additive custom checklist names), or `none (trivial change)`,
   `none (incremental fast path)`, or `none (general review)`; and

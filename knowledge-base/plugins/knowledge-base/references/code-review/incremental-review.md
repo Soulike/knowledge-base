@@ -56,13 +56,18 @@ Otherwise proceed in **Incremental review**:
    delta stat summary (`prior_reviewed_head..current_head`), targeted delta
    diffs (with rename/move detection), full affected files and blast radius,
    comparison-base contracts, and previously verified invariants.
-2. **Checklist scope in incremental mode:** Use the incremental fast path from
+2. **Guidance and checklist scope in incremental mode:** Before taking the
+   incremental fast path or selecting checklists—including on same-head reruns
+   and fresh sessions where prior-round context is no longer loaded—apply
+   [Evaluate applicable Handbooks, Workflows, and Skills](review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
+   for the delta, its blast radius, and every open prior blocker (reusing
+   units already loaded and current). Then use the incremental fast path from
    [Code review methodology](review-methodology.md#progressive-review-checklist-selection)
    when the update consists only of localized fixes to prior findings, narrow
    non-cross-cutting follow-ups, or same-head discussion/check updates
    verifiable directly against `current_head` and baseline contracts. When new
    or cross-cutting behavior enters the delta—or an open blocker needs deeper
-   domain re-verification—select only the internal checklists matching the
+   domain re-verification—also select the internal checklists matching the
    delta, its blast radius, or that blocker.
 3. **Locate prior blockers by semantic anchor:** Track every prior open
    blocker in `current_head` using durable semantic anchors

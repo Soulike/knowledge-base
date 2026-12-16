@@ -92,7 +92,7 @@ and task stage—at task start and whenever work or context changes per
   bases, revision history, or scripts and workflows operating on Git
   repositories, excluding routine staging, commit, or status commands.
 - **[JavaScript and TypeScript Handbook](references/handbook-javascript-typescript.md):**
-  JavaScript or TypeScript code and project checks.
+  JavaScript or TypeScript code, JS/TS linters, and project checks.
 - **[Node.js Handbook](references/handbook-nodejs.md):** Node.js runtime or npm
   package-manager behavior (evaluate Filesystems separately when filesystem or
   pathname semantics apply).

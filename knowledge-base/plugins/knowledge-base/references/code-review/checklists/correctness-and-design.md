@@ -43,8 +43,8 @@ complexity.
 - **Build-vs.-adopt judgment:** Flag hand-rolled reimplementations of
   non-trivial technical machinery (regex or string parsers for standard
   formats, validators, protocol clients, schedulers) where an established
-  dependency or platform primitive already fits project constraints, and
-  conversely flag unnecessary dependencies for trivial logic.
+  dependency, host-runtime API, or platform primitive already fits project
+  constraints, and conversely flag unnecessary dependencies for trivial logic.
 
 ## Evidence and verification bar
 

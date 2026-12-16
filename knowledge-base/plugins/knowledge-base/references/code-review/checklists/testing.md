@@ -22,6 +22,12 @@ realistic regressions occur.
 - **Failure-path and state-combination coverage:** Check that stateful or
   multi-component logic exercises reachable degraded, partial, stale, or
   contradictory states—not only a uniformly healthy happy path.
+- **Post-change ownership shifts and obsolete tests:** When a
+  behavior-preserving change shifts implementation or validation to an upstream
+  dependency, static or declarative schema gate, or another independently tested
+  owner, flag retained green tests that now only re-verify the new owner's
+  internals while checking that equivalence holds across supported paths and
+  focused seam wiring, configuration, and locally owned behavior stay covered.
 - **Test honesty and execution trustworthiness:** Detect skipped or weakened
   tests masking production defects, tests cementing behavior production does
   not own, shared mutable state across tests, leaked temp files/timers/env
@@ -37,4 +43,7 @@ realistic regressions occur.
   mutation that the assertion would fail to catch (or the permitted refactor
   that an over-coupled test would falsely break).
 - Avoid requesting ceremonial tests for trivial pass-throughs, constants,
-  framework internals, or behavior already proven by static checks.
+  framework internals, or behavior already proven by static checks; when
+  flagging retained tests as obsolete after an ownership shift, confirm the new
+  owner enforces the replaced contract and identify which seam checks must
+  remain.

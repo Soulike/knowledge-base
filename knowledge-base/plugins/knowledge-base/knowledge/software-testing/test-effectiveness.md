@@ -34,10 +34,12 @@ Add protection when no existing test or static gate rejects the named fault.
 Missing evidence for a requirement leaves an ownership question to resolve; it
 does not permit removing an existing commitment.
 
-Externally observable behavior changes normally need protection for the new
-contract. Behavior-preserving changes—renames, pure type tightening, or
-removing unreachable branches—gain nothing from ceremonial tests; existing
-tests and static gates supply the evidence.
+Observable behavior changes normally need protection for the new contract.
+Behavior-preserving changes—renames, pure type tightening, or removing
+unreachable branches—need no ceremonial tests; existing tests verify external
+equivalence during the change, but still require reassessment if ownership
+shifts
+([Reassess tests after ownership shifts](#reassess-tests-after-ownership-shifts)).
 
 Static guarantees stop at their boundary. A compiler proves properties of
 checked code, but a type annotation on network, database, file, or deserialized
@@ -304,6 +306,25 @@ semantics and assert application state, wired inputs, and standard contract
 state rather than internal wrapper or visual-state classes, and assert an
 ORM-backed repository's documented outputs or persisted state rather than
 internal query aliases.
+
+## Reassess tests after ownership shifts
+
+Existing tests serve two roles across a behavior-preserving change: during the
+change, keeping them intact verifies external equivalence; once it settles,
+retained tests earn their keep only by catching locally owned faults.
+Re-evaluate affected tests whenever a change keeps external behavior intact
+while moving where implementation or validation lives—delegating to a host
+runtime, framework, or library, shifting checks to a compiler, lint, or
+declarative schema gate, extracting logic to another tested owner, or
+collapsing redundant paths.
+
+First confirm the new owner enforces the replaced contract across supported
+paths, coercion rules, options, and versions rather than inferring equivalence
+from a name or green run. Once confirmed, retire or relocate tests that only
+retest upstream internals, static/schema engine behavior, or another layer's
+owned rules, keeping focused seam tests for wiring, schema or option
+registration, forwarding, local transforms and error mapping, un-delegated
+guards, and reliance on configured upstream behavior.
 
 ## Remove spent migration scaffolding
 

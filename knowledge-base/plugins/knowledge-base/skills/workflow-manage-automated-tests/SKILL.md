@@ -18,8 +18,8 @@ description: Use when deciding whether automated tests are owed, planning or des
    static gates, declared test paths and commands, runner config, installed
    test dependencies, local conventions, and supplied execution evidence.
    - When the task concerns an actual production change, inventory every
-     behaviorally relevant change so no required protection disappears behind
-     the proposed tests.
+     behaviorally relevant change and shifted implementation or validation
+     boundary so protection neither disappears nor silently becomes redundant.
    - For a reusable module, identify its established interface contract
      separately from the narrower paths exercised by each current consumer.
 3. Choose the evidence mode. Reproduce current behavior when execution is
@@ -36,7 +36,7 @@ description: Use when deciding whether automated tests are owed, planning or des
      when deciding whether automated protection is owed, designing or writing
      new tests, judging coverage, assertions, ownership, doubles, or test value,
      or before retaining, strengthening, replacing, consolidating, or deleting
-     a failing or intermittent test.
+     an existing, failing, or intermittent test.
    - Read
      [Test-code maintainability](../../knowledge/software-testing/test-code-maintainability.md)
      when writing, extending, reviewing, or refactoring automated test code,

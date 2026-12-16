@@ -2,11 +2,11 @@
 
 ## Scope
 
-This document defines how to represent reusable syntax and static-analysis policies in layered ESLint configurations without allowing unrelated configuration additions to replace existing restrictions accidentally. It owns the boundary between `no-restricted-syntax` and dedicated plugin rules, semantic rule granularity, local versus distributed plugins, shareable presets, and behavioral verification of configuration composition.
+This document defines how to represent reusable syntax and static-analysis policies in layered ESLint configurations without allowing unrelated configuration additions to replace existing restrictions accidentally, and sets concise custom-rule implementation guardrails for ESLint and ESLint-compatible JS-plugin linters (such as Oxlint). It owns the boundary between `no-restricted-syntax` and dedicated plugin rules, semantic rule granularity, local versus distributed plugins, shareable presets, custom-rule reuse of host linter primitives, and behavioral verification of rules and configuration composition.
 
 ## When to update
 
-Update this document when ESLint changes flat-configuration merging, plugin or shareable-configuration interfaces, selector handling, `RuleTester`, effective-configuration inspection, or suppression behavior, or when a shared policy is lost or misapplied through a configuration composition case not covered here.
+Update this document when ESLint changes flat-configuration merging, plugin or shareable-configuration interfaces, selector handling, option-schema or scope-analysis contracts, `RuleTester`, effective-configuration inspection, or suppression behavior, when ESLint-compatible plugin hosts (such as Oxlint) materially change custom-rule compatibility, or when a shared policy is lost or misapplied through a configuration composition case not covered here.
 
 ## One rule key has one effective configuration
 
@@ -78,17 +78,20 @@ For example, a TypeScript policy that forbids declaration assertions should own 
 
 ## Prefer existing rules before owning a plugin
 
-Search ESLint, the language-aware plugin already used by the project, and mature ecosystem plugins before implementing a custom rule. An established rule usually offers broader syntax coverage, diagnostics, documentation, and compatibility testing at lower local maintenance cost.
+Search the host linter's built-in rules (such as ESLint core or native Oxlint plugins), the language-aware plugin already used by the project, and mature ecosystem plugins before implementing a custom rule. An established rule usually offers broader syntax coverage, diagnostics, documentation, and compatibility testing at lower local maintenance cost.
 
 Create a local plugin when the missing rule expresses policy for one repository or tightly controlled workspace. A local flat-config plugin can be an ordinary imported JavaScript object; it does not need to be published. Package and distribute a plugin only when several independent repositories need the rule and its compatibility and release lifecycle justify a shared dependency.
 
 When a custom rule remains necessary:
 
 - use parser AST nodes rather than matching source text;
-- request type information only when syntax alone cannot decide the violation;
+- rely on the linter's built-in scope and binding analysis (such as `context.sourceCode.getScope(node)` and variable definitions) rather than maintaining manual AST scope stacks across syntax containers;
+- express structural and lexical option constraints in the rule's declarative option schema (such as `meta.schema`) rather than duplicating schema validation in rule execution, keeping runtime option parsing focused on semantic invariants the schema cannot express (such as cross-option constraints or normalized duplicates);
+- when targeting an ESLint-compatible host (such as Oxlint), verify which rule primitives and helper utilities the installed host version supports instead of assuming partial support and writing defensive reimplementations, keeping local helpers only for gaps confirmed on the target host;
+- request type information only when syntax and scope analysis alone cannot decide the violation;
 - report the smallest node that explains the problem;
 - provide an automatic fix only when it preserves program meaning;
-- document supported parsers and syntax versions; and
+- document supported parsers, linter hosts, and syntax versions; and
 - keep policy-specific options small enough that configuration composition remains understandable.
 
 ## Export presets without hiding ownership
@@ -99,9 +102,9 @@ Treat the preset as a default policy selection, not an immutable layer. Consumer
 
 ## Test behavior and composition
 
-Use ESLint `RuleTester` to verify each rule independently. Cover valid cases, each prohibited node shape, parser-specific syntax, allowed near misses, message locations, and fixes or suggestions when present.
+Use ESLint's (or the target host linter's, such as Oxlint's) `RuleTester` to verify each rule independently. Cover valid cases, each prohibited node shape, parser-specific syntax, allowed near misses, message locations, and fixes or suggestions when present.
 
-Also test the configuration seam. Compose the exported preset with a later configuration that adds an unrelated rule, calculate or print the effective configuration for a representative file, and confirm that both rule IDs remain enabled. Include a lint fixture that violates each required policy so a missing parser mapping, file glob, or preset entry fails observably.
+Also test the configuration seam. Compose the exported preset with a later configuration that adds an unrelated rule, calculate or print the effective configuration for a representative file, and confirm that both rule IDs remain enabled. Include a lint fixture run by the target linter(s) that violates each required policy so a missing parser mapping, file glob, plugin registration, or preset entry fails observably.
 
 `eslint --print-config` is useful for diagnosis and manual verification. An automated test should assert the effective behavior or calculated configuration at the public seam rather than matching the source text of the configuration file.
 

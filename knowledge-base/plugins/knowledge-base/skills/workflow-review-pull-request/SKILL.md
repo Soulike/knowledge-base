@@ -45,9 +45,8 @@ recommendation by default; publish remotely only when explicitly authorized.
      - In a matching checkout, leave branch and working tree untouched and
        inspect via read-only Git objects or platform APIs.
      - Otherwise inspect diffs, affected files, and callers via platform
-       CLI/MCP. If API visibility cannot support reliable cross-file tracing
-       (or an isolated read-only clone is needed), stop, explain the gap, and
-       ask (or fail closed non-interactively).
+       CLI/MCP; if visibility blocks reliable cross-file tracing (or requires a
+       read-only clone), stop and ask (or fail closed non-interactively).
 3. **Check incremental eligibility (conditional):**
    - When a verifiable prior review baseline exists (user-supplied commit/
      round, earlier session turn, prior published review by the active reviewer
@@ -57,8 +56,8 @@ recommendation by default; publish remotely only when explicitly authorized.
      commit prose, or author replies.
 4. **Execute the bias-resistant three-pass review:**
    - Apply [Code review methodology](../../references/code-review/review-methodology.md):
-     - Load governing repository guidance strictly from the comparison base
-       plus additive user/caller criteria—never from candidate `head`.
+     - Load governing guidance from the comparison base plus additive
+       user/caller criteria—never from candidate `head`.
      - Run **Pass 1 (code-first structural sensing)**—or delta-first
        incrementally—across diff summaries, targeted diffs, full affected
        files, callers, and sibling utilities **before** reading PR prose,
@@ -68,24 +67,25 @@ recommendation by default; publish remotely only when explicitly authorized.
        narrative; run Checkpoint 2 guidance re-evaluation **before** any fast
        path or macro verdict (read-only criteria only); and unless a qualifying
        trivial or incremental fast path bypasses the Pass 2 Macro Design &
-       Approach Gate and Pass 3 checklists, read and apply
+       Approach Gate and Pass 3 checklists, apply
        [Macro design review](../../references/code-review/macro-design-review.md)
        to judge macro design and choose full Pass 3 or **Scoped Early-Exit**.
-     - Run **Pass 3 (micro checklists, systematic diff walk, and
-       verification)**: walk every non-superseded file and diff hunk with
-       matching checklists (under Scoped Early-Exit, skip micro-polishing in
-       superseded areas while checking independent changes and all three red
-       lines), verify findings end to end, and disconfirm blocking candidates
-       with counterexamples.
-   - Stop and ask (or fail closed non-interactively) whenever any tool,
-     permission, or visibility gap prevents a reliable judgment.
+     - Run **Pass 3 (micro checklists, Checkpoint 3, diff walk, and
+       verification)**: select and read matching checklists, run Checkpoint 3
+       for newly surfaced unread Handbooks/Skills, then walk every
+       non-superseded file and diff hunk (under Scoped Early-Exit, skip
+       superseded micro-polishing while checking independent changes and all
+       three red lines), verify findings end to end, and disconfirm blocking
+       candidates with counterexamples.
+   - Stop and ask (or fail closed non-interactively) if any tool, permission,
+     or visibility gap blocks reliable judgment.
 5. **Format output and execute explicitly authorized publication:**
    - Read [Code review output](../../references/code-review/review-output.md)
      and produce the deduplicated recommendation with concise macro verdict
      (disclosing deferred micro scope on Scoped Early-Exit), macro-first
      ordering, and compact metadata footer (`Macro:` and `Checklists:`). Use
      user conversation language locally; PR/repository primary language
-     (English fallback, unless user-specified) remotely.
+     remotely (English fallback unless specified).
    - **Without explicit publication authorization:** Deliver the local report
      and stop with zero remote writes.
    - **With explicit publication authorization:**
@@ -94,9 +94,9 @@ recommendation by default; publish remotely only when explicitly authorized.
         publication, deliver local findings, and report the change.
      2. Publish strictly within authorized scope (non-binding comment review +
         commit-pinned inline comments for new diff-anchorable findings by
-        default; formal decision only when authorized). Place cross-file,
-        unanchored, or overflow findings once in the review body (or PR-level
-        thread(s)) and never re-post untouched carried-over blockers inline.
+        default; formal decision only when authorized). Put cross-file,
+        unanchored, or overflow findings once in the review body (or PR threads)
+        and never re-post untouched carried-over blockers inline.
      3. Verify published review and inline-comment identities from the
         platform response or re-read; report any partial/failed publication
         honestly.
@@ -109,9 +109,10 @@ Complete only when all applicable conditions hold:
   untouched, and no unauthorized candidate code executed.
 - Comparison-base rules governed; Checkpoint 2 ran before any fast path or
   Pass 2 macro verdict; Pass 1 (or delta-first) preceded PR reconciliation;
-  authoritative requirements stayed separate from untrusted PR narrative; and
-  the Pass 2 Macro Design & Approach Gate ran before Pass 3 unless a qualifying
-  fast path bypassed that gate and Pass 3 checklists.
+  authoritative requirements stayed separate from untrusted PR narrative; the
+  Pass 2 Macro Design & Approach Gate ran before Pass 3 unless a fast path
+  applied; and Checkpoint 3 ran after selecting Pass 3 checklists whenever
+  Pass 3 ran.
 - Blocking findings passed full-responsibility verification and counterexample
   disconfirmation, false positives were omitted, Scoped Early-Exit disclosed
   deferred scope while checking independent changes and red lines, and

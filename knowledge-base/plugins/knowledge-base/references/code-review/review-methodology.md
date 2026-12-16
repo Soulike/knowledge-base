@@ -243,9 +243,12 @@ Choose exactly one selection path:
   and general CI build or rerun mechanics outside trust-boundary risks.
 - **[`testing`](checklists/testing.md):** Read when the change touches tests,
   fixtures, or test harnesses—or production code introducing or altering
-  observable behavior that may owe new or updated automated tests. Excludes
-  production bug hunting outside test protection gaps, runtime performance
-  tuning, and CI runner scheduling.
+  observable behavior, or shifting implementation or validation ownership (such
+  as delegating to an upstream dependency, moving checks to a static or schema
+  gate, or extracting to another tested owner) where tests may need addition,
+  re-scoping, or retirement. Excludes pure internal cleanup that preserves
+  ownership, production bug hunting outside test protection gaps, runtime
+  performance tuning, and CI runner scheduling.
 - **[`ux-and-product-experience`](checklists/ux-and-product-experience.md):**
   Read when the change touches human-facing interfaces or interaction flows
   across Web, mobile, desktop, or CLI/TUI surfaces—usability, discoverability,

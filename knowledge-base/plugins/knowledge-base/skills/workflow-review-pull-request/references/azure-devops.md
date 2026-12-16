@@ -32,9 +32,9 @@ with Azure Repos' pull-request model:
   revision matching the review's comparison contract without switching branches
   or modifying the local working tree.
 - Preserve Pass 1 code-first discipline: defer reading PR title, description,
-  linked work items, review threads, and policy/build evaluations until Pass 2,
-  except inspecting a prior review thread's commit or iteration context when
-  checking incremental eligibility.
+  commit prose, linked work items, review threads, and policy/build evaluations
+  until Pass 2, except inspecting a prior review thread's commit or iteration
+  context when checking incremental eligibility.
 
 ## Comment thread status: `Active` vs. `Closed`
 
@@ -67,8 +67,8 @@ finding is blocking versus non-blocking severity:
     resolved or any still-open blockers already have active threads.
 - **Unanchored or overflow actionable findings:** Never mark a thread `Closed`
   if it is the sole thread carrying new actionable findings (such as
-  change-rationale, cross-file architectural, out-of-hunk, or overflow
-  findings). Choose one of two patterns without duplicating findings:
+  cross-file, macro-design, out-of-hunk, or overflow findings). Choose one of
+  two patterns without duplicating findings:
   1. **Preferred:** Publish each unanchored or overflow actionable finding as
      its own **`Active`** PR-level thread (`threadContext: null`) so the author
      can resolve each item individually, and publish the top-level summary

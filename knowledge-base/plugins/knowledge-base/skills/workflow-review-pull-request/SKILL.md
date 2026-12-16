@@ -19,9 +19,10 @@ recommendation by default; publish remotely only when explicitly authorized.
      Handbooks, Workflows, and Skills at start.
    - Identify target repo, PR/MR ID, and platform, then discover CLI/MCP tools
      (`gh`, `glab`, `az`, or hosting MCP). Read
-     [GitHub pull-request review specifics](references/github.md) or
+     [GitHub pull-request review specifics](references/github.md) for GitHub
+     PRs, or
      [Azure DevOps pull-request review specifics](references/azure-devops.md)
-     when applicable; adapt directly on other platforms.
+     for Azure DevOps PRs; adapt directly on other platforms.
    - Bound publication authority upfront, reading
      [Human decision authorization](../../knowledge/software-design/human-decision-authorization.md)
      whenever remote publication is requested or authorized:
@@ -52,8 +53,8 @@ recommendation by default; publish remotely only when explicitly authorized.
      round, earlier session turn, prior published review by the active reviewer
      tied to a commit SHA, or caller-supplied snapshot), read
      [Incremental code review](../../references/code-review/incremental-review.md)
-     and verify unchanged `base` and Git ancestry before reading PR prose or
-     author replies.
+     and verify unchanged `base` and Git ancestry before reading PR prose,
+     commit prose, or author replies.
 4. **Execute the bias-resistant three-pass review:**
    - Apply [Code review methodology](../../references/code-review/review-methodology.md):
      - Load governing repository guidance strictly from the comparison base
@@ -61,12 +62,13 @@ recommendation by default; publish remotely only when explicitly authorized.
      - Run **Pass 1 (code-first structural sensing)**—or delta-first
        incrementally—across diff summaries, targeted diffs, full affected
        files, callers, and sibling utilities **before** reading PR prose,
-       comments, prior reviews, or checks.
+       commit prose, comments, prior reviews, or checks.
      - Run **Pass 2 (reconciliation, Checkpoint 2, and Macro Design & Approach
        Gate)**: separate authoritative requirements from untrusted PR/author
        narrative; run Checkpoint 2 guidance re-evaluation **before** any fast
        path or macro verdict (read-only criteria only); and unless a qualifying
-       trivial or incremental fast path applies, read and apply
+       trivial or incremental fast path bypasses the Pass 2 Macro Design &
+       Approach Gate and Pass 3 checklists, read and apply
        [Macro design review](../../references/code-review/macro-design-review.md)
        to judge macro design and choose full Pass 3 or **Scoped Early-Exit**.
      - Run **Pass 3 (micro checklists, systematic diff walk, and
@@ -108,7 +110,8 @@ Complete only when all applicable conditions hold:
 - Comparison-base rules governed; Checkpoint 2 ran before any fast path or
   Pass 2 macro verdict; Pass 1 (or delta-first) preceded PR reconciliation;
   authoritative requirements stayed separate from untrusted PR narrative; and
-  Pass 2 ran before Pass 3 unless a justified fast path applied.
+  the Pass 2 Macro Design & Approach Gate ran before Pass 3 unless a qualifying
+  fast path bypassed that gate and Pass 3 checklists.
 - Blocking findings passed full-responsibility verification and counterexample
   disconfirmation, false positives were omitted, Scoped Early-Exit disclosed
   deferred scope while checking independent changes and red lines, and

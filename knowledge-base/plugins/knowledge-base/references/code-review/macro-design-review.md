@@ -8,7 +8,7 @@ Read it on every non-trivial change that does not qualify for the trivial-change
 or incremental fast path in [Code review methodology](review-methodology.md)
 and [Incremental code review](incremental-review.md).
 
-Apply three universal rules throughout Pass 2:
+Apply three universal rules throughout the Pass 2 Macro Design & Approach Gate:
 
 - **Actor neutrality:** Judge strictly from observable code, tests, maintained
   artifacts, and contracts. Never speculate about or vary standards by who
@@ -17,12 +17,13 @@ Apply three universal rules throughout Pass 2:
   maintained documentation, Agent Skills, and configuration. Apply only the
   lenses relevant to the changed artifact and omit inapplicable lenses silently
   without emitting `N/A` checklists or boilerplate.
-- **Proportionate scaling, no size bypass:** Never skip Pass 2 based on small
-  line or file counts—short behavioral diffs routinely hide duplicate helpers,
-  band-aid conditionals, silent fallbacks, or weakened test assertions. Scale
-  cross-file investigation effort proportionately to change complexity; bypass
-  Pass 2 only through the explicit trivial-change or incremental fast paths
-  after Checkpoint 2 guidance evaluation.
+- **Proportionate scaling, no size bypass:** Never skip the Pass 2 Macro
+  Design & Approach Gate based on small line or file counts—short behavioral
+  diffs routinely hide duplicate helpers, band-aid conditionals, silent
+  fallbacks, or weakened test assertions. Scale cross-file investigation effort
+  proportionately to change complexity; bypass the Pass 2 Macro Design &
+  Approach Gate only through the explicit trivial-change or incremental fast
+  paths after Checkpoint 2 guidance evaluation.
 
 ## When to update
 
@@ -33,16 +34,23 @@ criteria, bounded exploration discipline, or Scoped Early-Exit rules.
 ## Six macro review lenses
 
 Evaluate the change as a whole against comparison-base contracts, authoritative
-requirements, and loaded domain guidance across six orthogonal lenses:
+requirements, and loaded domain guidance across six orthogonal lenses. Linked
+canonical Knowledge sections and sibling Workflow Skills below are
+**conditional, on-demand reading**—never an unconditional reading list: reuse
+units already loaded and current from Checkpoint 2, and open an unread linked
+section or sibling Workflow (for read-only criteria only) only when its
+observable subject or a candidate defect under that lens appears in the diff.
 
 1. **Problem fit and necessity:** Verify that the change solves an authorized
    requirement, that newly introduced code, abstractions, or artifacts actually
    need to exist, and whether a materially simpler whole-change approach meets
    the same contract. Challenge spent migration scaffolding, speculative
    responsibilities lacking an approved delivery stage, and unnecessary
-   machinery using
-   [Justify responsibilities throughout staged changes](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#justify-responsibilities-throughout-staged-changes),
+   machinery—consulting (for staged changes or responsibility placement)
+   [Justify responsibilities throughout staged changes](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#justify-responsibilities-throughout-staged-changes)
+   and
    [Decide where proposed behavior belongs](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#decide-where-proposed-behavior-belongs),
+   (for restructuring scope boundaries)
    [Bound restructuring to authorized scope](../foundation/maintained-artifact-coherence.md#bound-restructuring-to-authorized-scope),
    and (for maintained documentation)
    [Justify the maintained document](../../knowledge/documentation/maintained-document-quality.md#justify-the-maintained-document).
@@ -50,10 +58,10 @@ requirements, and loaded domain guidance across six orthogonal lenses:
    unrequested opportunistic refactoring, unrelated file churn, unrequested test
    or documentation bloat, and multi-task bundling that entangles independent
    goals in one diff. Verify that changes stay with their independently changing
-   semantic owners and authorized boundary per
+   semantic owners and authorized boundary via
    [Organize by independently changing semantic owners](../foundation/maintained-artifact-coherence.md#organize-by-independently-changing-semantic-owners),
    [Bound restructuring to authorized scope](../foundation/maintained-artifact-coherence.md#bound-restructuring-to-authorized-scope),
-   and (for test suites)
+   and (when test suites change)
    [Respect test-specific DRY boundaries](../../knowledge/software-testing/test-code-maintainability.md#respect-test-specific-dry-boundaries).
 3. **Reuse and build-vs.-adopt boundary:** Whenever the diff introduces a
    helper, parser, validator, protocol client, harness, or reusable technical
@@ -64,11 +72,13 @@ requirements, and loaded domain guidance across six orthogonal lenses:
    transitive-only packages as already available). Flag parallel duplicate
    implementations of existing repository helpers, hand-rolled parsers for
    structured formats, unnecessary external commands where a runtime API fits,
-   and conversely unnecessary new dependencies added for trivial logic. Apply
-   the read-only assessment criteria of `workflow-evaluate-library-adoption`
-   alongside
-   [Start from the capability](../../knowledge/software-design/runtime-apis-and-external-commands.md#start-from-the-capability)
-   and
+   and conversely unnecessary new dependencies added for trivial logic. When
+   reusable machinery or dependencies change, apply the read-only assessment
+   criteria of `workflow-evaluate-library-adoption`; when running external CLI
+   commands or subprocesses, consult
+   [Start from the capability](../../knowledge/software-design/runtime-apis-and-external-commands.md#start-from-the-capability);
+   and when parsing structured formats or matching text with regular
+   expressions or ad-hoc string operations, consult
    [Prefer structured data and established parsers over four traps](../../knowledge/code-foundation/regular-expressions-and-string-matching.md#prefer-structured-data-and-established-parsers-over-four-traps).
 4. **Architectural fit — over-engineering vs. under-engineering:** Judge the
    **complete resulting affected unit**—not merely diff size—against both
@@ -77,20 +87,26 @@ requirements, and loaded domain guidance across six orthogonal lenses:
      indirection without isolating a real external contract or seam,
      speculative generality or extension hooks for hypothetical future callers,
      and abstractions that expand interface burden without caller leverage
-     ([Measure depth by caller leverage](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#measure-depth-by-caller-leverage);
+     (when introducing new modules, wrappers, or abstractions, consult
+     [Measure depth by caller leverage](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#measure-depth-by-caller-leverage);
      deliberately thin external translation adapters remain justified when they
      isolate an external contract or technology volatility).
    - **Under-engineering:** Flag localized band-aid patches that erode module
      boundaries or semantic ownership, duplicated rules sharing a single reason
      to change, layered conditionals piled onto an outgrown unit, and hidden or
-     bypassed application assembly wiring
-     ([Judge changes by the resulting unit, not diff size](../foundation/maintained-artifact-coherence.md#judge-changes-by-the-resulting-unit-not-diff-size),
+     bypassed application assembly wiring—consulting
+     [Judge changes by the resulting unit, not diff size](../foundation/maintained-artifact-coherence.md#judge-changes-by-the-resulting-unit-not-diff-size),
      [Assign single authoritative ownership by shared reason to change](../foundation/maintained-artifact-coherence.md#assign-single-authoritative-ownership-by-shared-reason-to-change),
      [Organize a module around owned meaning](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#organize-a-module-around-owned-meaning),
-     [Refine structure without changing the promised behavior](../../knowledge/code-foundation/function-design.md#refine-structure-without-changing-the-promised-behavior),
-     [Make assembly decisions explicit](../../knowledge/software-design/application-composition.md#make-assembly-decisions-explicit),
-     [Connect shared mechanisms to the required paths](../../knowledge/software-design/application-composition.md#connect-shared-mechanisms-to-the-required-paths),
-     and—for maintained docs—[Keep revisions coherent](../../knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent)).
+     and
+     [Refine structure without changing the promised behavior](../../knowledge/code-foundation/function-design.md#refine-structure-without-changing-the-promised-behavior);
+     when changing composition-root or application assembly wiring, also
+     consult
+     [Make assembly decisions explicit](../../knowledge/software-design/application-composition.md#make-assembly-decisions-explicit)
+     and
+     [Connect shared mechanisms to the required paths](../../knowledge/software-design/application-composition.md#connect-shared-mechanisms-to-the-required-paths);
+     and for maintained documentation, consult
+     [Keep revisions coherent](../../knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent).
 5. **Defensive proportionality and boundary ownership:** Distinguish genuine
    boundary protection from disproportionate or dishonest defensive code:
    - Flag redundant guards for states unreachable through the real interface or
@@ -102,7 +118,7 @@ requirements, and loaded domain guidance across six orthogonal lenses:
      canonicalization, authorization, or validation at real external, untrusted,
      or effect-owning boundaries (such as network, file, deserialized, CLI, or
      privileged sink seams) where static types stop.
-   - Apply
+   - When guards, defaults, fallbacks, or boundary validations change, consult
      [Admit defensive behavior through a reachable owned effect](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#admit-defensive-behavior-through-a-reachable-owned-effect),
      [Rely on the supported contract and establish uncertain assumptions](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#rely-on-the-supported-contract-and-establish-uncertain-assumptions),
      [Keep domain policy at its semantic owner](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#keep-domain-policy-at-its-semantic-owner),
@@ -116,16 +132,20 @@ requirements, and loaded domain guidance across six orthogonal lenses:
      defects, tests rewritten to match faulty code instead of authoritative
      contracts, and green isolated unit tests masking missing integration or
      assembled-boundary checks for cross-component wiring.
-   - Apply the read-only assessment criteria of `workflow-manage-automated-tests`
+   - When tests change or altered observable behavior relies on test claims,
+     apply the read-only assessment criteria of `workflow-manage-automated-tests`
      alongside
      [Protect behavior, not inventory](../../knowledge/software-testing/test-effectiveness.md#protect-behavior-not-inventory),
      [Use an independent oracle](../../knowledge/software-testing/test-effectiveness.md#use-an-independent-oracle),
      [Test at the owning seam](../../knowledge/software-testing/test-effectiveness.md#test-at-the-owning-seam),
-     [Keep pass, fail, and skip honest](../../knowledge/software-testing/trustworthy-test-execution.md#keep-pass-fail-and-skip-honest),
      and
+     [Keep pass, fail, and skip honest](../../knowledge/software-testing/trustworthy-test-execution.md#keep-pass-fail-and-skip-honest);
+     when verifying cross-component assembly or composition-root wiring, also
+     consult
      [Verify the assembled application at its boundary](../../knowledge/software-design/application-composition.md#verify-the-assembled-application-at-its-boundary).
-     (Suite-level execution hygiene such as flakiness, fixture leaks, and runner
-     discovery globs remains in the Pass 3 `testing` checklist.)
+     Detailed test-quality, missing-coverage, seam-placement, failure-path,
+     ownership-shift, and suite-execution checks belong in Pass 3's
+     [`testing`](checklists/testing.md) checklist.
 
 ## Concrete-evidence and authorized-scope blocking bar
 
@@ -163,10 +183,10 @@ delegate focused read-only codebase tracing to helper subagents under
 [Optional read-only helper subagents](review-methodology.md#optional-read-only-helper-subagents)
 while independently verifying every returned lead.
 
-Do not let wider Pass 2 exploration replace diff-level scrutiny: once Pass 2
-finishes, Pass 3 must systematically return to every non-superseded changed
-file and diff hunk so wide context gathering never causes diff-level recall
-collapse.
+Do not let wider Pass 2 exploration replace diff-level scrutiny: once the
+Pass 2 Macro Design & Approach Gate finishes, Pass 3 must systematically return
+to every non-superseded changed file and diff hunk so wide context gathering
+never causes diff-level recall collapse.
 
 ## Scoped Early-Exit
 
@@ -186,17 +206,18 @@ Define three terms before applying this gate:
 
 ### Trigger condition
 
-Enter **Scoped Early-Exit** only when Pass 2 confirms at least one blocking
-(`High` or `Medium`) foundational macro defect whose fix will supersede,
-replace, or substantially restructure affected implementation code (for example,
-replacing a reinvented custom parser with an existing library, collapsing a
-speculative wrapper hierarchy, or splitting out an out-of-scope subsystem).
+Enter **Scoped Early-Exit** only when the Pass 2 Macro Design & Approach Gate
+confirms at least one blocking (`High` or `Medium`) foundational macro defect
+whose fix will supersede, replace, or substantially restructure affected
+implementation code (for example, replacing a reinvented custom parser with an
+existing library, collapsing a speculative wrapper hierarchy, or splitting out
+an out-of-scope subsystem).
 
-When Pass 2 confirms a blocking macro defect that can be resolved without
+When the gate confirms a blocking macro defect that can be resolved without
 superseding the retained implementation (for example, reverting one unrelated
 opportunistically refactored file while the core implementation remains valid),
 do **not** trigger Scoped Early-Exit: run full Pass 3 on the retained
-implementation and record `Macro: blocking` in the metadata footer.
+implementation (the **Blocking** outcome below).
 
 ### Pass 3 obligations under Scoped Early-Exit
 
@@ -220,18 +241,17 @@ implementation and record `Macro: blocking` in the metadata footer.
      skipped assertions, visible-test shortcuts, or tests altered to fit
      defective code).
 
-### Mapping Pass 2 outcomes to the `Macro:` footer token
+### Pass 2 Macro Design & Approach Gate outcomes
 
-Record the Pass 2 outcome in the orthogonal `Macro:` token of
+Conclude the Pass 2 Macro Design & Approach Gate with one of three outcomes
+and format its corresponding `Macro:` metadata token per
 [Code review output](review-output.md#5-compact-metadata-footer):
 
-- `sound` — Pass 2 ran and confirmed no blocking (`High`/`Medium`) macro
-  defects (optional `Low`/`Nit` macro suggestions may still appear).
-- `blocking` — Pass 2 confirmed one or more blocking macro defects without
-  triggering Scoped Early-Exit; full Pass 3 ran.
-- `early-exit (micro deferred)` — Pass 2 confirmed a foundational macro defect
-  and triggered Scoped Early-Exit; micro-polishing inside superseded areas is
-  deferred while independent changes and red lines were checked.
-
-(When a qualifying fast path bypassed Pass 2 entirely, record
-`skipped (trivial change)` or `skipped (incremental fast path)` instead.)
+- **Sound:** no blocking (`High`/`Medium`) macro defects were confirmed
+  (optional `Low`/`Nit` macro suggestions may still appear); run full Pass 3.
+- **Blocking (full Pass 3):** one or more blocking macro defects were
+  confirmed without superseding the retained implementation; run full Pass 3.
+- **Scoped Early-Exit (micro deferred):** a confirmed foundational macro
+  defect supersedes affected implementation code; defer micro-polishing inside
+  the superseded areas while checking independent changes and the three red
+  lines above.

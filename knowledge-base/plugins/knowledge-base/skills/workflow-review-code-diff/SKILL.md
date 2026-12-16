@@ -64,7 +64,8 @@ evidence-backed workflow, and deliver a clear local review recommendation.
        Handbooks, Workflows, and environment or comparison-base Skills
        **before** any fast path or macro verdict (read-only domain criteria
        only); and unless a qualifying trivial-change or incremental fast path
-       applies, read and apply
+       bypasses the Pass 2 Macro Design & Approach Gate and Pass 3 checklists,
+       read and apply
        [Macro design review](../../references/code-review/macro-design-review.md)
        to judge macro design and choose full Pass 3 or **Scoped Early-Exit**.
      - Run **Pass 3 (micro checklists, systematic diff walk, and
@@ -98,8 +99,8 @@ Complete only when all applicable conditions hold:
 - Comparison-base rules governed; Checkpoint 2 ran before any fast path or
   Pass 2 macro verdict; Pass 1 (or delta-first) preceded framing
   reconciliation; authoritative requirements stayed separate from untrusted
-  narrative; and Pass 2 ran before Pass 3 unless a justified fast path
-  applied.
+  narrative; and the Pass 2 Macro Design & Approach Gate ran before Pass 3
+  unless a qualifying fast path bypassed that gate and Pass 3 checklists.
 - Under Scoped Early-Exit, deferred micro scope was disclosed while
   independent changes and all three red lines were checked; incremental reviews
   accounted for prior blockers and enforced macro-erosion re-triggering and

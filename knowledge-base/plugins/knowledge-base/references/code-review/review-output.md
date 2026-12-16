@@ -67,11 +67,11 @@ or `Incremental`, stating the compared range/SHAs or same-head rerun), and a
 concise macro design and implementation assessment—without adding a verbose
 mandatory macro section or `N/A` lens boilerplate to clean reviews. When
 recommending **Needs changes**, call out blocking issues prominently and
-separately from optional suggestions. When **Scoped Early-Exit** triggered,
+separately from optional suggestions. When
+[Scoped Early-Exit](macro-design-review.md#scoped-early-exit) triggered,
 explicitly list the superseded areas whose Pass 3 micro review was deferred
-and confirm that independent non-superseded changes and high-signal red lines
-(security/trust boundaries, irreversible data/migration hazards, and test
-honesty) were still checked.
+and confirm that independent non-superseded changes and the required
+cross-cutting red lines were still checked.
 
 ### 3. Prior blocking findings (incremental reviews with prior blockers)
 
@@ -91,9 +91,9 @@ reference to its earlier comment or anchor.
   findings as inline comments pinned to the reviewed head commit—including
   macro findings whose concrete evidence lives cleanly inside a single diff
   hunk (never duplicated in both body and inline). Place cross-file,
-  architectural, change-rationale, out-of-hunk, and platform-limit overflow
-  findings under `Blocking findings` and/or `Optional suggestions` in the
-  consolidated review body (or platform PR-level threads).
+  macro-design, out-of-hunk, and platform-limit overflow findings under
+  `Blocking findings` and/or `Optional suggestions` in the consolidated review
+  body (or platform PR-level threads).
 
 ### 5. Compact metadata footer
 
@@ -102,14 +102,15 @@ End with a horizontal rule (`---`) and one concise metadata line containing:
 - **Mode and scope:** `Full` or `Incremental (<prev>..<head>` /
   `same-head rerun)`, plus the reviewed commit SHA or diff range;
 - **Findings:** severity counts (e.g., `1 high, 1 medium, 2 low`) or `none`;
-- **Macro:** orthogonal Pass 2 status token—`sound` (no blocking macro
-  defects; optional `Low`/`Nit` suggestions may still appear), `blocking`
-  (blocking macro defect(s) without Scoped Early-Exit),
+- **Macro:** orthogonal Pass 2 Macro Design & Approach Gate status token—`sound`
+  (no blocking macro defects; optional `Low`/`Nit` suggestions may still
+  appear), `blocking` (blocking macro defect(s) without Scoped Early-Exit),
   `early-exit (micro deferred)` (foundational macro defect triggered Scoped
   Early-Exit), `skipped (trivial change)`, or
   `skipped (incremental fast path)`;
 - **Checklists:** sorted list of applied built-in checklist IDs (plus any
   additive custom checklist names), or `none (trivial change)`,
-  `none (incremental fast path)`, or `none (general review)`; and
+  `none (incremental fast path)`, or `none (general review)` (direct
+  inspection within the active Pass 3 scope); and
 - **Approval reminder (remote PR publication):** brief closing phrase noting
   that human approval still applies.

@@ -66,8 +66,9 @@ test system.
 
 Before changing a test, identify the behavior, assertions, real collaborators,
 and isolation boundary that must remain intact. Apply
+[Test coverage obligations](test-coverage-obligations.md) and
 [Test effectiveness](test-effectiveness.md) when a proposed reduction changes
-coverage, assertions, ownership, doubles, or test inventory.
+coverage, ownership, test inventory, assertions, or doubles.
 
 ## Separate journey phases by their evidence
 

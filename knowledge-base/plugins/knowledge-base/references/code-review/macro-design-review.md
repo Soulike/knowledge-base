@@ -135,7 +135,7 @@ observable subject or a candidate defect under that lens appears in the diff.
    - When tests change or altered observable behavior relies on test claims,
      apply the read-only assessment criteria of `workflow-manage-automated-tests`
      alongside
-     [Protect behavior, not inventory](../../knowledge/software-testing/test-effectiveness.md#protect-behavior-not-inventory),
+     [Protect behavior, not inventory](../../knowledge/software-testing/test-coverage-obligations.md#protect-behavior-not-inventory),
      [Use an independent oracle](../../knowledge/software-testing/test-effectiveness.md#use-an-independent-oracle),
      [Test at the owning seam](../../knowledge/software-testing/test-effectiveness.md#test-at-the-owning-seam),
      and

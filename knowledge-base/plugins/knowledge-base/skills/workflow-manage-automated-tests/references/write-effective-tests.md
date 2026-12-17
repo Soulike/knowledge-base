@@ -5,8 +5,9 @@ selects new or expanded automated protection, including `add coverage` work
 identified during a test review. Complete
 [Establish authority, scope, and reading](../SKILL.md#establish-authority-scope-and-reading)
 first so active-working-directory rules, target contracts, existing evidence
-paths, project-declared commands, and
-[Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md)
+paths, project-declared commands,
+[Test coverage obligations](../../../knowledge/software-testing/test-coverage-obligations.md),
+and [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md)
 (plus any conditionally required Knowledge or shared references) are loaded.
 
 ## Decide whether coverage is owed
@@ -24,10 +25,11 @@ paths, project-declared commands, and
    production move, removal, deferral, or human decision indicated by the loaded
    guidance; do not edit production unless the surrounding task authorizes that
    change.
-4. For each established production behavior, identify the live contract,
-   realistic defect, existing test or static gate that could catch it, and
-   executable owned seam. Before choosing representation or cross-artifact
-   assertions, use
+4. For each established production behavior, apply
+   [Test coverage obligations](../../../knowledge/software-testing/test-coverage-obligations.md)
+   to identify the live contract, realistic defect, local behavioral ownership,
+   executable owned seam, and any static gate that could catch the fault. Before
+   choosing representation or cross-artifact assertions, also use
    [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md)
    to establish the requirement they would fix before treating current
    agreement as a protection subject. For a reusable module, compare its
@@ -37,13 +39,40 @@ paths, project-declared commands, and
    that a real supported path can deliver when the module owns validation, and
    valid values unused by current consumers. Do not treat a caller convention as
    a coverage boundary.
-5. Assign one supported coverage disposition:
+5. Before assigning a coverage gap—especially when adding narrower tests or
+   downshifting assertions from a retired higher-layer test (such as browser
+   end-to-end or broad integration)—verify competing protection against actual
+   production ownership rather than test titles or retired assertion wording:
+   - **Inspect the target production implementation** when it already exists to
+     confirm that the candidate scenario exercises an uncovered locally owned
+     branch, local transform or error mapping, distinct reachable state or scale
+     dimension, or unverified boundary-wiring seam—rather than another input
+     entering an already-covered shared handler or a pass-through delegating to
+     an already-tested downstream owner. For pre-implementation planning or
+     test-first design where production code does not yet exist, inspect the
+     target specification, planned seam boundaries, and existing local or
+     downstream suites, then re-verify against implemented control flow once
+     code is written.
+   - **Search both local and downstream owner test suites**—the owning test file
+     and the test suite of the downstream collaborator or semantic owner that
+     actually enforces the candidate fault (such as a schema, validator,
+     adapter, client, repository, or shared-handler suite, stopping at that
+     enforcing owner rather than tracing transitively across unrelated layers)—
+     for coverage catching the same production fault. Never infer a coverage gap
+     merely because an input label, caller name, or retired higher-layer
+     assertion string does not appear verbatim in narrower test titles.
+   - **Do not translate retired higher-layer assertions 1:1:** when existing
+     local or downstream tests already catch the shared-handler or downstream
+     fault, assign **Existing protection sufficient** for that branch and add
+     narrower coverage only for genuinely uncovered local behavior or unverified
+     caller-to-owner wiring.
+6. Assign one supported coverage disposition:
    - **No automated test owed:** the change has no local executable behavior or
      an applicable static or external validation owns the claim.
    - **Existing protection sufficient:** current evidence already catches the
      realistic fault.
    - **New or modified test required:** a live behavior has an uncovered fault.
-6. Identify migration-only scaffolding separately from permanent protection, and
+7. Identify migration-only scaffolding separately from permanent protection, and
    carry dispositions from
    [Migration retirement assessment](../../../references/software-design/migration-retirement-assessment.md)
    when migration obligations apply.
@@ -103,12 +132,20 @@ For every required test:
    available seams. When the production design prevents effective testing,
    report the missing seam rather than hiding it behind a larger fixture or
    more mocks.
-9. Perform an iterative append-bloat check before adding new cases or
-   assertions—especially during follow-up edits or repeated review-remediation
-   rounds—against the criteria and four boundaries in
+9. Perform an iterative placement and append-bloat check before adding new cases
+   or assertions—especially when downshifting higher-layer tests, extending
+   suites, or during follow-up review-remediation rounds—against the criteria
+   and four boundaries in
    [Test-code maintainability](../../../knowledge/software-testing/test-code-maintainability.md):
+   - Confirm that the target test file is the semantic owner of the tested
+     behavior and its setup: if adding the case would copy another component's
+     or subsystem's setup or mounting harness into an unrelated owner's test
+     file, place the test in the semantic owner's test file that already owns
+     that harness instead.
    - Inspect the target file and adjacent cases for avoidable test-side
-     repetition, multi-behavior sprawl, or mixed semantic owners.
+     repetition, multi-behavior sprawl, or mixed semantic owners. Extend an
+     existing test case only when added assertions complete that same behavior;
+     keep distinct behaviors in separate cases.
    - When growing unrelated collaborator wiring points to production coupling,
      report the missing production seam (step 8) instead of wrapping it in a
      test helper.

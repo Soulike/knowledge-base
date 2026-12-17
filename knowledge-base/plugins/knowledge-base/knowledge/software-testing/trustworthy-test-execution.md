@@ -86,8 +86,8 @@ completion path the existing test actually reaches, since a primary event,
 timeout, polling loop, watchdog, or fallback can reach the same end state.
 Changing synchronization to force another path can keep the assertion green
 while discarding the old path's protection; apply
-[Test effectiveness](test-effectiveness.md) to give independently implemented
-completion paths separate coverage dispositions.
+[Test coverage obligations](test-coverage-obligations.md) to give independently
+implemented completion paths separate coverage dispositions.
 
 Synchronize each retained path on path-specific evidence: for contractual timer
 thresholds under safe clock control, advance the clock across the boundary; use
@@ -317,6 +317,7 @@ enforceable bound, or isolate it behind a worker or process that an independent
 watchdog can terminate before the test confirms settlement.
 
 A deliberately enforced performance deadline is a separate behavior contract.
-Establish its requirement through [Test effectiveness](test-effectiveness.md)
-and apply [Test execution cost](test-execution-cost.md) to its measurements and
+Establish its requirement through
+[Test coverage obligations](test-coverage-obligations.md) and apply
+[Test execution cost](test-execution-cost.md) to its measurements and
 comparisons instead of treating it as diagnostic margin.

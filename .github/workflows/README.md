@@ -1,8 +1,11 @@
-# Agentic GitHub workflows
+# GitHub workflows
 
 This repository maintains three scheduled content-verification workflows with
-gh-aw and delegates pull-request review to the reusable
-[Soulike/ai-review-workflow](https://github.com/Soulike/ai-review-workflow).
+gh-aw, delegates pull-request review to the reusable
+[Soulike/ai-review-workflow](https://github.com/Soulike/ai-review-workflow), and
+runs standard GitHub Actions workflows for pull-request [CI](ci.yml),
+[post-merge plugin versioning](release-plugin-versions.yml), and
+[main tooling checks](main-checks.yml).
 The scheduled workflows share a local runtime and mutable-findings contract.
 The reusable workflow owns review execution, publication, and its required gate,
 while this repository owns its review criteria and caller configuration.
@@ -23,12 +26,14 @@ pull-request review delegation and consumer boundary.
 
 ## Workflow inventory
 
-| Task                     | Trigger and subject                                                              | Maintained configuration                                                                            |
-| ------------------------ | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Time-sensitive Knowledge | Monthly, every Knowledge leaf listed as `time-sensitive`                         | [Source](verify-time-sensitive-knowledge.md), [generated](verify-time-sensitive-knowledge.lock.yml) |
-| Evergreen Knowledge      | Quarterly, every Knowledge leaf listed as `evergreen`                            | [Source](verify-evergreen-knowledge.md), [generated](verify-evergreen-knowledge.lock.yml)           |
-| Maintained Agent content | Quarterly, maintained Skills, references, Agent instructions, and prompt bundles | [Source](verify-maintained-agent-content.md), [generated](verify-maintained-agent-content.lock.yml) |
-| AI review                | Ready pull requests and later pushes                                             | [Caller](ai-review.yml), [repository criteria](../scripts/ai-review/prompts/review.md)              |
+| Task                     | Trigger and subject                                                              | Maintained configuration                                                                              |
+| ------------------------ | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Time-sensitive Knowledge | Monthly, every Knowledge leaf listed as `time-sensitive`                         | [Source](verify-time-sensitive-knowledge.md), [generated](verify-time-sensitive-knowledge.lock.yml)   |
+| Evergreen Knowledge      | Quarterly, every Knowledge leaf listed as `evergreen`                            | [Source](verify-evergreen-knowledge.md), [generated](verify-evergreen-knowledge.lock.yml)             |
+| Maintained Agent content | Quarterly, maintained Skills, references, Agent instructions, and prompt bundles | [Source](verify-maintained-agent-content.md), [generated](verify-maintained-agent-content.lock.yml)   |
+| AI review                | Ready pull requests and later pushes                                             | [Caller](ai-review.yml), [repository criteria](../scripts/ai-review/prompts/review.md)                |
+| Plugin version release   | Every push to `main` (debounced) and manual or bounded retry dispatch            | [Workflow](release-plugin-versions.yml), [release CLI](../../knowledge-base/tools/version/release.ts) |
+| Main tooling checks      | Every push to `main` (debounced, skipped on bot `[skip ci]` release commits)     | [Caller](main-checks.yml), [reusable checks](tooling-checks.yml)                                      |
 
 The fixed gh-aw compiler selects its reviewed default Copilot CLI version and
 release-manifest digest when it generates the scheduled workflows. The Agent
@@ -308,26 +313,59 @@ the caller and nested reusable jobs. After changing review execution, verify a
 fresh event against the deployed default-branch caller before updating the
 repository ruleset to require that check.
 
+## Post-merge plugin versioning and main checks
+
+[ADR 0009](../../docs/adr/0009-automate-plugin-version-bumps-on-main.md) moves
+plugin version allocation out of pull requests onto `main`. Pull-request
+[CI](ci.yml) runs
+[`knowledge-base/tools/version/check.ts`](../../knowledge-base/tools/version/check.ts)
+to forbid editing existing plugins' `version` fields relative to each pull
+request's merge base and to require newly added plugins to declare `"0.0.0"`.
+
+After merge, [release-plugin-versions.yml](release-plugin-versions.yml) runs on
+every push to `main` (with no `paths` filter and workflow-level
+`cancel-in-progress: true`), mints a short-lived GitHub App installation token
+scoped to `permission-contents: write`, and invokes
+[`knowledge-base/tools/version/release.ts`](../../knowledge-base/tools/version/release.ts)
+directly on Node.js without `pnpm install`. The CLI backtracks `main`'s
+`--first-parent` history statelessly, publishes one aggregated `[skip ci]`
+commit for plugins with unreleased changes under `knowledge/`, `references/`,
+or `skills/` (plus any new `"0.0.0"` plugin), exits cleanly when a concurrent
+push advances remote `main`, and retries once in-step on transient push errors.
+If the `bump` job still fails while `main` has not advanced, the `retry` job
+uses `GITHUB_TOKEN` (`actions: write`, `contents: read`) to dispatch at most
+two `workflow_dispatch` retries before leaving the failure visibly red for
+GitHub Actions notifications.
+
+Because strict up-to-date PR enforcement is disabled on `main`,
+[main-checks.yml](main-checks.yml) runs [tooling-checks.yml](tooling-checks.yml)
+on every `push` to `main` with `cancel-in-progress: true` so cross-PR semantic
+regressions surface immediately without blocking version releases.
+
 ## Repository configuration
 
 Set these Actions variables:
 
-| Variable                                | Requirement                                                                             |
-| --------------------------------------- | --------------------------------------------------------------------------------------- |
-| `CONTENT_VERIFICATION_MODEL`            | Copilot model identifier or `auto`; missing defaults to `auto`.                         |
-| `CONTENT_VERIFICATION_REASONING_EFFORT` | Concrete Copilot effort: `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`. |
-| `AI_REVIEW_MODEL`                       | Model value passed to the upstream review interface.                                    |
-| `AI_REVIEW_REASONING_EFFORT`            | Required reasoning value passed to the upstream review interface.                       |
+| Variable                                | Requirement                                                                               |
+| --------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `CONTENT_VERIFICATION_MODEL`            | Copilot model identifier or `auto`; missing defaults to `auto`.                           |
+| `CONTENT_VERIFICATION_REASONING_EFFORT` | Concrete Copilot effort: `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`.   |
+| `AI_REVIEW_MODEL`                       | Model value passed to the upstream review interface.                                      |
+| `AI_REVIEW_REASONING_EFFORT`            | Required reasoning value passed to the upstream review interface.                         |
+| `BOT_APP_ID`                            | Dedicated GitHub App client ID or numeric App ID used to push post-merge plugin versions. |
 
 The three scheduled verification workflows use the `TAVILY_API_KEY` Actions
-secret for external web research, and the AI review caller uses
-`DEEPSEEK_API_KEY`. Set them directly in the repository's Actions secrets UI
-or enter them through GitHub CLI without placing the values on the command
-line:
+secret for external web research, the AI review caller uses `DEEPSEEK_API_KEY`,
+and [release-plugin-versions.yml](release-plugin-versions.yml) uses
+`BOT_PRIVATE_KEY` (the dedicated GitHub App's PEM private key; add the App
+integration to the `main` branch ruleset's bypass list). Set them directly in
+the repository's Actions secrets UI or enter them through GitHub CLI without
+placing the values on the command line:
 
 ```bash
 gh secret set TAVILY_API_KEY --repo Soulike/knowledge-base
 gh secret set DEEPSEEK_API_KEY --repo Soulike/knowledge-base
+gh secret set BOT_PRIVATE_KEY --repo Soulike/knowledge-base
 ```
 
 Configure `Review / Engine / AI review gate` as a required status check after a

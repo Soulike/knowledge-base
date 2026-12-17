@@ -2,6 +2,8 @@ const versionPattern =
   /^(?<year>\d{4})\.(?<month>[1-9]\d*)\.(?<day>[1-9]\d*)-(?<sequence>[1-9]\d*)$/u;
 const datePattern = /^(?<year>\d{4})\.(?<month>[1-9]\d*)\.(?<day>[1-9]\d*)$/u;
 
+export const initialPluginVersion = "0.0.0";
+
 export interface PluginVersion {
   date: string;
   sequence: number;
@@ -95,7 +97,7 @@ export function releaseDateForTimestamp(
   const date = timestamp instanceof Date ? timestamp : new Date(timestamp);
 
   if (Number.isNaN(date.getTime())) {
-    throw new Error(`Invalid commit timestamp '${String(timestamp)}'.`);
+    throw new Error(`Invalid timestamp '${String(timestamp)}'.`);
   }
 
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -134,7 +136,7 @@ export function nextPluginVersion(
 
   if (comparison < 0) {
     throw new Error(
-      `Release date '${releaseDate}' predates base version '${baseVersion}'. Rebase onto the current PR base and regenerate the version.`,
+      `Release date '${releaseDate}' predates base version '${baseVersion}'. Check the release clock and existing manifest version.`,
     );
   }
 

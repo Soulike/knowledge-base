@@ -6,6 +6,8 @@ Accepted. Supersedes
 [ADR 0005](0005-organize-the-primary-product-as-a-top-level-source-module.md).
 Base foundation entrypoint name amended by
 [ADR 0008](0008-consolidate-base-handbooks-under-one-skill-entrypoint.md).
+Plugin version allocation timing amended by
+[ADR 0009](0009-automate-plugin-version-bumps-on-main.md).
 
 ## Context
 

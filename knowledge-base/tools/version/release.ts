@@ -82,13 +82,27 @@ interface PlannedPluginRelease {
   updatedManifestContent: string;
 }
 
+type HistoricalPluginState =
+  | {
+      status: "present";
+      manifestPath: string;
+      version: string;
+    }
+  | {
+      status: "absent";
+    }
+  | {
+      status: "invalid";
+      reason: string;
+    };
+
 function readPluginAtHistoricalCommit(
   repository: string,
   commit: string,
   pluginName: string,
-): { manifestPath: string; version: string } | undefined {
+): HistoricalPluginState {
   if (!pathExistsAtRevision(repository, commit, marketplacePath)) {
-    return undefined;
+    return { status: "absent" };
   }
 
   const marketplaceContent = readFileAtRevision(
@@ -99,16 +113,24 @@ function readPluginAtHistoricalCommit(
   let plugins: MarketplacePlugin[];
   try {
     plugins = marketplacePlugins(marketplaceContent);
-  } catch {
-    return undefined;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return {
+      status: "invalid",
+      reason: `${marketplacePath} at ${commit}: ${message}`,
+    };
   }
 
   const plugin = plugins.find((entry) => entry.name === pluginName);
-  if (
-    plugin === undefined ||
-    !pathExistsAtRevision(repository, commit, plugin.manifestPath)
-  ) {
-    return undefined;
+  if (plugin === undefined) {
+    return { status: "absent" };
+  }
+
+  if (!pathExistsAtRevision(repository, commit, plugin.manifestPath)) {
+    return {
+      status: "invalid",
+      reason: `missing manifest '${plugin.manifestPath}' at ${commit}`,
+    };
   }
 
   const manifestContent = readFileAtRevision(
@@ -121,9 +143,81 @@ function readPluginAtHistoricalCommit(
       manifestContent,
       `${plugin.manifestPath} at ${commit}`,
     );
-    return { manifestPath: plugin.manifestPath, version };
-  } catch {
-    return undefined;
+    return { status: "present", manifestPath: plugin.manifestPath, version };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { status: "invalid", reason: message };
+  }
+}
+
+type BaselineStep =
+  | { action: "stop" }
+  | { action: "advance"; baseline: PluginBaseline }
+  | { action: "restart"; baseline: PluginBaseline };
+
+function recoverBaselineAcrossInvalidCommits(
+  repository: string,
+  invalidCommit: string,
+  reason: string,
+  pluginName: string,
+  targetVersion: string,
+): PluginBaseline {
+  let probe: string | undefined = readFirstParentSha(repository, invalidCommit);
+
+  while (probe !== undefined) {
+    const state = readPluginAtHistoricalCommit(repository, probe, pluginName);
+    switch (state.status) {
+      case "invalid":
+        probe = readFirstParentSha(repository, probe);
+        break;
+      case "present":
+        if (state.version === targetVersion) {
+          return { commit: probe, manifestPath: state.manifestPath };
+        }
+        probe = undefined;
+        break;
+      case "absent":
+        probe = undefined;
+        break;
+    }
+  }
+
+  throw new Error(
+    `Cannot establish a valid release baseline for plugin '${pluginName}' at version '${targetVersion}': historical commit ${invalidCommit} has invalid state (${reason}).`,
+  );
+}
+
+function resolveHistoricalStep(
+  repository: string,
+  commit: string,
+  pluginName: string,
+  targetVersion: string,
+  trackedManifestPath: string,
+): BaselineStep {
+  const state = readPluginAtHistoricalCommit(repository, commit, pluginName);
+  switch (state.status) {
+    case "absent":
+      return { action: "stop" };
+    case "invalid":
+      return {
+        action: "restart",
+        baseline: recoverBaselineAcrossInvalidCommits(
+          repository,
+          commit,
+          state.reason,
+          pluginName,
+          targetVersion,
+        ),
+      };
+    case "present": {
+      if (state.version !== targetVersion) {
+        return { action: "stop" };
+      }
+      const baseline = { commit, manifestPath: state.manifestPath };
+      return state.manifestPath !== trackedManifestPath
+        ? { action: "restart", baseline }
+        : { action: "advance", baseline };
+    }
   }
 }
 
@@ -146,44 +240,52 @@ function findVersionBaseline(
       marketplacePath,
       trackedManifestPath,
     ]);
-    let relocated = false;
+    let restart = false;
 
     for (const commit of touchingCommits) {
-      const state = readPluginAtHistoricalCommit(
+      const commitStep = resolveHistoricalStep(
         repository,
         commit,
         pluginName,
+        targetVersion,
+        trackedManifestPath,
       );
-      if (state === undefined || state.version !== targetVersion) {
+      if (commitStep.action === "stop") {
         return baseline;
       }
-
-      baseline = { commit, manifestPath: state.manifestPath };
+      baseline = commitStep.baseline;
+      if (commitStep.action === "restart") {
+        trackedManifestPath = commitStep.baseline.manifestPath;
+        cursor = commitStep.baseline.commit;
+        restart = true;
+        break;
+      }
 
       const parent = readFirstParentSha(repository, commit);
       if (parent === undefined) {
         return baseline;
       }
 
-      const parentState = readPluginAtHistoricalCommit(
+      const parentStep = resolveHistoricalStep(
         repository,
         parent,
         pluginName,
+        targetVersion,
+        trackedManifestPath,
       );
-      if (parentState === undefined || parentState.version !== targetVersion) {
+      if (parentStep.action === "stop") {
         return baseline;
       }
-
-      if (parentState.manifestPath !== trackedManifestPath) {
-        baseline = { commit: parent, manifestPath: parentState.manifestPath };
-        trackedManifestPath = parentState.manifestPath;
-        cursor = parent;
-        relocated = true;
+      if (parentStep.action === "restart") {
+        baseline = parentStep.baseline;
+        trackedManifestPath = parentStep.baseline.manifestPath;
+        cursor = parentStep.baseline.commit;
+        restart = true;
         break;
       }
     }
 
-    if (!relocated) {
+    if (!restart) {
       return baseline;
     }
   }

@@ -602,3 +602,114 @@ exit 1
   assert.equal(attempts.length, 2);
   assert.equal(gitBare(remote, ["rev-parse", "refs/heads/main"]), baseSha);
 });
+
+test("recovers the prior release baseline across a corrupt-manifest then manifest-only repair sequence", async (t) => {
+  const { remote, clone } = await createRemoteAndClone(t);
+
+  await writeFile(
+    join(clone, defaultCorePlugin.directory, "knowledge/index.md"),
+    "# Content changed in corrupt commit\n",
+  );
+  await writeFile(
+    join(clone, defaultCorePlugin.directory, "plugin.json"),
+    "{ malformed manifest\n",
+  );
+  commitAll(clone, "change knowledge and corrupt manifest");
+
+  await writePluginManifest(clone, defaultCorePlugin);
+  commitAll(clone, "repair manifest back to previous version");
+
+  await writeFile(join(clone, "README.md"), "# Later non-plugin push\n");
+  const headBeforeRelease = commitAll(clone, "later non-plugin update");
+  git(clone, ["push", "origin", "HEAD:refs/heads/main"]);
+
+  const published = await releasePluginVersions({
+    repository: clone,
+    branch: "main",
+    now: new Date("2026-08-15T19:00:00+08:00"),
+    retryDelayMs: 0,
+  });
+
+  assert.equal(published.status, "published");
+  assert.equal(published.baseSha, headBeforeRelease);
+  assert.deepEqual(published.plugins, [
+    {
+      name: "knowledge-base",
+      manifestPath: "knowledge-base/plugins/knowledge-base/plugin.json",
+      previousVersion: "2026.8.15-1",
+      version: "2026.8.15-2",
+    },
+  ]);
+  assert.equal(
+    gitBare(remote, ["rev-parse", "refs/heads/main"]),
+    published.commitSha,
+  );
+});
+
+test("recovers the prior release baseline across a corrupt-marketplace then marketplace-only repair sequence", async (t) => {
+  const { clone } = await createRemoteAndClone(t);
+
+  await writeFile(
+    join(clone, defaultCorePlugin.directory, "knowledge/index.md"),
+    "# Content changed while marketplace was corrupt\n",
+  );
+  await writeFile(
+    join(clone, ".claude-plugin/marketplace.json"),
+    "{ malformed marketplace\n",
+  );
+  commitAll(clone, "change knowledge and corrupt marketplace");
+
+  await writeMarketplace(clone, [defaultCorePlugin]);
+  commitAll(clone, "repair marketplace");
+  git(clone, ["push", "origin", "HEAD:refs/heads/main"]);
+
+  const published = await releasePluginVersions({
+    repository: clone,
+    branch: "main",
+    now: new Date("2026-08-15T19:30:00+08:00"),
+    retryDelayMs: 0,
+  });
+
+  assert.equal(published.status, "published");
+  assert.deepEqual(published.plugins, [
+    {
+      name: "knowledge-base",
+      manifestPath: "knowledge-base/plugins/knowledge-base/plugin.json",
+      previousVersion: "2026.8.15-1",
+      version: "2026.8.15-2",
+    },
+  ]);
+});
+
+test("fails closed instead of returning noop when an invalid historical commit prevents establishing a release baseline", async (t) => {
+  const { clone } = await createRemoteAndClone(t);
+
+  await writeFile(
+    join(clone, defaultCorePlugin.directory, "knowledge/index.md"),
+    "# Changed while manifest broken\n",
+  );
+  await writeFile(
+    join(clone, defaultCorePlugin.directory, "plugin.json"),
+    "{ malformed manifest\n",
+  );
+  const corruptSha = commitAll(clone, "corrupt manifest");
+
+  // Repair manifest to a different calendar version than the pre-corruption baseline.
+  await writePluginManifest(clone, {
+    ...defaultCorePlugin,
+    version: "2026.8.15-2",
+  });
+  commitAll(clone, "repair manifest to new version");
+  git(clone, ["push", "origin", "HEAD:refs/heads/main"]);
+
+  await assert.rejects(
+    () =>
+      releasePluginVersions({
+        repository: clone,
+        branch: "main",
+        now: new Date("2026-08-15T20:00:00+08:00"),
+        retryDelayMs: 0,
+      }),
+    new RegExp(`release baseline.*${corruptSha}`, "u"),
+  );
+});

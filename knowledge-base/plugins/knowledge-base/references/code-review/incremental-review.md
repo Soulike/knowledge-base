@@ -70,7 +70,7 @@ requirements against untrusted author narrative per
 
 Before taking the incremental fast path or selecting checklists—including on
 same-head reruns and fresh sessions where prior-round context is no longer
-loaded—apply
+loaded—complete Checkpoints 1 and 2 of
 [Evaluate applicable Handbooks, Workflows, and Skills](review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
 for the delta, its blast radius, and every open prior blocker (reusing units
 already loaded and current). Next, evaluate two mandatory macro safeguards
@@ -98,13 +98,16 @@ before permitting the incremental fast path:
     withdrawn or reclassified on a follow-up or same-head rerun—re-evaluate
     the resulting design under the Pass 2 Macro Design & Approach Gate
     ([Macro design review](macro-design-review.md)) and then **backfill full
-    Pass 3** across that area's complete affected responsibility by walking
-    every changed file and diff hunk comparing the **comparison base to
-    `current_head`** (not only `prior_reviewed_head..current_head`, so
-    partial follow-up edits and same-head reruns never miss previously skipped
-    hunks) with all semantically matching internal checklists (or remain in
-    Scoped Early-Exit for that area if the Pass 2 Macro Design & Approach Gate
-    confirms a new foundational macro defect).
+    Pass 3** across that area's complete affected responsibility by selecting
+    all semantically matching internal and additive checklists, completing
+    Checkpoint 3 of
+    [Evaluate applicable Handbooks, Workflows, and Skills](review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
+    over those checklists, and walking every changed file and diff hunk
+    comparing the **comparison base to `current_head`** (not only
+    `prior_reviewed_head..current_head`, so partial follow-up edits and
+    same-head reruns never miss previously skipped hunks)—or remain in Scoped
+    Early-Exit for that area if the Pass 2 Macro Design & Approach Gate
+    confirms a new foundational macro defect.
   - For each deferred area whose foundational macro defect remains
     `still open` and whose implementation remains superseded, keep that area
     in active deferred micro scope under Scoped Early-Exit, skip
@@ -128,8 +131,9 @@ before permitting the incremental fast path:
   Pass 3 (or Scoped Early-Exit if a foundational macro defect is confirmed or
   remains open) selecting internal checklists matching the active Pass 3 scope
   (the delta, its blast radius, backfilled deferred areas, non-superseded open
-  blockers, or touched red-line surfaces), and record the resulting `Macro:`
-  and `Checklists:` tokens per
+  blockers, or touched red-line surfaces), complete Checkpoint 3 over all
+  selected built-in and additive checklists before walking diff hunks, and
+  record the resulting `Macro:` and `Checklists:` tokens per
   [Code review output](review-output.md#5-compact-metadata-footer).
 
 ### Bidirectional verification of prior blockers

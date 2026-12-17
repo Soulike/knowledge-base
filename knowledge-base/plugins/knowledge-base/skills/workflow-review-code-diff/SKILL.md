@@ -68,14 +68,16 @@ evidence-backed workflow, and deliver a clear local review recommendation.
        read and apply
        [Macro design review](../../references/code-review/macro-design-review.md)
        to judge macro design and choose full Pass 3 or **Scoped Early-Exit**.
-     - Run **Pass 3 (micro checklists, systematic diff walk, and
-       verification)**: walk every non-superseded changed file and diff hunk
-       under progressive checklist selection (using optional read-only helper
-       tracing only when needed on large diffs, verifying every lead). Under
-       Scoped Early-Exit, skip micro-polishing inside superseded areas while
-       still checking independent non-superseded changes and all three red
-       lines. Verify findings end to end, disconfirm blocking (`High`/`Medium`)
-       candidates with counterexamples, and drop false positives.
+     - Run **Pass 3 (micro checklists, Checkpoint 3, systematic diff walk, and
+       verification)**: select and read matching checklists, complete
+       Checkpoint 3 guidance re-evaluation against those checklists before
+       walking **every** non-superseded changed file and diff hunk (using
+       optional read-only helper tracing only when needed on large diffs,
+       verifying every lead). Under Scoped Early-Exit, skip micro-polishing
+       inside superseded areas while still checking independent non-superseded
+       changes and all three red lines. Verify findings end to end, disconfirm
+       blocking (`High`/`Medium`) candidates with counterexamples, and drop false
+       positives.
    - If missing context, unreachable revisions, or access limits prevent a
      reliable review, stop immediately, explain the limitation, and ask how to
      proceed (or fail closed non-interactively).
@@ -99,8 +101,9 @@ Complete only when all applicable conditions hold:
 - Comparison-base rules governed; Checkpoint 2 ran before any fast path or
   Pass 2 macro verdict; Pass 1 (or delta-first) preceded framing
   reconciliation; authoritative requirements stayed separate from untrusted
-  narrative; and the Pass 2 Macro Design & Approach Gate ran before Pass 3
-  unless a qualifying fast path bypassed that gate and Pass 3 checklists.
+  narrative; the Pass 2 Macro Design & Approach Gate ran before Pass 3 unless
+  a qualifying fast path bypassed that gate and Pass 3 checklists; and
+  Checkpoint 3 ran after selecting Pass 3 checklists whenever Pass 3 ran.
 - Under Scoped Early-Exit, deferred micro scope was disclosed while
   independent changes and all three red lines were checked; incremental reviews
   accounted for prior blockers and enforced macro-erosion re-triggering and

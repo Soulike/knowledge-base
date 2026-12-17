@@ -15,92 +15,23 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { releasePluginVersions } from "./release.ts";
+import {
+  commitAll,
+  configureGitUser,
+  defaultCorePlugin,
+  git,
+  gitBare,
+  type PluginSpec,
+  seedPlugins,
+  writeMarketplace,
+  writePluginManifest,
+} from "./test-helpers.ts";
 
 const releaseCliPath = fileURLToPath(new URL("./release.ts", import.meta.url));
 
-interface PluginSpec {
-  name: string;
-  directory: string;
-  version: string;
-  description?: string;
-}
-
-function git(repository: string, arguments_: string[]): string {
-  return execFileSync("git", ["-C", repository, ...arguments_], {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
-  }).trim();
-}
-
-function gitBare(remote: string, arguments_: string[]): string {
-  return execFileSync("git", ["--git-dir", remote, ...arguments_], {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
-  }).trim();
-}
-
-function configureGitUser(repository: string): void {
-  git(repository, ["config", "user.name", "Plugin Release Bot"]);
-  git(repository, [
-    "config",
-    "user.email",
-    "plugin-release-bot@users.noreply.github.com",
-  ]);
-}
-
-function commitAll(repository: string, message: string): string {
-  git(repository, ["add", "-A"]);
-  git(repository, ["commit", "-m", message]);
-  return git(repository, ["rev-parse", "HEAD"]);
-}
-
-async function writeMarketplace(
-  repository: string,
-  plugins: readonly PluginSpec[],
-): Promise<void> {
-  await mkdir(join(repository, ".claude-plugin"), { recursive: true });
-  await writeFile(
-    join(repository, ".claude-plugin/marketplace.json"),
-    `${JSON.stringify(
-      {
-        plugins: plugins.map((plugin) => ({
-          name: plugin.name,
-          source: `./${plugin.directory}`,
-        })),
-      },
-      null,
-      2,
-    )}\n`,
-  );
-}
-
-async function writePluginManifest(
-  repository: string,
-  plugin: PluginSpec,
-): Promise<void> {
-  await mkdir(join(repository, plugin.directory), { recursive: true });
-  const manifest: Record<string, string> = {
-    name: plugin.name,
-    version: plugin.version,
-  };
-  if (plugin.description !== undefined) {
-    manifest.description = plugin.description;
-  }
-  await writeFile(
-    join(repository, plugin.directory, "plugin.json"),
-    `${JSON.stringify(manifest, null, 2)}\n`,
-  );
-}
-
 async function createRemoteAndClone(
   t: test.TestContext,
-  plugins: readonly PluginSpec[] = [
-    {
-      name: "knowledge-base",
-      directory: "knowledge-base/plugins/knowledge-base",
-      version: "2026.8.15-1",
-    },
-  ],
+  plugins: readonly PluginSpec[] = [defaultCorePlugin],
 ): Promise<{
   root: string;
   remote: string;
@@ -120,19 +51,13 @@ async function createRemoteAndClone(
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   });
-  configureGitUser(clone);
+  configureGitUser(
+    clone,
+    "Plugin Release Bot",
+    "plugin-release-bot@users.noreply.github.com",
+  );
 
-  await writeMarketplace(clone, plugins);
-  for (const plugin of plugins) {
-    await writePluginManifest(clone, plugin);
-    await mkdir(join(clone, plugin.directory, "knowledge"), {
-      recursive: true,
-    });
-    await writeFile(
-      join(clone, plugin.directory, "knowledge/index.md"),
-      `# ${plugin.name}\n`,
-    );
-  }
+  await seedPlugins(clone, plugins);
   const initialSha = commitAll(clone, "initial release");
   git(clone, ["push", "origin", "HEAD:refs/heads/main"]);
 
@@ -456,28 +381,18 @@ test("follows first-parent mainline history across merge commits", async (t) => 
   assert.equal(afterMerge.status, "noop");
 });
 
-test("fails closed when execution clock predates existing version or a later manifest is malformed without writing partial updates", async (t) => {
-  const alpha: PluginSpec = {
-    name: "alpha",
-    directory: "knowledge-base/plugins/alpha",
-    version: "2026.8.15-1",
-  };
-  const beta: PluginSpec = {
-    name: "beta",
-    directory: "knowledge-base/plugins/beta",
-    version: "2026.8.15-1",
-  };
-  const { remote, clone } = await createRemoteAndClone(t, [alpha, beta]);
+test("fails closed without writing or committing when execution clock predates existing version", async (t) => {
+  const { remote, clone } = await createRemoteAndClone(t);
 
   await writeFile(
-    join(clone, alpha.directory, "knowledge/index.md"),
-    "# Alpha updated\n",
+    join(clone, defaultCorePlugin.directory, "knowledge/index.md"),
+    "# Core updated\n",
   );
-  const clockCheckSha = commitAll(clone, "update alpha");
+  const headSha = commitAll(clone, "update core");
   git(clone, ["push", "origin", "HEAD:refs/heads/main"]);
 
-  const originalAlpha = await readFile(
-    join(clone, alpha.directory, "plugin.json"),
+  const originalManifest = await readFile(
+    join(clone, defaultCorePlugin.directory, "plugin.json"),
     "utf8",
   );
 
@@ -492,15 +407,33 @@ test("fails closed when execution clock predates existing version or a later man
     /predates base version/u,
   );
   assert.equal(
-    await readFile(join(clone, alpha.directory, "plugin.json"), "utf8"),
-    originalAlpha,
+    await readFile(
+      join(clone, defaultCorePlugin.directory, "plugin.json"),
+      "utf8",
+    ),
+    originalManifest,
   );
-  assert.equal(git(clone, ["rev-parse", "HEAD"]), clockCheckSha);
-  assert.equal(
-    gitBare(remote, ["rev-parse", "refs/heads/main"]),
-    clockCheckSha,
-  );
+  assert.equal(git(clone, ["rev-parse", "HEAD"]), headSha);
+  assert.equal(gitBare(remote, ["rev-parse", "refs/heads/main"]), headSha);
+});
 
+test("prevalidates all manifests before writing and exits 1 on CLI when a later manifest is malformed", async (t) => {
+  const alpha: PluginSpec = {
+    name: "alpha",
+    directory: "knowledge-base/plugins/alpha",
+    version: "2026.8.15-1",
+  };
+  const beta: PluginSpec = {
+    name: "beta",
+    directory: "knowledge-base/plugins/beta",
+    version: "2026.8.15-1",
+  };
+  const { clone } = await createRemoteAndClone(t, [alpha, beta]);
+
+  await writeFile(
+    join(clone, alpha.directory, "knowledge/index.md"),
+    "# Alpha updated\n",
+  );
   await writeFile(
     join(clone, beta.directory, "plugin.json"),
     "{ invalid json\n",
@@ -508,16 +441,18 @@ test("fails closed when execution clock predates existing version or a later man
   const malformedSha = commitAll(clone, "corrupt beta manifest");
   git(clone, ["push", "origin", "HEAD:refs/heads/main"]);
 
-  await assert.rejects(
-    () =>
-      releasePluginVersions({
-        repository: clone,
-        branch: "main",
-        now: new Date("2026-08-15T12:00:00+08:00"),
-        retryDelayMs: 0,
-      }),
-    /beta\/plugin\.json/u,
+  const originalAlpha = await readFile(
+    join(clone, alpha.directory, "plugin.json"),
+    "utf8",
   );
+
+  const cliFailure = spawnSync(
+    process.execPath,
+    [releaseCliPath, "main", "origin"],
+    { cwd: clone, encoding: "utf8" },
+  );
+  assert.equal(cliFailure.status, 1);
+  assert.match(cliFailure.stderr, /beta\/plugin\.json/u);
   assert.equal(
     await readFile(join(clone, alpha.directory, "plugin.json"), "utf8"),
     originalAlpha,
@@ -627,16 +562,11 @@ exit 0
   );
 });
 
-test("exits non-zero with push diagnostics when push fails twice while remote has not moved", async (t) => {
-  const core: PluginSpec = {
-    name: "knowledge-base",
-    directory: "knowledge-base/plugins/knowledge-base",
-    version: "2026.8.15-1",
-  };
-  const { root, remote, clone } = await createRemoteAndClone(t, [core]);
+test("fails with push diagnostics after two failed attempts when remote has not moved", async (t) => {
+  const { root, remote, clone } = await createRemoteAndClone(t);
 
   await writeFile(
-    join(clone, core.directory, "knowledge/index.md"),
+    join(clone, defaultCorePlugin.directory, "knowledge/index.md"),
     "# Updated knowledge\n",
   );
   const baseSha = commitAll(clone, "update knowledge");
@@ -671,21 +601,4 @@ exit 1
     .filter((line) => line.length > 0);
   assert.equal(attempts.length, 2);
   assert.equal(gitBare(remote, ["rev-parse", "refs/heads/main"]), baseSha);
-
-  // Confirm the CLI reports failure with exit status 1.
-  git(clone, ["reset", "--hard", baseSha]);
-  const cliFailure = spawnSync(
-    process.execPath,
-    [releaseCliPath, "main", "origin"],
-    {
-      cwd: clone,
-      encoding: "utf8",
-      env: { ...process.env },
-    },
-  );
-  assert.equal(cliFailure.status, 1);
-  assert.match(
-    cliFailure.stderr,
-    /push declined due to repository rule violations/u,
-  );
 });

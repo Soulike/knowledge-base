@@ -1,102 +1,35 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
+import {
+  commitAll,
+  configureGitUser,
+  defaultCorePlugin,
+  git,
+  type PluginSpec,
+  seedPlugins,
+  writeMarketplace,
+  writePluginManifest,
+} from "./test-helpers.ts";
+
 const checkerPath = fileURLToPath(new URL("./check.ts", import.meta.url));
-
-interface PluginSpec {
-  name: string;
-  directory: string;
-  version: string;
-  description?: string;
-}
-
-function git(repository: string, arguments_: string[]): string {
-  return execFileSync("git", ["-C", repository, ...arguments_], {
-    encoding: "utf8",
-  }).trim();
-}
-
-function commitAll(repository: string, message: string): string {
-  git(repository, ["add", "-A"]);
-  git(repository, ["commit", "-m", message]);
-  return git(repository, ["rev-parse", "HEAD"]);
-}
-
-async function writeMarketplace(
-  repository: string,
-  plugins: readonly PluginSpec[],
-): Promise<void> {
-  await mkdir(join(repository, ".claude-plugin"), { recursive: true });
-  await writeFile(
-    join(repository, ".claude-plugin/marketplace.json"),
-    `${JSON.stringify(
-      {
-        plugins: plugins.map((plugin) => ({
-          name: plugin.name,
-          source: `./${plugin.directory}`,
-        })),
-      },
-      null,
-      2,
-    )}\n`,
-  );
-}
-
-async function writePluginManifest(
-  repository: string,
-  plugin: PluginSpec,
-): Promise<void> {
-  await mkdir(join(repository, plugin.directory), { recursive: true });
-  const manifest: Record<string, string> = {
-    name: plugin.name,
-    version: plugin.version,
-  };
-  if (plugin.description !== undefined) {
-    manifest.description = plugin.description;
-  }
-  await writeFile(
-    join(repository, plugin.directory, "plugin.json"),
-    `${JSON.stringify(manifest, null, 2)}\n`,
-  );
-}
 
 async function createRepository(
   t: test.TestContext,
-  plugins: readonly PluginSpec[] = [
-    {
-      name: "knowledge-base",
-      directory: "knowledge-base/plugins/knowledge-base",
-      version: "2026.8.15-1",
-    },
-  ],
+  plugins: readonly PluginSpec[] = [defaultCorePlugin],
 ): Promise<{ repository: string; base: string }> {
   const repository = await mkdtemp(
     join(tmpdir(), "knowledge-base-version-check-"),
   );
   t.after(() => rm(repository, { force: true, recursive: true }));
   git(repository, ["init", "--initial-branch=main"]);
-  git(repository, ["config", "user.name", "Plugin Version Test"]);
-  git(repository, [
-    "config",
-    "user.email",
-    "knowledge-base-version@example.com",
-  ]);
-  await writeMarketplace(repository, plugins);
-  for (const plugin of plugins) {
-    await writePluginManifest(repository, plugin);
-    await mkdir(join(repository, plugin.directory, "knowledge"), {
-      recursive: true,
-    });
-    await writeFile(
-      join(repository, plugin.directory, "knowledge/index.md"),
-      `# ${plugin.name}\n`,
-    );
-  }
+  configureGitUser(repository);
+  await seedPlugins(repository, plugins);
   const base = commitAll(repository, "base");
   return { repository, base };
 }
@@ -115,9 +48,7 @@ test("requires base and head revisions", () => {
 
 test("allows plugin content and non-version manifest edits while version stays unchanged even after target advances", async (t) => {
   const basePlugin: PluginSpec = {
-    name: "knowledge-base",
-    directory: "knowledge-base/plugins/knowledge-base",
-    version: "2026.8.15-1",
+    ...defaultCorePlugin,
     description: "Initial description",
   };
   const { repository, base } = await createRepository(t, [basePlugin]);
@@ -160,20 +91,15 @@ test("allows plugin content and non-version manifest edits while version stays u
 });
 
 test("rejects pull requests that modify an existing plugin version", async (t) => {
-  const basePlugin: PluginSpec = {
-    name: "knowledge-base",
-    directory: "knowledge-base/plugins/knowledge-base",
-    version: "2026.8.15-1",
-  };
-  const { repository, base } = await createRepository(t, [basePlugin]);
+  const { repository, base } = await createRepository(t);
 
   git(repository, ["switch", "--create", "topic", base]);
   await writeFile(
-    join(repository, basePlugin.directory, "knowledge/index.md"),
+    join(repository, defaultCorePlugin.directory, "knowledge/index.md"),
     "# Updated knowledge\n",
   );
   await writePluginManifest(repository, {
-    ...basePlugin,
+    ...defaultCorePlugin,
     version: "2026.8.15-2",
   });
   const head = commitAll(repository, "manual version bump");
@@ -190,28 +116,36 @@ test("rejects pull requests that modify an existing plugin version", async (t) =
   assert.match(result.stderr, /post-merge|main/iu);
 });
 
-test("requires newly added plugins to declare placeholder version 0.0.0 and rejects target-name collisions", async (t) => {
-  const basePlugin: PluginSpec = {
-    name: "knowledge-base",
-    directory: "knowledge-base/plugins/knowledge-base",
-    version: "2026.8.15-1",
-  };
-  const { repository, base } = await createRepository(t, [basePlugin]);
-
-  git(repository, ["switch", "--create", "topic", base]);
+test("accepts a newly added plugin declaring placeholder version 0.0.0", async (t) => {
+  const { repository, base } = await createRepository(t);
   const newPlugin: PluginSpec = {
     name: "chromium",
     directory: "knowledge-base/plugins/chromium",
     version: "0.0.0",
   };
-  await writeMarketplace(repository, [basePlugin, newPlugin]);
-  await mkdir(join(repository, newPlugin.directory, "knowledge"), {
-    recursive: true,
+  await writeMarketplace(repository, [defaultCorePlugin, newPlugin]);
+  await writePluginManifest(repository, newPlugin);
+  const head = commitAll(repository, "add chromium with 0.0.0");
+
+  const result = spawnSync(process.execPath, [checkerPath, base, head], {
+    cwd: repository,
+    encoding: "utf8",
   });
-  await writeFile(
-    join(repository, newPlugin.directory, "knowledge/index.md"),
-    "# Chromium\n",
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(
+    result.stdout,
+    /New plugin 'chromium' declares placeholder version 0\.0\.0\./u,
   );
+});
+
+test("rejects a newly added plugin with non-placeholder or missing version", async (t) => {
+  const { repository, base } = await createRepository(t);
+  const newPlugin: PluginSpec = {
+    name: "chromium",
+    directory: "knowledge-base/plugins/chromium",
+    version: "0.1.0",
+  };
+  await writeMarketplace(repository, [defaultCorePlugin, newPlugin]);
 
   for (const invalidVersion of ["0.1.0", "2026.8.15-1"]) {
     await writePluginManifest(repository, {
@@ -247,40 +181,33 @@ test("requires newly added plugins to declare placeholder version 0.0.0 and reje
   );
   assert.equal(missingVersionResult.status, 1);
   assert.match(missingVersionResult.stderr, /string 'version' field/u);
+});
 
+test("rejects a newly added plugin when target independently added the same plugin name", async (t) => {
+  const { repository, base } = await createRepository(t);
+  const newPlugin: PluginSpec = {
+    name: "chromium",
+    directory: "knowledge-base/plugins/chromium",
+    version: "0.0.0",
+  };
+
+  git(repository, ["switch", "--create", "topic", base]);
+  await writeMarketplace(repository, [defaultCorePlugin, newPlugin]);
   await writePluginManifest(repository, newPlugin);
-  const validNewHead = commitAll(repository, "add chromium with 0.0.0");
-  const accepted = spawnSync(
-    process.execPath,
-    [checkerPath, base, validNewHead],
-    { cwd: repository, encoding: "utf8" },
-  );
-  assert.equal(accepted.status, 0, accepted.stderr);
-  assert.match(
-    accepted.stdout,
-    /New plugin 'chromium' declares placeholder version 0\.0\.0\./u,
-  );
+  const head = commitAll(repository, "add chromium on topic");
 
   git(repository, ["switch", "--create", "target-collision", base]);
-  await writeMarketplace(repository, [basePlugin, newPlugin]);
+  await writeMarketplace(repository, [defaultCorePlugin, newPlugin]);
   await writePluginManifest(repository, {
     ...newPlugin,
     version: "2026.8.15-1",
   });
-  await mkdir(join(repository, newPlugin.directory, "knowledge"), {
-    recursive: true,
-  });
-  await writeFile(
-    join(repository, newPlugin.directory, "knowledge/index.md"),
-    "# Target Chromium\n",
-  );
-  const targetWithChromium = commitAll(repository, "target added chromium");
+  const target = commitAll(repository, "target added chromium");
 
-  const collision = spawnSync(
-    process.execPath,
-    [checkerPath, targetWithChromium, validNewHead],
-    { cwd: repository, encoding: "utf8" },
-  );
+  const collision = spawnSync(process.execPath, [checkerPath, target, head], {
+    cwd: repository,
+    encoding: "utf8",
+  });
   assert.equal(collision.status, 1);
   assert.match(collision.stderr, /chromium/u);
   assert.match(collision.stderr, /already exists on target/u);
@@ -372,18 +299,7 @@ test("fails closed when no common ancestor is reachable between target and head"
 
   git(repository, ["checkout", "--orphan", "unrelated"]);
   git(repository, ["rm", "-rf", "."]);
-  await writeMarketplace(repository, [
-    {
-      name: "knowledge-base",
-      directory: "knowledge-base/plugins/knowledge-base",
-      version: "2026.8.15-1",
-    },
-  ]);
-  await writePluginManifest(repository, {
-    name: "knowledge-base",
-    directory: "knowledge-base/plugins/knowledge-base",
-    version: "2026.8.15-1",
-  });
+  await seedPlugins(repository, [defaultCorePlugin]);
   const orphanHead = commitAll(repository, "unrelated root");
 
   const result = spawnSync(process.execPath, [checkerPath, base, orphanHead], {
@@ -392,6 +308,19 @@ test("fails closed when no common ancestor is reachable between target and head"
   });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /common ancestor|merge base/iu);
+});
+
+test("surfaces git stderr instead of blaming shallow history when a revision is invalid", async (t) => {
+  const { repository } = await createRepository(t);
+
+  const result = spawnSync(
+    process.execPath,
+    [checkerPath, "nonexistent-ref", "HEAD"],
+    { cwd: repository, encoding: "utf8" },
+  );
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Not a valid object name nonexistent-ref/u);
+  assert.doesNotMatch(result.stderr, /Fetch full Git history/u);
 });
 
 test("rejects duplicate or invalid marketplace plugin definitions", async (t) => {

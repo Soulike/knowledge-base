@@ -22,6 +22,7 @@ export type PushBranchResult =
   | {
       ok: false;
       status: number | null;
+      signal: NodeJS.Signals | null;
       stdout: string;
       stderr: string;
       error: Error | undefined;
@@ -35,6 +36,7 @@ export type RemoteBranchShaResult =
   | {
       ok: false;
       status: number | null;
+      signal: NodeJS.Signals | null;
       stderr: string;
       error: Error | undefined;
     };
@@ -213,20 +215,23 @@ export function pushBranch(
       stdio: ["ignore", "pipe", "pipe"],
     },
   );
+  const stdout = result.stdout ?? "";
+  const stderr = result.stderr ?? "";
 
   if (result.error === undefined && result.status === 0) {
     return {
       ok: true,
-      stdout: result.stdout,
-      stderr: result.stderr,
+      stdout,
+      stderr,
     };
   }
 
   return {
     ok: false,
     status: result.status,
-    stdout: result.stdout,
-    stderr: result.stderr,
+    signal: result.signal,
+    stdout,
+    stderr,
     error: result.error,
   };
 }
@@ -245,17 +250,20 @@ export function readRemoteBranchSha(
       stdio: ["ignore", "pipe", "pipe"],
     },
   );
+  const stdout = result.stdout ?? "";
+  const stderr = result.stderr ?? "";
 
   if (result.error !== undefined || result.status !== 0) {
     return {
       ok: false,
       status: result.status,
-      stderr: result.stderr,
+      signal: result.signal,
+      stderr,
       error: result.error,
     };
   }
 
-  for (const line of result.stdout.split("\n")) {
+  for (const line of stdout.split("\n")) {
     if (line.length === 0) {
       continue;
     }
@@ -273,24 +281,42 @@ export function readMergeBase(
   targetRevision: string,
   headRevision: string,
 ): string {
-  try {
-    const mergeBase = git(repository, [
-      "merge-base",
-      targetRevision,
-      headRevision,
-    ]).trim();
-    if (mergeBase.length === 0) {
-      throw new Error(
-        `Cannot resolve a common ancestor (merge base) between '${targetRevision}' and '${headRevision}'. Fetch full Git history and retry.`,
-      );
-    }
-    return mergeBase;
-  } catch (error) {
+  const result = spawnSync(
+    "git",
+    ["-C", repository, "merge-base", targetRevision, headRevision],
+    {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
+  const stdout = (result.stdout ?? "").trim();
+  const stderr = (result.stderr ?? "").trim();
+
+  if (result.error !== undefined) {
     throw new Error(
-      `Cannot resolve a common ancestor (merge base) between '${targetRevision}' and '${headRevision}'. Fetch full Git history and retry.`,
-      { cause: error },
+      `Failed to run git merge-base between '${targetRevision}' and '${headRevision}': ${result.error.message}`,
+      { cause: result.error },
     );
   }
+
+  if (result.status === 0 && stdout.length > 0) {
+    return stdout;
+  }
+
+  if (result.status === 1 || (result.status === 0 && stdout.length === 0)) {
+    throw new Error(
+      `Cannot resolve a common ancestor (merge base) between '${targetRevision}' and '${headRevision}'. Fetch full Git history and retry.`,
+    );
+  }
+
+  const exitDetail =
+    result.signal !== null
+      ? `signal ${result.signal}`
+      : `exit status ${String(result.status)}`;
+  const detail = stderr.length > 0 ? `: ${stderr}` : "";
+  throw new Error(
+    `git merge-base failed between '${targetRevision}' and '${headRevision}' (${exitDetail})${detail}`,
+  );
 }
 
 export function listChangedFiles(

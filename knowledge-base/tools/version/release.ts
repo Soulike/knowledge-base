@@ -265,8 +265,12 @@ function formatPushFailure(
   pushResult: Extract<PushBranchResult, { ok: false }>,
   remoteCheckError?: string,
 ): string {
+  const exitDetail =
+    pushResult.signal !== null
+      ? `signal ${pushResult.signal}`
+      : `exit status ${String(pushResult.status)}`;
   const details: string[] = [
-    `git push to '${remote}' branch '${branch}' failed on attempt ${attempt} (exit status ${String(pushResult.status)}).`,
+    `git push to '${remote}' branch '${branch}' failed on attempt ${attempt} (${exitDetail}).`,
   ];
   if (pushResult.error !== undefined) {
     details.push(`spawn error: ${pushResult.error.message}`);
@@ -356,10 +360,13 @@ export async function releasePluginVersions({
         };
       }
     } else {
+      const remoteExitDetail =
+        remoteCheck.signal !== null
+          ? `signal ${remoteCheck.signal}`
+          : `exit status ${String(remoteCheck.status)}`;
       remoteCheckError =
         remoteCheck.error?.message ??
-        (remoteCheck.stderr.trim() ||
-          `exit status ${String(remoteCheck.status)}`);
+        (remoteCheck.stderr.trim() || remoteExitDetail);
     }
 
     if (attempt < maxPushAttempts) {

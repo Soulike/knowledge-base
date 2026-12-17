@@ -1,0 +1,120 @@
+name: Release plugin versions
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      attempt:
+        description: Cross-run retry attempt (0 for initial manual dispatch)
+        required: false
+        default: "0"
+        type: choice
+        options:
+          - "0"
+          - "1"
+          - "2"
+
+concurrency:
+  group: release-plugin-versions-main
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  bump:
+    name: Release changed plugin versions
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      checked_sha: ${{ steps.record-head.outputs.sha }}
+    steps:
+      - name: Mint GitHub App installation token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Check bot push guard
+        id: guard
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          ACTOR: ${{ github.actor }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          bot_login="${APP_SLUG}[bot]"
+          if [ "$EVENT_NAME" = "push" ] && [ "$ACTOR" = "$bot_login" ]; then
+            printf 'Skipping push triggered by %s.\n' "$bot_login"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out main
+        if: steps.guard.outputs.skip != 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Record evaluated HEAD SHA
+        id: record-head
+        if: steps.guard.outputs.skip != 'true'
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up latest Node.js LTS
+        if: steps.guard.outputs.skip != 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: "lts/*"
+          check-latest: true
+
+      - name: Configure Git bot identity
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          bot_login="${APP_SLUG}[bot]"
+          bot_user_id="$(gh api "/users/${bot_login}" --jq '.id')"
+          test -n "$bot_user_id"
+          git config user.name "$bot_login"
+          git config user.email "${bot_user_id}+${bot_login}@users.noreply.github.com"
+
+      - name: Release changed plugin versions
+        if: steps.guard.outputs.skip != 'true'
+        run: node knowledge-base/tools/version/release.ts main origin
+
+  retry:
+    name: Retry release if main has not advanced
+    needs: bump
+    if: ${{ failure() && !cancelled() && fromJSON(inputs.attempt || '0') < 2 }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch retry if main has not advanced
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          CHECKED_SHA: ${{ needs.bump.outputs.checked_sha || github.sha }}
+          CURRENT_ATTEMPT: ${{ inputs.attempt || '0' }}
+          WORKFLOW_FILE: release-plugin-versions.yml
+        run: |
+          remote_sha="$(gh api "repos/${REPOSITORY}/git/ref/heads/main" --jq '.object.sha')"
+          if [ "$remote_sha" != "$CHECKED_SHA" ]; then
+            printf 'Skipping retry: main advanced from %s to %s; a newer run owns publication.\n' "$CHECKED_SHA" "$remote_sha"
+            exit 0
+          fi
+          next_attempt=$((CURRENT_ATTEMPT + 1))
+          printf 'main is still at %s; dispatching retry attempt %s/2.\n' "$CHECKED_SHA" "$next_attempt"
+          gh api \
+            --method POST \
+            "repos/${REPOSITORY}/actions/workflows/${WORKFLOW_FILE}/dispatches" \
+            -f ref=main \
+            -f "inputs[attempt]=${next_attempt}"

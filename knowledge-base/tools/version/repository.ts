@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { posix } from "node:path";
 
 export const marketplacePath = ".claude-plugin/marketplace.json";
@@ -12,6 +12,32 @@ export interface MarketplacePlugin {
 export interface PluginManifestAtRevision extends MarketplacePlugin {
   content: string;
 }
+
+export type PushBranchResult =
+  | {
+      ok: true;
+      stdout: string;
+      stderr: string;
+    }
+  | {
+      ok: false;
+      status: number | null;
+      stdout: string;
+      stderr: string;
+      error: Error | undefined;
+    };
+
+export type RemoteBranchShaResult =
+  | {
+      ok: true;
+      sha: string | undefined;
+    }
+  | {
+      ok: false;
+      status: number | null;
+      stderr: string;
+      error: Error | undefined;
+    };
 
 export function marketplacePlugins(
   marketplaceContent: string,
@@ -100,11 +126,146 @@ export function readFileAtRevision(
   return git(repository, ["show", `${revision}:${path}`]);
 }
 
-export function readCommitterTimestamp(
+export function pathExistsAtRevision(
   repository: string,
   revision: string,
+  path: string,
+): boolean {
+  const output = git(repository, [
+    "ls-tree",
+    "-z",
+    "--name-only",
+    revision,
+    "--",
+    path,
+  ]);
+  return output === `${path}\0`;
+}
+
+export function readRevisionSha(repository: string, revision: string): string {
+  return git(repository, [
+    "rev-parse",
+    "--verify",
+    `${revision}^{commit}`,
+  ]).trim();
+}
+
+export function readFirstParentSha(
+  repository: string,
+  revision: string,
+): string | undefined {
+  const line = git(repository, [
+    "rev-list",
+    "--parents",
+    "-n",
+    "1",
+    revision,
+  ]).trim();
+  const parts = line.split(" ");
+  return parts[1];
+}
+
+export function listFirstParentCommitsTouching(
+  repository: string,
+  revision: string,
+  paths: readonly string[],
+): string[] {
+  const output = git(repository, [
+    "rev-list",
+    "--first-parent",
+    revision,
+    "--",
+    ...paths,
+  ]);
+  return output
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+}
+
+export function commitFiles(
+  repository: string,
+  paths: readonly string[],
+  message: string,
 ): string {
-  return git(repository, ["show", "-s", "--format=%cI", revision]).trim();
+  git(repository, ["add", "--", ...paths]);
+  git(repository, ["commit", "--only", "-m", message, "--", ...paths]);
+  return readRevisionSha(repository, "HEAD");
+}
+
+export function pushBranch(
+  repository: string,
+  remote: string,
+  branch: string,
+): PushBranchResult {
+  const result = spawnSync(
+    "git",
+    [
+      "-C",
+      repository,
+      "push",
+      "--porcelain",
+      remote,
+      `HEAD:refs/heads/${branch}`,
+    ],
+    {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
+
+  if (result.error === undefined && result.status === 0) {
+    return {
+      ok: true,
+      stdout: result.stdout,
+      stderr: result.stderr,
+    };
+  }
+
+  return {
+    ok: false,
+    status: result.status,
+    stdout: result.stdout,
+    stderr: result.stderr,
+    error: result.error,
+  };
+}
+
+export function readRemoteBranchSha(
+  repository: string,
+  remote: string,
+  branch: string,
+): RemoteBranchShaResult {
+  const ref = `refs/heads/${branch}`;
+  const result = spawnSync(
+    "git",
+    ["-C", repository, "ls-remote", "--heads", remote, ref],
+    {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
+
+  if (result.error !== undefined || result.status !== 0) {
+    return {
+      ok: false,
+      status: result.status,
+      stderr: result.stderr,
+      error: result.error,
+    };
+  }
+
+  for (const line of result.stdout.split("\n")) {
+    if (line.length === 0) {
+      continue;
+    }
+    const [sha, remoteRef] = line.split("\t");
+    if (remoteRef === ref && sha !== undefined && sha.length > 0) {
+      return { ok: true, sha };
+    }
+  }
+
+  return { ok: true, sha: undefined };
 }
 
 export function readMergeBase(
@@ -112,7 +273,24 @@ export function readMergeBase(
   targetRevision: string,
   headRevision: string,
 ): string {
-  return git(repository, ["merge-base", targetRevision, headRevision]).trim();
+  try {
+    const mergeBase = git(repository, [
+      "merge-base",
+      targetRevision,
+      headRevision,
+    ]).trim();
+    if (mergeBase.length === 0) {
+      throw new Error(
+        `Cannot resolve a common ancestor (merge base) between '${targetRevision}' and '${headRevision}'. Fetch full Git history and retry.`,
+      );
+    }
+    return mergeBase;
+  } catch (error) {
+    throw new Error(
+      `Cannot resolve a common ancestor (merge base) between '${targetRevision}' and '${headRevision}'. Fetch full Git history and retry.`,
+      { cause: error },
+    );
+  }
 }
 
 export function listChangedFiles(
@@ -130,36 +308,4 @@ export function listChangedFiles(
     "--",
   ]);
   return output.split("\0").filter((path) => path.length > 0);
-}
-
-export function listWorkingTreeChangedFiles(
-  repository: string,
-  fromRevision: string,
-): string[] {
-  const trackedOutput = git(repository, [
-    "diff",
-    "--no-renames",
-    "--name-only",
-    "-z",
-    fromRevision,
-    "--",
-  ]);
-  const untrackedOutput = git(repository, [
-    "ls-files",
-    "--others",
-    "--exclude-standard",
-    "-z",
-  ]);
-  const paths = new Set<string>();
-  for (const path of trackedOutput.split("\0")) {
-    if (path.length > 0) {
-      paths.add(path);
-    }
-  }
-  for (const path of untrackedOutput.split("\0")) {
-    if (path.length > 0) {
-      paths.add(path);
-    }
-  }
-  return [...paths];
 }

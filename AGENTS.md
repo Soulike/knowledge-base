@@ -160,9 +160,10 @@ that adds or substantively revises maintained Knowledge, Workflow Skills,
 Handbook Skills, Skill references, or maintained Agent instructions or prompts
 should include a concise summary covering:
 
-- affected responsibilities and what changed (including plugin version bumps when
-  applicable);
-- deterministic checks run (`pnpm check`, plugin version checks, etc.); and
+- affected responsibilities and what changed (noting any newly added plugin
+  using the `"0.0.0"` placeholder; existing plugin versions remain untouched in
+  pull requests and are bumped automatically on `main` after merge);
+- deterministic checks run (`pnpm check`, PR plugin version check, etc.); and
 - probe decision per
   [Verify reader understanding](knowledge-base/plugins/knowledge-base/references/agents/reader-understanding.md#summarize-probe-decisions):
   either why the change is low risk and skipped probing, or which risky

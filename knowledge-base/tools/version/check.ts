@@ -2,19 +2,11 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  isVersionedContent,
-  listChangedFiles,
   type PluginManifestAtRevision,
-  readCommitterTimestamp,
   readMarketplacePluginsAtRevision,
   readMergeBase,
 } from "./repository.ts";
-import {
-  nextPluginVersion,
-  parsePluginVersion,
-  readManifestVersion,
-  releaseDateForTimestamp,
-} from "./version.ts";
+import { initialPluginVersion, readManifestVersion } from "./version.ts";
 
 export interface CheckPluginVersionOptions {
   repository: string;
@@ -24,7 +16,7 @@ export interface CheckPluginVersionOptions {
 
 export interface PluginVersionCheckResult {
   name: string;
-  checked: boolean;
+  status: "unchanged" | "new";
   version: string;
 }
 
@@ -39,9 +31,6 @@ function checkSinglePlugin({
   comparisonBase,
   targetRevision,
   headRevision,
-  changedFiles,
-  committerTimestamp,
-  releaseDate,
 }: {
   headPlugin: PluginManifestAtRevision;
   comparisonPlugin: PluginManifestAtRevision | undefined;
@@ -49,76 +38,43 @@ function checkSinglePlugin({
   comparisonBase: string;
   targetRevision: string;
   headRevision: string;
-  changedFiles: string[];
-  committerTimestamp: string;
-  releaseDate: string;
 }): PluginVersionCheckResult {
   const headVersion = readManifestVersion(
     headPlugin.content,
     `${headPlugin.manifestPath} at ${headRevision}`,
   );
 
-  if (comparisonPlugin === undefined && targetPlugin === undefined) {
-    const expectedVersion = nextPluginVersion("", releaseDate);
-    if (headVersion !== expectedVersion) {
+  if (comparisonPlugin === undefined) {
+    if (targetPlugin !== undefined) {
+      const targetVersion = readManifestVersion(
+        targetPlugin.content,
+        `${targetPlugin.manifestPath} at ${targetRevision}`,
+      );
       throw new Error(
-        `Expected new '${headPlugin.name}' plugin version '${expectedVersion}' from head committer timestamp '${committerTimestamp}', but found '${headVersion}'.`,
+        `Plugin '${headPlugin.name}' already exists on target revision '${targetRevision}' (version '${targetVersion}') but not at merge base '${comparisonBase}'. Rebase onto the target branch to resolve the collision.`,
       );
     }
-    return { name: headPlugin.name, checked: true, version: headVersion };
+
+    if (headVersion !== initialPluginVersion) {
+      throw new Error(
+        `New plugin '${headPlugin.name}' must declare placeholder version '${initialPluginVersion}' in pull requests, but found '${headVersion}'. Post-merge automation assigns its initial calendar version on main.`,
+      );
+    }
+    return { name: headPlugin.name, status: "new", version: headVersion };
   }
 
-  const comparisonVersion =
-    comparisonPlugin === undefined
-      ? undefined
-      : readManifestVersion(
-          comparisonPlugin.content,
-          `${comparisonPlugin.manifestPath} at ${comparisonBase}`,
-        );
-  const targetVersion =
-    targetPlugin === undefined
-      ? comparisonVersion
-      : readManifestVersion(
-          targetPlugin.content,
-          `${targetPlugin.manifestPath} at ${targetRevision}`,
-        );
-
-  const contentChanged = changedFiles.some(
-    (path) =>
-      (comparisonPlugin !== undefined &&
-        isVersionedContent(path, comparisonPlugin.manifestPath)) ||
-      isVersionedContent(path, headPlugin.manifestPath),
+  const comparisonVersion = readManifestVersion(
+    comparisonPlugin.content,
+    `${comparisonPlugin.manifestPath} at ${comparisonBase}`,
   );
-  const versionChanged =
-    comparisonVersion === undefined || headVersion !== comparisonVersion;
 
-  if (!contentChanged && !versionChanged) {
-    return { name: headPlugin.name, checked: false, version: headVersion };
-  }
-
-  if (
-    !contentChanged &&
-    versionChanged &&
-    comparisonVersion !== undefined &&
-    parsePluginVersion(comparisonVersion) !== undefined
-  ) {
+  if (headVersion !== comparisonVersion) {
     throw new Error(
-      `The '${headPlugin.name}' plugin version changed, but its Knowledge, Skill references, and usage Skills did not.`,
+      `Pull requests must not modify existing plugin '${headPlugin.name}' version (expected '${comparisonVersion}' from merge base, found '${headVersion}'). Post-merge automation manages plugin versions on main.`,
     );
   }
 
-  const expectedVersion = nextPluginVersion(targetVersion ?? "", releaseDate);
-
-  if (headVersion !== expectedVersion) {
-    const reason = contentChanged
-      ? "Versioned content changed."
-      : "The version field changed.";
-    throw new Error(
-      `${reason} Expected '${headPlugin.name}' plugin version '${expectedVersion}' from target '${targetVersion ?? ""}' and head committer timestamp '${committerTimestamp}', but found '${headVersion}'.`,
-    );
-  }
-
-  return { name: headPlugin.name, checked: true, version: headVersion };
+  return { name: headPlugin.name, status: "unchanged", version: headVersion };
 }
 
 export function checkPluginVersion({
@@ -145,13 +101,6 @@ export function checkPluginVersion({
     repository,
     headRevision,
   );
-  const changedFiles = listChangedFiles(
-    repository,
-    comparisonBase,
-    headRevision,
-  );
-  const committerTimestamp = readCommitterTimestamp(repository, headRevision);
-  const releaseDate = releaseDateForTimestamp(committerTimestamp);
 
   const results: PluginVersionCheckResult[] = [];
   const errors: string[] = [];
@@ -166,9 +115,6 @@ export function checkPluginVersion({
           comparisonBase,
           targetRevision,
           headRevision,
-          changedFiles,
-          committerTimestamp,
-          releaseDate,
         }),
       );
     } catch (error) {
@@ -181,6 +127,15 @@ export function checkPluginVersion({
   }
 
   return { plugins: results };
+}
+
+function formatPluginStatus(plugin: PluginVersionCheckResult): string {
+  switch (plugin.status) {
+    case "new":
+      return `New plugin '${plugin.name}' declares placeholder version ${plugin.version}.`;
+    case "unchanged":
+      return `Plugin '${plugin.name}' version remains ${plugin.version}.`;
+  }
 }
 
 function run(arguments_: string[]): number {
@@ -204,10 +159,7 @@ function run(arguments_: string[]): number {
       headRevision,
     });
     for (const plugin of result.plugins) {
-      const message = plugin.checked
-        ? `Plugin '${plugin.name}' version is ${plugin.version}.`
-        : `Plugin '${plugin.name}' version remains ${plugin.version}; no versioned content changed.`;
-      process.stdout.write(`${message}\n`);
+      process.stdout.write(`${formatPluginStatus(plugin)}\n`);
     }
     return 0;
   } catch (error) {

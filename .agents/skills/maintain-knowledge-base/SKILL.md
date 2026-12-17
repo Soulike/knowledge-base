@@ -87,10 +87,10 @@ behavior.
     [suitability review](../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#validate-the-result)
     for hidden prerequisites, scattered conditions, or broken routes; return to
     steps 7–9 if invalidated.
-12. When `knowledge-base/plugins/*/knowledge/**`, `references/**`, or
-    `skills/**` changed, follow
-    [`update-knowledge-base-version.md`](references/update-knowledge-base-version.md)
-    after content stabilizes.
+12. Leave existing plugins' `plugin.json` `version` unchanged in pull requests
+    (post-merge automation on `main` bumps versions); set `"0.0.0"` only for a
+    newly added plugin in
+    [marketplace.json](../../../.claude-plugin/marketplace.json).
 13. Run `pnpm check` and `git diff --check`. Assess probe risk per
     [Verify reader understanding](../../../knowledge-base/plugins/knowledge-base/references/agents/reader-understanding.md#assess-probe-risk)
     (and
@@ -100,7 +100,7 @@ behavior.
 14. Assemble a concise PR or handoff summary per
     [`AGENTS.md`](../../../AGENTS.md#behavioral-and-documentation-change-summary)
     and step 13 (classification, affected units, structural rationale, changed
-    routes/consumers, plugin versions, checks, and probe decision).
+    routes/consumers, new `"0.0.0"` plugins, checks, and probe decision).
 
 ## Completion criteria
 
@@ -117,6 +117,5 @@ behavior.
     routes resolve, and `pnpm check` and `git diff --check` pass; other
     artifacts keep responsible form under step 6 and project standards.
   - Self-check confirms no unresolved suitability defects (step 11), warranted
-    probes repaired and re-probed blind spots (step 13), changed plugin
-    versions are current (step 12), and the PR or handoff includes step 14's
-    summary.
+    probes repaired and re-probed blind spots (step 13), PR plugin versions
+    follow step 12, and the PR or handoff includes step 14's summary.

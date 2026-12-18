@@ -30,9 +30,9 @@ descriptions; expect only the concise summary described in
 When reviewing a Skill selection trigger or internal routing condition, apply
 [Design selection triggers](knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md)
 for generic coverage, earliest-observable-point drafting, and boundary clarity.
-For Knowledge-plugin Knowledge, Workflow Skill, and Handbook Skill
-responsibility boundaries, Handbook modeling, and product-specific description
-or package conditions, apply
+For Knowledge-plugin Knowledge, Plugin entrypoint, Workflow Skill, and Handbook
+Skill responsibility boundaries, Handbook modeling, and product-specific
+description or package conditions, apply
 [Choose the Skill responsibility](.agents/skills/maintain-knowledge-base/references/maintain-skill.md#choose-the-skill-responsibility),
 [Handbook and Workflow selection triggers](.agents/skills/maintain-knowledge-base/references/maintain-skill.md#handbook-and-workflow-selection-triggers),
 and [plugin Skills and references](knowledge-base/AGENTS.md#skills-and-references).

@@ -97,10 +97,11 @@ independently and preserve its exact `id` in all notes and safe outputs.
    impose an unsupported limit; apply the shared structural-finding criteria.
 4. Use the owning plugin's catalog as the complete leaf inventory and Knowledge
    Type authority, then search for actual incoming routes from installed
-   Workflows and Handbooks within that same plugin package. A Workflow may
-   select the leaf directly or through an explicitly selected same-package
-   reference; a Handbook (including a packaged domain Handbook routed by a
-   multi-domain Handbook Skill's Handbook directory) must link it directly.
+   Plugin entrypoints, Workflows, and Handbooks within that same plugin
+   package. A Workflow may select the leaf directly or through an explicitly
+   selected same-package reference; a Handbook (including a packaged domain
+   Handbook routed by a Plugin entrypoint's or multi-domain Handbook Skill's
+   Handbook directory) must link it directly.
    Trace the consumer, selecting condition or step, task stage, and complete
    file or context-sufficient section. A catalog entry, repository-maintenance
    workflow, README or research document, test or fixture, another plugin, or

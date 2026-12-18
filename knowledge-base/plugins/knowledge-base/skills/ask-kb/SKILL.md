@@ -1,29 +1,31 @@
 ---
-name: handbooks
-description: "Required for every task: use at task start and after interruption alongside all task-specific Skills to establish universal working standards and select applicable domain Handbooks."
+name: ask-kb
+description: "Required for every task: use at task start and after interruption alongside all task-specific Skills to establish universal working standards and select applicable domain Handbooks and Workflows."
 ---
 
-# Handbooks
+# Ask KB
 
-This Handbook Skill supplies the universal working foundation for every task
-and routes the base domain Handbooks packaged in this plugin. It owns
-required-reading selection, not the procedure or completion of the user's task.
-Resolve packaged links in this file relative to this `SKILL.md` and links
-inside each domain Handbook relative to that Handbook file. Apply all selected
-guidance as supplemental to instructions, requirements, Skills, and
-project-specific decisions in the active working directory.
+This entrypoint Skill supplies the universal working foundation for every task,
+routes the domain Handbooks packaged in this plugin, and links this plugin's
+Workflow directory. It owns required-reading and Workflow routing selection, not
+the procedure or completion of the user's task. Resolve packaged links in this
+file relative to this `SKILL.md` and links inside each referenced directory or
+domain Handbook relative to that file. Apply all selected guidance as
+supplemental to instructions, requirements, Skills, and project-specific
+decisions in the active working directory.
 
 ## Foundation
 
 At the beginning of every task, read
 [Independent collaboration](../../references/foundation/independent-collaboration.md)
-in full before planning or acting. Apply it throughout the task alongside every
+and [Workflow directory](references/workflow-directory.md) in full in parallel
+before planning or acting. Apply them throughout the task alongside every
 task-specific Skill and other applicable guidance.
 
-Re-establish this foundation—and any matching conditional reading or domain
-Handbooks below—after interruption, compaction, or resumption when the complete
-earlier reading is no longer available. Reread a unit when its content changed
-or its necessary basis cannot otherwise be established.
+Re-establish this foundation—and any matching conditional reading, Workflows, or
+domain Handbooks below—after interruption, compaction, or resumption when the
+complete earlier reading is no longer available. Reread a unit when its content
+changed or its necessary basis cannot otherwise be established.
 
 ## Conditional required reading
 
@@ -40,6 +42,15 @@ Do not load this reference for purely read-only question answering, factual
 research, or runtime status lookup. If a read-only session transitions into
 planning, editing, refactoring, or reviewing a maintained artifact, load it
 before dependent decisions or changes.
+
+## Workflow directory
+
+Evaluate [Workflow directory](references/workflow-directory.md) at task start
+and whenever work, material, or task stage changes per
+[Independent collaboration](../../references/foundation/independent-collaboration.md#keep-guidance-current).
+When a listed Workflow matches, invoke it through the client's native Skill
+mechanism if available there; otherwise read its linked `SKILL.md` directly and
+follow its instructions.
 
 ## Handbook directory
 
@@ -103,14 +114,15 @@ and task stage—at task start and whenever work or context changes per
 
 ## Reading availability
 
-If any required reference, domain Handbook, or canonical Knowledge unit cannot
-be read, report the gap and how it limits the next dependent step. Preserve
-decisions that depend on the missing guidance, continue independent work that
-does not depend on it, and restore the reading route when possible. Do not
-invent missing instructions, silently omit required reading, or claim that
-reading completed.
+If any required reference, Workflow directory, matched Workflow, domain
+Handbook, or canonical Knowledge unit cannot be read, report the gap and how it
+limits the next dependent step. Preserve decisions that depend on the missing
+guidance, continue independent work that does not depend on it, and restore the
+reading route when possible. Do not invent missing instructions, silently omit
+required reading, or claim that reading completed.
 
 Required reading is established only when each applicable complete reference,
-domain Handbook, and required Knowledge unit has been read and remains
-available for the current work. Loading this Handbook Skill does not complete
-the user's task or create a separate approval step.
+Workflow directory, matched Workflow, domain Handbook, and required Knowledge
+unit has been read and remains available for the current work. Loading this
+entrypoint Skill does not complete the user's task or create a separate approval
+step.

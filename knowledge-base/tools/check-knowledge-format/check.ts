@@ -1,15 +1,5 @@
 import { readdir, readFile, stat } from "node:fs/promises";
-import {
-  basename,
-  dirname,
-  isAbsolute,
-  join,
-  posix,
-  relative,
-  resolve,
-  sep,
-  win32,
-} from "node:path";
+import { basename, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -17,10 +7,17 @@ import {
   validateKnowledgeCatalog,
 } from "@knowledge-base/knowledge-catalog-validation";
 import {
+  parseMarketplaceOrDirectoryArgs,
+  readMarketplacePlugins,
+  type MarketplacePluginEntry,
+} from "@knowledge-base/marketplace-plugins";
+import {
   checkKnowledgeReachability,
   type KnowledgeReachabilityResult,
 } from "./reachability.ts";
 import { validateKnowledgeDocument } from "./validate.ts";
+
+export { readMarketplacePlugins, type MarketplacePluginEntry };
 
 export interface KnowledgeFormatDiagnostic {
   filePath: string;
@@ -37,13 +34,6 @@ export interface KnowledgeFormatCheckOptions {
   enforceReachability?: boolean;
 }
 
-export interface MarketplacePluginEntry {
-  name: string;
-  sourcePath: string;
-  pluginDirectory: string;
-  knowledgeDirectory: string;
-}
-
 export interface MarketplacePluginCheckResult {
   plugin: MarketplacePluginEntry;
   result: KnowledgeFormatCheckResult;
@@ -54,19 +44,6 @@ export interface MarketplaceKnowledgeFormatCheckResult {
   totalCheckedFileCount: number;
   hasDiagnostics: boolean;
 }
-
-type ParsedCliArguments =
-  | {
-      mode: "directory";
-      directory: string;
-      enforceReachability: boolean;
-    }
-  | {
-      mode: "marketplace";
-      marketplaceFile: string;
-      enforceReachability: boolean;
-    }
-  | { mode: "invalid" };
 
 const usageMessage =
   "Usage: node check.ts <knowledge-directory> [--enforce-reachability]\n" +
@@ -125,103 +102,6 @@ function formatSummaryLine(result: KnowledgeFormatCheckResult): string {
     `${result.reachability.entrypointCount} ${entrypointLabel}; ` +
     `${unreachableCount} ${unreachableVerb} not yet reachable.`
   );
-}
-
-function normalizeMarketplaceSource(source: string): string {
-  if (
-    !source.startsWith("./") ||
-    source.includes("\\") ||
-    source.split("/").includes("..")
-  ) {
-    throw new Error(
-      `Marketplace plugin source '${source}' must be a package-relative path starting with './' without '..'.`,
-    );
-  }
-
-  const normalized = posix.normalize(source);
-  if (
-    normalized === ".." ||
-    normalized.startsWith("../") ||
-    posix.isAbsolute(normalized) ||
-    win32.isAbsolute(normalized) ||
-    win32.parse(normalized).root !== ""
-  ) {
-    throw new Error(
-      `Marketplace plugin source '${source}' must be a package-relative path starting with './' without '..'.`,
-    );
-  }
-
-  return normalized;
-}
-
-export async function readMarketplacePlugins(
-  marketplaceFile: string,
-): Promise<MarketplacePluginEntry[]> {
-  const resolvedMarketplaceFile = resolve(marketplaceFile);
-  const content = await readFile(resolvedMarketplaceFile, "utf8");
-  const marketplace: unknown = JSON.parse(content);
-
-  if (
-    typeof marketplace !== "object" ||
-    marketplace === null ||
-    !("plugins" in marketplace) ||
-    !Array.isArray(marketplace.plugins) ||
-    marketplace.plugins.length === 0
-  ) {
-    throw new Error("The marketplace must contain a non-empty plugins array.");
-  }
-
-  const marketplaceParent = dirname(resolvedMarketplaceFile);
-  const marketplaceRoot =
-    basename(marketplaceParent) === ".claude-plugin"
-      ? dirname(marketplaceParent)
-      : marketplaceParent;
-  const seenNames = new Set<string>();
-  const entries: MarketplacePluginEntry[] = [];
-
-  for (const plugin of marketplace.plugins) {
-    if (
-      typeof plugin !== "object" ||
-      plugin === null ||
-      !("name" in plugin) ||
-      typeof plugin.name !== "string" ||
-      plugin.name.trim() === "" ||
-      !("source" in plugin) ||
-      typeof plugin.source !== "string" ||
-      plugin.source.trim() === ""
-    ) {
-      throw new Error(
-        "Each marketplace plugin entry must include non-empty string 'name' and 'source' fields.",
-      );
-    }
-
-    if (seenNames.has(plugin.name)) {
-      throw new Error(`Duplicate marketplace plugin name '${plugin.name}'.`);
-    }
-    seenNames.add(plugin.name);
-
-    const sourcePath = normalizeMarketplaceSource(plugin.source);
-    const pluginDirectory = resolve(marketplaceRoot, sourcePath);
-    const relativePluginDirectory = relative(marketplaceRoot, pluginDirectory);
-    if (
-      relativePluginDirectory === ".." ||
-      relativePluginDirectory.startsWith(`..${sep}`) ||
-      isAbsolute(relativePluginDirectory)
-    ) {
-      throw new Error(
-        `Marketplace plugin source '${plugin.source}' must resolve inside the marketplace root.`,
-      );
-    }
-
-    entries.push({
-      name: plugin.name,
-      sourcePath,
-      pluginDirectory,
-      knowledgeDirectory: join(pluginDirectory, "knowledge"),
-    });
-  }
-
-  return entries;
 }
 
 export async function checkKnowledgeDirectory(
@@ -515,64 +395,16 @@ export async function runMarketplaceKnowledgeFormatCheck(
   }
 }
 
-function parseCliArguments(args: readonly string[]): ParsedCliArguments {
-  let directory: string | undefined;
-  let marketplaceFile: string | undefined;
-  let enforceReachability = false;
-
-  for (let index = 0; index < args.length; index += 1) {
-    const argument = args[index];
-    if (argument === undefined) {
-      continue;
-    }
-
-    if (argument === "--enforce-reachability") {
-      enforceReachability = true;
-    } else if (argument === "--marketplace") {
-      const value = args[index + 1];
-      if (
-        marketplaceFile !== undefined ||
-        value === undefined ||
-        value === "" ||
-        value.startsWith("--")
-      ) {
-        return { mode: "invalid" };
-      }
-      marketplaceFile = value;
-      index += 1;
-    } else if (argument.startsWith("--marketplace=")) {
-      const value = argument.slice("--marketplace=".length);
-      if (marketplaceFile !== undefined || value === "") {
-        return { mode: "invalid" };
-      }
-      marketplaceFile = value;
-    } else if (argument.startsWith("-")) {
-      return { mode: "invalid" };
-    } else if (directory === undefined) {
-      directory = argument;
-    } else {
-      return { mode: "invalid" };
-    }
-  }
-
-  if (marketplaceFile !== undefined && directory === undefined) {
-    return { mode: "marketplace", marketplaceFile, enforceReachability };
-  }
-
-  if (directory !== undefined && marketplaceFile === undefined) {
-    return { mode: "directory", directory, enforceReachability };
-  }
-
-  return { mode: "invalid" };
-}
-
 const invokedPath = process.argv[1];
 
 if (
   invokedPath !== undefined &&
   resolve(invokedPath) === resolve(fileURLToPath(import.meta.url))
 ) {
-  const parsed = parseCliArguments(process.argv.slice(2));
+  const parsed = parseMarketplaceOrDirectoryArgs(
+    process.argv.slice(2),
+    "--enforce-reachability",
+  );
 
   if (parsed.mode === "invalid") {
     process.stderr.write(usageMessage);
@@ -581,12 +413,12 @@ if (
     process.exitCode = await runMarketplaceKnowledgeFormatCheck(
       parsed.marketplaceFile,
       {
-        enforceReachability: parsed.enforceReachability,
+        enforceReachability: parsed.flagEnabled,
       },
     );
   } else {
     process.exitCode = await runKnowledgeFormatCheck(parsed.directory, {
-      enforceReachability: parsed.enforceReachability,
+      enforceReachability: parsed.flagEnabled,
     });
   }
 }

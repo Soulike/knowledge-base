@@ -5,7 +5,8 @@
 This reference owns the Pass 2 Macro Design & Approach Gate (and incremental
 macro reassessment) shared by diff-review and pull-request-review workflows.
 Read it on every non-trivial change that does not qualify for the trivial-change
-or incremental fast path in [Code review methodology](review-methodology.md)
+or incremental fast path in
+[Code review methodology](review-methodology/review-methodology.md)
 and [Incremental code review](incremental-review.md).
 
 Apply three universal rules throughout the Pass 2 Macro Design & Approach Gate:
@@ -83,14 +84,17 @@ observable subject or a candidate defect under that lens appears in the diff.
 4. **Architectural fit — over-engineering vs. under-engineering:** Judge the
    **complete resulting affected unit**—not merely diff size—against both
    structural extremes:
-   - **Over-engineering:** Flag fake depth, pass-through wrappers that add
-     indirection without isolating a real external contract or seam,
-     speculative generality or extension hooks for hypothetical future callers,
-     and abstractions that expand interface burden without caller leverage
-     (when introducing new modules, wrappers, or abstractions, consult
-     [Measure depth by caller leverage](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#measure-depth-by-caller-leverage);
-     deliberately thin external translation adapters remain justified when they
-     isolate an external contract or technology volatility).
+   - **Over-engineering and over-fragmentation:** Flag fake depth, pass-through
+     wrappers that add indirection without isolating a real external contract
+     or seam, speculative generality or extension hooks for hypothetical future
+     callers, abstractions that expand interface burden without caller
+     leverage, and mechanical splits that scatter one tightly coupled invariant
+     across files (Shotgun Surgery)—consulting
+     [Measure depth by caller leverage](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#measure-depth-by-caller-leverage)
+     and
+     [Diagnose cohesion before splitting](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#diagnose-cohesion-before-splitting)
+     (deliberately thin external translation adapters remain justified when
+     they isolate an external contract or technology volatility).
    - **Under-engineering:** Flag localized band-aid patches that erode module
      boundaries or semantic ownership, duplicated rules sharing a single reason
      to change, layered conditionals piled onto an outgrown unit, and hidden or
@@ -107,6 +111,19 @@ observable subject or a candidate defect under that lens appears in the diff.
      [Connect shared mechanisms to the required paths](../../knowledge/software-design/application-composition.md#connect-shared-mechanisms-to-the-required-paths);
      and for maintained documentation, consult
      [Keep revisions coherent](../../knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent).
+   - **File and module cohesion scrutiny (size-independent defect + large-file
+     trigger):** Evaluate file and module cohesion at **any** file size—mixing
+     independent responsibilities or degrading cohesion is a defect even in
+     small files. In addition, treat any authored maintained file with
+     non-mechanical changes in the diff exceeding comparison-base size limits
+     (or roughly 500 lines when no project ceiling exists; exempting generated,
+     lockfile, vendored, and naturally monolithic pure-data files, and skipping
+     purely mechanical or incidental touches such as import-path updates from a
+     rename elsewhere) as an automatic high-signal scrutiny trigger. **Whenever
+     any file hits that large-file trigger or exhibits suspected mixed
+     responsibilities at any size, read
+     [File cohesion and splitting review](file-cohesion-review.md) in full**
+     before clearing the file or grading a splitting finding.
 5. **Defensive proportionality and boundary ownership:** Distinguish genuine
    boundary protection from disproportionate or dishonest defensive code:
    - Flag redundant guards for states unreachable through the real interface or
@@ -150,7 +167,7 @@ observable subject or a candidate defect under that lens appears in the diff.
 ## Concrete-evidence and authorized-scope blocking bar
 
 Apply the shared four-tier severity model and cumulative blocking bar from
-[Verification, severity, and blocking bar](review-methodology.md#verification-severity-and-blocking-bar)
+[Verification, severity, and blocking bar](review-methodology/review-methodology.md#verification-severity-and-blocking-bar)
 with strict evidence and scope discipline:
 
 - **Blocking (`High`/`Medium`) macro defects require verifiable evidence inside
@@ -162,6 +179,10 @@ with strict evidence and scope discipline:
   rule ownership; proving an unreachable defense or unauthorized silent fallback
   along actual call paths; demonstrating the weakened assertion or visible-test
   shortcut; or proving out-of-scope churn outside the authorized requirement.
+- **File-splitting responsibility and evidence triage:** Apply
+  [File cohesion and splitting review](file-cohesion-review.md#triage-split-responsibility-and-severity)
+  for every file-cohesion or large-file finding rather than blocking on line
+  count or untouched pre-existing debt.
 - **Alternative designs to compliant code are optional (`Low`):** When the
   proposed implementation satisfies its contract and remains maintainable,
   present a materially simpler or cleaner overall alternative as a non-blocking
@@ -180,7 +201,7 @@ inspecting direct callers of a new abstraction, checking the dependency
 manifest for an already-declared library, or verifying an upstream contract
 behind a suspected redundant guard. On large or cross-cutting diffs, you may
 delegate focused read-only codebase tracing to helper subagents under
-[Optional read-only helper subagents](review-methodology.md#optional-read-only-helper-subagents)
+[Optional read-only helper subagents](review-methodology/review-methodology.md#optional-read-only-helper-subagents)
 while independently verifying every returned lead.
 
 Do not let wider Pass 2 exploration replace diff-level scrutiny: once the
@@ -210,8 +231,9 @@ Enter **Scoped Early-Exit** only when the Pass 2 Macro Design & Approach Gate
 confirms at least one blocking (`High` or `Medium`) foundational macro defect
 whose fix will supersede, replace, or substantially restructure affected
 implementation code (for example, replacing a reinvented custom parser with an
-existing library, collapsing a speculative wrapper hierarchy, or splitting out
-an out-of-scope subsystem).
+existing library, collapsing a speculative wrapper hierarchy, splitting a newly
+authored low-cohesion monolith or extracting a large newly added subsystem
+dumped into an existing file, or splitting out an out-of-scope subsystem).
 
 When the gate confirms a blocking macro defect that can be resolved without
 superseding the retained implementation (for example, reverting one unrelated

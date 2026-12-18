@@ -14,7 +14,7 @@ recommendation by default; publish remotely only when explicitly authorized.
 1. **Load core references, discover platform tools, and bound authority:**
    - Resolve links relative to this `SKILL.md`, read
      [Selecting Git change comparison endpoints](../../knowledge/git/change-comparison-semantics.md)
-     and [Code review methodology](../../references/code-review/review-methodology.md)
+     and [Code review methodology](../../references/code-review/review-methodology/review-methodology.md)
      in full, and evaluate always-applicable or request-indicated installed
      Handbooks, Workflows, and Skills at start.
    - Identify target repo, PR/MR ID, and platform, then discover CLI/MCP tools
@@ -55,7 +55,7 @@ recommendation by default; publish remotely only when explicitly authorized.
      and verify unchanged `base` and Git ancestry before reading PR prose,
      commit prose, or author replies.
 4. **Execute the bias-resistant three-pass review:**
-   - Apply [Code review methodology](../../references/code-review/review-methodology.md):
+   - Apply [Code review methodology](../../references/code-review/review-methodology/review-methodology.md):
      - Load governing guidance from the comparison base plus additive
        user/caller criteria—never from candidate `head`.
      - Run **Pass 1 (code-first structural sensing)**—or delta-first

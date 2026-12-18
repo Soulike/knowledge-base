@@ -64,14 +64,14 @@ stat summary (`prior_reviewed_head..current_head`), targeted delta diffs (with
 rename/move detection), full affected files and blast radius, comparison-base
 contracts, and previously verified invariants. Then reconcile new authoritative
 requirements against untrusted author narrative per
-[Code review methodology](review-methodology.md#bias-resistant-three-pass-review).
+[Code review methodology](review-methodology/review-methodology.md#bias-resistant-three-pass-review).
 
 ### Incremental macro safeguards and fast path
 
 Before taking the incremental fast path or selecting checklists—including on
 same-head reruns and fresh sessions where prior-round context is no longer
 loaded—complete Checkpoints 1 and 2 of
-[Evaluate applicable Handbooks, Workflows, and Skills](review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
+[Evaluate applicable Handbooks, Workflows, and Skills](review-methodology/review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
 for the delta, its blast radius, and every open prior blocker (reusing units
 already loaded and current). Next, evaluate two mandatory macro safeguards
 before permitting the incremental fast path:
@@ -84,7 +84,11 @@ before permitting the incremental fast path:
   [Scoped Early-Exit](macro-design-review.md#scoped-early-exit) if the gate
   confirms a foundational macro defect) whenever:
   - the delta introduces new or cross-cutting behavior, abstractions, or
-    dependencies; or
+    dependencies;
+  - the delta introduces a new large file or pushes an existing authored file
+    past comparison-base size limits (or roughly 500 lines) with suspected
+    mixed responsibilities (applying
+    [File cohesion and splitting review](file-cohesion-review.md)); or
   - accumulated patch rounds exhibit structural decay—such as layered
     conditionals piled onto an outgrown unit, parallel duplicate logic,
     growing defensive machinery, eroded module boundaries, or scope drift.
@@ -101,7 +105,7 @@ before permitting the incremental fast path:
     Pass 3** across that area's complete affected responsibility by selecting
     all semantically matching internal and additive checklists, completing
     Checkpoint 3 of
-    [Evaluate applicable Handbooks, Workflows, and Skills](review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
+    [Evaluate applicable Handbooks, Workflows, and Skills](review-methodology/review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
     over those checklists, and walking every changed file and diff hunk
     comparing the **comparison base to `current_head`** (not only
     `prior_reviewed_head..current_head`, so partial follow-up edits and
@@ -165,8 +169,9 @@ previously superseded responsibility (`comparison base..current_head`).
 
 ## Non-repetition and storage boundary
 
-- Do not re-raise prior `Low` or `Nit` suggestions unless new edits worsen one
-  into a blocking (`High` or `Medium`) defect.
+- Do not re-raise prior `Low` or `Nit` suggestions (including prior `Low`
+  pre-existing file-splitting suggestions) unless new edits worsen one into a
+  blocking (`High` or `Medium`) defect.
 - Do not re-litigate settled discussions, explicitly deferred items (tracked
   issues or TODOs), or previously rejected false positives unless new edits or
   evidence trigger a concrete reopen condition.

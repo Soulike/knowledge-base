@@ -122,6 +122,29 @@ not all be named in advance, but explicit deferrals remain binding. File and
 line counts cannot establish scope. A newer accepted decision may change the
 boundary; a new review comment cannot supply that authority.
 
+When review feedback requests splitting a file or raises a file-cohesion or
+file-size concern, apply
+[File cohesion and splitting review](file-cohesion-review.md) to verify file
+origin (genuinely newly authored vs. renamed, moved, or existing), diagnose
+cohesion against over-fragmentation, and align scope disposition:
+
+- **In-scope split (`substantiated`):** when this change authored a
+  low-cohesion file, introduced an independent responsibility into an existing
+  file, substantially worsened a touched responsibility, or the accepted task
+  covers restructuring that unit, remediate within authorized contracts by
+  splitting or extracting the affected or introduced responsibility.
+- **Out-of-scope legacy split (`partially-substantiated` or outside-scope
+  remedy):** when feedback asks to untangle untouched pre-existing
+  responsibilities in an existing or relocated large file beyond the accepted
+  task, keep this change's own addition cleanly placed and report the broader
+  legacy split as an out-of-scope follow-up rather than silently expanding task
+  scope.
+- **Length-only objection on a cohesive file (`unsubstantiated` or
+  `preference`):** when feedback cites only line count without demonstrating
+  independent reasons to change and independent inspection confirms one
+  cohesive semantic owner, respond with that semantic-ownership evidence
+  instead of mechanically splitting the file.
+
 ## Evaluate the complete remediation responsibility
 
 For every concern that may require source remediation, identify the smallest

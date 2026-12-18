@@ -59,6 +59,9 @@ jobs:
       - name: Check knowledge document format
         run: pnpm knowledge:check
 
+      - name: Check Workflow directory sync
+        run: pnpm workflow-directory:check
+
       - name: Check Agent document sizes
         run: pnpm agent-doc-size:check
 

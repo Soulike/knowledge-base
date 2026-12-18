@@ -21,6 +21,7 @@ import {
   type KnowledgeReachabilityResult,
 } from "./reachability.ts";
 import { validateKnowledgeDocument } from "./validate.ts";
+import { checkPluginWorkflowDirectories } from "./workflow-directory.ts";
 
 export interface KnowledgeFormatDiagnostic {
   filePath: string;
@@ -301,6 +302,10 @@ export async function checkKnowledgeDirectory(
   );
   diagnostics.push(...reachability.diagnostics);
 
+  const workflowDirectories =
+    await checkPluginWorkflowDirectories(pluginDirectory);
+  diagnostics.push(...workflowDirectories.diagnostics);
+
   if (options.enforceReachability === true) {
     for (const filePath of reachability.unreachableKnowledgeFilePaths) {
       diagnostics.push({
@@ -416,7 +421,13 @@ export async function checkMarketplaceKnowledge(
           plugin.pluginDirectory,
           [],
         );
-        const diagnostics = [...reachability.diagnostics];
+        const workflowDirectories = await checkPluginWorkflowDirectories(
+          plugin.pluginDirectory,
+        );
+        const diagnostics = [
+          ...reachability.diagnostics,
+          ...workflowDirectories.diagnostics,
+        ];
         if (reachability.entrypointCount === 0) {
           diagnostics.push({
             filePath: "skills",

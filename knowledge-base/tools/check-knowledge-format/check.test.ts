@@ -1339,7 +1339,7 @@ test("rejects unlinked Skill-local reference Markdown files, including files lin
 test("rejects nested SKILL.md entrypoints inside Skill-local references regardless of case, depth, symlinks, or exclusions", async (t) => {
   const temporaryRoot = await mkdtemp(join(tmpdir(), "knowledge-check-"));
   const pluginDirectory = join(temporaryRoot, "plugin");
-  const skillDirectory = join(pluginDirectory, "skills", "handbooks");
+  const skillDirectory = join(pluginDirectory, "skills", "ask-kb");
   const referencesDirectory = join(skillDirectory, "references");
   t.after(() => rm(temporaryRoot, { force: true, recursive: true }));
 
@@ -1370,29 +1370,29 @@ test("rejects nested SKILL.md entrypoints inside Skill-local references regardle
 
   assert.deepEqual(reachability.diagnostics, [
     {
-      filePath: "skills/handbooks/references/linked/SKILL.md",
+      filePath: "skills/ask-kb/references/linked/SKILL.md",
       message:
         "Nested Skill entrypoint 'SKILL.md' is not allowed inside a Skill's references directory.",
     },
     {
-      filePath: "skills/handbooks/references/nested/skill.md",
+      filePath: "skills/ask-kb/references/nested/skill.md",
       message:
         "Nested Skill entrypoint 'SKILL.md' is not allowed inside a Skill's references directory.",
     },
     {
-      filePath: "skills/handbooks/references/SKILL.md",
+      filePath: "skills/ask-kb/references/SKILL.md",
       message:
         "Nested Skill entrypoint 'SKILL.md' is not allowed inside a Skill's references directory.",
     },
     {
-      filePath: "skills/handbooks/references/tests/SKILL.md",
+      filePath: "skills/ask-kb/references/tests/SKILL.md",
       message:
         "Nested Skill entrypoint 'SKILL.md' is not allowed inside a Skill's references directory.",
     },
   ]);
 });
 
-test("accepts consolidated two-level handbooks routing with transitive local references, non-Markdown assets, and excluded test/readme files via --marketplace", async (t) => {
+test("accepts consolidated two-level entrypoint routing with transitive local references, non-Markdown assets, and excluded test/readme files via --marketplace", async (t) => {
   const temporaryRoot = await mkdtemp(join(tmpdir(), "knowledge-check-"));
   const marketplaceDirectory = join(temporaryRoot, ".claude-plugin");
   const marketplaceFile = join(marketplaceDirectory, "marketplace.json");
@@ -1402,8 +1402,8 @@ test("accepts consolidated two-level handbooks routing with transitive local ref
     "plugins",
     "knowledge-base",
   );
-  const handbooksDirectory = join(basePlugin, "skills", "handbooks");
-  const referencesDirectory = join(handbooksDirectory, "references");
+  const entrypointDirectory = join(basePlugin, "skills", "ask-kb");
+  const referencesDirectory = join(entrypointDirectory, "references");
   t.after(() => rm(temporaryRoot, { force: true, recursive: true }));
 
   await Promise.all([
@@ -1443,7 +1443,7 @@ test("accepts consolidated two-level handbooks routing with transitive local ref
       "# Shared foundation\n",
     ),
     writeFile(
-      join(handbooksDirectory, "SKILL.md"),
+      join(entrypointDirectory, "SKILL.md"),
       "Read [Shared](../../references/foundation/shared.md) and " +
         "[Core Handbook](references/handbook-core.md).\n",
     ),
@@ -1492,7 +1492,7 @@ test("enforces Skill-local reference hygiene on both Knowledge-bearing and Skill
   await Promise.all([
     mkdir(marketplaceDirectory, { recursive: true }),
     mkdir(join(basePlugin, "knowledge", "core"), { recursive: true }),
-    mkdir(join(basePlugin, "skills", "handbooks", "references"), {
+    mkdir(join(basePlugin, "skills", "ask-kb", "references"), {
       recursive: true,
     }),
     mkdir(join(skillOnlyPlugin, "skills", "workflow-helper", "references"), {
@@ -1518,17 +1518,11 @@ test("enforces Skill-local reference hygiene on both Knowledge-bearing and Skill
     ),
     writeFile(join(basePlugin, "knowledge", "core", "guide.md"), validDocument),
     writeFile(
-      join(basePlugin, "skills", "handbooks", "SKILL.md"),
+      join(basePlugin, "skills", "ask-kb", "SKILL.md"),
       "Read [Guide](../../knowledge/core/guide.md).\n",
     ),
     writeFile(
-      join(
-        basePlugin,
-        "skills",
-        "handbooks",
-        "references",
-        "handbook-extra.md",
-      ),
+      join(basePlugin, "skills", "ask-kb", "references", "handbook-extra.md"),
       "Forgotten directory row.\n",
     ),
     writeFile(
@@ -1567,7 +1561,7 @@ test("enforces Skill-local reference hygiene on both Knowledge-bearing and Skill
   assert.equal(result.stdout, "");
   assert.equal(
     result.stderr,
-    "[base] knowledge-base/plugins/base/skills/handbooks/references/handbook-extra.md: Skill reference Markdown file is not reachable from its owning Skill entrypoint 'skills/handbooks/SKILL.md' through package-local Markdown links.\n" +
+    "[base] knowledge-base/plugins/base/skills/ask-kb/references/handbook-extra.md: Skill reference Markdown file is not reachable from its owning Skill entrypoint 'skills/ask-kb/SKILL.md' through package-local Markdown links.\n" +
       "[utilities] knowledge-base/plugins/utilities/skills/workflow-helper/references/orphan.md: Skill reference Markdown file is not reachable from its owning Skill entrypoint 'skills/workflow-helper/SKILL.md' through package-local Markdown links.\n" +
       "[utilities] knowledge-base/plugins/utilities/skills/workflow-helper/references/SKILL.md: Nested Skill entrypoint 'SKILL.md' is not allowed inside a Skill's references directory.\n",
   );

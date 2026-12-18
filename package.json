@@ -19,7 +19,8 @@
     "prepare": "husky",
     "prompt-links:check": "node .github/scripts/check-prompt-links/check.ts .",
     "test": "pnpm --recursive --if-present test",
-    "typecheck": "pnpm --recursive --if-present typecheck"
+    "typecheck": "pnpm --recursive --if-present typecheck",
+    "workflow-directory:sync": "node knowledge-base/tools/check-knowledge-format/sync-workflow-directory.ts --marketplace .claude-plugin/marketplace.json"
   },
   "lint-staged": {
     "*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}": [

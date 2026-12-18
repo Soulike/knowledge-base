@@ -37,15 +37,19 @@
      follow
      [Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references):
      place each entrypoint in an immediate child directory with one `SKILL.md`
-     and matching frontmatter `name` (`handbooks` reserved exclusively for the
-     base `knowledge-base` plugin, `workflow-` for Workflow Skills, and
-     plugin-unique `handbook-` names for optional sibling plugins and
-     single-domain Handbook Skills), without custom kind metadata, aliases,
-     wrapper Skills, or a prefix-kind checker. In a multi-domain Handbook
-     Skill, place packaged domain Handbooks at
+     and matching frontmatter `name` (`ask-kb` reserved exclusively for the
+     base `knowledge-base` plugin's consolidated Plugin entrypoint, `workflow-`
+     for Workflow Skills, and plugin-unique `handbook-` names for optional
+     sibling plugins and single-domain Handbook Skills), without custom kind
+     metadata, aliases, wrapper Skills, or a prefix-kind checker. In a
+     consolidated Plugin entrypoint or multi-domain Handbook Skill, place
+     packaged domain Handbooks at
      `skills/<entrypoint>/references/handbook-<domain>.md` without YAML
      frontmatter, keeping each domain's trigger solely in the **Handbook
-     directory** of `SKILL.md`.
+     directory** of `SKILL.md`; in a consolidated Plugin entrypoint, store the
+     script-synced **Workflow directory** at
+     `skills/<entrypoint>/references/workflow-directory.md` and run
+     `pnpm workflow-directory:sync` whenever sibling Workflow Skills change.
    - Keep `knowledge-base/plugins/*/skills/**` inside its package boundary and free
      of `.agents/`, source-checkout tooling (`knowledge-base/lib/`,
      `knowledge-base/tools/`), and static cross-plugin links into sibling
@@ -60,13 +64,16 @@
    ([`.claude-plugin/marketplace.json`](../../../../.claude-plugin/marketplace.json),
    `plugin.json`), `.github/` prompts and verification workflows, and repository
    docs—then remove obsolete routes and wrappers.
-6. Verify Knowledge Catalog reachability and Skill-local reference hygiene
-   (`pnpm knowledge:check`) when plugin Skills or routes change so every leaf
-   in each plugin's `knowledge/index.md` (such as the base plugin's
+6. Verify Knowledge Catalog reachability, Skill-local reference hygiene, and
+   Workflow directory synchronization (`pnpm knowledge:check`) when plugin
+   Skills or routes change so every leaf in each plugin's `knowledge/index.md`
+   (such as the base plugin's
    [knowledge/index.md](../../../../knowledge-base/plugins/knowledge-base/knowledge/index.md))
    remains reachable through that plugin's package-local graph, every eligible
    Markdown file under `skills/*/references/` is linked from its owning
-   `SKILL.md`, and no nested `SKILL.md` exists inside `skills/*/references/`
+   `SKILL.md`, no nested `SKILL.md` exists inside `skills/*/references/`, and
+   every Plugin entrypoint's `references/workflow-directory.md` matches its
+   sibling Workflow Skills' YAML frontmatter with zero drift
    ([Knowledge](../../../../knowledge-base/AGENTS.md#knowledge)).
 7. Run `pnpm check` and `git diff --check`. Apply risk-based trigger and
    behavior checks per
@@ -192,11 +199,12 @@ and apply the Workflow and Handbook selection contract in
 [Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references).
 Apply these Knowledge-plugin taxonomy rules:
 
-- **Coverage separation:** Keep a Handbook Skill's native description scoped to
-  its owning scene independently of internal Handbook directory rows or package
-  conditions (never enumerating individual domains or internal packages in a
-  multi-domain Handbook Skill's description), and omit `workflow-`,
-  `handbook-`, and `handbooks` registered names from descriptions.
+- **Coverage separation:** Keep a Plugin entrypoint or Handbook Skill's native
+  description scoped to its owning scene independently of internal Handbook
+  directory rows, Workflow directory entries, or package conditions (never
+  enumerating individual domains, Workflows, or internal packages in a
+  multi-domain entrypoint's description), and omit `workflow-`, `handbook-`,
+  and `ask-kb` registered names from descriptions.
 - **Directory and package condition hygiene:** Enforce
   [Write the condition](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md#write-the-condition)
   on every Handbook directory row and every Handbook conditional package

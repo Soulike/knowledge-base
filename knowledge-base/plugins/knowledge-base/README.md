@@ -8,13 +8,14 @@ Install the `knowledge-base` base plugin and work normally (keep it installed
 alongside any optional sibling plugins from the `knowledge-base` marketplace).
 Workflow Skills own complete user tasks, while Handbook Skills select required
 reading for a universal working foundation, task family, technical domain, or
-platform context. The base [`handbooks`](skills/handbooks/SKILL.md) Handbook
-Skill combines the universal working foundation—independent judgment, shared
-reading lifecycle, informed cooperation, and conditional maintained-artifact
+platform context. The base [`ask-kb`](skills/ask-kb/SKILL.md) Plugin entrypoint
+combines the universal working foundation—independent judgment, shared reading
+lifecycle, informed cooperation, and conditional maintained-artifact
 coherence—with a Handbook directory routing the plugin's curated domain
-Handbooks. Packaged guidance is supplemental: instructions, requirements,
-context, and Skills in the Agent's active working directory take precedence
-when they conflict.
+Handbooks and a Workflow directory routing all packaged Workflow Skills.
+Packaged guidance is supplemental: instructions, requirements, context, and
+Skills in the Agent's active working directory take precedence when they
+conflict.
 
 ## How it works
 
@@ -22,13 +23,16 @@ when they conflict.
   Workflow or Handbook. The [Knowledge catalog](knowledge/index.md) is the
   complete file-and-type maintenance inventory; installed Skills own runtime
   reading routes.
+- **Plugin entrypoint** ([`ask-kb`](skills/ask-kb/SKILL.md)) supplies the
+  universal working foundation, routes curated domain Handbooks through its
+  Handbook directory, and routes packaged Workflow Skills through its Workflow
+  directory (invoking them natively when available or reading them directly as
+  a fallback if omitted from a bounded client Skill list).
 - **Workflow Skills** tell an Agent when and how to perform a task.
 - **Handbook Skills** expose a single Handbook directly or provide a Handbook
   directory routing Skill-local packaged domain Handbooks for coherent task
   families, technical domains, or platform contexts without taking over the
-  task procedure (the base [`handbooks`](skills/handbooks/SKILL.md) Handbook
-  Skill also combines its Handbook directory with the universal working
-  foundation).
+  task procedure.
 - **Skill references** support particular workflow steps. Shared references live in a package-level `references/` directory and are routed directly by their consuming Skills rather than by the Knowledge catalog.
 
 User-facing Knowledge and Skills are independent of any particular downstream project. They may target a general product, platform, protocol, or engineering domain, while discovering project-specific structure and requirements from the Agent's active working directory.
@@ -75,17 +79,18 @@ If the current Agent session does not discover newly installed or updated Skills
 
 No special command or repository path is required in normal use. Describe the
 task to the Agent as usual. The Agent selects Workflow and Handbook Skills from
-their descriptions. [`handbooks`](skills/handbooks/SKILL.md) applies to every
-task, establishing universal working standards and routing all matching base
-domain Handbooks cumulatively through its Handbook directory, while optional
-sibling plugins' Handbook Skills add required reading for their own domains.
-Workflows may also read canonical Knowledge directly when an execution step
-requires it. Installation alone does not guarantee that a client loads every
-applicable entrypoint.
+their descriptions. [`ask-kb`](skills/ask-kb/SKILL.md) applies to every task,
+establishing universal working standards, routing all matching base domain
+Handbooks cumulatively through its Handbook directory, and routing packaged
+Workflow Skills through its Workflow directory, while optional sibling plugins'
+Handbook Skills add required reading for their own domains. Workflows may also
+read canonical Knowledge directly when an execution step requires it.
+Installation alone does not guarantee that a client loads every applicable
+entrypoint.
 
 You can also ask explicitly when you want to inspect or control that process:
 
-- “Use `handbooks` before working on this task.”
+- “Use `ask-kb` before working on this task.”
 - “Use the software engineering Handbook while restructuring this module.”
 - “Use the documentation maintenance workflow while reviewing this guide.”
 - “Contribute this correction to the knowledge base.”

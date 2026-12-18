@@ -348,9 +348,10 @@ describe("discoverVerificationTargets", () => {
       "knowledge-base/plugins/knowledge-base/GLOSSARY-MAP.md",
       "knowledge-base/plugins/knowledge-base/docs/agents/domain.md",
       "knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md",
-      "knowledge-base/plugins/knowledge-base/skills/handbooks/SKILL.md",
-      "knowledge-base/plugins/knowledge-base/skills/handbooks/references/handbook-software-engineering.md",
-      "knowledge-base/plugins/knowledge-base/skills/handbooks/tests/case.md",
+      "knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md",
+      "knowledge-base/plugins/knowledge-base/skills/ask-kb/references/handbook-software-engineering.md",
+      "knowledge-base/plugins/knowledge-base/skills/ask-kb/references/workflow-directory.md",
+      "knowledge-base/plugins/knowledge-base/skills/ask-kb/tests/case.md",
       "knowledge-base/plugins/generative-media/knowledge/index.md",
       "knowledge-base/plugins/generative-media/knowledge/a.md",
       "knowledge-base/plugins/generative-media/references/still-image-prompt-contract.md",
@@ -425,10 +426,11 @@ describe("discoverVerificationTargets", () => {
         },
         {
           files: [
-            "knowledge-base/plugins/knowledge-base/skills/handbooks/SKILL.md",
-            "knowledge-base/plugins/knowledge-base/skills/handbooks/references/handbook-software-engineering.md",
+            "knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md",
+            "knowledge-base/plugins/knowledge-base/skills/ask-kb/references/handbook-software-engineering.md",
+            "knowledge-base/plugins/knowledge-base/skills/ask-kb/references/workflow-directory.md",
           ],
-          id: "knowledge-base/plugins/knowledge-base/skills/handbooks/SKILL.md",
+          id: "knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md",
           kind: "skill",
         },
       ],
@@ -518,7 +520,7 @@ describe("discoverVerificationTargets", () => {
       "knowledge-base/plugins/knowledge-base/knowledge/index.md",
       "knowledge-base/plugins/knowledge-base/knowledge/a.md",
       "knowledge-base/plugins/knowledge-base/knowledge/b.md",
-      "knowledge-base/plugins/knowledge-base/skills/handbooks/SKILL.md",
+      "knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md",
       "knowledge-base/plugins/utilities/LICENSE",
       "knowledge-base/plugins/utilities/README.md",
       "knowledge-base/plugins/utilities/plugin.json",
@@ -565,9 +567,9 @@ describe("discoverVerificationTargets", () => {
       [
         {
           files: [
-            "knowledge-base/plugins/knowledge-base/skills/handbooks/SKILL.md",
+            "knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md",
           ],
-          id: "knowledge-base/plugins/knowledge-base/skills/handbooks/SKILL.md",
+          id: "knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md",
           kind: "skill",
         },
         {

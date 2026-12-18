@@ -124,13 +124,13 @@ hunks.
 Evaluate at three checkpoints:
 
 1. **Checkpoint 1 — At start, before Pass 1 (or delta-first pass):** Load
-   always-applicable or request-indicated installed guidance (`handbooks` and
-   its foundation, or domain Skills implied by the request), plus applicable
-   comparison-base repository Skills once endpoints are pinned.
+   always-applicable or request-indicated installed guidance (`ask-kb` and its
+   foundation and directories, or domain Skills implied by the request), plus
+   applicable comparison-base repository Skills once endpoints are pinned.
 2. **Checkpoint 2 — After Pass 1 (or delta-first/same-head inspection), before
    any fast path, Pass 2 macro verdict, or Pass 3 checklists (and again if
    Pass 2 reveals another domain):** Re-evaluate installed domain Handbooks
-   (`handbooks` directory and any `handbook-*` Skills), specialized Workflow
+   (`ask-kb` directories and any `handbook-*` Skills), specialized Workflow
    Skills, and environment or comparison-base Skills against actual changed
    responsibilities, languages, frameworks, platforms, artifact types, and
    open prior blockers.

@@ -33,7 +33,7 @@ A Workflow Skill owns an independently invoked user task. It controls the
 execution decisions, actions, tool use, failure and stopping behavior, outputs,
 and completion criteria that produce the user's result.
 
-### Handbook Skill
+### Handbook Skill and Plugin entrypoint
 
 A **Handbook** is a curated reading-route document for a universal working
 foundation, user task family, technical domain, or stable platform context. It
@@ -46,12 +46,19 @@ subjects explained by the Knowledge.
 A **Handbook Skill** is an installed Agent Skill entrypoint that either exposes
 a single Handbook directly or exposes a **Handbook directory**—a runtime
 routing table mapping observable work, material, language, platform, or task
-stage to multiple Skill-local packaged domain Handbooks (and, when acting as a
-universal foundation entrypoint, combines that directory with universal
-working-foundation reading). In a two-level Handbook Skill, the Handbook
-directory owns each packaged domain Handbook's semantic selection trigger while
-each packaged domain Handbook owns direct canonical Knowledge routes for its
-domain.
+stage to multiple Skill-local packaged domain Handbooks—without routing
+Workflow Skills.
+
+A **Plugin entrypoint** (such as the base `knowledge-base` plugin's `ask-kb`)
+combines a **Handbook directory** (and, for the base plugin, its universal
+working foundation) with a script-synced **Workflow directory** routing that
+plugin's installed native Workflow Skills (native invocation preferred, direct
+reading as fallback). In both a two-level Handbook Skill and a Plugin
+entrypoint, the Handbook directory owns each packaged domain Handbook's
+semantic selection trigger while each packaged domain Handbook owns direct
+canonical Knowledge routes for its domain; in a Plugin entrypoint, each sibling
+Workflow Skill's frontmatter owns its semantic selection trigger and the
+script-synced Workflow directory mirrors it with zero drift.
 
 ### Skill reference
 

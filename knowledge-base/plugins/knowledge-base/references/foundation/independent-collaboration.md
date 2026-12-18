@@ -79,15 +79,16 @@ boundaries, failure recovery, or documentation contracts) already crosses the
 proposal boundary: load and apply the matching Skills and Handbooks before
 drafting that section rather than waiting for implementation or file edits.
 
-For every applicable Handbook—including any directory of domain Handbooks
-routed by a multi-domain Handbook entrypoint—re-evaluate its foundation,
-conditional reading, and every package condition against the current work and
-any newly entered sub-step (for example, when a read-only session transitions
-into planning, editing, refactoring, or reviewing maintained artifacts, or
-enters another language, framework, or platform). Load all newly required
-reading before the decisions it informs. Keep each domain Handbook's direct
-canonical reading routes; do not invoke one domain Handbook through another or
-use a maintenance catalog as a runtime reading route.
+For every applicable Handbook or directory—including any directory of domain
+Handbooks or Workflows routed by an entrypoint Skill—re-evaluate its
+foundation, conditional reading, Workflow entries, and every package condition
+against the current work and any newly entered sub-step (for example, when a
+read-only session transitions into planning, editing, refactoring, or reviewing
+maintained artifacts, or enters another language, framework, or platform). Load
+all newly required reading and matching Workflows before the decisions they
+inform. Keep each domain Handbook's direct canonical reading routes; do not
+invoke one domain Handbook through another or use a maintenance catalog as a
+runtime reading route.
 
 Reuse a reading unit that is already loaded, current, and available. A task
 change calls for reassessment, not automatically rereading everything. Reread

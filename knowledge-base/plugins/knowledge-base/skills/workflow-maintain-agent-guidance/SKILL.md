@@ -75,11 +75,18 @@ apply both procedures cleanly within the authorized scope.
 
 ## Verify and complete
 
-An assessment-only request finishes only when every scoped target or finding
-has an evidence-backed disposition, full bundle or instruction-chain account,
-trigger/pointer and UTF-8 byte-size diagnosis, structural judgment, proposed
-actions, unresolved decisions, and investigation/validation limits—without
-modifying workspace files.
+For an **assessment-only** request, complete the full internal analysis across
+every scoped target—bundle or instruction-chain graph, trigger/pointer
+behavior, UTF-8 byte budgets, structural coherence, and authoritative
+evidence—without modifying workspace files. Present a concise, decision-first
+report rather than dumping the full working trace: lead with the overall
+verdict and any decisions needed from the user (or state explicitly that none
+remain), then list material findings and proposed actions, and include
+byte-size measurements, trigger/structural details, or inspection limits only
+where they reveal a defect, constraint, non-obvious choice, or real confidence
+gap. Omit passing checks, unchanged inventories, and routine read-only
+boilerplate by default while retaining the full basis to answer follow-up
+questions.
 
 For authorized creation, update, or refactoring, do not claim completion until
 every condition below is directly observed on the final files:

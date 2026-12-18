@@ -39,12 +39,13 @@ analysis:
 1. Design the complete proposed result and artifact set by subject
    responsibility, user task, reading bundle, retrieval or invocation timing,
    consumers, and maintenance lifecycle.
-2. When proposing a substantive revision, state the structural judgment in a
-   work update using
+2. When proposing a substantive revision, establish the structural judgment
+   using
    [Keep revisions coherent](../../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent)
-   and proceed within existing authorization. For purely mechanical edits,
-   confirm that meaning and structure are unchanged without a full structural
-   assessment.
+   (state it briefly in a work update before authorized edits; for
+   assessment-only work, surface it per [Assessment report](#assessment-report)).
+   For purely mechanical edits, confirm that meaning and structure are
+   unchanged without a full structural assessment.
 3. For each substantive proposal, compare making no change, deleting, rewriting,
    adding, merging, splitting, and moving before editing:
    - Prefer replacement or consolidation when material corrects, duplicates, or
@@ -60,20 +61,59 @@ analysis:
 
 ## Assessment report
 
-For assessment-only work (step 9), report all of the following and stop without
-applying operations or claiming remediation:
+Keep internal analytical rigor separate from user-facing verbosity. For
+assessment-only work (step 9), still complete every required check in steps 1–8
+internally—including step 2's architecture gates (dependency-boundary,
+symmetric downstream-project independence and domain-model neutrality,
+product-interface isolation, and one-way delegation), classification,
+structural judgment, and the
+[ownership and retrieval assessment](maintain-knowledge.md#ownership-and-generalization)
+for Knowledge placement. An unsupported fit conclusion leaves the assessment
+incomplete.
 
-- the classification of every affected responsibility unit;
-- the structural judgment;
-- proposed operations and destinations;
-- unresolved decisions and explicitly identified unresolved evidence;
-- validation limits;
-- the required
-  [ownership and retrieval account](maintain-knowledge.md#ownership-and-generalization)
-  for Knowledge placement conclusions; and
-- the dependency-boundary, domain-model-neutrality, and
-  product-interface-isolation checks
-  ([`AGENTS.md`](../../../../AGENTS.md#repository-architecture)) for `.agents/`
-  and plugin proposals.
+Do not dump the full internal reasoning trace or work record by default;
+excessive routine detail buries the choices the maintainer needs to make.
+Present a concise, decision-first report in this order, then stop without
+editing or claiming remediation:
 
-An unsupported fit conclusion leaves the assessment incomplete.
+1. **Recommendation and summary:** Give a clear disposition (adopt, adopt with
+   adjustments, defer/needs info, or reject—plus the suggested
+   [triage label](../../../../docs/agents/triage-labels.md) when triaging an
+   issue) and 1–2 sentences on the core value and any scope or framing
+   correction relative to the proposal.
+2. **Decisions needed from the maintainer:** Place open policy, scope,
+   splitting, or coupling choices up front as numbered options with a
+   recommended choice and brief tradeoff. If none remain, state explicitly that
+   no maintainer decisions are pending.
+3. **Proposed destinations and changes:** List only the artifacts to add, edit,
+   move, split, merge, or remove, with each target's role/classification and
+   concise change intent (not paragraph-level rewrite drafts). Add brief
+   rationale **only where non-obvious**: why no existing owner fits a proposed
+   new artifact, a structural constraint shaping the plan (such as a size
+   ceiling, split/merge, or relocation), a changed trigger or Handbook route, a
+   rejected alternative that leaves a notable coverage gap, or a non-trivial
+   Knowledge Type transition.
+4. **Material risks, evidence gaps, and gate exceptions (omit when none):**
+   Surface only issues that constrain acceptance, claim scope, or safety—such
+   as unverified claims or single-source limits requiring tighter qualifiers,
+   architecture-gate exceptions needing generalization or boundary changes,
+   unresolved fit, real inspection gaps limiting confidence in the assessment
+   (such as an unavailable primary source, untested external behavior, or an
+   ambiguous boundary not yet blind-probed), or conflicts with related issues
+   or historical dispositions.
+
+**Keep internal by default** (omit from the default reply unless an exception
+above applies or the maintainer asks, while retaining the basis to answer
+follow-up questions immediately):
+
+- passing architecture gates that require no adjustment;
+- exhaustive candidate inventories, unchanged neighboring files, pre-edit
+  section walkthroughs, full consumer rosters, and simulated natural requests
+  when an existing owner clearly fits and routes/triggers stay unchanged;
+- routine four-test classification rubrics or no-change tables for unaffected
+  artifacts;
+- premature paragraph-level rewrite drafts or routine structural justifications
+  when an existing file accommodates the edit cleanly; and
+- self-evident read-only boilerplate (stating files were untouched,
+  `pnpm check` was not run, `plugin.json` versions were not changed, or
+  post-edit probes have not run yet).

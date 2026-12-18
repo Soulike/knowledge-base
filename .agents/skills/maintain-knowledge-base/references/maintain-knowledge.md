@@ -143,7 +143,11 @@ blind check), and resulting ownership and route dispositions. Unexamined
 required decisions—or missing blind-selection observations when placement or
 route boundaries are genuinely ambiguous—leave fit unresolved (supporting at
 most an explicitly provisional proposal, not a settled owner or no-route-change
-conclusion).
+conclusion). Keep this account complete in your internal assessment; for
+assessment-only replies, surface only decision-relevant conclusions, exceptions,
+and unresolved fit per [Assessment report](assess-and-design.md#assessment-report),
+expanding the full candidate comparison when placement or routing is non-obvious
+or the maintainer asks.
 
 Use trusted pre-edit `Scope`, reading routes, and body as the comparison
 baseline (reassessing per

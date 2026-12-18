@@ -63,15 +63,20 @@ triggers and behavioral reliability, then size and disclosure:
 
 ## Plan structural refactoring and apply
 
-1. State the structural judgment for the complete resulting bundle or
+1. Establish the structural judgment for the complete resulting bundle or
    instruction chain using
    [Keep revisions coherent](../../../knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent)
-   before editing.
+   before editing (state it briefly in a work update for authorized revisions;
+   for assessment-only work, surface it when a structural defect or constraint
+   shapes the plan).
 2. Branch by task authority:
-   - For **assessment-only** requests, stop and report every finding with
-     evidence, UTF-8 byte measurements, trigger/behavioral diagnosis, proposed
-     dispositions and splits, unresolved decisions, and validation limits at
-     [Verify and complete](../SKILL.md#verify-and-complete).
+   - For **assessment-only** requests, finish the four-axis diagnosis
+     internally and stop with a concise, decision-first report per
+     [Verify and complete](../SKILL.md#verify-and-complete)—leading with
+     verdict, decisions needed, and material findings with evidence and
+     proposed actions, and including byte measurements, trigger/structural
+     details, or inspection limits only where they expose a defect, constraint,
+     non-obvious choice, or confidence gap.
    - For **authorized revisions**, resolve required project choices first, then
      apply deletions, corrections, trigger refinements, progressive disclosure,
      and splits coherently across the affected bundle/chain and reconcile every

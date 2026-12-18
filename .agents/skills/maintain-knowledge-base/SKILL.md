@@ -67,14 +67,13 @@ behavior.
    references.
 8. Design the complete proposed result and select operations per the
    [design and operation checklist](references/assess-and-design.md#design-and-select-operations)
-   (substantive revisions: state structural judgment per step 6; purely
+   (substantive revisions: form structural judgment per step 6; purely
    mechanical edits: confirm unchanged meaning and structure).
-9. **Assessment-only stop:** for assessment-only work, report the
-   [assessment report checklist](references/assess-and-design.md#assessment-report)
-   plus the required
-   [ownership and retrieval account](references/maintain-knowledge.md#ownership-and-generalization)
-   for Knowledge placement and stop without editing or claiming remediation; for
-   authorized edits, continue to step 10.
+9. **Assessment-only stop:** after completing steps 1–8 internally, present a
+   concise, decision-first
+   [assessment report](references/assess-and-design.md#assessment-report) and
+   stop without editing or claiming remediation; for authorized edits, continue
+   to step 10.
 10. Resume the branch workflows from step 7 to apply operations (mixed order:
     Knowledge first, then Workflow/Handbook before references), and maintain
     other repository artifacts under step 6 and project standards. Separate
@@ -104,11 +103,10 @@ behavior.
 
 ## Completion criteria
 
-- **Assessment-only:** includes the required ownership and retrieval account for
-  Knowledge placement (step 9), applies step 2's dependency-boundary,
-  domain-model-neutrality, and product-interface-isolation checks for
-  `.agents/` and plugin proposals, and identifies unresolved evidence
-  (unsupported fit leaves assessment incomplete).
+- **Assessment-only:** completes steps 1–8 internally—including step 2's
+  architecture gates and Knowledge ownership and retrieval checks (unsupported
+  fit leaves assessment incomplete)—and reports concisely per step 9 without
+  editing or claiming remediation, surfacing unresolved decisions and evidence.
 - **Authorized delivery:**
   - Every affected part is classified and placed in its single authoritative
     home satisfying step 2's architecture and one-way delegation gates.

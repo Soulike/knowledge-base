@@ -64,10 +64,10 @@
    ([`.claude-plugin/marketplace.json`](../../../../.claude-plugin/marketplace.json),
    `plugin.json`), `.github/` prompts and verification workflows, and repository
    docs—then remove obsolete routes and wrappers.
-6. Verify Knowledge Catalog reachability, Skill-local reference hygiene, and
-   Workflow directory synchronization (`pnpm knowledge:check`) when plugin
-   Skills or routes change so every leaf in each plugin's `knowledge/index.md`
-   (such as the base plugin's
+6. Verify Knowledge Catalog reachability and Skill-local reference hygiene
+   (`pnpm knowledge:check`) alongside Workflow directory synchronization
+   (`pnpm workflow-directory:check`) when plugin Skills or routes change so
+   every leaf in each plugin's `knowledge/index.md` (such as the base plugin's
    [knowledge/index.md](../../../../knowledge-base/plugins/knowledge-base/knowledge/index.md))
    remains reachable through that plugin's package-local graph, every eligible
    Markdown file under `skills/*/references/` is linked from its owning

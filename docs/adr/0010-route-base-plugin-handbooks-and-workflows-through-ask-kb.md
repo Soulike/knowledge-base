@@ -96,12 +96,12 @@ model-invocable Skills, using the vocabulary in
    each sibling `skills/workflow-*/SKILL.md` file's YAML frontmatter (`name` and
    `description`) as the sole authoritative trigger source. Build a
    deterministic workspace tool under
-   [`knowledge-base/tools/`](../../knowledge-base/tools/) using standard
-   Markdown and YAML frontmatter parser libraries (never hand-rolled regex or
-   string-splitting parsers) that both generates
+   [`knowledge-base/tools/workflow-directory/`](../../knowledge-base/tools/workflow-directory/)
+   using standard Markdown and YAML frontmatter parser libraries (never
+   hand-rolled regex or string-splitting parsers) that both generates
    [`references/workflow-directory.md`](../../knowledge-base/plugins/knowledge-base/skills/ask-kb/references/workflow-directory.md)
-   cleanly and enforces zero drift inside `pnpm knowledge:check` (and therefore
-   `pnpm check`).
+   cleanly and enforces zero drift via `pnpm workflow-directory:check` (included
+   in `pnpm check`).
 6. **Intra-package isolation and phased rollout.** Keep routing and
    synchronization strictly intra-package per
    [ADR 0007](0007-organize-knowledge-base-as-isomorphic-plugins.md). Roll out

@@ -4,15 +4,15 @@ import { fileURLToPath } from "node:url";
 import {
   parseMarketplaceOrDirectoryArgs,
   readMarketplacePlugins,
-} from "./marketplace.ts";
+} from "@knowledge-base/marketplace-plugins";
 import {
   checkPluginWorkflowDirectories,
   syncPluginWorkflowDirectories,
 } from "./workflow-directory.ts";
 
 const usageMessage =
-  "Usage: node sync-workflow-directory.ts <plugin-directory> [--check]\n" +
-  "       node sync-workflow-directory.ts --marketplace <marketplace-file> [--check]\n";
+  "Usage: node cli.ts <plugin-directory> [--check]\n" +
+  "       node cli.ts --marketplace <marketplace-file> [--check]\n";
 
 async function runDirectory(
   directory: string,

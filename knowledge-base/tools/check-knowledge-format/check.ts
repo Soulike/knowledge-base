@@ -10,13 +10,12 @@ import {
   parseMarketplaceOrDirectoryArgs,
   readMarketplacePlugins,
   type MarketplacePluginEntry,
-} from "./marketplace.ts";
+} from "@knowledge-base/marketplace-plugins";
 import {
   checkKnowledgeReachability,
   type KnowledgeReachabilityResult,
 } from "./reachability.ts";
 import { validateKnowledgeDocument } from "./validate.ts";
-import { checkPluginWorkflowDirectories } from "./workflow-directory.ts";
 
 export { readMarketplacePlugins, type MarketplacePluginEntry };
 
@@ -182,10 +181,6 @@ export async function checkKnowledgeDirectory(
   );
   diagnostics.push(...reachability.diagnostics);
 
-  const workflowDirectories =
-    await checkPluginWorkflowDirectories(pluginDirectory);
-  diagnostics.push(...workflowDirectories.diagnostics);
-
   if (options.enforceReachability === true) {
     for (const filePath of reachability.unreachableKnowledgeFilePaths) {
       diagnostics.push({
@@ -301,13 +296,7 @@ export async function checkMarketplaceKnowledge(
           plugin.pluginDirectory,
           [],
         );
-        const workflowDirectories = await checkPluginWorkflowDirectories(
-          plugin.pluginDirectory,
-        );
-        const diagnostics = [
-          ...reachability.diagnostics,
-          ...workflowDirectories.diagnostics,
-        ];
+        const diagnostics = [...reachability.diagnostics];
         if (reachability.entrypointCount === 0) {
           diagnostics.push({
             filePath: "skills",

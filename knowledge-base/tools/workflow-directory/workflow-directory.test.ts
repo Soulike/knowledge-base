@@ -23,10 +23,7 @@ import {
   syncPluginWorkflowDirectories,
 } from "./workflow-directory.ts";
 
-const checkerPath = fileURLToPath(new URL("./check.ts", import.meta.url));
-const syncCliPath = fileURLToPath(
-  new URL("./sync-workflow-directory.ts", import.meta.url),
-);
+const syncCliPath = fileURLToPath(new URL("./cli.ts", import.meta.url));
 
 interface ParsedWorkflowEntry {
   linkText: string;
@@ -455,7 +452,7 @@ description: Handbook only.
   });
 });
 
-test("sync-workflow-directory CLI rejects missing required arguments with exit status 2", () => {
+test("workflow-directory CLI rejects missing required arguments with exit status 2", () => {
   const result = spawnSync(process.execPath, [syncCliPath], {
     encoding: "utf8",
   });
@@ -464,60 +461,42 @@ test("sync-workflow-directory CLI rejects missing required arguments with exit s
   assert.match(result.stderr, /Usage:/);
 });
 
-test("check.ts fails on Workflow directory drift and passes after sync-workflow-directory CLI updates the marketplace", async (t) => {
+test("workflow-directory CLI --marketplace checks drift and syncs both Knowledge-bearing and Skill-only plugins", async (t) => {
   const temporaryRoot = await mkdtemp(join(tmpdir(), "workflow-dir-cli-"));
   const marketplaceDirectory = join(temporaryRoot, ".claude-plugin");
   const marketplaceFile = join(marketplaceDirectory, "marketplace.json");
   const basePlugin = join(temporaryRoot, "knowledge-base", "plugins", "base");
+  const skillOnlyPlugin = join(
+    temporaryRoot,
+    "knowledge-base",
+    "plugins",
+    "utilities",
+  );
   t.after(() => rm(temporaryRoot, { force: true, recursive: true }));
 
   await Promise.all([
     mkdir(marketplaceDirectory, { recursive: true }),
-    mkdir(join(basePlugin, "knowledge", "core"), { recursive: true }),
     mkdir(join(basePlugin, "skills", "ask-kb", "references"), {
       recursive: true,
     }),
     mkdir(join(basePlugin, "skills", "workflow-demo"), { recursive: true }),
+    mkdir(join(skillOnlyPlugin, "skills", "ask-util", "references"), {
+      recursive: true,
+    }),
+    mkdir(join(skillOnlyPlugin, "skills", "workflow-proxy"), {
+      recursive: true,
+    }),
   ]);
   await Promise.all([
     writeFile(
       marketplaceFile,
       JSON.stringify({
         name: "knowledge-base",
-        plugins: [{ name: "base", source: "./knowledge-base/plugins/base" }],
+        plugins: [
+          { name: "base", source: "./knowledge-base/plugins/base" },
+          { name: "utilities", source: "./knowledge-base/plugins/utilities" },
+        ],
       }),
-    ),
-    writeFile(
-      join(basePlugin, "knowledge", "index.md"),
-      `# Knowledge catalog
-
-## Scope
-
-This catalog lists Knowledge.
-
-## When to update
-
-Update this catalog when Knowledge changes.
-
-## Documents
-
-| File Path | Knowledge Type |
-| --- | --- |
-| [knowledge/core/guide.md](core/guide.md) | evergreen |
-`,
-    ),
-    writeFile(
-      join(basePlugin, "knowledge", "core", "guide.md"),
-      `# Guide
-
-## Scope
-
-Guide scope.
-
-## When to update
-
-Update when guide changes.
-`,
     ),
     writeFile(
       join(basePlugin, "skills", "ask-kb", "SKILL.md"),
@@ -526,7 +505,7 @@ name: ask-kb
 description: Required for every task.
 ---
 
-Read [Workflow directory](references/workflow-directory.md) and [Guide](../../knowledge/core/guide.md).
+Read [Workflow directory](references/workflow-directory.md).
 `,
     ),
     writeFile(
@@ -548,71 +527,6 @@ description: Use when running demo workflow.
 
 # Demo
 `,
-    ),
-  ]);
-
-  const checkDrifted = spawnSync(
-    process.execPath,
-    [checkerPath, "--marketplace", marketplaceFile, "--enforce-reachability"],
-    { encoding: "utf8" },
-  );
-  assert.equal(checkDrifted.status, 1);
-  assert.match(checkDrifted.stderr, /workflow-directory\.md.*out of sync/i);
-
-  const syncCheckDrifted = spawnSync(
-    process.execPath,
-    [syncCliPath, "--marketplace", marketplaceFile, "--check"],
-    { encoding: "utf8" },
-  );
-  assert.equal(syncCheckDrifted.status, 1);
-
-  const syncRun = spawnSync(
-    process.execPath,
-    [syncCliPath, "--marketplace", marketplaceFile],
-    { encoding: "utf8" },
-  );
-  assert.equal(syncRun.status, 0, syncRun.stderr);
-
-  const checkSynced = spawnSync(
-    process.execPath,
-    [checkerPath, "--marketplace", marketplaceFile, "--enforce-reachability"],
-    { encoding: "utf8" },
-  );
-  assert.equal(checkSynced.status, 0, checkSynced.stderr);
-});
-
-test("check.ts enforces Workflow directory sync on Skill-only Marketplace plugins without a knowledge directory", async (t) => {
-  const temporaryRoot = await mkdtemp(
-    join(tmpdir(), "workflow-dir-skillonly-"),
-  );
-  const marketplaceDirectory = join(temporaryRoot, ".claude-plugin");
-  const marketplaceFile = join(marketplaceDirectory, "marketplace.json");
-  const skillOnlyPlugin = join(
-    temporaryRoot,
-    "knowledge-base",
-    "plugins",
-    "utilities",
-  );
-  t.after(() => rm(temporaryRoot, { force: true, recursive: true }));
-
-  await Promise.all([
-    mkdir(marketplaceDirectory, { recursive: true }),
-    mkdir(join(skillOnlyPlugin, "skills", "ask-util", "references"), {
-      recursive: true,
-    }),
-    mkdir(join(skillOnlyPlugin, "skills", "workflow-proxy"), {
-      recursive: true,
-    }),
-  ]);
-  await Promise.all([
-    writeFile(
-      marketplaceFile,
-      JSON.stringify({
-        name: "knowledge-base",
-        plugins: [
-          { name: "utilities", source: "./knowledge-base/plugins/utilities" },
-        ],
-      }),
     ),
     writeFile(
       join(skillOnlyPlugin, "skills", "ask-util", "SKILL.md"),
@@ -648,11 +562,18 @@ description: Use when retrying through a local proxy.
 
   const checkDrifted = spawnSync(
     process.execPath,
-    [checkerPath, "--marketplace", marketplaceFile, "--enforce-reachability"],
+    [syncCliPath, "--marketplace", marketplaceFile, "--check"],
     { encoding: "utf8" },
   );
   assert.equal(checkDrifted.status, 1);
-  assert.match(checkDrifted.stderr, /workflow-directory\.md.*out of sync/i);
+  assert.match(
+    checkDrifted.stderr,
+    /\[base\].*workflow-directory\.md.*out of sync/i,
+  );
+  assert.match(
+    checkDrifted.stderr,
+    /\[utilities\].*workflow-directory\.md.*out of sync/i,
+  );
 
   const syncRun = spawnSync(
     process.execPath,
@@ -663,13 +584,13 @@ description: Use when retrying through a local proxy.
 
   const checkSynced = spawnSync(
     process.execPath,
-    [checkerPath, "--marketplace", marketplaceFile, "--enforce-reachability"],
+    [syncCliPath, "--marketplace", marketplaceFile, "--check"],
     { encoding: "utf8" },
   );
   assert.equal(checkSynced.status, 0, checkSynced.stderr);
 });
 
-test("sync-workflow-directory CLI supports positional <plugin-directory> mode and rejects nonexistent or file paths", async (t) => {
+test("workflow-directory CLI supports positional <plugin-directory> mode and rejects nonexistent or file paths", async (t) => {
   const temporaryRoot = await mkdtemp(join(tmpdir(), "workflow-dir-pos-"));
   const pluginRoot = join(temporaryRoot, "plugin");
   const notADirectory = join(temporaryRoot, "file.txt");

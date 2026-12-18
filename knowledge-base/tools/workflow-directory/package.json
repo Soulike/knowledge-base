@@ -1,0 +1,22 @@
+{
+  "name": "@knowledge-base/workflow-directory",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Generate and validate plugin Workflow directories from sibling Workflow Skill frontmatter.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test *.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/mdast": "^4.0.4"
+  },
+  "dependencies": {
+    "@knowledge-base/marketplace-plugins": "workspace:*",
+    "mdast-util-from-markdown": "^2.0.3",
+    "mdast-util-frontmatter": "^2.0.1",
+    "mdast-util-to-string": "^4.0.0",
+    "micromark-extension-frontmatter": "^2.0.0",
+    "yaml": "^2.9.0"
+  }
+}

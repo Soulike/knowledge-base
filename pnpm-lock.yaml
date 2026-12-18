@@ -110,11 +110,34 @@ importers:
         specifier: ^4.0.4
         version: 4.0.4
 
+  knowledge-base/lib/marketplace-plugins: {}
+
   knowledge-base/tools/check-knowledge-format:
     dependencies:
       "@knowledge-base/knowledge-catalog-validation":
         specifier: workspace:*
         version: link:../../lib/knowledge-catalog-validation
+      "@knowledge-base/marketplace-plugins":
+        specifier: workspace:*
+        version: link:../../lib/marketplace-plugins
+      mdast-util-from-markdown:
+        specifier: ^2.0.3
+        version: 2.0.3(supports-color@9.0.0)
+      mdast-util-to-string:
+        specifier: ^4.0.0
+        version: 4.0.0
+    devDependencies:
+      "@types/mdast":
+        specifier: ^4.0.4
+        version: 4.0.4
+
+  knowledge-base/tools/version: {}
+
+  knowledge-base/tools/workflow-directory:
+    dependencies:
+      "@knowledge-base/marketplace-plugins":
+        specifier: workspace:*
+        version: link:../../lib/marketplace-plugins
       mdast-util-from-markdown:
         specifier: ^2.0.3
         version: 2.0.3(supports-color@9.0.0)
@@ -134,8 +157,6 @@ importers:
       "@types/mdast":
         specifier: ^4.0.4
         version: 4.0.4
-
-  knowledge-base/tools/version: {}
 
 packages:
   "@babel/code-frame@7.29.7":

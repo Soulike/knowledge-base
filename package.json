@@ -9,7 +9,7 @@
     "agent-doc-size:check": "node .github/scripts/check-agent-doc-size/check.ts .",
     "agentic:check": "node .github/scripts/agentic-workflows/check.ts",
     "agentic:compile": "node .github/scripts/agentic-workflows/compile.ts",
-    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm links:check && pnpm prompt-links:check && pnpm test && pnpm knowledge:check && pnpm agent-doc-size:check",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm links:check && pnpm prompt-links:check && pnpm test && pnpm knowledge:check && pnpm workflow-directory:check && pnpm agent-doc-size:check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "knowledge:check": "node knowledge-base/tools/check-knowledge-format/check.ts --marketplace .claude-plugin/marketplace.json --enforce-reachability",
@@ -20,7 +20,8 @@
     "prompt-links:check": "node .github/scripts/check-prompt-links/check.ts .",
     "test": "pnpm --recursive --if-present test",
     "typecheck": "pnpm --recursive --if-present typecheck",
-    "workflow-directory:sync": "node knowledge-base/tools/check-knowledge-format/sync-workflow-directory.ts --marketplace .claude-plugin/marketplace.json"
+    "workflow-directory:check": "node knowledge-base/tools/workflow-directory/cli.ts --marketplace .claude-plugin/marketplace.json --check",
+    "workflow-directory:sync": "node knowledge-base/tools/workflow-directory/cli.ts --marketplace .claude-plugin/marketplace.json"
   },
   "lint-staged": {
     "*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}": [

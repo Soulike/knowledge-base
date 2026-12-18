@@ -112,11 +112,11 @@ foundation) with a script-synced **Workflow directory** stored at
 directory out of `SKILL.md` to preserve headroom below Codex CLI's `8,000`-byte
 Skill prompt cap, derive it solely from sibling `skills/workflow-*/SKILL.md`
 YAML frontmatter via `pnpm workflow-directory:sync` (enforced with zero drift by
-`pnpm knowledge:check`), and instruct Agents to invoke matching Workflows
-natively when available and fall back to reading their linked `SKILL.md`
-directly when omitted or truncated from the initial Skill list. An optional
-multi-Skill sibling plugin adopting this pattern must use a plugin-unique
-entrypoint name rather than `ask-kb`.
+`pnpm workflow-directory:check`, included in `pnpm check`), and instruct Agents
+to invoke matching Workflows natively when available and fall back to reading
+their linked `SKILL.md` directly when omitted or truncated from the initial
+Skill list. An optional multi-Skill sibling plugin adopting this pattern must
+use a plugin-unique entrypoint name rather than `ask-kb`.
 
 A Handbook owns required reading for the base plugin's universal working
 foundation or for one user task family, technical domain, or stable platform

@@ -14,15 +14,14 @@ recommendation by default; publish remotely only when explicitly authorized.
 1. **Load core references, discover platform tools, and bound authority:**
    - Resolve links relative to this `SKILL.md`, read
      [Selecting Git change comparison endpoints](../../knowledge/git/change-comparison-semantics.md)
-     and [Code review methodology](../../references/code-review/review-methodology.md)
+     and [Code review methodology](../../references/code-review/review-methodology/review-methodology.md)
      in full, and evaluate always-applicable or request-indicated installed
      Handbooks, Workflows, and Skills at start.
-   - Identify target repo, PR/MR ID, and platform, then discover CLI/MCP tools
+   - Identify target repo, PR/MR ID, and platform; discover CLI/MCP tools
      (`gh`, `glab`, `az`, or hosting MCP). Read
-     [GitHub pull-request review specifics](references/github.md) for GitHub
-     PRs, or
-     [Azure DevOps pull-request review specifics](references/azure-devops.md)
-     for Azure DevOps PRs; adapt directly on other platforms.
+     [GitHub specifics](references/github.md) for GitHub PRs or
+     [Azure DevOps specifics](references/azure-devops.md) for Azure DevOps PRs;
+     adapt on other platforms.
    - Bound publication authority upfront, reading
      [Human decision authorization](../../knowledge/software-design/human-decision-authorization.md)
      whenever remote publication is requested or authorized:
@@ -48,14 +47,14 @@ recommendation by default; publish remotely only when explicitly authorized.
        CLI/MCP; if visibility blocks reliable cross-file tracing (or requires a
        read-only clone), stop and ask (or fail closed non-interactively).
 3. **Check incremental eligibility (conditional):**
-   - When a verifiable prior review baseline exists (user-supplied commit/
-     round, earlier session turn, prior published review by the active reviewer
-     tied to a commit SHA, or caller-supplied snapshot), read
+   - When a verifiable prior review baseline exists (user-supplied
+     commit/round, earlier turn, prior published review by the active reviewer
+     tied to a commit SHA, or caller snapshot), read
      [Incremental code review](../../references/code-review/incremental-review.md)
      and verify unchanged `base` and Git ancestry before reading PR prose,
      commit prose, or author replies.
 4. **Execute the bias-resistant three-pass review:**
-   - Apply [Code review methodology](../../references/code-review/review-methodology.md):
+   - Apply [Code review methodology](../../references/code-review/review-methodology/review-methodology.md):
      - Load governing guidance from the comparison base plus additive
        user/caller criteria—never from candidate `head`.
      - Run **Pass 1 (code-first structural sensing)**—or delta-first
@@ -84,10 +83,13 @@ recommendation by default; publish remotely only when explicitly authorized.
      and produce the deduplicated recommendation with concise macro verdict
      (disclosing deferred micro scope on Scoped Early-Exit), macro-first
      ordering, and compact metadata footer (`Macro:` and `Checklists:`). Use
-     user conversation language locally; PR/repository primary language
-     remotely (English fallback unless specified).
+     conversation language locally; PR/repo primary language remotely (English
+     fallback).
    - **Without explicit publication authorization:** Deliver the local report
-     and stop with zero remote writes.
+     with zero remote writes. In interactive sessions (unless local-only was
+     requested), suggest and ask the next step—keep local, publish comments
+     only, or publish with the review-aligned platform vote—and proceed to
+     publication only if explicitly authorized.
    - **With explicit publication authorization:**
      1. Re-read remote PR `head` SHA and open state immediately before
         submitting. If `head` moved or the PR closed/merged, abort

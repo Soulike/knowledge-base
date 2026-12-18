@@ -3,8 +3,9 @@
 Read this reference when `workflow-review-pull-request` targets a pull request
 hosted on Azure DevOps (Azure Repos). It owns Azure DevOps tooling,
 comparison-endpoint inspection, comment-thread status rules, and reviewer vote
-constraints while `workflow-review-pull-request` owns the review procedure and
-publication authority.
+selection, submission, and verification rules while
+`workflow-review-pull-request` owns the review procedure and publication
+authority.
 
 ## Tooling discovery
 
@@ -94,26 +95,115 @@ finding is blocking versus non-blocking severity:
 
 Apply
 [Human decision authorization](../../../knowledge/software-design/human-decision-authorization.md)
-to Azure Repos reviewer votes:
+to Azure Repos reviewer votes. Keep **which vote is authorized and appropriate**
+separate from **how that target vote is submitted and verified**.
 
-- **Comments only (default):** When the user authorizes publishing review
-  comments without specifying a formal vote, publish only the comment threads
-  and cast no reviewer vote.
-- **Explicit vote authorization:** Casting a reviewer vote (`approve`,
-  `approve-with-suggestions`, `wait-for-author`, or `reject` via
-  `az repos pr set-vote` or the reviewers API) requires explicit user
-  authorization for that exact vote. If branch policies or platform rules block
-  the requested vote, halt remote publication, deliver the local review, report
-  the restriction clearly, and ask how to proceed rather than silently
-  substituting another vote or publishing partially.
-- **Pre-publish freshness check:** Immediately before creating comment threads
-  or casting a vote, re-read the PR's `status` and latest source commit
+### Choosing the target vote
+
+Determine the target vote solely from the user's authorization and the review
+result, independently of the reviewer's previous vote or the transport API:
+
+- **Comments only or implicit follow-up (default):** When the user authorizes
+  publishing review comments without authorizing a formal vote—or requests a
+  follow-up re-review without vote authorization—publish only the comment
+  threads and cast no reviewer vote. Never infer approval or reapproval from a
+  comments-only request or an implicit follow-up.
+- **Blocking votes (`wait-for-author` `-5`, `reject` `-10`):** Cast a blocking
+  vote only when the user explicitly authorizes that exact blocking vote.
+- **Approval votes (`approve` `10` vs. `approve-with-suggestions` `5`):**
+  Casting an approval vote requires explicit user authorization to approve or
+  reapprove the current head; that authorization covers same-vote renewal when
+  the reviewer already holds the resulting approval vote. Respect Azure Repos's
+  approval semantics for the current review result:
+  - **No findings:** Target **`approve` (`vote: 10`)**.
+  - **Only `Low` or `Nit` findings (no open `High` or `Medium` blockers):**
+    Target **`approve-with-suggestions` (`vote: 5`)** rather than plain
+    `approve` (`vote: 10`), unless the user explicitly overrides to `approve`
+    (`10`) knowing those suggestions exist.
+  - **Open `High` or `Medium` findings:** Do not cast an approval vote (`10` or
+    `5`). Halt vote publication, deliver the local review, report the blocking
+    findings, and ask how to proceed (publish comments without a vote only when
+    comment publication was independently authorized; cast a blocking vote only
+    when explicitly authorized for that vote).
+  - If the user explicitly authorizes a specific approval vote (`approve` `10`
+    or `approve-with-suggestions` `5`) after reviewing the findings, honor that
+    explicit choice; still do not approve over open `High` or `Medium` blockers
+    without explicit post-finding override.
+- **Policy-blocked votes:** If branch policies or platform rules block the
+  requested vote, halt remote publication, deliver the local review, report the
+  restriction clearly, and ask how to proceed rather than silently substituting
+  another vote or publishing partially.
+
+### Pre-publish freshness and vote baseline
+
+Immediately before creating comment threads or casting a vote:
+
+- Re-read the PR's `status` and latest source commit
   (`lastMergeSourceCommit.commitId` / latest iteration). If the source commit
   moved or `status` is no longer `active` (for example `completed` or
   `abandoned`), abort publication, deliver the local findings, and report the
   state change.
-- **Post-publish verification:** Confirm returned thread IDs, comment counts,
-  and persisted `status` values (or re-read the created threads when response
-  details are incomplete)—explicitly verifying that purely informational
-  summary threads persisted as `closed` rather than defaulting to `active`—and
-  verify any authorized vote before reporting publication complete.
+- When a formal vote will be cast, also read the authenticated reviewer's
+  current reviewer record (`id`, existing `vote`, and `isRequired` when
+  present) and confirm before publishing that an available tool supports the
+  required submission path below. If the existing `vote` already equals the
+  target approval vote, record a pre-submission baseline of provider-recorded
+  vote events (such as the latest `VoteUpdate` system thread ID or timestamp
+  from PR threads) so post-publish verification can distinguish a newly
+  recorded event from the prior approval.
+
+### Submitting the target vote
+
+Choose the submission path solely by comparing the target vote against the
+authenticated reviewer's existing vote:
+
+- **Target vote differs from the existing vote (or no prior vote exists):** Use
+  the ordinary authorized vote operation (`az repos pr set-vote` or
+  `PUT .../_apis/git/repositories/{repositoryId}/pullRequests/{pullRequestId}/reviewers/{reviewerId}?api-version=7.1`
+  with `"id": "{reviewerId}"`, the target `vote`, and existing `isRequired`
+  preserved when known).
+- **Target vote already equals an existing approval vote (same-vote renewal /
+  reapproval):** Never treat a plain repeat vote as renewal, and never clear or
+  reset the existing vote (`reset` / `vote: 0`) merely to force a new event.
+  - **Existing `vote: 10` and target `vote: 10` (`approve`):** Send
+    `PUT .../_apis/git/repositories/{repositoryId}/pullRequests/{pullRequestId}/reviewers/{reviewerId}?api-version=7.1`
+    with `{"id": "{reviewerId}", "vote": 10, "isReapprove": true}` (preserving
+    `isRequired` when already set on the reviewer record), or use an MCP/client
+    tool only when it explicitly exposes and forwards `isReapprove: true`.
+    Azure CLI `az repos pr set-vote` does not expose `isReapprove` and cannot
+    perform this operation. If no available authenticated tool can send
+    `isReapprove: true`, halt vote publication, report that tooling limitation
+    clearly, and ask how to proceed (or fail closed non-interactively) rather
+    than sending a plain repeat vote or resetting the vote.
+  - **Existing `vote: 5` and target `vote: 5` (`approve-with-suggestions`):**
+    The same unchanged-vote limitation applies—do not assume a plain repeat
+    `vote: 5` (including `az repos pr set-vote --vote approve-with-suggestions`)
+    records renewal, and do not reset the vote. Because Azure DevOps support
+    for `isReapprove: true` with `vote: 5` is not established by official
+    documentation, halt vote publication and ask the user how to proceed (or
+    fail closed non-interactively); if the user explicitly directs attempting
+    `PUT` with `vote: 5` and `isReapprove: true`, require the same post-publish
+    renewal verification below and report honestly whether renewal was
+    observable.
+- **Target vote equals an existing non-approval vote (`-5` or `-10`):** Do not
+  reset the vote merely to emit a new event; report that the reviewer already
+  holds that vote.
+
+### Post-publish verification
+
+- **Threads:** Confirm returned thread IDs, comment counts, and persisted
+  `status` values (or re-read the created threads when response details are
+  incomplete)—explicitly verifying that purely informational summary threads
+  persisted as `closed` rather than defaulting to `active`.
+- **Changed votes:** Verify from the response or re-read that the reviewer's
+  persisted `vote` matches the target vote and that existing reviewer metadata
+  (such as `isRequired`) was not altered unexpectedly.
+- **Same-vote renewal / reapproval:** A `200 OK` response containing `vote: 10`
+  (or `vote: 5`) alone does **not** prove renewal when the reviewer already
+  held that vote before submission. Prefer confirming a newly recorded
+  provider vote event after the pre-submission baseline (for example, a new
+  `VoteUpdate` system thread) or other provider evidence of renewed approval
+  for the current iteration; if none is observable, report honestly that the
+  renewed effect remains unverified. Do not treat branch-policy or
+  last-iteration evaluation status as proof that a reviewer vote event was
+  recorded; report policy status separately if inspected.

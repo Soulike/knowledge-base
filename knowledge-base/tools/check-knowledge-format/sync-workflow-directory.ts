@@ -1,71 +1,18 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { readMarketplacePlugins } from "./check.ts";
+import {
+  parseMarketplaceOrDirectoryArgs,
+  readMarketplacePlugins,
+} from "./marketplace.ts";
 import {
   checkPluginWorkflowDirectories,
   syncPluginWorkflowDirectories,
 } from "./workflow-directory.ts";
 
-type ParsedCliArguments =
-  | { mode: "directory"; directory: string; checkOnly: boolean }
-  | { mode: "marketplace"; marketplaceFile: string; checkOnly: boolean }
-  | { mode: "invalid" };
-
 const usageMessage =
   "Usage: node sync-workflow-directory.ts <plugin-directory> [--check]\n" +
   "       node sync-workflow-directory.ts --marketplace <marketplace-file> [--check]\n";
-
-function parseCliArguments(args: readonly string[]): ParsedCliArguments {
-  let directory: string | undefined;
-  let marketplaceFile: string | undefined;
-  let checkOnly = false;
-
-  for (let index = 0; index < args.length; index += 1) {
-    const argument = args[index];
-    if (argument === undefined) {
-      continue;
-    }
-
-    if (argument === "--check") {
-      checkOnly = true;
-    } else if (argument === "--marketplace") {
-      const value = args[index + 1];
-      if (
-        marketplaceFile !== undefined ||
-        value === undefined ||
-        value === "" ||
-        value.startsWith("--")
-      ) {
-        return { mode: "invalid" };
-      }
-      marketplaceFile = value;
-      index += 1;
-    } else if (argument.startsWith("--marketplace=")) {
-      const value = argument.slice("--marketplace=".length);
-      if (marketplaceFile !== undefined || value === "") {
-        return { mode: "invalid" };
-      }
-      marketplaceFile = value;
-    } else if (argument.startsWith("-")) {
-      return { mode: "invalid" };
-    } else if (directory === undefined) {
-      directory = argument;
-    } else {
-      return { mode: "invalid" };
-    }
-  }
-
-  if (marketplaceFile !== undefined && directory === undefined) {
-    return { mode: "marketplace", marketplaceFile, checkOnly };
-  }
-
-  if (directory !== undefined && marketplaceFile === undefined) {
-    return { mode: "directory", directory, checkOnly };
-  }
-
-  return { mode: "invalid" };
-}
 
 async function runDirectory(
   directory: string,
@@ -159,7 +106,10 @@ if (
   invokedPath !== undefined &&
   resolve(invokedPath) === resolve(fileURLToPath(import.meta.url))
 ) {
-  const parsed = parseCliArguments(process.argv.slice(2));
+  const parsed = parseMarketplaceOrDirectoryArgs(
+    process.argv.slice(2),
+    "--check",
+  );
 
   if (parsed.mode === "invalid") {
     process.stderr.write(usageMessage);
@@ -168,8 +118,8 @@ if (
     try {
       process.exitCode =
         parsed.mode === "marketplace"
-          ? await runMarketplace(parsed.marketplaceFile, parsed.checkOnly)
-          : await runDirectory(parsed.directory, parsed.checkOnly);
+          ? await runMarketplace(parsed.marketplaceFile, parsed.flagEnabled)
+          : await runDirectory(parsed.directory, parsed.flagEnabled);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
       process.stderr.write(`Workflow directory sync failed: ${message}\n`);

@@ -10,9 +10,9 @@ whenever the task enters a new stage.
   every Workflow whose boundary matches the current work or newly entered stage.
 - **Native-first activation with direct-read fallback:** When a matching
   Workflow is available through the client's native Skill mechanism, invoke it
-  natively. When it is omitted from the client's initial Skill list or its
-  description was truncated, read its linked `SKILL.md` directly and follow its
-  instructions.
+  natively. When it is omitted or truncated from the client's initial Skill list
+  (unavailable through the native Skill mechanism), read its linked `SKILL.md`
+  directly and follow its instructions.
 - **Valid no-match:** If no Workflow matches the current task or stage,
   continue under applicable Handbooks and active-project instructions without
   forcing an unrelated Workflow.

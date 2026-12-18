@@ -83,18 +83,19 @@ notes and safe outputs.
    [Agent Skill authoring](knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md)
    for generic Skill engineering craft and
    [Maintain a Skill](.agents/skills/maintain-knowledge-base/references/maintain-skill.md)
-   for Knowledge-plugin Knowledge, Workflow Skill, and Handbook Skill
-   responsibility, modeling, and proof rules under this task contract; when
-   either authority is itself a target, examine its basis instead of assuming it
-   is correct. Apply the
+   for Knowledge-plugin Knowledge, Plugin entrypoint, Workflow Skill, and
+   Handbook Skill responsibility, modeling, and proof rules under this task
+   contract; when either authority is itself a target, examine its basis instead
+   of assuming it is correct. Apply the
    [shared review criteria](.github/workflows/shared/content-verification.md#review-phase)
    and [evidence, recovery, and completion rules](.github/workflows/shared/content-verification.md#evidence-access-and-completion).
    Recover an inspection failure where possible; if the required scope or
    revision still cannot be established, call `report_incomplete` exactly once.
 2. For each installed Skill in any Knowledge plugin under
-   `knowledge-base/plugins/*/skills/*/SKILL.md`, first
-   determine whether it owns Workflow execution or Handbook required-reading
-   selection under
+   `knowledge-base/plugins/*/skills/*/SKILL.md`, first determine whether it owns
+   Workflow execution, Handbook required-reading selection, or consolidated
+   Plugin entrypoint routing (universal foundation, Handbook directory, and
+   script-synced Workflow directory) under
    [plugin Skills and references](knowledge-base/AGENTS.md#skills-and-references)
    and
    [Choose the Skill responsibility](.agents/skills/maintain-knowledge-base/references/maintain-skill.md#choose-the-skill-responsibility).

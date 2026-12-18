@@ -63,10 +63,11 @@ Skill-only plugin with no Knowledge leaves (such as
 [`utilities`](plugins/utilities/README.md)) may omit `knowledge/` and its
 catalog while still passing Skills-directory and isolation validation.
 
-Every leaf must remain reachable from at least one installed Workflow or
-Handbook Skill in the same plugin package through direct package-local Markdown
-links and eligible packaged references (including packaged domain Handbooks in
-a multi-domain Handbook Skill's local `references/` directory). Runtime
+Every leaf must remain reachable from at least one installed Plugin entrypoint,
+Workflow Skill, or Handbook Skill in the same plugin package through direct
+package-local Markdown links and eligible packaged references (including
+packaged domain Handbooks in a Plugin entrypoint's or multi-domain Handbook
+Skill's local `references/` directory). Runtime
 traversal stops at Knowledge; Catalog membership, repository-maintenance
 content, tests, research, README files, sibling plugins, and links between
 Knowledge leaves do not establish an installed reading route. The required

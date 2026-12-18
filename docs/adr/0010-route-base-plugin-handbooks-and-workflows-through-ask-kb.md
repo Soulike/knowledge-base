@@ -87,26 +87,30 @@ model-invocable Skills, using the vocabulary in
    transitions per
    [Keep guidance current](../../knowledge-base/plugins/knowledge-base/references/foundation/independent-collaboration.md#keep-guidance-current).
 4. **Native-first, direct-read fallback routing.** Have
-   `references/workflow-directory.md` instruct Agents to activate any matching
-   Workflow through the client's native Skill mechanism when available there,
-   and fall back to reading the linked relative `../../workflow-<name>/SKILL.md`
-   directly when omitted or truncated from the client's initial Skill list.
+   [`references/workflow-directory.md`](../../knowledge-base/plugins/knowledge-base/skills/ask-kb/references/workflow-directory.md)
+   instruct Agents to activate any matching Workflow through the client's native
+   Skill mechanism when available there, and fall back to reading the linked
+   relative `../../workflow-<name>/SKILL.md` directly when omitted or truncated
+   from the client's initial Skill list.
 5. **Single source of truth with parser-based sync and drift checks.** Treat
    each sibling `skills/workflow-*/SKILL.md` file's YAML frontmatter (`name` and
    `description`) as the sole authoritative trigger source. Build a
-   deterministic workspace tool under `knowledge-base/tools/` using standard
+   deterministic workspace tool under
+   [`knowledge-base/tools/`](../../knowledge-base/tools/) using standard
    Markdown and YAML frontmatter parser libraries (never hand-rolled regex or
    string-splitting parsers) that both generates
-   `references/workflow-directory.md` cleanly and enforces zero drift inside
-   `pnpm knowledge:check` (and therefore `pnpm check`).
+   [`references/workflow-directory.md`](../../knowledge-base/plugins/knowledge-base/skills/ask-kb/references/workflow-directory.md)
+   cleanly and enforces zero drift inside `pnpm knowledge:check` (and therefore
+   `pnpm check`).
 6. **Intra-package isolation and phased rollout.** Keep routing and
    synchronization strictly intra-package per
    [ADR 0007](0007-organize-knowledge-base-as-isomorphic-plugins.md). Roll out
    first in the base `knowledge-base` plugin while designing the tooling and
    conventions to be plugin-agnostic so multi-Skill optional sibling plugins
    (such as `generative-media` and `codex`) can opt in independently later.
-   Update downstream repository references (`.agents/`, `.github/`, docs, and
-   tests) from `handbooks` to `ask-kb` as part of implementation.
+   Update downstream repository references ([`.agents/`](../../.agents/),
+   [`.github/`](../../.github/), docs, and tests) from `handbooks` to `ask-kb`
+   as part of implementation.
 
 ## Considered Options
 
@@ -140,7 +144,8 @@ model-invocable Skills, using the vocabulary in
 
 - Base plugin Workflow triggers keep one authoritative home (`SKILL.md`
   frontmatter), with zero hand-maintained duplicate triggers and CI-enforced
-  zero drift for `references/workflow-directory.md`.
+  zero drift for
+  [`references/workflow-directory.md`](../../knowledge-base/plugins/knowledge-base/skills/ask-kb/references/workflow-directory.md).
 - Invoking `ask-kb` (automatically or manually) surfaces complete, untruncated
   Workflow descriptions and relative fallback routes even when Codex omits
   descriptions or a client evicts tail `w`-prefixed Skills.
@@ -150,5 +155,5 @@ model-invocable Skills, using the vocabulary in
   trade-off; `ask-kb` mitigates eviction risk by sorting first alphabetically
   and recovering omitted siblings on demand.
 - Implementation requires a coordinated rename of `handbooks` references across
-  `.agents/`, `.github/` (including maintained-content verification prompts),
-  documentation, and tests.
+  [`.agents/`](../../.agents/), [`.github/`](../../.github/) (including
+  maintained-content verification prompts), documentation, and tests.

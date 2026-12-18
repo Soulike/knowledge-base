@@ -1,12 +1,20 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { fromMarkdown } from "mdast-util-from-markdown";
+import { toString } from "mdast-util-to-string";
 import type { Link, Nodes } from "mdast";
 
 import {
@@ -20,23 +28,60 @@ const syncCliPath = fileURLToPath(
   new URL("./sync-workflow-directory.ts", import.meta.url),
 );
 
-function collectLinks(markdown: string): Link[] {
-  const document = fromMarkdown(markdown);
-  const links: Link[] = [];
+interface ParsedWorkflowEntry {
+  linkText: string;
+  url: string;
+  itemText: string;
+}
 
-  function visit(node: Nodes): void {
-    if (node.type === "link") {
-      links.push(node);
-    }
-    if ("children" in node) {
-      for (const child of node.children) {
-        visit(child);
+function findFirstLink(node: Nodes): Link | undefined {
+  if (node.type === "link") {
+    return node;
+  }
+  if ("children" in node) {
+    for (const child of node.children) {
+      const found = findFirstLink(child);
+      if (found !== undefined) {
+        return found;
       }
     }
   }
+  return undefined;
+}
 
-  visit(document);
-  return links;
+function parsePackagedWorkflowEntries(markdown: string): ParsedWorkflowEntry[] {
+  const document = fromMarkdown(markdown);
+  const headingIndex = document.children.findIndex(
+    (node) =>
+      node.type === "heading" &&
+      node.depth === 2 &&
+      toString(node) === "Packaged Workflows",
+  );
+  assert.notEqual(
+    headingIndex,
+    -1,
+    "Expected '## Packaged Workflows' heading in rendered directory.",
+  );
+
+  const listNode = document.children[headingIndex + 1];
+  if (listNode === undefined || listNode.type !== "list") {
+    assert.fail(
+      "Expected a Markdown list immediately after '## Packaged Workflows'.",
+    );
+  }
+
+  return listNode.children.map((item) => {
+    const link = findFirstLink(item);
+    assert.ok(
+      link !== undefined,
+      "Expected each workflow list item to contain a Markdown link.",
+    );
+    return {
+      itemText: toString(item),
+      linkText: toString(link),
+      url: link.url,
+    };
+  });
 }
 
 test("parseSkillFrontmatter extracts name and description from YAML frontmatter", () => {
@@ -132,10 +177,23 @@ name: "   "
 description: Valid description
 ---
 `;
+  const paddedName = `---
+name: "  workflow-padded  "
+description: Valid description
+---
+`;
+  const blockScalarName = `---
+name: |
+  workflow-block
+description: Valid description
+---
+`;
 
   assert.equal(parseSkillFrontmatter(missingDescription).ok, false);
   assert.equal(parseSkillFrontmatter(numericDescription).ok, false);
   assert.equal(parseSkillFrontmatter(emptyName).ok, false);
+  assert.equal(parseSkillFrontmatter(paddedName).ok, false);
+  assert.equal(parseSkillFrontmatter(blockScalarName).ok, false);
 });
 
 test("syncPluginWorkflowDirectories discovers any entrypoint linking references/workflow-directory.md and renders workflows in deterministic order", async (t) => {
@@ -193,11 +251,13 @@ description: Use for domain reading.
 
   const checkBefore = await checkPluginWorkflowDirectories(pluginRoot);
   assert.equal(checkBefore.directoryCount, 1);
-  assert.equal(checkBefore.diagnostics.length, 1);
-  assert.equal(
-    checkBefore.diagnostics[0]?.filePath,
-    "skills/custom-entry/references/workflow-directory.md",
-  );
+  assert.deepEqual(checkBefore.diagnostics, [
+    {
+      filePath: "skills/custom-entry/references/workflow-directory.md",
+      message:
+        "Workflow directory is missing; run 'pnpm workflow-directory:sync' to generate it from packaged Workflow Skill frontmatter.",
+    },
+  ]);
 
   const firstSync = await syncPluginWorkflowDirectories(pluginRoot);
   assert.deepEqual(firstSync.diagnostics, []);
@@ -214,15 +274,20 @@ description: Use for domain reading.
     "workflow-directory.md",
   );
   const generated = await readFile(generatedPath, "utf8");
-  const links = collectLinks(generated);
+  const entries = parsePackagedWorkflowEntries(generated);
 
-  assert.deepEqual(
-    links.map((link) => link.url),
-    ["../../workflow-alpha/SKILL.md", "../../workflow-zeta/SKILL.md"],
-  );
-  assert.match(generated, /Use when running alpha checks\./);
-  assert.match(generated, /Use when running zeta checks\./);
-  assert.doesNotMatch(generated, /handbook-domain/);
+  assert.deepEqual(entries, [
+    {
+      itemText: "workflow-alpha: Use when running alpha checks.",
+      linkText: "workflow-alpha",
+      url: "../../workflow-alpha/SKILL.md",
+    },
+    {
+      itemText: "workflow-zeta: Use when running zeta checks.",
+      linkText: "workflow-zeta",
+      url: "../../workflow-zeta/SKILL.md",
+    },
+  ]);
 
   const secondSync = await syncPluginWorkflowDirectories(pluginRoot);
   assert.deepEqual(secondSync.diagnostics, []);
@@ -280,22 +345,33 @@ description: Updated review trigger.
   );
 
   const checkResult = await checkPluginWorkflowDirectories(pluginRoot);
-  assert.equal(checkResult.diagnostics.length, 1);
-  assert.equal(
-    checkResult.diagnostics[0]?.filePath,
-    "skills/ask-kb/references/workflow-directory.md",
-  );
-  assert.match(checkResult.diagnostics[0]?.message ?? "", /out of sync/i);
+  assert.deepEqual(checkResult.diagnostics, [
+    {
+      filePath: "skills/ask-kb/references/workflow-directory.md",
+      message:
+        "Workflow directory is out of sync with packaged Workflow Skill frontmatter; run 'pnpm workflow-directory:sync'.",
+    },
+  ]);
 });
 
-test("syncPluginWorkflowDirectories fails closed without writing when a Workflow Skill has invalid or mismatched frontmatter", async (t) => {
+test("syncPluginWorkflowDirectories fails closed without overwriting an existing workflow-directory.md when sibling frontmatter is invalid or mismatched", async (t) => {
   const pluginRoot = await mkdtemp(join(tmpdir(), "workflow-dir-invalid-"));
   t.after(() => rm(pluginRoot, { force: true, recursive: true }));
 
   await Promise.all([
-    mkdir(join(pluginRoot, "skills", "ask-kb"), { recursive: true }),
+    mkdir(join(pluginRoot, "skills", "ask-kb", "references"), {
+      recursive: true,
+    }),
     mkdir(join(pluginRoot, "skills", "workflow-mismatch"), { recursive: true }),
+    mkdir(join(pluginRoot, "skills", "misplaced-dir"), { recursive: true }),
   ]);
+  const existingDirectoryPath = join(
+    pluginRoot,
+    "skills",
+    "ask-kb",
+    "references",
+    "workflow-directory.md",
+  );
   await Promise.all([
     writeFile(
       join(pluginRoot, "skills", "ask-kb", "SKILL.md"),
@@ -307,6 +383,7 @@ description: Entry skill.
 Read [Workflow directory](references/workflow-directory.md).
 `,
     ),
+    writeFile(existingDirectoryPath, "# Preserved content\n"),
     writeFile(
       join(pluginRoot, "skills", "workflow-mismatch", "SKILL.md"),
       `---
@@ -317,27 +394,35 @@ description: Mismatched skill name.
 # Mismatched
 `,
     ),
+    writeFile(
+      join(pluginRoot, "skills", "misplaced-dir", "SKILL.md"),
+      `---
+name: workflow-hidden
+description: Workflow frontmatter inside non-workflow directory.
+---
+
+# Misplaced
+`,
+    ),
   ]);
 
   const syncResult = await syncPluginWorkflowDirectories(pluginRoot);
-  assert.equal(syncResult.diagnostics.length, 1);
-  assert.equal(
-    syncResult.diagnostics[0]?.filePath,
-    "skills/workflow-mismatch/SKILL.md",
-  );
+  assert.deepEqual(syncResult.diagnostics, [
+    {
+      filePath: "skills/misplaced-dir/SKILL.md",
+      message:
+        "Skill frontmatter name 'workflow-hidden' must match its directory name 'misplaced-dir'.",
+    },
+    {
+      filePath: "skills/workflow-mismatch/SKILL.md",
+      message:
+        "Skill frontmatter name 'workflow-other-name' must match its directory name 'workflow-mismatch'.",
+    },
+  ]);
   assert.deepEqual(syncResult.updatedFilePaths, []);
-
-  await assert.rejects(
-    readFile(
-      join(
-        pluginRoot,
-        "skills",
-        "ask-kb",
-        "references",
-        "workflow-directory.md",
-      ),
-      "utf8",
-    ),
+  assert.equal(
+    await readFile(existingDirectoryPath, "utf8"),
+    "# Preserved content\n",
   );
 });
 
@@ -494,4 +579,303 @@ description: Use when running demo workflow.
     { encoding: "utf8" },
   );
   assert.equal(checkSynced.status, 0, checkSynced.stderr);
+});
+
+test("check.ts enforces Workflow directory sync on Skill-only Marketplace plugins without a knowledge directory", async (t) => {
+  const temporaryRoot = await mkdtemp(
+    join(tmpdir(), "workflow-dir-skillonly-"),
+  );
+  const marketplaceDirectory = join(temporaryRoot, ".claude-plugin");
+  const marketplaceFile = join(marketplaceDirectory, "marketplace.json");
+  const skillOnlyPlugin = join(
+    temporaryRoot,
+    "knowledge-base",
+    "plugins",
+    "utilities",
+  );
+  t.after(() => rm(temporaryRoot, { force: true, recursive: true }));
+
+  await Promise.all([
+    mkdir(marketplaceDirectory, { recursive: true }),
+    mkdir(join(skillOnlyPlugin, "skills", "ask-util", "references"), {
+      recursive: true,
+    }),
+    mkdir(join(skillOnlyPlugin, "skills", "workflow-proxy"), {
+      recursive: true,
+    }),
+  ]);
+  await Promise.all([
+    writeFile(
+      marketplaceFile,
+      JSON.stringify({
+        name: "knowledge-base",
+        plugins: [
+          { name: "utilities", source: "./knowledge-base/plugins/utilities" },
+        ],
+      }),
+    ),
+    writeFile(
+      join(skillOnlyPlugin, "skills", "ask-util", "SKILL.md"),
+      `---
+name: ask-util
+description: Utility entrypoint.
+---
+
+Read [Workflow directory](references/workflow-directory.md).
+`,
+    ),
+    writeFile(
+      join(
+        skillOnlyPlugin,
+        "skills",
+        "ask-util",
+        "references",
+        "workflow-directory.md",
+      ),
+      "# Stale\n",
+    ),
+    writeFile(
+      join(skillOnlyPlugin, "skills", "workflow-proxy", "SKILL.md"),
+      `---
+name: workflow-proxy
+description: Use when retrying through a local proxy.
+---
+
+# Proxy
+`,
+    ),
+  ]);
+
+  const checkDrifted = spawnSync(
+    process.execPath,
+    [checkerPath, "--marketplace", marketplaceFile, "--enforce-reachability"],
+    { encoding: "utf8" },
+  );
+  assert.equal(checkDrifted.status, 1);
+  assert.match(checkDrifted.stderr, /workflow-directory\.md.*out of sync/i);
+
+  const syncRun = spawnSync(
+    process.execPath,
+    [syncCliPath, "--marketplace", marketplaceFile],
+    { encoding: "utf8" },
+  );
+  assert.equal(syncRun.status, 0, syncRun.stderr);
+
+  const checkSynced = spawnSync(
+    process.execPath,
+    [checkerPath, "--marketplace", marketplaceFile, "--enforce-reachability"],
+    { encoding: "utf8" },
+  );
+  assert.equal(checkSynced.status, 0, checkSynced.stderr);
+});
+
+test("sync-workflow-directory CLI supports positional <plugin-directory> mode and rejects nonexistent or file paths", async (t) => {
+  const temporaryRoot = await mkdtemp(join(tmpdir(), "workflow-dir-pos-"));
+  const pluginRoot = join(temporaryRoot, "plugin");
+  const notADirectory = join(temporaryRoot, "file.txt");
+  t.after(() => rm(temporaryRoot, { force: true, recursive: true }));
+
+  await Promise.all([
+    mkdir(join(pluginRoot, "skills", "ask-kb"), { recursive: true }),
+    mkdir(join(pluginRoot, "skills", "workflow-alpha"), { recursive: true }),
+  ]);
+  await Promise.all([
+    writeFile(notADirectory, "not a directory\n"),
+    writeFile(
+      join(pluginRoot, "skills", "ask-kb", "SKILL.md"),
+      `---
+name: ask-kb
+description: Entry skill.
+---
+
+Read [Workflow directory](references/workflow-directory.md).
+`,
+    ),
+    writeFile(
+      join(pluginRoot, "skills", "workflow-alpha", "SKILL.md"),
+      `---
+name: workflow-alpha
+description: Use for alpha.
+---
+
+# Alpha
+`,
+    ),
+  ]);
+
+  const missingCheck = spawnSync(
+    process.execPath,
+    [syncCliPath, join(temporaryRoot, "does-not-exist"), "--check"],
+    { encoding: "utf8" },
+  );
+  assert.equal(missingCheck.status, 1);
+
+  const fileCheck = spawnSync(
+    process.execPath,
+    [syncCliPath, notADirectory, "--check"],
+    { encoding: "utf8" },
+  );
+  assert.equal(fileCheck.status, 1);
+
+  const driftedCheck = spawnSync(
+    process.execPath,
+    [syncCliPath, pluginRoot, "--check"],
+    { encoding: "utf8" },
+  );
+  assert.equal(driftedCheck.status, 1);
+
+  const syncRun = spawnSync(process.execPath, [syncCliPath, pluginRoot], {
+    encoding: "utf8",
+  });
+  assert.equal(syncRun.status, 0, syncRun.stderr);
+
+  const cleanCheck = spawnSync(
+    process.execPath,
+    [syncCliPath, pluginRoot, "--check"],
+    { encoding: "utf8" },
+  );
+  assert.equal(cleanCheck.status, 0, cleanCheck.stderr);
+});
+
+test("rejects symlink escapes, symlinked workflow-directory targets, ELOOP, EISDIR, and ENOTDIR without mutating outside targets", async (t) => {
+  const temporaryRoot = await mkdtemp(join(tmpdir(), "workflow-dir-sec-"));
+  const outsideDir = join(temporaryRoot, "outside");
+  const outsideSecret = join(outsideDir, "secret.md");
+  t.after(() => rm(temporaryRoot, { force: true, recursive: true }));
+
+  await mkdir(outsideDir, { recursive: true });
+  await writeFile(outsideSecret, "DO NOT OVERWRITE\n");
+
+  // Case 1: references directory is a symlink escaping outside the plugin package
+  const escapePlugin = join(temporaryRoot, "escape-plugin");
+  await Promise.all([
+    mkdir(join(escapePlugin, "skills", "ask-kb"), { recursive: true }),
+    mkdir(join(escapePlugin, "skills", "workflow-a"), { recursive: true }),
+  ]);
+  await Promise.all([
+    writeFile(
+      join(escapePlugin, "skills", "ask-kb", "SKILL.md"),
+      "---\nname: ask-kb\ndescription: Entry.\n---\nRead [Workflow directory](references/workflow-directory.md).\n",
+    ),
+    writeFile(
+      join(escapePlugin, "skills", "workflow-a", "SKILL.md"),
+      "---\nname: workflow-a\ndescription: Workflow A.\n---\n# A\n",
+    ),
+    symlink(outsideDir, join(escapePlugin, "skills", "ask-kb", "references")),
+  ]);
+
+  const escapeSync = await syncPluginWorkflowDirectories(escapePlugin);
+  assert.deepEqual(escapeSync.diagnostics, [
+    {
+      filePath: "skills/ask-kb/references/workflow-directory.md",
+      message:
+        "Skill references directory resolves outside the plugin package.",
+    },
+  ]);
+  assert.deepEqual(escapeSync.updatedFilePaths, []);
+  await assert.rejects(
+    readFile(join(outsideDir, "workflow-directory.md"), "utf8"),
+  );
+
+  // Case 2: workflow-directory.md is a symlink to another file
+  const linkTargetPlugin = join(temporaryRoot, "link-target-plugin");
+  await Promise.all([
+    mkdir(join(linkTargetPlugin, "skills", "ask-kb", "references"), {
+      recursive: true,
+    }),
+    mkdir(join(linkTargetPlugin, "skills", "workflow-a"), { recursive: true }),
+  ]);
+  await Promise.all([
+    writeFile(
+      join(linkTargetPlugin, "skills", "ask-kb", "SKILL.md"),
+      "---\nname: ask-kb\ndescription: Entry.\n---\nRead [Workflow directory](references/workflow-directory.md).\n",
+    ),
+    writeFile(
+      join(linkTargetPlugin, "skills", "workflow-a", "SKILL.md"),
+      "---\nname: workflow-a\ndescription: Workflow A.\n---\n# A\n",
+    ),
+    symlink(
+      outsideSecret,
+      join(
+        linkTargetPlugin,
+        "skills",
+        "ask-kb",
+        "references",
+        "workflow-directory.md",
+      ),
+    ),
+  ]);
+
+  const linkSync = await syncPluginWorkflowDirectories(linkTargetPlugin);
+  assert.deepEqual(linkSync.diagnostics, [
+    {
+      filePath: "skills/ask-kb/references/workflow-directory.md",
+      message:
+        "Workflow directory must be a regular file, not a symbolic link.",
+    },
+  ]);
+  assert.equal(await readFile(outsideSecret, "utf8"), "DO NOT OVERWRITE\n");
+
+  // Case 3: ELOOP on SKILL.md, EISDIR on workflow-directory.md, ENOTDIR on references
+  const malformedPlugin = join(temporaryRoot, "malformed-plugin");
+  await Promise.all([
+    mkdir(
+      join(
+        malformedPlugin,
+        "skills",
+        "ask-kb",
+        "references",
+        "workflow-directory.md",
+      ),
+      { recursive: true },
+    ),
+    mkdir(join(malformedPlugin, "skills", "ask-file-ref"), { recursive: true }),
+    mkdir(join(malformedPlugin, "skills", "workflow-loop"), {
+      recursive: true,
+    }),
+  ]);
+  await Promise.all([
+    writeFile(
+      join(malformedPlugin, "skills", "ask-kb", "SKILL.md"),
+      "---\nname: ask-kb\ndescription: Entry.\n---\nRead [Workflow directory](references/workflow-directory.md).\n",
+    ),
+    writeFile(
+      join(malformedPlugin, "skills", "ask-file-ref", "SKILL.md"),
+      "---\nname: ask-file-ref\ndescription: Entry.\n---\nRead [Workflow directory](references/workflow-directory.md).\n",
+    ),
+    writeFile(
+      join(malformedPlugin, "skills", "ask-file-ref", "references"),
+      "regular file instead of dir\n",
+    ),
+    symlink(
+      "SKILL.md",
+      join(malformedPlugin, "skills", "workflow-loop", "SKILL.md"),
+    ),
+  ]);
+
+  const malformedCheck = await checkPluginWorkflowDirectories(malformedPlugin);
+  assert.deepEqual(malformedCheck.diagnostics, [
+    {
+      filePath: "skills/workflow-loop/SKILL.md",
+      message:
+        "Installed Skill entrypoint 'skills/workflow-loop/SKILL.md' resolves through a symbolic-link loop.",
+    },
+  ]);
+
+  // Remove looping workflow so check reaches the EISDIR and ENOTDIR targets
+  await rm(join(malformedPlugin, "skills", "workflow-loop"), {
+    force: true,
+    recursive: true,
+  });
+  const targetCheck = await checkPluginWorkflowDirectories(malformedPlugin);
+  assert.deepEqual(targetCheck.diagnostics, [
+    {
+      filePath: "skills/ask-file-ref/references/workflow-directory.md",
+      message: "Skill references path is not a directory.",
+    },
+    {
+      filePath: "skills/ask-kb/references/workflow-directory.md",
+      message: "Workflow directory path is not a regular file.",
+    },
+  ]);
 });

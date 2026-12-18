@@ -31,10 +31,11 @@ or reviewing Knowledge plugins, read the
   universal working-charter references (`references/foundation/`, including
   shared reading-lifecycle and maintained-artifact coherence rules), its
   packaged base domain Handbooks (`skills/ask-kb/references/handbook-*.md`),
-  and its script-synced Workflow directory
-  (`skills/ask-kb/references/workflow-directory.md`). Optional sibling plugins
-  assume the base plugin is installed at runtime without duplicating those
-  foundation rules locally or adding static cross-plugin links.
+  and its script-synced
+  [Workflow directory](knowledge-base/plugins/knowledge-base/skills/ask-kb/references/workflow-directory.md).
+  Optional sibling plugins assume the base plugin is installed at runtime
+  without duplicating those foundation rules locally or adding static
+  cross-plugin links.
 - Keep product-specific development instructions, domain documents, tooling,
   and libraries in the owning source module beside `knowledge-base/plugins/`.
   Root [docs/](docs/) owns repository-wide development rules and architectural

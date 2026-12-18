@@ -162,16 +162,16 @@ Apply these Knowledge-plugin Handbook body rules:
   the base plugin's
   [knowledge/index.md](../../../../knowledge-base/plugins/knowledge-base/knowledge/index.md))
   or another domain Handbook.
-- In a multi-domain Handbook Skill, keep each packaged domain Handbook's
-  semantic trigger solely in the **Handbook directory** of `SKILL.md`, keep
-  shared reading-protocol and no-match behavioral rules—including that matching
-  conditions apply across artifact work and direct questions—centralized once
-  in `SKILL.md`, omit YAML frontmatter from `references/handbook-<domain>.md`,
-  and keep each packaged domain Handbook purely declarative (its `Foundation`
-  when present, `Conditional packages`, and only genuine domain-specific routing
-  or bundling exceptions rather than repeated generic reading protocol).
-  Delegate directory and package condition phrasing and unified splittable
-  bundle presentation one-way to
+- In a consolidated Plugin entrypoint or multi-domain Handbook Skill, keep each
+  packaged domain Handbook's semantic trigger solely in the **Handbook
+  directory** of `SKILL.md`, keep shared reading-protocol and no-match
+  behavioral rules—including that matching conditions apply across artifact work
+  and direct questions—centralized once in `SKILL.md`, omit YAML frontmatter
+  from `references/handbook-<domain>.md`, and keep each packaged domain Handbook
+  purely declarative (its `Foundation` when present, `Conditional packages`, and
+  only genuine domain-specific routing or bundling exceptions rather than
+  repeated generic reading protocol). Delegate directory and package condition
+  phrasing and unified splittable bundle presentation one-way to
   [Write the condition](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md#write-the-condition).
 - For a single-domain standalone Handbook Skill (`skills/handbook-<domain>/SKILL.md`),
   make every modeled reading and no-match path from

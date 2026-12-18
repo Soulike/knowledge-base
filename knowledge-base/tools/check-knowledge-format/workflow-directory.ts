@@ -1,4 +1,13 @@
-import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import {
+  lstat,
+  mkdir,
+  open,
+  readdir,
+  readFile,
+  realpath,
+  stat,
+} from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 import { fromMarkdown } from "mdast-util-from-markdown";
@@ -35,9 +44,21 @@ interface DiscoveredSkillEntrypoint {
   directoryName: string;
   entrypointPath: string;
   relativeEntrypointPath: string;
+  referencesDirectoryPath: string;
+  relativeReferencesDirectoryPath: string;
   workflowDirectoryPath: string;
   relativeWorkflowDirectoryPath: string;
 }
+
+type ContainedPathResult =
+  | { status: "ok"; realPath: string }
+  | { status: "missing" }
+  | { status: "error"; message: string };
+
+type TargetInspection =
+  | { status: "missing" }
+  | { status: "file"; content: string }
+  | { status: "error"; message: string };
 
 const workflowDirectoryFileName = "workflow-directory.md";
 const workflowPrefix = "workflow-";
@@ -54,6 +75,14 @@ function compareText(left: string, right: string): number {
 
 function toPortablePath(filePath: string): string {
   return filePath.split(sep).join("/");
+}
+
+function isOutsidePackage(relativePath: string): boolean {
+  return (
+    relativePath === ".." ||
+    relativePath.startsWith("../") ||
+    isAbsolute(relativePath)
+  );
 }
 
 function errorCode(error: unknown): string | undefined {
@@ -73,7 +102,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function readNonEmptyStringField(
+function readRawStringField(
   mapping: Record<string, unknown>,
   fieldName: string,
 ): string | undefined {
@@ -82,12 +111,7 @@ function readNonEmptyStringField(
   }
 
   const rawValue = mapping[fieldName];
-  if (typeof rawValue !== "string") {
-    return undefined;
-  }
-
-  const trimmed = rawValue.trim();
-  return trimmed === "" ? undefined : trimmed;
+  return typeof rawValue === "string" ? rawValue : undefined;
 }
 
 export function parseSkillFrontmatter(
@@ -124,17 +148,24 @@ export function parseSkillFrontmatter(
     };
   }
 
-  const name = readNonEmptyStringField(parsed, "name");
-  if (name === undefined || name.includes("\n") || name.includes("\r")) {
+  const rawName = readRawStringField(parsed, "name");
+  if (
+    rawName === undefined ||
+    rawName === "" ||
+    rawName.trim() !== rawName ||
+    rawName.includes("\n") ||
+    rawName.includes("\r")
+  ) {
     return {
       ok: false,
       message:
-        "Skill YAML frontmatter must define a non-empty single-line string 'name'.",
+        "Skill YAML frontmatter must define a non-empty single-line string 'name' without leading or trailing whitespace.",
     };
   }
 
-  const description = readNonEmptyStringField(parsed, "description");
-  if (description === undefined) {
+  const rawDescription = readRawStringField(parsed, "description");
+  const description = rawDescription?.trim();
+  if (description === undefined || description === "") {
     return {
       ok: false,
       message:
@@ -144,7 +175,7 @@ export function parseSkillFrontmatter(
 
   return {
     ok: true,
-    frontmatter: { name, description },
+    frontmatter: { name: rawName, description },
   };
 }
 
@@ -212,61 +243,262 @@ function resolveLocalLinkPath(
   return resolve(dirname(sourceFilePath), decodedPath);
 }
 
-async function fileExists(filePath: string): Promise<boolean> {
+async function resolveContainedPath(
+  realPluginDirectory: string,
+  targetPath: string,
+  label: string,
+): Promise<ContainedPathResult> {
+  let realTargetPath: string;
   try {
-    const fileStats = await stat(filePath);
-    return fileStats.isFile();
+    realTargetPath = await realpath(targetPath);
   } catch (error: unknown) {
     const code = errorCode(error);
-    if (code === "ENOENT" || code === "ENOTDIR") {
-      return false;
+    if (code === "ENOENT") {
+      return { status: "missing" };
+    }
+    if (code === "ENOTDIR") {
+      return {
+        status: "error",
+        message: `${label} has a non-directory path component.`,
+      };
+    }
+    if (code === "ELOOP") {
+      return {
+        status: "error",
+        message: `${label} resolves through a symbolic-link loop.`,
+      };
     }
     throw error;
   }
+
+  const relativeToPlugin = toPortablePath(
+    relative(realPluginDirectory, realTargetPath),
+  );
+  if (isOutsidePackage(relativeToPlugin)) {
+    return {
+      status: "error",
+      message: `${label} resolves outside the plugin package.`,
+    };
+  }
+
+  return { status: "ok", realPath: realTargetPath };
+}
+
+async function resolvePluginRoot(pluginDirectory: string): Promise<string> {
+  const resolvedPluginDirectory = resolve(pluginDirectory);
+  const pluginStats = await stat(resolvedPluginDirectory);
+  if (!pluginStats.isDirectory()) {
+    throw new Error(`Plugin path '${pluginDirectory}' is not a directory.`);
+  }
+  return realpath(resolvedPluginDirectory);
+}
+
+async function inspectWorkflowDirectoryTarget(
+  realPluginDirectory: string,
+  owner: DiscoveredSkillEntrypoint,
+): Promise<TargetInspection> {
+  const referencesContainment = await resolveContainedPath(
+    realPluginDirectory,
+    owner.referencesDirectoryPath,
+    "Skill references directory",
+  );
+  if (referencesContainment.status === "error") {
+    return referencesContainment;
+  }
+  if (referencesContainment.status === "ok") {
+    const refStats = await stat(referencesContainment.realPath);
+    if (!refStats.isDirectory()) {
+      return {
+        status: "error",
+        message: "Skill references path is not a directory.",
+      };
+    }
+  } else {
+    const skillDirContainment = await resolveContainedPath(
+      realPluginDirectory,
+      dirname(owner.entrypointPath),
+      "Skill directory",
+    );
+    if (skillDirContainment.status !== "ok") {
+      return {
+        status: "error",
+        message:
+          skillDirContainment.status === "error"
+            ? skillDirContainment.message
+            : "Skill directory does not exist.",
+      };
+    }
+    return { status: "missing" };
+  }
+
+  let linkStats;
+  try {
+    linkStats = await lstat(owner.workflowDirectoryPath);
+  } catch (error: unknown) {
+    const code = errorCode(error);
+    if (code === "ENOENT") {
+      return { status: "missing" };
+    }
+    if (code === "ENOTDIR") {
+      return {
+        status: "error",
+        message: "Skill references path is not a directory.",
+      };
+    }
+    if (code === "ELOOP") {
+      return {
+        status: "error",
+        message:
+          "Workflow directory path resolves through a symbolic-link loop.",
+      };
+    }
+    throw error;
+  }
+
+  if (linkStats.isSymbolicLink()) {
+    return {
+      status: "error",
+      message:
+        "Workflow directory must be a regular file, not a symbolic link.",
+    };
+  }
+  if (!linkStats.isFile()) {
+    return {
+      status: "error",
+      message: "Workflow directory path is not a regular file.",
+    };
+  }
+
+  const targetContainment = await resolveContainedPath(
+    realPluginDirectory,
+    owner.workflowDirectoryPath,
+    "Workflow directory",
+  );
+  if (targetContainment.status !== "ok") {
+    return {
+      status: "error",
+      message:
+        targetContainment.status === "error"
+          ? targetContainment.message
+          : "Workflow directory cannot be read.",
+    };
+  }
+
+  const content = await readFile(targetContainment.realPath, "utf8");
+  return { status: "file", content };
 }
 
 async function discoverSkillEntrypoints(
   pluginDirectory: string,
-): Promise<DiscoveredSkillEntrypoint[]> {
+  realPluginDirectory: string,
+): Promise<{
+  entrypoints: DiscoveredSkillEntrypoint[];
+  diagnostics: WorkflowDirectoryDiagnostic[];
+}> {
   const resolvedPluginDirectory = resolve(pluginDirectory);
   const skillsDirectory = join(resolvedPluginDirectory, "skills");
-  let entries;
+  const skillsContainment = await resolveContainedPath(
+    realPluginDirectory,
+    skillsDirectory,
+    "Skills directory",
+  );
 
-  try {
-    entries = await readdir(skillsDirectory, { withFileTypes: true });
-  } catch (error: unknown) {
-    const code = errorCode(error);
-    if (code === "ENOENT" || code === "ENOTDIR") {
-      return [];
-    }
-    throw error;
+  if (skillsContainment.status === "missing") {
+    return { diagnostics: [], entrypoints: [] };
+  }
+  if (skillsContainment.status === "error") {
+    return {
+      diagnostics: [{ filePath: "skills", message: skillsContainment.message }],
+      entrypoints: [],
+    };
   }
 
+  const skillsStats = await stat(skillsContainment.realPath);
+  if (!skillsStats.isDirectory()) {
+    return {
+      diagnostics: [
+        { filePath: "skills", message: "Skills directory is not a directory." },
+      ],
+      entrypoints: [],
+    };
+  }
+
+  const entries = await readdir(skillsContainment.realPath, {
+    withFileTypes: true,
+  });
+  const diagnostics: WorkflowDirectoryDiagnostic[] = [];
   const discovered: DiscoveredSkillEntrypoint[] = [];
+
   for (const entry of entries.sort((left, right) =>
     compareText(left.name, right.name),
   )) {
-    if (!entry.isDirectory()) {
+    const skillDirPath = join(skillsDirectory, entry.name);
+    let isSkillDir = entry.isDirectory();
+    if (entry.isSymbolicLink()) {
+      const dirContainment = await resolveContainedPath(
+        realPluginDirectory,
+        skillDirPath,
+        `Skill directory 'skills/${entry.name}'`,
+      );
+      if (dirContainment.status === "error") {
+        diagnostics.push({
+          filePath: `skills/${entry.name}`,
+          message: dirContainment.message,
+        });
+        continue;
+      }
+      if (dirContainment.status === "missing") {
+        continue;
+      }
+      isSkillDir = (await stat(dirContainment.realPath)).isDirectory();
+    }
+
+    if (!isSkillDir) {
       continue;
     }
 
-    const entrypointPath = join(skillsDirectory, entry.name, "SKILL.md");
-    if (!(await fileExists(entrypointPath))) {
+    const entrypointPath = join(skillDirPath, "SKILL.md");
+    const relativeEntrypointPath = toPortablePath(
+      relative(resolvedPluginDirectory, entrypointPath),
+    );
+    const entrypointContainment = await resolveContainedPath(
+      realPluginDirectory,
+      entrypointPath,
+      `Installed Skill entrypoint '${relativeEntrypointPath}'`,
+    );
+    if (entrypointContainment.status === "missing") {
+      continue;
+    }
+    if (entrypointContainment.status === "error") {
+      diagnostics.push({
+        filePath: relativeEntrypointPath,
+        message: entrypointContainment.message,
+      });
       continue;
     }
 
+    const entrypointStats = await stat(entrypointContainment.realPath);
+    if (!entrypointStats.isFile()) {
+      diagnostics.push({
+        filePath: relativeEntrypointPath,
+        message: "Installed Skill entrypoint is not a regular file.",
+      });
+      continue;
+    }
+
+    const referencesDirectoryPath = join(skillDirPath, "references");
     const workflowDirectoryPath = join(
-      skillsDirectory,
-      entry.name,
-      "references",
+      referencesDirectoryPath,
       workflowDirectoryFileName,
     );
 
     discovered.push({
       directoryName: entry.name,
-      entrypointPath,
-      relativeEntrypointPath: toPortablePath(
-        relative(resolvedPluginDirectory, entrypointPath),
+      entrypointPath: entrypointContainment.realPath,
+      relativeEntrypointPath,
+      referencesDirectoryPath,
+      relativeReferencesDirectoryPath: toPortablePath(
+        relative(resolvedPluginDirectory, referencesDirectoryPath),
       ),
       workflowDirectoryPath,
       relativeWorkflowDirectoryPath: toPortablePath(
@@ -275,21 +507,31 @@ async function discoverSkillEntrypoints(
     });
   }
 
-  return discovered;
+  return { diagnostics, entrypoints: discovered };
 }
 
 async function ownsWorkflowDirectory(
   entrypoint: DiscoveredSkillEntrypoint,
   markdown: string,
 ): Promise<boolean> {
-  if (await fileExists(entrypoint.workflowDirectoryPath)) {
+  try {
+    await lstat(entrypoint.workflowDirectoryPath);
     return true;
+  } catch (error: unknown) {
+    const code = errorCode(error);
+    if (code !== "ENOENT" && code !== "ENOTDIR") {
+      return true;
+    }
   }
 
   const expectedTarget = resolve(entrypoint.workflowDirectoryPath);
+  const lexicalEntrypointPath = join(
+    dirname(entrypoint.referencesDirectoryPath),
+    "SKILL.md",
+  );
   return extractLinkUrls(markdown).some(
     (url) =>
-      resolveLocalLinkPath(entrypoint.entrypointPath, url) === expectedTarget,
+      resolveLocalLinkPath(lexicalEntrypointPath, url) === expectedTarget,
   );
 }
 
@@ -316,9 +558,9 @@ function renderWorkflowDirectory(
     "  every Workflow whose boundary matches the current work or newly entered stage.",
     "- **Native-first activation with direct-read fallback:** When a matching",
     "  Workflow is available through the client's native Skill mechanism, invoke it",
-    "  natively. When it is omitted from the client's initial Skill list or its",
-    "  description was truncated, read its linked `SKILL.md` directly and follow its",
-    "  instructions.",
+    "  natively. When it is omitted or truncated from the client's initial Skill list",
+    "  (unavailable through the native Skill mechanism), read its linked `SKILL.md`",
+    "  directly and follow its instructions.",
     "- **Valid no-match:** If no Workflow matches the current task or stage,",
     "  continue under applicable Handbooks and active-project instructions without",
     "  forcing an unrelated Workflow.",
@@ -343,12 +585,14 @@ function renderWorkflowDirectory(
 
 async function analyzePluginWorkflowDirectories(
   pluginDirectory: string,
+  realPluginDirectory: string,
 ): Promise<{
   owners: DiscoveredSkillEntrypoint[];
   workflows: SkillFrontmatter[];
   diagnostics: WorkflowDirectoryDiagnostic[];
 }> {
-  const entrypoints = await discoverSkillEntrypoints(pluginDirectory);
+  const { diagnostics: discoveryDiagnostics, entrypoints } =
+    await discoverSkillEntrypoints(pluginDirectory, realPluginDirectory);
   const owners: DiscoveredSkillEntrypoint[] = [];
   const loadedEntrypoints: Array<{
     entrypoint: DiscoveredSkillEntrypoint;
@@ -364,11 +608,11 @@ async function analyzePluginWorkflowDirectories(
   }
 
   if (owners.length === 0) {
-    return { diagnostics: [], owners: [], workflows: [] };
+    return { diagnostics: discoveryDiagnostics, owners: [], workflows: [] };
   }
 
   const ownerDirectories = new Set(owners.map((owner) => owner.directoryName));
-  const diagnostics: WorkflowDirectoryDiagnostic[] = [];
+  const diagnostics: WorkflowDirectoryDiagnostic[] = [...discoveryDiagnostics];
   const workflows: SkillFrontmatter[] = [];
 
   for (const { entrypoint, markdown } of loadedEntrypoints) {
@@ -420,8 +664,12 @@ async function analyzePluginWorkflowDirectories(
 export async function checkPluginWorkflowDirectories(
   pluginDirectory: string,
 ): Promise<WorkflowDirectoryCheckResult> {
+  const realPluginDirectory = await resolvePluginRoot(pluginDirectory);
   const { diagnostics, owners, workflows } =
-    await analyzePluginWorkflowDirectories(pluginDirectory);
+    await analyzePluginWorkflowDirectories(
+      pluginDirectory,
+      realPluginDirectory,
+    );
 
   if (owners.length === 0 || diagnostics.length > 0) {
     return {
@@ -434,23 +682,29 @@ export async function checkPluginWorkflowDirectories(
   const checkDiagnostics: WorkflowDirectoryDiagnostic[] = [];
 
   for (const owner of owners) {
-    let actualMarkdown: string | undefined;
-    try {
-      actualMarkdown = await readFile(owner.workflowDirectoryPath, "utf8");
-    } catch (error: unknown) {
-      const code = errorCode(error);
-      if (code === "ENOENT") {
-        checkDiagnostics.push({
-          filePath: owner.relativeWorkflowDirectoryPath,
-          message:
-            "Workflow directory is missing; run 'pnpm workflow-directory:sync' to generate it from packaged Workflow Skill frontmatter.",
-        });
-        continue;
-      }
-      throw error;
+    const target = await inspectWorkflowDirectoryTarget(
+      realPluginDirectory,
+      owner,
+    );
+
+    if (target.status === "error") {
+      checkDiagnostics.push({
+        filePath: owner.relativeWorkflowDirectoryPath,
+        message: target.message,
+      });
+      continue;
     }
 
-    if (actualMarkdown !== expectedMarkdown) {
+    if (target.status === "missing") {
+      checkDiagnostics.push({
+        filePath: owner.relativeWorkflowDirectoryPath,
+        message:
+          "Workflow directory is missing; run 'pnpm workflow-directory:sync' to generate it from packaged Workflow Skill frontmatter.",
+      });
+      continue;
+    }
+
+    if (target.content !== expectedMarkdown) {
       checkDiagnostics.push({
         filePath: owner.relativeWorkflowDirectoryPath,
         message:
@@ -465,11 +719,34 @@ export async function checkPluginWorkflowDirectories(
   };
 }
 
+async function writeRegularFileNoFollow(
+  filePath: string,
+  content: string,
+): Promise<void> {
+  const handle = await open(
+    filePath,
+    constants.O_WRONLY |
+      constants.O_CREAT |
+      constants.O_TRUNC |
+      constants.O_NOFOLLOW,
+    0o644,
+  );
+  try {
+    await handle.writeFile(content, "utf8");
+  } finally {
+    await handle.close();
+  }
+}
+
 export async function syncPluginWorkflowDirectories(
   pluginDirectory: string,
 ): Promise<WorkflowDirectorySyncResult> {
+  const realPluginDirectory = await resolvePluginRoot(pluginDirectory);
   const { diagnostics, owners, workflows } =
-    await analyzePluginWorkflowDirectories(pluginDirectory);
+    await analyzePluginWorkflowDirectories(
+      pluginDirectory,
+      realPluginDirectory,
+    );
 
   if (owners.length === 0 || diagnostics.length > 0) {
     return {
@@ -480,26 +757,70 @@ export async function syncPluginWorkflowDirectories(
   }
 
   const expectedMarkdown = renderWorkflowDirectory(workflows);
+  const inspectedOwners: Array<{
+    owner: DiscoveredSkillEntrypoint;
+    target: TargetInspection;
+  }> = [];
+  const targetDiagnostics: WorkflowDirectoryDiagnostic[] = [];
+
+  for (const owner of owners) {
+    const target = await inspectWorkflowDirectoryTarget(
+      realPluginDirectory,
+      owner,
+    );
+    if (target.status === "error") {
+      targetDiagnostics.push({
+        filePath: owner.relativeWorkflowDirectoryPath,
+        message: target.message,
+      });
+    }
+    inspectedOwners.push({ owner, target });
+  }
+
+  if (targetDiagnostics.length > 0) {
+    return {
+      diagnostics: targetDiagnostics,
+      unchangedFilePaths: [],
+      updatedFilePaths: [],
+    };
+  }
+
   const updatedFilePaths: string[] = [];
   const unchangedFilePaths: string[] = [];
 
-  for (const owner of owners) {
-    let existingMarkdown: string | undefined;
-    try {
-      existingMarkdown = await readFile(owner.workflowDirectoryPath, "utf8");
-    } catch (error: unknown) {
-      if (errorCode(error) !== "ENOENT") {
-        throw error;
-      }
-    }
-
-    if (existingMarkdown === expectedMarkdown) {
+  for (const { owner, target } of inspectedOwners) {
+    if (target.status === "file" && target.content === expectedMarkdown) {
       unchangedFilePaths.push(owner.relativeWorkflowDirectoryPath);
       continue;
     }
 
-    await mkdir(dirname(owner.workflowDirectoryPath), { recursive: true });
-    await writeFile(owner.workflowDirectoryPath, expectedMarkdown, "utf8");
+    await mkdir(owner.referencesDirectoryPath, { recursive: true });
+    const postMkdirContainment = await resolveContainedPath(
+      realPluginDirectory,
+      owner.referencesDirectoryPath,
+      "Skill references directory",
+    );
+    if (postMkdirContainment.status !== "ok") {
+      return {
+        diagnostics: [
+          {
+            filePath: owner.relativeWorkflowDirectoryPath,
+            message:
+              postMkdirContainment.status === "error"
+                ? postMkdirContainment.message
+                : "Skill references directory could not be resolved.",
+          },
+        ],
+        unchangedFilePaths,
+        updatedFilePaths,
+      };
+    }
+
+    const writeTargetPath = join(
+      postMkdirContainment.realPath,
+      workflowDirectoryFileName,
+    );
+    await writeRegularFileNoFollow(writeTargetPath, expectedMarkdown);
     updatedFilePaths.push(owner.relativeWorkflowDirectoryPath);
   }
 

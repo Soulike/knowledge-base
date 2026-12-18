@@ -5,7 +5,9 @@
 Accepted. Supersedes
 [ADR 0005](0005-organize-the-primary-product-as-a-top-level-source-module.md).
 Base foundation entrypoint name amended by
-[ADR 0008](0008-consolidate-base-handbooks-under-one-skill-entrypoint.md).
+[ADR 0008](0008-consolidate-base-handbooks-under-one-skill-entrypoint.md) and
+further amended to `ask-kb` with a script-synced Workflow directory by
+[ADR 0010](0010-route-base-plugin-handbooks-and-workflows-through-ask-kb.md).
 Plugin version allocation timing amended by
 [ADR 0009](0009-automate-plugin-version-bumps-on-main.md).
 
@@ -60,9 +62,10 @@ static package isolation:
 2. **Always-installed base plugin.** `knowledge-base`
    (`knowledge-base/plugins/knowledge-base/`) is the always-installed base
    plugin with its stable marketplace selector (`knowledge-base@knowledge-base`).
-   It owns the `handbooks` base **Handbook Skill** (originally named
-   `handbook-foundation`; see
-   [ADR 0008](0008-consolidate-base-handbooks-under-one-skill-entrypoint.md))
+   It owns the `ask-kb` base **Plugin entrypoint** (originally named
+   `handbook-foundation`, then `handbooks`; see
+   [ADR 0008](0008-consolidate-base-handbooks-under-one-skill-entrypoint.md) and
+   [ADR 0010](0010-route-base-plugin-handbooks-and-workflows-through-ask-kb.md))
    and the shared reading-lifecycle rules in
    [Keep guidance current](../../knowledge-base/plugins/knowledge-base/references/foundation/independent-collaboration.md#keep-guidance-current).
 3. **Optional sibling plugins.** Optional plugins under

@@ -3,12 +3,12 @@
 ## Scope
 
 This reference is `knowledge-base`'s dedicated product-interface contract for
-classifying material under its internal four-role taxonomy—authoritative
-Knowledge, Workflow Skills, Handbook Skills, and Skill references—into one of
-those responsibilities, mixed, or neither. Use it only in repository
-maintenance and installed workflows whose explicit user-facing task is
-interacting with `knowledge-base` (such as proposing contributions), rather
-than treating this product taxonomy as general-purpose Skill craft.
+classifying material under its internal taxonomy—authoritative Knowledge,
+Workflow Skills, Plugin entrypoints and Handbook Skills, and Skill
+references—into one of those responsibilities, mixed, or neither. Use it only
+in repository maintenance and installed workflows whose explicit user-facing
+task is interacting with `knowledge-base` (such as proposing contributions),
+rather than treating this product taxonomy as general-purpose Skill craft.
 
 ## When to update
 
@@ -68,9 +68,10 @@ rules routed as a shared foundation reference by the universal working
 foundation. The invoking Skill selects it after entry. It may be shared by
 several Skills without acquiring an independent subject-Knowledge reading
 responsibility, and its lifecycle follows that selecting or working-charter
-behavior. Packaged domain Handbooks stored inside a multi-domain Handbook
-Skill's local references directory keep Handbook responsibility rather than
-ordinary step-selected Skill-reference responsibility.
+behavior. Packaged domain Handbooks and a script-synced Workflow directory
+stored inside a Plugin entrypoint's or multi-domain Handbook Skill's local
+references directory keep Handbook or Workflow-routing responsibility rather
+than ordinary step-selected Skill-reference responsibility.
 
 ## Boundary
 
@@ -99,8 +100,10 @@ Apply four tests to each distinct part:
 Knowledge passes the first two tests, owns subject explanation in the third,
 and follows the subject lifecycle in the fourth. A Workflow owns task execution.
 A Handbook owns the reading scene and route (exposed directly as a Handbook
-Skill or routed through a multi-domain Handbook Skill's Handbook directory). A
-Skill reference either lacks an independent reading origin and follows a
+Skill or routed through a Plugin entrypoint's or multi-domain Handbook Skill's
+Handbook directory); a Plugin entrypoint additionally routes its plugin's
+installed Workflow Skills through a script-synced Workflow directory without
+owning those tasks' execution. A Skill reference either lacks an independent reading origin and follows a
 selecting step, or supplies universal cross-domain Agent working-charter rules
 routed by the universal working foundation rather than subject understanding.
 Keep subject understanding in Knowledge rather than placing domain guidance in
@@ -121,15 +124,15 @@ make their subjects one Handbook responsibility.
 4. Classify task decisions, actions, failure behavior, outputs, and completion
    as a Workflow Skill.
 5. Classify selection and mandatory reading obligations as a Handbook (exposed
-   directly as a Handbook Skill or packaged under a multi-domain Handbook
-   Skill's Handbook directory) only when a universal working foundation, user
-   task family, technical domain, or stable platform context forms a coherent
-   reading scene. First compare existing Handbooks; add another only for a
-   distinct, independently useful scene—never as a narrow wrapper for one
-   leaf's specific practice or condition. A distinct, self-contained domain or
-   platform may begin sparsely with a single curated Knowledge leaf even when a
-   broader language or general engineering Handbook also co-selects on that
-   work.
+   directly as a Handbook Skill or packaged under a Plugin entrypoint's or
+   multi-domain Handbook Skill's Handbook directory) only when a universal
+   working foundation, user task family, technical domain, or stable platform
+   context forms a coherent reading scene. First compare existing Handbooks; add
+   another only for a distinct, independently useful scene—never as a narrow
+   wrapper for one leaf's specific practice or condition. A distinct,
+   self-contained domain or platform may begin sparsely with a single curated
+   Knowledge leaf even when a broader language or general engineering Handbook
+   also co-selects on that work.
 6. Classify step-selected supporting material and universal Agent
    working-charter rules routed by the universal working foundation as in-file
    or disclosed Skill references. Keep canonical Knowledge direct rather than

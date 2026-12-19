@@ -64,8 +64,9 @@ Design every concurrency group expression against all triggers that can enter
 the workflow:
 
 - **Avoid cross-PR or missing-property collisions:** On `pull_request_target`,
-  `github.ref` resolves to the base branch rather than a pull-request merge ref,
-  so keying on `github.ref` makes separate pull requests cancel one another;
+  `github.ref` resolves to the repository's default branch rather than a
+  pull-request merge ref, so keying on `github.ref` makes separate pull requests
+  cancel one another;
   keying on `github.head_ref` alone can also collide across forks with matching
   branch names. Prefer the pull-request identifier (such as
   `github.event.pull_request.number`) for pull-request events, paired with a

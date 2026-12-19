@@ -1,0 +1,343 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import {
+  parseDocumentQualityManifest,
+  type DocumentQualityManifest,
+} from "./manifest-validation.ts";
+
+const revision = "a".repeat(40);
+const targetCatalog = [
+  {
+    files: ["README.md"],
+    id: "README.md",
+    kind: "documentation",
+  },
+  {
+    files: ["knowledge/a.md"],
+    id: "knowledge/a.md",
+    kind: "knowledge",
+    knowledgeType: "time-sensitive",
+  },
+  {
+    files: ["knowledge/b.md"],
+    id: "knowledge/b.md",
+    kind: "knowledge",
+    knowledgeType: "evergreen",
+  },
+  {
+    files: ["skills/a/SKILL.md", "skills/a/references/detail.md"],
+    id: "skills/a/SKILL.md",
+    kind: "skill",
+  },
+  {
+    files: ["references/agents/shared.md"],
+    id: "references/agents/shared.md",
+    kind: "shared-reference",
+  },
+] satisfies DocumentQualityManifest["targetCatalog"];
+
+const activeWindowManifest: Extract<
+  DocumentQualityManifest,
+  { targetChanges: unknown }
+> = {
+  revision,
+  reviewTargetIds: ["README.md", "skills/a/SKILL.md"],
+  scope: "document-quality",
+  selection: {
+    basis: "since-days",
+    mode: "changed",
+    sinceDays: 8,
+    windowEnd: "2026-12-19T12:00:00Z",
+    windowStart: "2026-12-11T12:00:00Z",
+  },
+  targetCatalog,
+  targetChanges: [
+    {
+      changedFiles: ["README.md"],
+      commitCount: 1,
+      commits: [
+        {
+          committedAt: "2026-12-18T10:00:00Z",
+          sha: "1".repeat(40),
+          subject: "docs: clarify setup",
+        },
+      ],
+      targetId: "README.md",
+    },
+    {
+      changedFiles: ["skills/a/references/detail.md"],
+      commitCount: 2,
+      commits: [
+        {
+          committedAt: "2026-12-19T09:00:00+08:00",
+          sha: "2".repeat(40),
+          subject: "refactor: tighten reference",
+        },
+      ],
+      targetId: "skills/a/SKILL.md",
+    },
+  ],
+};
+
+describe("parseDocumentQualityManifest", () => {
+  it("accepts active changed windows, quiet empty windows, base-ref ranges, and full-catalog sweeps", () => {
+    const quietWindow: DocumentQualityManifest = {
+      revision,
+      reviewTargetIds: [],
+      scope: "document-quality",
+      selection: {
+        basis: "since-days",
+        mode: "changed",
+        sinceDays: 8,
+        windowEnd: "2026-12-19T12:00:00Z",
+        windowStart: "2026-12-11T12:00:00Z",
+      },
+      targetCatalog,
+      targetChanges: [],
+    };
+    const baseRefRange: DocumentQualityManifest = {
+      revision,
+      reviewTargetIds: ["README.md"],
+      scope: "document-quality",
+      selection: {
+        baseRef: "origin/main~3",
+        baseRevision: "c".repeat(40),
+        basis: "base-ref",
+        mode: "changed",
+      },
+      targetCatalog,
+      targetChanges: [
+        {
+          changedFiles: ["README.md"],
+          commitCount: 1,
+          commits: [
+            {
+              committedAt: "2026-12-18T10:00:00Z",
+              sha: "1".repeat(40),
+              subject: "docs: update README",
+            },
+          ],
+          targetId: "README.md",
+        },
+      ],
+    };
+    const fullSweep: DocumentQualityManifest = {
+      revision,
+      reviewTargetIds: targetCatalog.map((target) => target.id),
+      scope: "document-quality",
+      selection: { mode: "all" },
+      targetCatalog,
+    };
+
+    for (const candidate of [
+      activeWindowManifest,
+      quietWindow,
+      baseRefRange,
+      fullSweep,
+    ]) {
+      assert.deepEqual(
+        parseDocumentQualityManifest(candidate, revision),
+        candidate,
+      );
+    }
+  });
+
+  it("rejects mismatched revision or scope, invalid selections, targetChanges mismatches, and malformed timestamps", () => {
+    const [firstChange, secondChange] = activeWindowManifest.targetChanges;
+    assert.ok(firstChange !== undefined && secondChange !== undefined);
+    const [firstCommit] = firstChange.commits;
+    assert.ok(firstCommit !== undefined);
+
+    assert.throws(
+      () => parseDocumentQualityManifest(activeWindowManifest, "b".repeat(40)),
+      /does not match the workflow subject/u,
+    );
+
+    const invalidCases: Array<{ candidate: unknown; pattern: RegExp }> = [
+      {
+        candidate: {
+          ...activeWindowManifest,
+          scope: "evergreen-knowledge",
+        },
+        pattern: /manifest scope must be document-quality/u,
+      },
+      {
+        candidate: {
+          revision,
+          reviewTargetIds: [],
+          scope: "document-quality",
+          targetCatalog,
+        },
+        pattern: /manifest selection must be an object/u,
+      },
+      {
+        candidate: {
+          revision,
+          reviewTargetIds: [],
+          scope: "document-quality",
+          selection: { mode: "all" },
+          targetCatalog,
+        },
+        pattern: /review target ids must be a non-empty array/u,
+      },
+      {
+        candidate: {
+          revision,
+          reviewTargetIds: targetCatalog.map((target) => target.id),
+          scope: "document-quality",
+          selection: { mode: "all" },
+          targetCatalog,
+          targetChanges: [],
+        },
+        pattern: /unsupported fields: targetChanges/u,
+      },
+      {
+        candidate: {
+          ...activeWindowManifest,
+          selection: {
+            ...activeWindowManifest.selection,
+            sinceDays: 0,
+          },
+        },
+        pattern: /sinceDays must be a positive safe integer/u,
+      },
+      {
+        candidate: {
+          ...activeWindowManifest,
+          selection: {
+            ...activeWindowManifest.selection,
+            windowStart: "2026-02-30T12:00:00Z",
+          },
+        },
+        pattern: /windowStart must be a valid ISO-8601 timestamp/u,
+      },
+      {
+        candidate: {
+          ...activeWindowManifest,
+          selection: {
+            ...activeWindowManifest.selection,
+            windowStart: "2026-12-19T12:00:00Z",
+            windowEnd: "2026-12-19T12:00:00Z",
+          },
+        },
+        pattern: /windowStart must precede windowEnd/u,
+      },
+      {
+        candidate: {
+          ...activeWindowManifest,
+          selection: {
+            baseRef: "main",
+            baseRevision: "not-a-sha",
+            basis: "base-ref",
+            mode: "changed",
+          },
+        },
+        pattern: /baseRevision must be a lowercase 40-character Git SHA/u,
+      },
+      {
+        candidate: {
+          ...activeWindowManifest,
+          reviewTargetIds: ["skills/a/SKILL.md", "README.md"],
+          targetChanges: [secondChange, firstChange],
+        },
+        pattern: /must follow target catalog order/u,
+      },
+      {
+        candidate: {
+          ...activeWindowManifest,
+          targetChanges: [firstChange],
+        },
+        pattern: /targetChanges must match reviewTargetIds one-to-one/u,
+      },
+      {
+        candidate: {
+          ...activeWindowManifest,
+          targetChanges: [
+            {
+              ...firstChange,
+              changedFiles: ["knowledge/a.md"],
+            },
+            secondChange,
+          ],
+        },
+        pattern: /not owned by that target/u,
+      },
+      {
+        candidate: {
+          ...activeWindowManifest,
+          targetChanges: [
+            {
+              ...firstChange,
+              commitCount: 1,
+              commits: [
+                firstCommit,
+                {
+                  committedAt: "2026-12-17T10:00:00Z",
+                  sha: "3".repeat(40),
+                  subject: "docs: second commit",
+                },
+              ],
+            },
+            secondChange,
+          ],
+        },
+        pattern: /commitCount cannot be less than commits length/u,
+      },
+      {
+        candidate: {
+          ...activeWindowManifest,
+          targetChanges: [
+            {
+              ...firstChange,
+              commitCount: 2,
+              commits: [firstCommit, firstCommit],
+            },
+            secondChange,
+          ],
+        },
+        pattern: /duplicates commit/u,
+      },
+      {
+        candidate: {
+          ...activeWindowManifest,
+          targetChanges: [
+            {
+              ...firstChange,
+              commits: [
+                {
+                  committedAt: "2026-12-18 10:00:00",
+                  sha: "1".repeat(40),
+                  subject: "docs: missing offset",
+                },
+              ],
+            },
+            secondChange,
+          ],
+        },
+        pattern: /committedAt must be a valid ISO-8601 timestamp/u,
+      },
+      {
+        candidate: {
+          ...activeWindowManifest,
+          targetCatalog: [
+            {
+              files: ["README.md", "OTHER.md"],
+              id: "README.md",
+              kind: "documentation",
+            },
+            ...targetCatalog.slice(1),
+          ],
+        },
+        pattern: /Documentation target 'README\.md' must own exactly its file/u,
+      },
+    ];
+
+    for (const { candidate, pattern } of invalidCases) {
+      assert.throws(
+        () => parseDocumentQualityManifest(candidate, revision),
+        pattern,
+      );
+    }
+  });
+});

@@ -1,0 +1,16 @@
+{
+  "name": "@knowledge-base/verification-finding-reducer",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Load verification artifacts and reduce mutable finding events under caller-supplied policy.",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./artifacts": "./artifacts.ts",
+    "./finding-events": "./finding-events.ts"
+  },
+  "scripts": {
+    "test": "node --test *.test.ts",
+    "typecheck": "tsc --noEmit"
+  }
+}

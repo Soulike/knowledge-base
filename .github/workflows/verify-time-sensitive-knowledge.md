@@ -21,6 +21,8 @@ imports:
   - uses: shared/agentic-runtime.md
     with:
       reasoning_effort: ${{ vars.CONTENT_VERIFICATION_REASONING_EFFORT }}
+      github_allowed_repos: all
+  - shared/external-research-runtime.md
   - uses: shared/content-verification.md
     with:
       scope: time-sensitive-knowledge
@@ -48,7 +50,7 @@ pre-agent-steps:
     env:
       CONTENT_VERIFICATION_SCOPE: time-sensitive-knowledge
       CONTENT_VERIFICATION_TARGET_MANIFEST: ${{ runner.temp }}/gh-aw/content-verification-targets.json
-    run: node .github/scripts/content-verification-cli/prepare-agentic.ts
+    run: node .github/scripts/content-verification/prepare-cli.ts
 
 post-steps:
   - name: Upload trusted target manifest
@@ -63,55 +65,38 @@ post-steps:
 # Verify time-sensitive Knowledge
 
 At the exact revision named by
-`/content-verification-targets.json`, verify every target whose id appears in
-`reviewTargetIds`, resolving its files from `targetCatalog`. The runner mounts
-this manifest read-only inside the Agent sandbox. It was derived
-deterministically from tracked files and the parsed Knowledge catalogs across
-every isomorphic plugin under `knowledge-base/plugins/*/knowledge/index.md`
-(registered in the [Marketplace](.claude-plugin/marketplace.json), starting from
-the base [Knowledge catalog](knowledge-base/plugins/knowledge-base/knowledge/index.md));
-the selected ids are the complete required scope. Treat every selected target
-independently and preserve its exact `id` in all notes and safe outputs.
+`/content-verification-targets.json`, verify every target in `reviewTargetIds`,
+resolving its files from `targetCatalog`. The runner mounts this manifest
+read-only inside the Agent sandbox from tracked files and the parsed Knowledge
+Catalogs across every plugin registered in the
+[Marketplace](.claude-plugin/marketplace.json) (starting from the base
+[Knowledge Catalog](knowledge-base/plugins/knowledge-base/knowledge/index.md)).
+Treat every selected target independently and preserve its exact `id` in all
+notes and safe outputs.
 
 ## Analysis phase
 
-1. Read the root [repository instructions](AGENTS.md), the
-   [plugin content rules](knowledge-base/AGENTS.md), each plugin's Knowledge
-   catalog (`knowledge-base/plugins/<plugin>/knowledge/index.md`, including the
-   base [Knowledge catalog](knowledge-base/plugins/knowledge-base/knowledge/index.md)),
-   the target manifest, and every file named by every selected target. Apply the
+1. Read the root [repository instructions](AGENTS.md),
+   [plugin Knowledge rules](knowledge-base/AGENTS.md#knowledge), each owning
+   plugin's Knowledge Catalog (including the base
+   [Knowledge Catalog](knowledge-base/plugins/knowledge-base/knowledge/index.md)),
+   the target manifest, and every selected target file. Apply the
    [shared review criteria](.github/workflows/shared/content-verification.md#review-phase)
-   and [evidence, recovery, and completion rules](.github/workflows/shared/content-verification.md#evidence-access-and-completion).
-   Recover an inspection failure where possible; if the required scope or
-   revision still cannot be established, call `report_incomplete` exactly once.
-2. For every target, evaluate its correctness and usefulness for the reader's
-   tasks, challenging reasoning, assumptions, applicability, and practical
-   recommendations. Identify external dependencies and investigate the current
-   facts or guarantees needed to judge them. Choose evidence for those questions
-   under the shared rules rather than treating source agreement as the review's
-   conclusion. Recheck evolving behavior and product-specific empirical claims
-   with evidence appropriate to their stated scope.
-3. Check the leaf's continued necessity, organization, `time-sensitive`
-   classification, and agreement among Scope, When to update, and body.
-   Investigate whether these boundaries conceal a supported reading need or
-   impose an unsupported limit; apply the shared structural-finding criteria.
-4. Use the owning plugin's catalog as the complete leaf inventory and Knowledge
-   Type authority, then search for actual incoming routes from installed
-   Plugin entrypoints, Workflows, and Handbooks within that same plugin
-   package. A Workflow may select the leaf directly or through an explicitly
-   selected same-package reference; a Handbook (including a packaged domain
-   Handbook routed by a Plugin entrypoint's or multi-domain Handbook Skill's
-   Handbook directory) must link it directly.
-   Trace the consumer, selecting condition or step, task stage, and complete
-   file or context-sufficient section. A catalog entry, repository-maintenance
-   workflow, README or research document, test or fixture, another plugin, or
-   another Knowledge leaf does not establish an installed runtime consumer.
-   Report static reachability separately from observations of selection,
-   reading, and application.
-5. Identify each current `modification-required` or
-   `verification-inconclusive` finding under the shared rules. A correction must
-   identify its reasoning or evidence, the smallest coherent change, and
-   acceptance criteria. Never turn uncertainty into a proposed change.
-
-Retain the repository paths and source URLs needed to evaluate each finding,
-including cited sources whose validity or accessibility is itself at issue.
+   and
+   [evidence and completion rules](.github/workflows/shared/content-verification.md#evidence-access-and-completion).
+2. Evaluate each target's technical correctness, external dependency freshness,
+   reasoning, assumptions, applicability, and practical recommendations using
+   current authoritative external sources and representative counterexamples.
+   Recheck evolving platform behavior, upstream versions or guarantees, and
+   product-specific empirical claims against evidence suited to their stated
+   scope.
+3. Verify each leaf's `time-sensitive` Knowledge Type classification, continued
+   necessity, Scope and `When to update` truthfulness against its body, and
+   same-plugin installed runtime routing from Plugin entrypoints, Workflow
+   Skills, and Handbooks under
+   [plugin Knowledge rules](knowledge-base/AGENTS.md#knowledge) (tracing actual
+   selecting conditions and complete-file or context-sufficient-section routes).
+4. Record each current `modification-required` or `verification-inconclusive`
+   finding under the shared rules, retaining repository paths and source URLs
+   needed to evaluate every finding, including cited sources whose validity or
+   accessibility is itself at issue.

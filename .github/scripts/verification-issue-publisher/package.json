@@ -1,0 +1,16 @@
+{
+  "name": "@knowledge-base/verification-issue-publisher",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Publish authenticated verification findings as trusted GitHub issues.",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./finding-publication": "./finding-publication.ts",
+    "./github-issues": "./github-issues.ts"
+  },
+  "scripts": {
+    "test": "node --test *.test.ts",
+    "typecheck": "tsc --noEmit"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@knowledge-base/verification-target-catalog",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Discover and validate the repository-wide verification target catalog.",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./catalog": "./catalog.ts",
+    "./target-validation": "./target-validation.ts",
+    "./types": "./types.ts"
+  },
+  "scripts": {
+    "test": "node --test *.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@knowledge-base/knowledge-catalog-validation": "workspace:*"
+  }
+}

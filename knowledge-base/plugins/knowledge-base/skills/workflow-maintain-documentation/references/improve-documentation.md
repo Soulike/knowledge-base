@@ -92,8 +92,9 @@ placement in that order before deciding whether to edit:
    source commentary,
    [Software-development documentation](../../../knowledge/documentation/software-development-documentation.md).
    Check factual pointers against their authoritative sources and search for
-   stale terminology, competing explanations, broken routes, and authoring-only
-   material. When a revision meets the high-risk criteria in
+   stale terminology, competing explanations, broken routes, authoring-only
+   material, and revision-contrast residue or leaked review context per
+   [Keep revisions coherent](../../../knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent). When a revision meets the high-risk criteria in
    [Verify reader understanding](../../../references/agents/reader-understanding.md#assess-probe-risk),
    run a lightweight probe to uncover hidden prerequisites or trigger
    ambiguities and repair confirmed gaps in the text. Return an unsuitable

@@ -59,33 +59,42 @@ reading author replies or checking off prior blockers. Then reconcile
 authoritative requirements against untrusted author narrative per
 [Code review methodology](review-methodology/review-methodology.md#bias-resistant-three-pass-review).
 
-### Incremental macro safeguards and fast path
+### Incremental Pass 2 and Pass 3 execution
 
 Complete Checkpoints 1–2 of
 [Evaluate applicable Handbooks, Workflows, and Skills](review-methodology/review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
 over the delta, its blast radius, and all open prior blockers (including on
-same-head reruns and fresh sessions), then check both mandatory safeguards
-before allowing the incremental fast path:
+same-head reruns and fresh sessions), then apply the unified Pass 2 and Pass 3
+rules for the active incremental scope:
 
-- **Multi-round macro-erosion re-trigger:** Reject the fast path and re-run
-  [Macro design review](macro-design-review.md) over the **complete resulting
-  affected unit** (`comparison base..current_head`, not only the delta), then
-  run Pass 3 (or [Scoped Early-Exit](macro-design-review.md#scoped-early-exit))
-  whenever:
+- **Delta incremental (`prior_reviewed_head != current_head`) — unified Pass 2
+  and Pass 3:** Run [Macro design review](macro-design-review.md) and Pass 3
+  ([Pass 3 checklist selection](review-methodology/checklist-selection.md),
+  Checkpoint 3, and every changed hunk) over the active incremental scope
+  (delta, blast radius, non-superseded open blockers, and red-line surfaces),
+  scaling cross-file exploration proportionately to change complexity and
+  recording the resulting footer tokens per
+  [Code review output](review-output.md#5-compact-metadata-footer).
+- **Multi-round macro-erosion escalation:** Expand Pass 2
+  [Macro design review](macro-design-review.md) from the delta to the
+  **complete resulting affected unit** (`comparison base..current_head`)—
+  followed by Pass 3 or
+  [Scoped Early-Exit](macro-design-review.md#scoped-early-exit)—whenever:
   - the delta adds new or cross-cutting behavior, abstractions, or
     dependencies;
   - the delta introduces a new large file or pushes an authored file past
     comparison-base size limits (or ~500 lines) with suspected mixed
     responsibilities (apply
     [File cohesion and splitting review](file-cohesion-review.md)); or
-  - accumulated patch rounds show structural decay (layered conditionals,
-    duplicated logic, growing defensive machinery, eroded boundaries, or scope
-    drift).
-- **Deferred micro backfill (after prior Scoped Early-Exit):** Active deferred
-  micro scope prohibits taking the fast path for those areas. Evaluate each
+  - accumulated patch rounds show structural decay across code, tests,
+    documentation, or Agent guidance (layered conditionals, duplicated logic,
+    growing defensive machinery, eroded boundaries, scope drift, bolted-on
+    contrastive negations or review-thread disavowals, or late caveats
+    contradicting earlier prose).
+- **Deferred micro backfill (after prior Scoped Early-Exit):** Evaluate each
   deferred area independently:
   - When its blocking macro defect resolves, is withdrawn, or is reclassified
-    (including on a same-head rerun), re-run
+    (including on a same-head rerun), run
     [Macro design review](macro-design-review.md) on the resulting design and
     **backfill full Pass 3** (checklists, Checkpoint 3, and every changed hunk)
     across **`comparison base..current_head`** for that area—or stay in Scoped
@@ -94,15 +103,11 @@ before allowing the incremental fast path:
     superseded, keep that area in deferred micro scope while reviewing new
     independent changes, any newly resolved deferred areas, and all three red
     lines across the full diff.
-- **Fast path vs. full Pass 2/3:** Take the incremental fast path (bypassing
-  Pass 2 Macro Gate and Pass 3 checklists, recording incremental fast-path
-  tokens per [Code review output](review-output.md#5-compact-metadata-footer))
-  **only** when neither safeguard triggers, no open blocker needs deeper domain
-  re-verification, and the update is solely localized fixes to prior findings,
-  narrow non-cross-cutting follow-ups, or same-head discussion/check updates.
-  Otherwise run proportionate Pass 2 macro review and Pass 3 over the active
-  scope (delta, blast radius, backfilled areas, non-superseded blockers, and
-  red-line surfaces) and record the resulting footer tokens per
+- **Same-head rerun (`prior_reviewed_head == current_head`) without backfill:**
+  When no new code or documentation delta exists and no deferred micro area
+  unlocks, inspect discussion updates, author evidence, authoritative contract
+  updates, checks, and open blockers directly and record the code-free
+  same-head tokens per
   [Code review output](review-output.md#5-compact-metadata-footer).
 
 ### Bidirectional verification of prior blockers
@@ -114,7 +119,10 @@ before allowing the incremental fast path:
 2. **Verify bidirectionally:** Confirm every prior blocker directly against
    `current_head` and baseline contracts—never rubber-stamping an author's
    "fixed" claim or partial fix, and never defending a prior finding refuted by
-   checkable evidence.
+   checkable evidence. For resolved documentation, commentary, and
+   Agent-guidance blockers, also verify that the resulting prose reads as a
+   coherent current-state statement rather than a bolted-on contrastive patch
+   or review-thread defense.
 3. **Account explicitly for every prior `High`/`Medium` blocker:** Classify
    each as `resolved`, `reclassified`/`withdrawn` (with concrete evidence), or
    `still open` (cumulatively blocking). Never drop an open blocker silently.

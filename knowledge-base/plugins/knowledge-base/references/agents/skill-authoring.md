@@ -130,6 +130,13 @@ define each selection condition cleanly from the observable situation or subject
 boundary (without repeating verb lists or `"or learning/explaining"` on every
 entry), and link directly to complete files or self-contained sections.
 
+State rules and target actions positively in the present state. Naming
+deprecated behaviors or relying on bare prohibitions activates the unwanted
+pattern in model attention and adds avoidable ambiguity; use an explicit
+prohibition only for a hard boundary or recurring failure mode that positive
+wording alone cannot protect, pairing it with the required alternative action
+and its reason.
+
 Make each consequential decision owned and observable. Tell the Agent when to
 investigate facts, inspect evidence, ask the user, follow an existing project
 decision, make a low-risk choice, or stop. Do not describe required professional

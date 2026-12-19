@@ -6,7 +6,9 @@ This internal sub-reference of
 [Code review methodology](review-methodology.md) owns Pass 3 semantic
 checklist selection, Scoped Early-Exit checklist scoping, the zero-match
 fallback, and the built-in internal review checklist catalog. Read it when
-entering Pass 3 (never on trivial-change or incremental fast paths).
+entering Pass 3 on every full or delta incremental review (code-free same-head
+incremental reruns without deferred backfill follow
+[Incremental code review](../incremental-review.md#incremental-pass-2-and-pass-3-execution)).
 
 ## When to update
 
@@ -75,12 +77,13 @@ red-line surface under Scoped Early-Exit) covers its listed scope:
   private refactors, runtime recovery/scaling, security auth/injection, UI
   ergonomics, and prose-only doc edits.
 - **[`docs-and-agent-guidance`](../checklists/docs-and-agent-guidance.md):**
-  Maintained READMEs, guides, API/inline commentary, ADRs, glossaries, Agent
-  Skills, repo instructions (`AGENTS.md`/`CLAUDE.md`), review checklists,
-  custom agent profiles, or workflow prompts—or behavioral/interface/
-  architectural changes that may leave maintained docs or guidance stale.
-  Excludes runtime correctness, wire/API compatibility, UI ergonomics, CI
-  execution mechanics, and test design.
+  Maintained READMEs, guides, reference docs, knowledge articles,
+  specifications, API/inline commentary, ADRs, glossaries, Agent Skills, repo
+  instructions (`AGENTS.md`/`CLAUDE.md`), review checklists, custom agent
+  profiles, or workflow prompts—or behavioral/interface/architectural changes
+  that may leave maintained docs or guidance stale. Excludes runtime
+  correctness, wire/API compatibility, UI ergonomics, CI execution mechanics,
+  and test design.
 - **[`frontend-web`](../checklists/frontend-web.md):** Browser HTML, CSS, DOM,
   client-side JS/TS, UI components/Hooks, rendering or Core Web Vitals, web
   platform APIs, or Chrome Extensions (MV3). Excludes platform-agnostic

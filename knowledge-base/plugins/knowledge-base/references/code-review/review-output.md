@@ -103,11 +103,11 @@ End with a horizontal rule (`---`) and one concise metadata line containing:
   (no blocking macro defects; optional `Low`/`Nit` suggestions may still
   appear), `blocking` (blocking macro defect(s) without Scoped Early-Exit),
   `early-exit (micro deferred)` (foundational macro defect triggered Scoped
-  Early-Exit), `skipped (trivial change)`, or
-  `skipped (incremental fast path)`;
+  Early-Exit), or `n/a (same-head rerun, no code delta)` (code-free same-head
+  incremental rerun with no unlocked deferred-micro backfill);
 - **Checklists:** sorted list of applied built-in checklist IDs (plus any
-  additive custom checklist names), or `none (trivial change)`,
-  `none (incremental fast path)`, or `none (general review)` (direct
-  inspection within the active Pass 3 scope); and
+  additive custom checklist names), `none (general review)` (direct inspection
+  within the active Pass 3 scope when no built-in checklist matches), or
+  `n/a (same-head rerun, no code delta)`; and
 - **Approval reminder (remote PR publication):** brief closing phrase noting
   that human approval still applies.

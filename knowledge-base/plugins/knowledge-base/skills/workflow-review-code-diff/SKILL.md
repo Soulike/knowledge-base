@@ -55,10 +55,12 @@ evidence-backed workflow, and deliver a clear local review recommendation.
      (or the delta-first incremental protocol when Step 3 selects Incremental
      mode), loading
      [Macro design review](../../references/code-review/macro-design-review.md)
-     for Pass 2 unless a qualifying fast path applies, and
+     for Pass 2 and
      [Pass 3 checklist selection](../../references/code-review/review-methodology/checklist-selection.md)
-     for Pass 3. On large or cross-cutting diffs, consider read-only helper
-     subagents per
+     for Pass 3 on every reviewed diff (scaling depth proportionately;
+     code-free same-head reruns without deferred backfill follow
+     [Incremental code review](../../references/code-review/incremental-review.md)).
+     On large or cross-cutting diffs, consider read-only helper subagents per
      [Optional read-only helper subagents](../../references/code-review/review-methodology/review-methodology.md#optional-read-only-helper-subagents)
      to protect context quality.
    - If missing context, unreachable revisions, or access limits prevent a

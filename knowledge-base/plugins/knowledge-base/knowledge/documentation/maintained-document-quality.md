@@ -76,8 +76,17 @@ order prerequisites before dependent explanations or actions, and make needed
 answers discoverable without requiring a complete linear read.
 
 Explain the main idea through concrete subjects, actions, and causal
-relationships. Give readers the background and reasoning needed to connect a
-rule to its conditions and consequences. Retain necessary technical meaning and
+relationships. State current facts, rules, and behaviors positively in the
+present tense so a fresh reader without edit history can apply the document
+directly. Reserve explicit contrast or prohibition for cases where a fresh
+reader genuinely needs to know what does not apply: hard safety, correctness,
+or irreversible-effect guardrails; widespread external misconceptions or
+default assumptions; paired matching and non-matching examples that resolve a
+real boundary ambiguity; or change-oriented document forms (changelogs, release
+notes, migration guides, deprecation notices, and architectural decision
+records) whose purpose is recording change or comparing alternatives over time.
+Give readers the background and reasoning needed to connect a rule to its
+conditions and consequences. Retain necessary technical meaning and
 constraints, allowing more space when explanation improves understanding. Judge
 length by the reader's need, while removing repetition and irrelevant detail.
 
@@ -117,11 +126,16 @@ requirement, or turn one incident into universal guidance.
 ## Keep revisions coherent
 
 Revise documentation by superseding obsolete prose in place so the document
-reads as one current account, rather than appending revision notes, addenda, or
-old-versus-new explanations. Preserve an existing document organization when it
-still serves the revised reader task; reshape the affected documentation unit
-when that produces a clearer path for the reader, while preserving unchanged
-meaning outside the accepted semantic change.
+reads as one coherent current account at both section and sentence level.
+Rewrite affected statements directly into the current rule or behavior: omit
+revision notes, addenda, temporal framing anchored to prior edits,
+contrastive negations of superseded wording, and defensive disavowals or
+justifications carried over from conversation or review threads. Keep only
+contrasts or prohibitions justified for a fresh reader without edit history per
+[Design for reader use](#design-for-reader-use). Preserve an existing document
+organization when it still serves the revised reader task; reshape the affected
+documentation unit when that produces a clearer path for the reader, while
+preserving unchanged meaning outside the accepted semantic change.
 
 Document structure follows the relationships the reader needs to understand or
 use. Explanations need concepts and prerequisites in a comprehensible order;
@@ -170,9 +184,10 @@ the concepts and prerequisites needed to understand the answer; for procedures,
 trace applicable decisions, actions, and completion from realistic starting
 states; for references, find the answer and its authority from the lookup need.
 Identify concrete places where readers must assemble scattered conditions,
-filter instructions for another path, or revise an earlier understanding to
-apply a later qualification. Judge those costs against a clearer organization
-within the authorized responsibility boundary. Retain a compact single file
+filter instructions for another path, parse revision-contrast residue or leaked
+review context, or revise an earlier understanding to apply a later
+qualification. Judge those costs against a clearer organization within the
+authorized responsibility boundary. Retain a compact single file
 when it serves the task, and consolidate fragmentation that adds lookup cost.
 Record the task, relevant locations, and result of the review in the work record.
 When reviewing a change, then compare the trusted pre-change content and

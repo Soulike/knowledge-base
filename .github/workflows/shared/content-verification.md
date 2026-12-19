@@ -3,7 +3,6 @@ import-schema:
   scope:
     type: choice
     options:
-      - document-quality
       - evergreen-knowledge
       - maintained-agent-content
       - time-sensitive-knowledge
@@ -42,7 +41,7 @@ jobs:
           CONTENT_VERIFICATION_ARTIFACT_DIRECTORY: ${{ runner.temp }}/content-verification-gate
           CONTENT_VERIFICATION_EXPECTED_REVISION: ${{ github.sha }}
           CONTENT_VERIFICATION_SCOPE: ${{ github.aw.import-inputs.scope }}
-        run: node .github/scripts/content-verification-cli/findings-gate-cli.ts
+        run: node .github/scripts/content-verification/gate-cli.ts
 
   content_verification_publish:
     name: Publish content verification findings
@@ -81,7 +80,7 @@ jobs:
           CONTENT_VERIFICATION_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           CONTENT_VERIFICATION_SCOPE: ${{ github.aw.import-inputs.scope }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: node .github/scripts/content-verification-cli/findings-publication-cli.ts
+        run: node .github/scripts/content-verification/publish-cli.ts
 
 sandbox:
   agent:
@@ -186,10 +185,7 @@ The manifest defines one immutable catalog of canonical
 revision. `reviewTargetIds` is the complete primary review subset from
 `targetCatalog`. Every finding's primary `target_id` must belong to
 `reviewTargetIds`; `related_target_ids` may name other `targetCatalog` targets
-affected by the same coherent remediation. For `document-quality`,
-`reviewTargetIds` may validly be empty (`[]`) when no catalog target changed in
-the selected window; skip the review and history phases and call `noop` once
-immediately as the sole safe output.
+affected by the same coherent remediation.
 
 ### Output ownership and delegation
 
@@ -210,12 +206,11 @@ before completing the review phase and starting issue-history comparison.
 
 Review every target in `reviewTargetIds` completely without sampling. Allocate
 investigation depth by importance, uncertainty, volatility, and consequence; a
-target need not produce a finding. `document-quality` owns periodic
-document-quality and iterative-decay audits across live targets; the other three
-scopes focus on factual accuracy, external freshness, and functional or routing
-contracts, leaving general prose polish and iterative-decay auditing to
-`document-quality` unless wording directly obscures or contradicts a technical
-fact or contract.
+target need not produce a finding. These category verification workflows focus
+on factual accuracy, external freshness, and functional or routing contracts;
+leave general prose polish and cross-revision iterative-decay auditing to
+[Verify document quality](.github/workflows/verify-document-quality.md) unless
+wording directly obscures or contradicts a technical fact or contract.
 
 Independently reconstruct each target's readers, real tasks, intended outcomes,
 and required context before judging the existing content. Examine facts,
@@ -261,10 +256,6 @@ Classify each [verification finding](GLOSSARY.md#verification-finding) as:
   citation unresolved, stating the concrete impact on readers and what would
   resolve the uncertainty without inventing a rewrite from uncertainty alone.
 
-The `document-quality` scope accepts only `modification-required`; the
-[finding reducer](.github/scripts/content-verification-contract/finding-events.ts)
-rejects `verification-inconclusive` for that scope.
-
 Diagnose and recover local inspection or tool failures before treating a
 required target, manifest, or capability as unavailable: fix mistaken paths,
 parameters, or queries, retry transient errors, and use available read-only
@@ -291,7 +282,7 @@ formats and limits declared in each tool schema.
 Add each `finding_id` once, mutate only active findings, never reuse a deleted
 ID, and keep `related_target_ids` distinct from `target_id` (omitting the field
 when none apply). Because the
-[finding reducer](.github/scripts/content-verification-contract/finding-events.ts)
+[finding reducer](.github/scripts/verification-finding-reducer/finding-events.ts)
 validates the complete append-only stream after Agent exit, a later valid call
 cannot erase an earlier malformed event or incomplete signal; verify arguments
 and diagnose any rejected tool call before continuing.
@@ -318,9 +309,8 @@ conflicting, or superseded.
 
 Trusted post-Agent jobs validate the remaining active findings and publish one
 issue per finding. When completed review and history comparison leave zero
-active findings (including after deleting every finding, or when
-`document-quality` receives an empty `reviewTargetIds` window), call `noop`
-exactly once as the final safe output explaining why no action is needed. Never
-call `noop` while findings remain or after incomplete execution; an empty
-output stream fails the gate. Findings-only transport does not mechanically
-prove per-target coverage.
+active findings (including after deleting every finding), call `noop` exactly
+once as the final safe output explaining why no action is needed. Never call
+`noop` while findings remain or after incomplete execution; an empty output
+stream fails the gate. Findings-only transport does not mechanically prove
+per-target coverage.

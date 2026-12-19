@@ -1,14 +1,18 @@
 # GitHub workflows
 
-This repository maintains four scheduled content-verification workflows with
-gh-aw, delegates pull-request review to the reusable
+This repository maintains four scheduled verification workflows with gh-aw,
+delegates pull-request review to the reusable
 [Soulike/ai-review-workflow](https://github.com/Soulike/ai-review-workflow), and
 runs standard GitHub Actions workflows for pull-request [CI](ci.yml),
 [post-merge plugin versioning](release-plugin-versions.yml), and
 [main tooling checks](main-checks.yml).
 The scheduled workflows share a layered Agentic runtime—a lean local base
 runtime for all four workflows plus an external-research extension for the three
-factual and functional workflows—and a shared mutable-findings contract.
+factual and functional category workflows—while splitting their task contracts
+symmetrically: the three category workflows share the
+[content-verification contract](shared/content-verification.md), whereas
+[Verify document quality](verify-document-quality.md) defines a self-contained
+local-only task contract.
 The reusable workflow owns review execution, publication, and its required gate,
 while this repository owns its review criteria and caller configuration.
 
@@ -103,15 +107,20 @@ which layers:
   is unavailable (retrieved evidence that contradicts or fails to support a
   claim is evaluated without repeating retrieval through every tool).
 
-[Verify document quality](verify-document-quality.md) omits
+[Verify document quality](verify-document-quality.md) imports only
+[shared/agentic-runtime.md](shared/agentic-runtime.md)—omitting
 [shared/external-research-runtime.md](shared/external-research-runtime.md),
-`github_allowed_repos: all`, and `--allow-all-urls`, and compiles under gh-aw's
+[shared/content-verification.md](shared/content-verification.md),
+`github_allowed_repos: all`, and `--allow-all-urls`—and compiles under gh-aw's
 default `strict: true` mode. Its compiled lock file keeps GitHub MCP reads
 scoped to `${{ github.repository }}` with gateway `sink-visibility` enforced,
-has no Tavily MCP server, `TAVILY_API_KEY` secret, or Playwright sandbox, and
+has no Tavily MCP server, `TAVILY_API_KEY` secret, or Playwright sandbox,
 checks out full local Git history (`fetch-depth: 0` with
 `persist-credentials: false`) so both manifest preparation and the Agent can
-inspect commit history locally without Git credentials.
+inspect commit history locally without Git credentials, and declares
+`concurrency.job-discriminator: ${{ github.run_id }}` so concurrent
+`workflow_dispatch` runs keep distinct `agent` and `conclusion` concurrency
+slots while serializing at the workflow level (`cancel-in-progress: false`).
 
 Each scheduled task sets a 60-minute Agent execution timeout in its frontmatter;
 the local base runtime sets a separate 75-minute Agent job timeout. The job
@@ -185,22 +194,82 @@ checked-out workflow source and root [repository instructions](../../AGENTS.md)
 remain trusted guidance. The runtime boundary does not merge the four
 verification scopes.
 
-## Scheduled content verification
+## Scheduled verification architecture
 
 Each scheduled task also supports manual dispatch and keeps its own name,
-schedule, scope, and concurrency identity. Before inference, a trusted step
-([`prepare-agentic.ts`](../scripts/content-verification-cli/prepare-agentic.ts))
-derives an immutable target manifest from `git ls-files`, the parsed Knowledge
-catalogs across `knowledge-base/plugins/*/knowledge/index.md` (starting from the
-base [Knowledge catalog](../../knowledge-base/plugins/knowledge-base/knowledge/index.md)),
-and the checked-out revision. The
-[content-verification contract](../scripts/content-verification-contract/targets.ts)
-owns target discovery and result authentication, distinguishing Knowledge
-leaves, repository-wide maintained Agent content, and live human-facing
-documentation.
+schedule, scope, and concurrency identity. The verification tooling under
+`.github/scripts/` is organized into two unidirectional workspace layers with
+five packages:
 
-Task-specific sources own what to analyze. All four import the
-[shared content-verification contract](shared/content-verification.md).
+- **Layer 1 — Shared capability base packages** (zero workflow or scope
+  hardcoding; pure reusable primitives):
+  - `verification-target-catalog`
+    ([catalog discovery](../scripts/verification-target-catalog/catalog.ts),
+    [base target validation](../scripts/verification-target-catalog/target-validation.ts)):
+    derives the repository-wide catalog of Knowledge, Skill, shared-reference,
+    agent-content, and live human-facing README `documentation` targets from
+    `git ls-files` and `knowledge-base/plugins/*/knowledge/index.md` (starting
+    from the base
+    [Knowledge catalog](../../knowledge-base/plugins/knowledge-base/knowledge/index.md)),
+    and provides zero-dependency base target validation primitives.
+  - `verification-finding-reducer`
+    ([artifact loading](../scripts/verification-finding-reducer/artifacts.ts),
+    [finding reducer](../scripts/verification-finding-reducer/finding-events.ts)):
+    loads and verifies gh-aw output and manifest artifacts and reduces
+    append-only finding events against caller-supplied `allowedClassifications`
+    with zero workspace dependencies.
+  - `verification-issue-publisher`
+    ([trusted publisher](../scripts/verification-issue-publisher/finding-publication.ts),
+    [GitHub Issues API adapter](../scripts/verification-issue-publisher/github-issues.ts)):
+    sanitizes finding issues, constructs trusted issue boilerplate, and
+    suppresses exact open publication races using caller-supplied workflow and
+    scope metadata with zero workspace dependencies.
+- **Layer 2 — Independent workflow entry packages** (one package per business
+  flow, zero cross-flow imports):
+  - `content-verification`
+    ([scope policy](../scripts/content-verification/scope.ts),
+    [manifest builder](../scripts/content-verification/manifest.ts),
+    [manifest validator](../scripts/content-verification/manifest-validation.ts),
+    [result authentication](../scripts/content-verification/result.ts),
+    [`prepare-cli.ts`](../scripts/content-verification/prepare-cli.ts),
+    [`gate-cli.ts`](../scripts/content-verification/gate-cli.ts),
+    [`publish-cli.ts`](../scripts/content-verification/publish-cli.ts)):
+    owns the three full-catalog category verification scopes
+    (`time-sensitive-knowledge`, `evergreen-knowledge`, and
+    `maintained-agent-content`) and their `content-verification-targets.json`
+    manifest, accepting both `modification-required` and
+    `verification-inconclusive` findings.
+  - `document-quality`
+    ([Git-change selection](../scripts/document-quality/selection.ts),
+    [manifest builder](../scripts/document-quality/manifest.ts),
+    [manifest validator](../scripts/document-quality/manifest-validation.ts),
+    [result authentication](../scripts/document-quality/result.ts),
+    [`prepare-cli.ts`](../scripts/document-quality/prepare-cli.ts),
+    [`gate-cli.ts`](../scripts/document-quality/gate-cli.ts),
+    [`publish-cli.ts`](../scripts/document-quality/publish-cli.ts)):
+    owns Git-change-driven target selection, the `document-quality-targets.json`
+    manifest contract (supporting `selection`, `targetChanges`, and valid empty
+    review subsets), and `modification-required`-only result authentication and
+    publication.
+
+The workflow task contracts follow the same split:
+
+- The three category verification workflows
+  ([Verify time-sensitive Knowledge](verify-time-sensitive-knowledge.md),
+  [Verify evergreen Knowledge](verify-evergreen-knowledge.md), and
+  [Verify maintained Agent content](verify-maintained-agent-content.md)) import
+  [shared/content-verification.md](shared/content-verification.md), mount
+  `/content-verification-targets.json`, expose both `modification-required` and
+  `verification-inconclusive` in `add-finding` and `update-finding`, and wire
+  `content_verification_gate` and `content_verification_publish` to
+  `content-verification/{gate,publish}-cli.ts`.
+- [Verify document quality](verify-document-quality.md) imports only
+  [shared/agentic-runtime.md](shared/agentic-runtime.md) and defines its own
+  self-contained task contract, mounting `/document-quality-targets.json`,
+  exposing only `modification-required` in `add-finding` and `update-finding`
+  (never exposing `verification-inconclusive` in the tool schema), and wiring
+  `document_quality_gate` and `document_quality_publish` to
+  `document-quality/{gate,publish}-cli.ts`.
 
 A Knowledge target owns one leaf. A Skill target owns its `SKILL.md` and tracked
 files below the same directory. Package-level references and
@@ -223,10 +292,10 @@ runs.
 ### `document-quality` Git-change selection
 
 For `document-quality`,
-[`document-quality-selection.ts`](../scripts/content-verification-cli/document-quality-selection.ts)
-selects targets from full local Git history (`fetch-depth: 0`; shallow checkouts
-fail closed) across all catalog target kinds (Knowledge, Skill,
-shared-reference, agent-content, and documentation):
+[`selection.ts`](../scripts/document-quality/selection.ts) selects targets from
+full local Git history (`fetch-depth: 0`; shallow checkouts fail closed) across
+all catalog target kinds (Knowledge, Skill, shared-reference, agent-content,
+and documentation):
 
 - **Scheduled default (`mode: changed`, stateless 8-day rolling window):**
   inspects `--first-parent -m --root -M -C --diff-filter=AMRC` commits over the
@@ -240,10 +309,11 @@ shared-reference, agent-content, and documentation):
   Git ref or commit SHA for `base_ref..HEAD`, mutually exclusive with `since`
   and `mode=all`).
 - **Manifest enrichment and empty-window `noop`:** every `document-quality`
-  manifest carries `selection` metadata, and `changed`-mode manifests also carry
-  `targetChanges` (`changedFiles`, `commitCount`, and up to 20 recent `commits`
-  per target). When zero catalog targets changed in a `changed` window, the
-  [manifest validator](../scripts/content-verification-contract/manifest-validation.ts)
+  manifest (`document-quality-targets.json`) carries `selection` metadata, and
+  `changed`-mode manifests also carry `targetChanges` (`changedFiles`,
+  `commitCount`, and up to 20 recent `commits` per target). When zero catalog
+  targets changed in a `changed` window, the
+  [document-quality manifest validator](../scripts/document-quality/manifest-validation.ts)
   accepts `reviewTargetIds: []`, and the Agent exits immediately via `noop`
   without reading targets or querying GitHub issue history.
 
@@ -298,7 +368,8 @@ inventory and static reachability show that content and a path exist;
 behavioral evidence separately establishes whether an Agent selected, read, and
 applied the material.
 
-The [shared review and evidence rules](shared/content-verification.md#review-phase)
+For the three category workflows, the
+[shared review and evidence rules](shared/content-verification.md#review-phase)
 select evidence for the question: contracts for requirements, implementation or
 observations for behavior, and reasoning or counterexamples for explanations
 and applicability. Empirical effectiveness, recurrence, and causation need
@@ -309,17 +380,19 @@ establish content correctness or usefulness.
 `modification-required` identifies an established content or source defect and
 coherent correction. `verification-inconclusive` identifies a material
 unresolved claim or citation (including external source-access limitations) in
-the three external-research scopes, which report invalid or inaccessible cited
-sources even when other evidence supports the content, distinguish established
-source defects from run-specific access limits, and continue reviewing remaining
-targets without failing the run. For `document-quality`, only
+the three external-research category workflows, which report invalid or
+inaccessible cited sources even when other evidence supports the content,
+distinguish established source defects from run-specific access limits, and
+continue reviewing remaining targets without failing the run. For
+[Verify document quality](verify-document-quality.md), only
 `modification-required` is accepted—internal document contradictions are
 reported as `modification-required` identifying the conflicting passages and
-needed maintainer choice, and both the
-[finding reducer](../scripts/content-verification-contract/finding-events.ts)
+needed maintainer choice, `verification-inconclusive` is omitted from the
+workflow's safe-output tool schema, and both the
+[finding reducer](../scripts/verification-finding-reducer/finding-events.ts)
 and
-[trusted publisher](../scripts/content-verification-publication/finding-publication.ts)
-reject `verification-inconclusive`.
+[trusted publisher](../scripts/verification-issue-publisher/finding-publication.ts)
+enforce the caller-supplied `modification-required`-only policy.
 
 Before declaring incomplete execution, the Agent diagnoses inspection or tool
 failures and attempts applicable recovery within existing permissions and
@@ -332,7 +405,7 @@ or invented evidence.
 
 The main Agent is the sole safe-output producer, owning all finding events,
 run-local finding IDs, cross-target consolidation, issue-history comparison, and
-workflow completion. The shared contract uses native subagents (`explore` or
+workflow completion. Both workflow contracts use native subagents (`explore` or
 `general-purpose`) for read-only evidence collection without a custom inline
 researcher profile: delegated subagents receive the verified revision, assigned
 target IDs and files, and analysis scope, return evidence and observed
@@ -344,8 +417,9 @@ closed issues, followed by reads of plausible matches and relevant comments.
 The Agent refines queries, follows relevant pagination, and retries failed
 reads. A completed search with no plausible match completes comparison without
 enumerating the repository's entire issue history. The
-[shared history rules](shared/content-verification.md#history-phase) define when
-unresolved search or reading failures make the run incomplete.
+[shared history rules](shared/content-verification.md#history-phase) and
+[document-quality history rules](verify-document-quality.md#history-phase)
+define when unresolved search or reading failures make the run incomplete.
 
 Each workflow adds and fully replaces findings during review, then updates or
 deletes them while comparing issue history. Each finding has one primary review
@@ -359,7 +433,7 @@ findings, any output after `noop`, or an empty stream without a completion
 declaration fails validation. These results do not claim mechanically proven
 per-target coverage.
 
-The [finding reducer](../scripts/content-verification-contract/finding-events.ts)
+The [finding reducer](../scripts/verification-finding-reducer/finding-events.ts)
 validates that append-only stream after Agent completion. The finding tools
 declare their parameter formats and limits in their schemas (including the
 12,000-unit finding Markdown ceiling measured by JavaScript `String.length` and
@@ -369,29 +443,36 @@ incomplete signal. The compiler runs the gate only after the detection job
 succeeds and reports `detection_success: true`. A failed detection job skips the
 gate and publisher, and Actions reports the failure.
 
-The [trusted finding publisher](../scripts/content-verification-publication/finding-publication.ts)
+The [trusted finding publisher](../scripts/verification-issue-publisher/finding-publication.ts)
 runs only after Agent success, the canonical gate, and threat detection. It
 constructs all issue identity and boilerplate, publishes one issue per remaining
 finding, and suppresses only an exact open publication race. Run-local finding
 IDs coordinate add, update, and delete calls but are not durable publication
 identity. The Agent has no issue-write credential.
 
-The [content-verification CLI adapters](../scripts/content-verification-cli/findings-gate-cli.ts)
-translate GitHub Actions environment variables and gh-aw artifacts into the
-contract and publication interfaces. The gate and publisher remain runnable
-from a checkout without installing workspace dependencies.
+The flow-specific CLI adapters
+([content-verification gate](../scripts/content-verification/gate-cli.ts) and
+[publisher](../scripts/content-verification/publish-cli.ts);
+[document-quality gate](../scripts/document-quality/gate-cli.ts) and
+[publisher](../scripts/document-quality/publish-cli.ts)) translate GitHub
+Actions environment variables and gh-aw artifacts into the authentication and
+publication interfaces. Both gate and publisher entrypoints run directly on
+Node.js from a checkout without installing workspace dependencies.
 
 The pinned gh-aw runtime uploads the same Agent output in a dedicated fallback
-artifact and its broader Agent artifact. The gate keeps those artifacts
-separate and requires every discovered copy to be byte-identical before
-reduction. The task accepts gh-aw's `noop` completion signal for the whole run, with a
-maximum of one call and issue reporting disabled. A delegated subagent cannot
-invoke safe outputs or declare no action for the complete run.
+artifact and its broader Agent artifact. The
+[artifact loader](../scripts/verification-finding-reducer/artifacts.ts) keeps
+those artifacts separate and requires every discovered copy to be byte-identical
+before reduction. Each task accepts gh-aw's `noop` completion signal for the
+whole run, with a maximum of one call and issue reporting disabled. A delegated
+subagent cannot invoke safe outputs or declare no action for the complete run.
 
-The shared contract defines all three finding tools as job-based recording
+Both workflow contracts define all three finding tools as job-based recording
 handlers, which support explicit event limits; the pinned compiler's script
-handlers do not. Generated-workflow tests require the same three finding tools
-and no `create_issue` tool in every task.
+handlers do not. Generated-workflow tests require the same three finding tools,
+scope-appropriate classification options (`modification-required` only on
+`Verify document quality`, both classifications on the three category
+workflows), and no `create_issue` tool in every task.
 
 ### Status and failure issues
 
@@ -405,7 +486,9 @@ job failures make the workflow fail.
 Each workflow enables gh-aw's global failure-issue reporter and failed-job
 reporter. Agent and framework failures, including `report_incomplete`, use the
 runtime's failure identity and 24-hour reuse window. The conclusion job also
-inspects repository-owned jobs such as the content gate and finding publisher.
+inspects repository-owned jobs (`content_verification_gate` and
+`content_verification_publish`, or `document_quality_gate` and
+`document_quality_publish`).
 The dedicated `report-incomplete` issue handler remains disabled. When
 incomplete work also fails the repository gate, the failed-job reporter may
 create a separate operational issue in addition to the global failure report.
@@ -538,9 +621,12 @@ git diff --check
 
 `pnpm agentic:check` recompiles and rejects modified, deleted, or untracked generated artifacts. Generated lock workflows are excluded from Prettier because gh-aw is their authoritative formatter.
 
-The compiler warns about the intentional private-to-public policy configured on
-the three external-research workflows under
-[Shared runtime boundary](#shared-runtime-boundary).
+The compiler emits four expected warnings: one for the intentional
+`private-to-public-flows` policy on each of the three external-research
+workflows under [Shared runtime boundary](#shared-runtime-boundary), and one
+fixed-schedule notice for the weekly cadence on
+[Verify document quality](verify-document-quality.md) (with zero concurrency
+warnings).
 
 The reusable AI-review caller is ordinary GitHub Actions YAML and is not compiled
 by the local gh-aw toolchain. Its repository prompt is covered by the prompt-link

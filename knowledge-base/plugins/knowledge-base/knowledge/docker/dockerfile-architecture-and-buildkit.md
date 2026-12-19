@@ -116,18 +116,25 @@ Use BuildKit **conditional stage dispatch** instead—or expose distinct
 # Global ARG before the first FROM is required for interpolation in later FROMs.
 ARG APP_ENV=production
 
-FROM python:3.13-slim AS base
+FROM golang:1.24 AS builder
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -o /out/app ./cmd/app
+
+FROM debian:bookworm-slim AS base
 WORKDIR /app
 
 FROM base AS variant-development
-COPY --from=builder /app /app
-CMD ["app", "dev"]
+COPY --from=builder /out/app /usr/local/bin/app
+CMD ["app", "--dev"]
 
 FROM base AS variant-production
-RUN groupadd -r app && useradd --no-log-init -r -g app app
-COPY --from=builder --chown=app:app /app /app
-USER app:app
-CMD ["app", "serve"]
+RUN groupadd -r -g 10001 app && useradd --no-log-init -r -u 10001 -g app app
+COPY --from=builder --chown=10001:10001 /out/app /usr/local/bin/app
+USER 10001:10001
+CMD ["app"]
 
 FROM variant-${APP_ENV} AS final
 ```

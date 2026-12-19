@@ -66,9 +66,9 @@ description: Use when deciding whether automated tests are owed, planning or des
    - Read
      [Test execution cost](../../knowledge/software-testing/test-execution-cost.md)
      when runtime or resource cost is explicitly claimed, measured, analyzed, or
-     changed, or when choosing between test designs specifically over a runtime
-     or resource cost tradeoff. Normal coverage, ordinary fixtures, or
-     owning-seam choices alone do not match.
+     changed, when choosing between test designs over a cost tradeoff, or when
+     authoring multi-case tests with real I/O, services, subprocesses, or waits.
+     Fast synchronous unit tests or owning-seam choices alone do not match.
    - Read
      [Testing web user interfaces through accessible semantics](../../knowledge/software-testing/accessible-web-ui-testing.md)
      when the target behavior or reviewed tests render or drive a web user

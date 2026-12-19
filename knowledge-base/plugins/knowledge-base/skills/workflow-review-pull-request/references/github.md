@@ -32,9 +32,11 @@ with GitHub's PR model:
   merge-base diff with baseline metadata from an unrelated moving tip).
 - When working inside a matching local checkout, inspect the PR without
   switching branches or mutating the working tree: fetch
-  `refs/pull/<number>/head` (or the exact `headRefOid`) into Git objects
-  (for example `git fetch --no-tags origin refs/pull/<number>/head` and read
-  via `FETCH_HEAD` / exact SHA with `git diff` and `git show`), never writing
+  `refs/pull/<number>/head` (or the exact `headRefOid`) into Git objects with
+  `git fetch --no-write-fetch-head --no-tags --no-auto-maintenance origin refs/pull/<number>/head`
+  (batching multiple PR refs into one orchestrator fetch during multi-PR runs)
+  and inspect directly by immutable commit SHA (`git diff`, `git merge-base`,
+  `git show`) rather than reading shared `FETCH_HEAD`, never writing
   credentials into `.git/config`. If local history cannot resolve
   `merge-base(baseRefOid, headRefOid)` (for example in a shallow clone), deepen
   history or inspect the PR diff through GitHub's API rather than silently

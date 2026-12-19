@@ -52,8 +52,7 @@ Select output language strictly by delivery destination:
 
 ### 1. Recommended verdict heading
 
-Frame every review strictly as a recommendation, never as formal human
-approval or merge authorization:
+Frame every review strictly as a recommendation:
 
 - **Looks good (0 findings):** `Looks good — no issues found`
 - **Looks good (`Low`/`Nit` only):** `Looks good overall — N small suggestion(s)`
@@ -63,15 +62,13 @@ approval or merge authorization:
 ### 2. Summary and scope
 
 Write 1–3 direct sentences covering what works well, the review mode (`Full`
-or `Incremental`, stating the compared range/SHAs or same-head rerun), and a
-concise macro design and implementation assessment—without adding a verbose
-mandatory macro section or `N/A` lens boilerplate to clean reviews. When
-recommending **Needs changes**, call out blocking issues prominently and
-separately from optional suggestions. When
-[Scoped Early-Exit](macro-design-review.md#scoped-early-exit) triggered,
-explicitly list the superseded areas whose Pass 3 micro review was deferred
-and confirm that independent non-superseded changes and the required
-cross-cutting red lines were still checked.
+or `Incremental`, with compared range/SHAs or same-head rerun), and a concise
+macro design and implementation assessment. When recommending **Needs
+changes**, call out blocking issues prominently and separately from optional
+suggestions. When
+[Scoped Early-Exit](macro-design-review.md#scoped-early-exit) triggered, list
+the deferred micro areas and confirm independent changes and the three red
+lines were checked.
 
 ### 3. Prior blocking findings (incremental reviews with prior blockers)
 

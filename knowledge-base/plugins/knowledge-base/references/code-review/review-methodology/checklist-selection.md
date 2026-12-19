@@ -16,34 +16,26 @@ Scoped Early-Exit subsets, or zero-match fallbacks.
 
 ## Pass 3 selection paths
 
-After completing Checkpoints 1–2 and the Pass 2 Macro Design & Approach Gate in
-[Code review methodology](review-methodology.md), choose the matching Pass 3
-path below and complete Checkpoint 3 of
+Choose the matching Pass 3 path below, complete Checkpoint 3 of
 [Evaluate applicable Handbooks, Workflows, and Skills](review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
-before walking diff hunks:
+over all selected built-in and additive checklists before walking diff hunks,
+and record `Macro:` and `Checklists:` per
+[Code review output](../review-output.md#5-compact-metadata-footer):
 
-1. **Semantic progressive selection:** Match internal checklists below strictly
-   by semantic applicability and exclusions (never file paths alone), read
-   **only** matching files cumulatively (plus additive user/caller checklists),
-   and complete Checkpoint 3 over all selected checklists. Use `correctness` as
-   the baseline for non-trivial executable code or logic. Under
-   [Scoped Early-Exit](../macro-design-review.md#scoped-early-exit), select
-   checklists only for independent non-superseded changes and touched red-line
-   surfaces (`security`, `testing`, `contracts-and-compatibility`,
-   `reliability-and-operations`). Record `Macro:` and `Checklists:` in the
-   metadata footer per
-   [Code review output](../review-output.md#5-compact-metadata-footer).
+1. **Semantic progressive selection:** Match internal checklists below by
+   semantic applicability and exclusions (never file paths alone) and read only
+   matching files cumulatively alongside any additive checklists. Use
+   `correctness` as the baseline for non-trivial executable code or logic.
+   Under [Scoped Early-Exit](../macro-design-review.md#scoped-early-exit),
+   select checklists only for independent non-superseded changes and touched
+   red-line surfaces (`security`, `testing`, `contracts-and-compatibility`,
+   `reliability-and-operations`).
 2. **Zero-match fallback:** When no internal checklist matches the active
-   Pass 3 scope, run Checkpoint 3 against any additive checklists and active
-   Pass 3 focus areas, record `Checklists: none (general review)` in the
-   footer, and inspect directly:
-   - **Full Pass 3 (non-superseded review):** inspect directly across
-     correctness, reliability, compatibility, security, ownership,
-     documentation, and tests.
-   - **Under Scoped Early-Exit:** inspect directly only for independent
-     non-superseded changes (across those dimensions) and the three
-     cross-cutting red lines across the full diff, keeping micro-polishing
-     inside superseded areas deferred.
+   Pass 3 scope, record `Checklists: none (general review)` and inspect
+   directly across correctness, reliability, compatibility, security,
+   ownership, documentation, and tests (scoped under
+   [Scoped Early-Exit](../macro-design-review.md#scoped-early-exit) to
+   independent non-superseded changes and the three red lines).
 
 ## Internal review checklists
 

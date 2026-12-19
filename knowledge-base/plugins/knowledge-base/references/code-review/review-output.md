@@ -15,40 +15,30 @@ between local prompts and remote PR publications, or missing coverage metadata.
 
 ## Voice, evidence, and deduplication
 
-- **Write teammate feedback, not an audit report:** Use one warm, candid
-  teammate voice addressed to the author and human reviewers. Leave out review
-  work-log boilerplate—opening with `"Full review of <sha>"` or
-  `"Incremental review of <sha>"`, changed-file counts, `"macro design and
-implementation assessment"` phrasing, inventories of unchanged invariants,
-  per-comment checklist attribution tags (such as `[security]` or `[testing]`),
-  and generic `"read-only / candidate code not executed"` disclaimers. Mention an
-  unverified surface only when a specific unrun environment or post-merge
-  dependency genuinely affects the merge decision.
-- **Add real signal instead of parroting the PR:** Never summarize the PR's own
-  changes back to the author merely to stamp them `"coherent"` or `"sound"`.
-  Share what actually helps the reader—a concrete edge case, interaction, or
-  tricky path you verified, a worthwhile heads-up, or directly what needs
-  changing.
-- **Keep findings visible and full write-ups single-sourced:** Never hide
-  findings inside collapsible blocks (`<details>`). Put each newly adopted
-  finding's **full write-up** (severity label, trigger/impact evidence, and
-  fix/suggestion) in **one** place—either as an anchored inline comment or under
-  `#### Blocking findings` / `#### Optional suggestions` in the review body,
-  never in both. On remote PRs with inline comments, briefly naming an inline
-  finding's core issue in the summary (so the summary stands on its own) is
-  encouraged and does not count as duplicating the finding.
-- **Incremental non-repetition:** Do not re-post untouched carried-over blockers
-  as duplicate inline comments; account for their status once under
-  `#### Prior blocking findings`.
-- **Omit false positives:** Exclude rejected false positives from user-facing
-  findings.
+- **Candid teammate voice:** Address the author and human reviewers as a
+  helpful teammate focused on code substance. Keep mode/SHA work-log openers,
+  file-count recaps, checklist attribution tags (such as `[security]`), and
+  routine read-only disclaimers out of the prose; mention an unverified surface
+  only when a specific unrun environment or post-merge dependency genuinely
+  affects the merge decision.
+- **Keep findings visible and single-sourced:** Keep all findings directly
+  visible—never place findings inside `<details>`. Put each newly adopted
+  finding's complete write-up (severity label, evidence, and actionable fix) in
+  one place: either as an anchored inline comment or under
+  `#### Blocking findings` / `#### Optional suggestions` in the review body. On
+  remote PRs with inline comments, briefly framing or naming those inline issues
+  in the summary is expected so the summary stands on its own.
+- **Incremental non-repetition and false-positive filtering:** Account for prior
+  open blockers once under `#### Prior blocking findings` without re-posting
+  duplicate inline comments on untouched lines, and exclude rejected false
+  positives from user-facing output.
 - **Per-finding essentials:** Include for every reported finding:
   - Severity icon and label: `🔴 High`, `🟠 Medium`, `💡 Low`, or `🧹 Nit`;
   - Concise title (plus exact location `path:line` or semantic anchor in local
-    reports or body-only findings; omit redundant `Location:` lines inside
+    reports or body-only findings; keep redundant `Location:` headers out of
     line-anchored inline comments);
-  - 1–3 sentences of concrete trigger and impact evidence grounded in actual
-    code and contracts; and
+  - Concrete trigger and impact evidence grounded in actual code and contracts;
+    and
   - An actionable fix or suggestion (use a platform `suggestion` code fence
     only for an exact, verified single-hunk edit).
 
@@ -80,42 +70,27 @@ Frame every review strictly as a recommendation:
 
 ### 2. Summary
 
-Keep the summary short, natural, and focused on what the reader needs to know
-(usually 1–3 conversational sentences; a single short sentence is ideal for a
-small or straightforward update). Keep mode/SHA stamps in the footer rather than
-opening the prose with them.
+Organize the summary naturally as teammate feedback tailored to the pull
+request:
 
-- **Clean review (`0` findings):** Skip diff-summary recaps and lists of
-  unaffected invariants. Highlight at most one concrete, helpful point—such as a
-  subtle cross-file path or edge case you traced and confirmed, a non-obvious
-  watchpoint worth keeping in mind, or a real post-merge/environment verification
-  gap—or give one natural confirmation sentence when nothing subtle needs
-  calling out.
-- **Clean with optional suggestions (`Low`/`Nit` only):** Give a brief take on
-  the change and, when suggestions live inline on a remote PR, cue what they
-  cover in plain words (such as the file and topic) instead of writing
-  `"N suggestions are attached inline"`.
-- **Needs changes (any open `High`/`Medium`):** Briefly note what works well
-  (when helpful), then state the actual blocker(s) directly in plain language so
-  a reader understands what must change from the summary alone—never reducing it
-  to `"one Medium finding is attached inline"`:
-  - **Remote PRs with inline blockers:** Name each new blocker's core issue and
-    file/anchor concisely in the summary (inline in prose for one blocker, or a
-    compact 1-line-per-blocker bullet list for multiple blockers), keeping full
-    evidence and fixes solely in the inline comments. Keep optional `Low`/`Nit`
-    notes secondary or mention them in one brief tail phrase.
-  - **Local reports (where `#### Blocking findings` follows directly below):**
-    Give a crisp 1–2 sentence takeaway without repeating a separate per-blocker
-    bullet list right above `#### Blocking findings`.
-- **Incremental updates:** Do not repeat the per-item verification details that
-  belong in `#### Prior blocking findings`. When all prior blockers resolved
-  cleanly and no new issues appeared, write one brief confirmation sentence.
-  When blockers stay open or new ones appeared, lead directly with what still
-  needs attention.
-- **When [Scoped Early-Exit](macro-design-review.md#scoped-early-exit)
-  triggered:** Disclose naturally which superseded areas had Pass 3 micro
-  review deferred and confirm that independent non-superseded changes and the
-  required cross-cutting red lines were still checked.
+- **Anchor before detail:** Lead with a brief, grounded reaction to the change's
+  core approach or outcome so any follow-up observation has clear context, and
+  let the PR's size and complexity guide how much you say—a short confirmation
+  fits a small straightforward change, while larger or multi-part PRs benefit
+  from addressing their main themes alongside any standout edge case, watchpoint,
+  or external verification gap.
+- **Keep signal high:** Ground remarks in what you actually verified or noticed
+  in the code and contracts, skipping generic PR-description recaps and
+  unchanged-invariant lists. On clean incremental rounds, keep the opening brief
+  and leave per-blocker resolution details to `#### Prior blocking findings`.
+- **Keep remote inline reviews self-contained:** When findings live inline on a
+  remote PR, explain the core issues and where they sit in plain words upfront
+  (keeping blockers prominent ahead of optional suggestions) so readers grasp
+  what needs attention before opening individual diff hunks.
+- **Disclose [Scoped Early-Exit](macro-design-review.md#scoped-early-exit)
+  when triggered:** State which superseded areas had Pass 3 micro review
+  deferred and confirm that independent non-superseded changes and the three
+  cross-cutting red lines were checked.
 
 ### 3. Prior blocking findings (incremental reviews with prior blockers)
 
@@ -136,46 +111,63 @@ or anchor.
 - **Authorized remote PR publication:** Post newly adopted diff-anchorable
   findings as inline comments pinned to the reviewed head commit—including
   macro findings whose concrete evidence lives cleanly inside a single diff
-  hunk (never duplicated as full blocks in both body and inline). Place
+  hunk (never duplicated as full write-ups in both body and inline). Place
   cross-file, macro-design, out-of-hunk, and platform-limit overflow findings
   under `#### Blocking findings` and/or `#### Optional suggestions` in the
   consolidated review body (or platform PR-level threads).
 
 ### 5. Compact metadata footer
 
-End with a horizontal rule (`---`) and present coverage metadata cleanly away
-from the conversational feedback above so it stays readable without crowding
-into a single wrapping wall of text. Include all required fields:
+End with a horizontal rule (`---`) and format coverage metadata strictly using
+**7-character short SHAs** and exact field values without extra commentary
+suffixes (such as event-base annotations or notes about unconfigured custom
+checklists).
 
-- **Mode and scope:** `Full` or `Incremental (<prev>..<head>` /
-  `same-head rerun)`, plus the reviewed commit SHA or diff range;
-- **Findings:** severity counts (e.g., `1 high, 1 medium, 2 low`) or `none`;
-- **Macro:** orthogonal Pass 2 Macro Design & Approach Gate status token—`sound`
-  (no blocking macro defects; optional `Low`/`Nit` suggestions may still
-  appear), `blocking` (blocking macro defect(s) without Scoped Early-Exit),
-  `early-exit (micro deferred)` (foundational macro defect triggered Scoped
-  Early-Exit), or `n/a (same-head rerun, no code delta)` (code-free same-head
-  incremental rerun with no unlocked deferred-micro backfill);
-- **Checklists:** sorted list of applied built-in checklist IDs (plus any
-  additive custom checklist names), `none (general review)` (direct inspection
-  within the active Pass 3 scope when no built-in checklist matches), or
-  `n/a (same-head rerun, no code delta)`; and
-- **Approval reminder (remote PR publication):** brief closing phrase noting
-  that human approval still applies.
+Required fields and values:
 
-Adapt the layout to the destination:
+- **Mode and scope:** ``Full (`<merge_base_short>..<head_short>`)``,
+  ``Incremental (`<prev_short>..<head_short>`)``, or
+  ``Incremental (`same-head rerun`, `<head_short>`)``.
+- **Findings:** severity counts (e.g., `1 high, 1 medium, 2 low`) or `none`.
+- **Macro:** `sound` (no blocking macro defects; optional `Low`/`Nit`
+  suggestions may appear), `blocking` (blocking macro defect(s) without Scoped
+  Early-Exit), `early-exit (micro deferred)` (foundational macro defect
+  triggered Scoped Early-Exit), or `n/a (same-head rerun, no code delta)`
+  (code-free same-head rerun with no unlocked deferred-micro backfill).
+- **Checklists:** comma-separated backticked sorted list of applied built-in
+  checklist IDs (and any additive custom checklist IDs),
+  `` `none (general review)` `` (direct inspection within active Pass 3 scope
+  when no checklist matches), or `` `n/a (same-head rerun, no code delta)` ``.
+- **Approval reminder (remote PR publication):** `Human approval still applies`.
 
-- **Local report (plain Markdown):** Present the footer as two short, scannable
-  lines—Line 1 for mode/scope and findings, Line 2 for `Macro` and
-  `Checklists`.
+Destination layouts:
+
+- **Local report (plain Markdown):** Two concise lines after `---`:
+
+  ```markdown
+  ---
+
+  **Review:** Full (`9f8e7d6..a1b2c3d`) · **Findings:** none
+  **Macro:** `sound` · **Checklists:** `correctness`, `testing`
+  ```
+
 - **Remote PR publication (platforms supporting `<details>` and `<sub>`, such as
-  GitHub and Azure DevOps):** Keep the visible footer to one short, quiet
-  `<sub>` status line (mode/scope, commit link/model when supplied, findings
-  count, and approval reminder), and place `Scope`, `Macro`, and `Checklists`
-  in a collapsed `<details>` block directly below using a plain-text `<summary>`
-  (for example, `Review coverage — Macro: sound · 4 checklists` or
-  `Review coverage — incremental fast path`; avoid raw Markdown backticks inside
-  `<summary>` and never put findings inside `<details>`).
+  GitHub and Azure DevOps):** Emit one `<sub>` status line followed by one
+  collapsed `<details>` block (integrating CI provenance/model tokens inside the
+  `<sub>` prefix when supplied by a CI caller):
+  - **Visible `<sub>` line:**
+    `` `<sub>🤖 Full review · [`<head_short>`](<commit_url>) · **Findings:** <counts or none> · Human approval still applies</sub>` ``
+    (replacing `Full review` with
+    ``Incremental · `<prev_short>..<head_short>` `` or
+    `Incremental · same-head rerun` in incremental mode).
+  - **Collapsed `<details>` block:** Use a plain-text `<summary>` with no
+    backticks—`Review coverage — Macro: <macro_token> · <N> checklist(s)` (or
+    `Review coverage — Macro: <macro_token> · general review`, or
+    `Review coverage — same-head rerun (no code delta)`)—and list only the three
+    exact fields inside:
+    - `- **Scope:** <Mode and scope>`
+    - `- **Macro:** \`<macro_token>\``
+    - `- **Checklists:** <backticked sorted list or backticked fallback token>`
 
 ### Examples
 
@@ -184,7 +176,7 @@ Adapt the layout to the destination:
 ```markdown
 ### 🎉 Looks good — no issues found
 
-Clean split between the retry backoff helper and queue consumer—also traced the empty-batch path through `drainQueue()` and confirmed it no longer schedules a spurious retry.
+Splitting the retry backoff helper out of the queue consumer keeps both units much easier to reason about. Double-checked `drainQueue()` on empty batches too—it exits cleanly without scheduling a spurious retry.
 
 ---
 
@@ -205,7 +197,7 @@ Clean split between the retry backoff helper and queue consumer—also traced th
 ```markdown
 ### 🛠️ 1 thing to fix before merging
 
-The config refactor looks solid overall, with one gap to fix before merging: `validateInputs()` still accepts negative timeouts when `strict` is unset, so bad CLI flags fail silently downstream (details on `src/config.ts`). Left one small naming suggestion on `src/cli.ts` as well.
+The config refactor is clean overall, though `validateInputs()` in `src/config.ts` still lets negative timeouts slip through when `strict` is unset—which causes bad CLI flags to fail silently downstream (details and suggested fix inline, along with a minor naming note in `src/cli.ts`).
 
 ---
 
@@ -226,7 +218,7 @@ The config refactor looks solid overall, with one gap to fix before merging: `va
 ```markdown
 ### 🎉 Looks good — no issues found
 
-Thanks for clamping negative timeouts in `validateInputs()`—everything checks out cleanly now.
+Thanks for clamping negative timeouts upfront in `validateInputs()`—the updated guard and regression test cover the path cleanly.
 
 #### Prior blocking findings
 
@@ -237,11 +229,11 @@ Thanks for clamping negative timeouts in `validateInputs()`—everything checks 
 <sub>🤖 Incremental · `4f4fbce..1122334` · [`1122334`](https://example.com/commit/1122334) · **Findings:** none · Human approval still applies</sub>
 
 <details>
-<summary>Review coverage — incremental fast path</summary>
+<summary>Review coverage — Macro: sound · 2 checklists</summary>
 
 - **Scope:** Incremental (`4f4fbce..1122334`)
-- **Macro:** `skipped (incremental fast path)`
-- **Checklists:** `none (incremental fast path)`
+- **Macro:** `sound`
+- **Checklists:** `correctness`, `testing`
 
 </details>
 ```

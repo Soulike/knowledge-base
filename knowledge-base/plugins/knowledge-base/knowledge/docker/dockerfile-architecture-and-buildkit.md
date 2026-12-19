@@ -196,8 +196,10 @@ Handle three common shell pitfalls explicitly:
 
 Do not cram unrelated commands into one massive `RUN` solely to reduce layer
 count. Under the OCI Image Specification, metadata-only instructions (`ENV`,
-`LABEL`, `WORKDIR`, `CMD`, `USER`) record `empty_layer: true` and do not create
-filesystem layers.
+`LABEL`, `CMD`, `USER`) record `empty_layer: true` and do not create filesystem
+layers; `WORKDIR` is only metadata-only when its target directory already
+exists, because Dockerfile builds create missing `WORKDIR` directories on the
+filesystem.
 
 Instead, structure layers around two concrete rules:
 

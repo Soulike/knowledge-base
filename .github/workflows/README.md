@@ -305,9 +305,9 @@ and documentation):
   commits touching only non-target files select nothing.
 - **Manual `workflow_dispatch` overrides:** supports `mode` (`changed` default
   or `all` full-catalog sweep), `since` (positive integer lookback days,
-  mutually exclusive with `base_ref` and `mode=all`), and `base_ref` (ancestor
-  Git ref or commit SHA for `base_ref..HEAD`, mutually exclusive with `since`
-  and `mode=all`).
+  mutually exclusive with `base_ref` and `mode=all`), and `base_ref`
+  (first-parent ancestor Git ref or commit SHA for `base_ref..HEAD`, mutually
+  exclusive with `since` and `mode=all`).
 - **Manifest enrichment and empty-window `noop`:** every `document-quality`
   manifest (`document-quality-targets.json`) carries `selection` metadata, and
   `changed`-mode manifests also carry `targetChanges` (`changedFiles`,
@@ -405,12 +405,12 @@ or invented evidence.
 
 The main Agent is the sole safe-output producer, owning all finding events,
 run-local finding IDs, cross-target consolidation, issue-history comparison, and
-workflow completion. Both workflow contracts use native subagents (`explore` or
-`general-purpose`) for read-only evidence collection without a custom inline
-researcher profile: delegated subagents receive the verified revision, assigned
-target IDs and files, and analysis scope, return evidence and observed
-limitations only, and must never edit the checkout, invoke safe-output tools or
-the `safeoutputs` CLI, or treat a subagent report as workflow completion.
+workflow completion. Both workflow contracts delegate read-only evidence
+collection through native subagents (`explore` or `general-purpose`): delegated
+subagents receive the verified revision, assigned target IDs and files, and
+analysis scope, return evidence and observed limitations only, and must never
+edit the checkout, invoke safe-output tools or the `safeoutputs` CLI, or treat
+a subagent report as workflow completion.
 
 History comparison uses finding-scoped `search_issues` queries across open and
 closed issues, followed by reads of plausible matches and relevant comments.
@@ -625,8 +625,7 @@ The compiler emits four expected warnings: one for the intentional
 `private-to-public-flows` policy on each of the three external-research
 workflows under [Shared runtime boundary](#shared-runtime-boundary), and one
 fixed-schedule notice for the weekly cadence on
-[Verify document quality](verify-document-quality.md) (with zero concurrency
-warnings).
+[Verify document quality](verify-document-quality.md).
 
 The reusable AI-review caller is ordinary GitHub Actions YAML and is not compiled
 by the local gh-aw toolchain. Its repository prompt is covered by the prompt-link

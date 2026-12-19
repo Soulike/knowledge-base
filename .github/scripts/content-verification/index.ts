@@ -1,6 +1,5 @@
 export {
   createContentVerificationManifest,
-  discoverContentVerificationTargets,
   selectContentVerificationTargets,
   type CreateContentVerificationManifestInput,
 } from "./manifest.ts";
@@ -15,6 +14,7 @@ export {
 } from "./result.ts";
 export {
   CONTENT_VERIFICATION_ALLOWED_CLASSIFICATIONS,
+  CONTENT_VERIFICATION_FINDING_HEADING,
   CONTENT_VERIFICATION_MANIFEST_FILENAME,
   contentVerificationScopes,
   getContentVerificationPublicationMetadata,

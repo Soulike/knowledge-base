@@ -5,12 +5,9 @@ export {
   type KnowledgeCatalogInputs,
 } from "./catalog.ts";
 export {
-  parseIsoInstant,
-  parseIsoInstantEpochMs,
   parseJsonObject,
   parseNonEmptyExactReviewTargetIds,
   parseNonEmptyString,
-  parsePositiveSafeInteger,
   parseRevision,
   parseSha,
   parseTarget,

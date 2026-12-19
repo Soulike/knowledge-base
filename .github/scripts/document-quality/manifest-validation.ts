@@ -1,10 +1,8 @@
 import type { FindingClassification } from "../verification-finding-reducer/finding-events.ts";
 import {
-  parseIsoInstant,
   parseJsonObject,
   parseNonEmptyExactReviewTargetIds,
   parseNonEmptyString,
-  parsePositiveSafeInteger,
   parseRevision,
   parseSha,
   parseTargetCatalog,
@@ -13,10 +11,13 @@ import {
 import type { VerificationTarget } from "../verification-target-catalog/types.ts";
 
 const ERROR_PREFIX = "Document quality manifest";
+const ISO_INSTANT_PATTERN =
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|([+-])(\d{2}):(\d{2}))$/u;
 
 export const DOCUMENT_QUALITY_SCOPE = "document-quality";
 export const DOCUMENT_QUALITY_WORKFLOW = "verify-document-quality";
 export const DOCUMENT_QUALITY_SCOPE_NAME = "document quality";
+export const DOCUMENT_QUALITY_FINDING_HEADING = "Document quality finding";
 export const DOCUMENT_QUALITY_MANIFEST_FILENAME =
   "document-quality-targets.json";
 export const DOCUMENT_QUALITY_ALLOWED_CLASSIFICATIONS = [
@@ -82,6 +83,80 @@ function fail(message: string): never {
   throw new Error(`${ERROR_PREFIX}: ${message}`);
 }
 
+export function parsePositiveSafeInteger(
+  value: unknown,
+  description: string,
+): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1) {
+    fail(`${description} must be a positive safe integer.`);
+  }
+  return value;
+}
+
+export function parseIsoInstantEpochMs(value: string): number | undefined {
+  const match = ISO_INSTANT_PATTERN.exec(value);
+  if (match === null) {
+    return undefined;
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  const second = Number(match[6]);
+  const millisecond =
+    match[7] !== undefined ? Number(match[7].padEnd(3, "0")) : 0;
+  if (
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > 31 ||
+    hour > 23 ||
+    minute > 59 ||
+    second > 59
+  ) {
+    return undefined;
+  }
+  let offsetTotalMinutes = 0;
+  if (match[8] !== "Z") {
+    const offsetHours = Number(match[10]);
+    const offsetMinutes = Number(match[11]);
+    if (offsetHours > 23 || offsetMinutes > 59) {
+      return undefined;
+    }
+    const sign = match[9] === "+" ? 1 : -1;
+    offsetTotalMinutes = sign * (offsetHours * 60 + offsetMinutes);
+  }
+  const utcWall = new Date(0);
+  utcWall.setUTCFullYear(year, month - 1, day);
+  utcWall.setUTCHours(hour, minute, second, millisecond);
+  if (
+    utcWall.getUTCFullYear() !== year ||
+    utcWall.getUTCMonth() !== month - 1 ||
+    utcWall.getUTCDate() !== day ||
+    utcWall.getUTCHours() !== hour ||
+    utcWall.getUTCMinutes() !== minute ||
+    utcWall.getUTCSeconds() !== second ||
+    utcWall.getUTCMilliseconds() !== millisecond
+  ) {
+    return undefined;
+  }
+  const epochMs = utcWall.getTime() - offsetTotalMinutes * 60_000;
+  return Number.isFinite(epochMs) ? epochMs : undefined;
+}
+
+export function parseIsoInstant(
+  value: unknown,
+  description: string,
+): { epochMs: number; raw: string } {
+  const raw = parseNonEmptyString(value, description, ERROR_PREFIX);
+  const epochMs = parseIsoInstantEpochMs(raw);
+  if (epochMs === undefined) {
+    fail(`${description} must be a valid ISO-8601 timestamp with UTC offset.`);
+  }
+  return { epochMs, raw };
+}
+
 function parseSelection(value: unknown): DocumentQualitySelection {
   const selection = parseJsonObject(value, "manifest selection", ERROR_PREFIX);
   if (selection.mode === "all") {
@@ -101,17 +176,14 @@ function parseSelection(value: unknown): DocumentQualitySelection {
     const sinceDays = parsePositiveSafeInteger(
       selection.sinceDays,
       "manifest selection sinceDays",
-      ERROR_PREFIX,
     );
     const windowStart = parseIsoInstant(
       selection.windowStart,
       "manifest selection windowStart",
-      ERROR_PREFIX,
     );
     const windowEnd = parseIsoInstant(
       selection.windowEnd,
       "manifest selection windowEnd",
-      ERROR_PREFIX,
     );
     if (windowStart.epochMs >= windowEnd.epochMs) {
       fail("manifest selection windowStart must precede windowEnd.");
@@ -181,7 +253,6 @@ function parseTargetChangeCommit(
   const committedAt = parseIsoInstant(
     commit.committedAt,
     `manifest target change '${targetId}' commit committedAt`,
-    ERROR_PREFIX,
   );
   const subject = parseNonEmptyString(
     commit.subject,
@@ -259,7 +330,6 @@ function parseTargetChanges(
     const commitCount = parsePositiveSafeInteger(
       entry.commitCount,
       `manifest target change '${targetId}' commitCount`,
-      ERROR_PREFIX,
     );
     if (!Array.isArray(entry.commits) || entry.commits.length === 0) {
       fail(

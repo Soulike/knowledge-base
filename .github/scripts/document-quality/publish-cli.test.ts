@@ -114,9 +114,12 @@ async function createIsolatedPublisherDirectory(): Promise<{
 async function runPublisher(
   script: string,
   options: {
+    agentResult?: string;
     apiUrl: string;
     items: unknown[];
     manifestData: Record<string, unknown>;
+    repository?: string;
+    runUrl?: string;
   },
 ): Promise<string> {
   const artifactDirectory = await mkdtemp(
@@ -138,13 +141,14 @@ async function runPublisher(
     const { stdout } = await executeFile(process.execPath, [script], {
       env: {
         ...process.env,
-        DOCUMENT_QUALITY_AGENT_RESULT: "success",
+        DOCUMENT_QUALITY_AGENT_RESULT: options.agentResult ?? "success",
         DOCUMENT_QUALITY_ARTIFACT_DIRECTORY: artifactDirectory,
         DOCUMENT_QUALITY_EXPECTED_REVISION: revision,
         DOCUMENT_QUALITY_RUN_URL:
+          options.runUrl ??
           "https://github.com/Soulike/knowledge-base/actions/runs/123",
         GITHUB_API_URL: options.apiUrl,
-        GITHUB_REPOSITORY: "Soulike/knowledge-base",
+        GITHUB_REPOSITORY: options.repository ?? "Soulike/knowledge-base",
         GITHUB_TOKEN: "test-token",
       },
     });
@@ -155,12 +159,13 @@ async function runPublisher(
 }
 
 describe("document-quality publish-cli", () => {
-  it("handles quiet-window noop with zero API calls, publishes modification-required findings, and rejects inconclusive findings without workspace dependencies", async () => {
+  it("handles quiet-window noop with zero API calls, publishes modification-required findings, suppresses exact duplicates, and rejects disallowed inputs without workspace dependencies", async () => {
     const requests: Array<{
       body: Record<string, unknown> | undefined;
       method: string | undefined;
       url: string | undefined;
     }> = [];
+    const openIssues: Array<Record<string, unknown>> = [];
     const server = createServer((req, res) => {
       const chunks: Buffer[] = [];
       req.on("data", (chunk: Buffer) => chunks.push(chunk));
@@ -177,20 +182,20 @@ describe("document-quality publish-cli", () => {
         });
         res.setHeader("Content-Type", "application/json");
         if (req.method === "GET") {
-          res.end(JSON.stringify([]));
+          res.end(JSON.stringify(openIssues));
           return;
         }
         res.statusCode = 201;
-        res.end(
-          JSON.stringify({
-            body: parsedBody?.body ?? "",
-            labels: parsedBody?.labels ?? [],
-            number: 501,
-            state: "open",
-            title: parsedBody?.title ?? "",
-            user: { login: "github-actions[bot]" },
-          }),
-        );
+        const createdIssue = {
+          body: parsedBody?.body ?? "",
+          labels: parsedBody?.labels ?? [],
+          number: 501 + openIssues.length,
+          state: "open",
+          title: parsedBody?.title ?? "",
+          user: { login: "github-actions[bot]" },
+        };
+        openIssues.push(createdIssue);
+        res.end(JSON.stringify(createdIssue));
       });
     });
 
@@ -215,6 +220,30 @@ describe("document-quality publish-cli", () => {
       await assert.rejects(
         () =>
           runPublisher(script, {
+            agentResult: "failure",
+            apiUrl,
+            items: [{ type: "noop", message: "No targets changed." }],
+            manifestData: quietManifest,
+          }),
+        /Agent job did not succeed/u,
+      );
+      for (const badRepository of ["invalid", "owner/", "/repo", "a/b/c"]) {
+        await assert.rejects(
+          () =>
+            runPublisher(script, {
+              apiUrl,
+              items: [{ type: "noop", message: "No targets changed." }],
+              manifestData: quietManifest,
+              repository: badRepository,
+            }),
+          /GITHUB_REPOSITORY must be owner\/repo/u,
+        );
+      }
+      assert.equal(requests.length, 0);
+
+      await assert.rejects(
+        () =>
+          runPublisher(script, {
             apiUrl,
             items: [
               {
@@ -231,18 +260,17 @@ describe("document-quality publish-cli", () => {
       );
       assert.equal(requests.length, 0);
 
+      const findingItem = {
+        type: "add_finding",
+        finding_id: "readme-contradiction",
+        target_id: "README.md",
+        classification: "modification-required",
+        finding: "Contradictory setup steps in README.",
+      };
       assert.equal(
         await runPublisher(script, {
           apiUrl,
-          items: [
-            {
-              type: "add_finding",
-              finding_id: "readme-contradiction",
-              target_id: "README.md",
-              classification: "modification-required",
-              finding: "Contradictory setup steps in README.",
-            },
-          ],
+          items: [findingItem],
           manifestData: activeManifest,
         }),
         "Document quality findings published: 1 created, 0 exact duplicate(s) suppressed.\n",
@@ -258,10 +286,25 @@ describe("document-quality publish-cli", () => {
         "automated-verification",
         "modification-required",
       ]);
+      const publishedBody = String(requests[1]?.body?.body ?? "");
       assert.match(
-        String(requests[1]?.body?.body ?? ""),
+        publishedBody,
         /"scope":"document-quality".*"workflow":"verify-document-quality"/u,
       );
+      assert.match(publishedBody, /^# Document quality finding$/mu);
+      assert.doesNotMatch(publishedBody, /^# Content verification finding$/mu);
+
+      assert.equal(
+        await runPublisher(script, {
+          apiUrl,
+          items: [{ ...findingItem, finding_id: "readme-contradiction-rerun" }],
+          manifestData: activeManifest,
+          runUrl: "https://github.com/Soulike/knowledge-base/actions/runs/456",
+        }),
+        "Document quality findings published: 0 created, 1 exact duplicate(s) suppressed.\n",
+      );
+      assert.equal(requests.length, 3);
+      assert.equal(requests[2]?.method, "GET");
     } finally {
       await new Promise<void>((resolve, reject) => {
         server.close((error) => (error ? reject(error) : resolve()));

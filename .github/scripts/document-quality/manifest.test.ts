@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createDocumentQualityManifest } from "./manifest.ts";
+import {
+  buildDocumentQualityManifest,
+  createDocumentQualityManifest,
+} from "./manifest.ts";
 import { parseDocumentQualityManifest } from "./manifest-validation.ts";
 
 const catalog = `# Knowledge catalog
@@ -105,6 +108,85 @@ describe("createDocumentQualityManifest", () => {
       "README.md",
     ]);
     assert.deepEqual(parseDocumentQualityManifest(all, revision), all);
+  });
+
+  it("reorders unsorted targetChanges and reviewTargetIds to match canonical targetCatalog order", () => {
+    const revision = "e".repeat(40);
+    const readmeChange = {
+      changedFiles: ["README.md"],
+      commitCount: 1,
+      commits: [
+        {
+          committedAt: "2026-12-18T12:00:00Z",
+          sha: "1".repeat(40),
+          subject: "docs: update README",
+        },
+      ],
+      targetId: "README.md",
+    };
+    const knowledgeBChange = {
+      changedFiles: ["knowledge-base/plugins/knowledge-base/knowledge/b.md"],
+      commitCount: 2,
+      commits: [
+        {
+          committedAt: "2026-12-18T18:00:00Z",
+          sha: "2".repeat(40),
+          subject: "docs: refine knowledge b",
+        },
+      ],
+      targetId: "knowledge-base/plugins/knowledge-base/knowledge/b.md",
+    };
+    const skillChange = {
+      changedFiles: [".agents/skills/check/references/detail.md"],
+      commitCount: 3,
+      commits: [
+        {
+          committedAt: "2026-12-19T08:00:00Z",
+          sha: "3".repeat(40),
+          subject: "refactor: clarify check reference",
+        },
+      ],
+      targetId: ".agents/skills/check/SKILL.md",
+    };
+    const selection = {
+      basis: "since-days" as const,
+      mode: "changed" as const,
+      sinceDays: 8,
+      windowEnd: "2026-12-19T12:00:00Z",
+      windowStart: "2026-12-11T12:00:00Z",
+    };
+
+    const created = createDocumentQualityManifest({
+      catalogs,
+      revision,
+      selection,
+      targetChanges: [readmeChange, knowledgeBChange, skillChange],
+      trackedPaths: tracked,
+    });
+    assert.deepEqual(created.reviewTargetIds, [
+      ".agents/skills/check/SKILL.md",
+      "knowledge-base/plugins/knowledge-base/knowledge/b.md",
+      "README.md",
+    ]);
+    assert.ok("targetChanges" in created);
+    assert.deepEqual(created.targetChanges, [
+      skillChange,
+      knowledgeBChange,
+      readmeChange,
+    ]);
+
+    const built = buildDocumentQualityManifest({
+      revision,
+      selection,
+      targetCatalog: created.targetCatalog,
+      targetChanges: [readmeChange, skillChange],
+    });
+    assert.deepEqual(built.reviewTargetIds, [
+      ".agents/skills/check/SKILL.md",
+      "README.md",
+    ]);
+    assert.ok("targetChanges" in built);
+    assert.deepEqual(built.targetChanges, [skillChange, readmeChange]);
   });
 
   it("rejects mutable revisions and unknown target ids in targetChanges", () => {

@@ -2,12 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
-  parseIsoInstant,
-  parseIsoInstantEpochMs,
   parseJsonObject,
   parseNonEmptyExactReviewTargetIds,
   parseNonEmptyString,
-  parsePositiveSafeInteger,
   parseRevision,
   parseSha,
   parseTarget,
@@ -167,7 +164,7 @@ describe("verification target validation primitives", () => {
     }
   });
 
-  it("validates revisions, SHAs, exact keys, positive safe integers, and exact review subsets", () => {
+  it("validates revisions, SHAs, exact keys, and exact review subsets", () => {
     const validSha = "a".repeat(40);
     assert.equal(parseSha(validSha, "commit sha"), validSha);
     assert.equal(parseRevision(validSha), validSha);
@@ -185,22 +182,6 @@ describe("verification target validation primitives", () => {
       () => parseRevision(validSha, "b".repeat(40)),
       /does not match the workflow subject/u,
     );
-
-    assert.equal(parsePositiveSafeInteger(1, "count"), 1);
-    assert.equal(parsePositiveSafeInteger(8, "sinceDays"), 8);
-    for (const badInt of [
-      0,
-      -1,
-      1.5,
-      Number.NaN,
-      Number.MAX_SAFE_INTEGER + 1,
-      "8",
-    ]) {
-      assert.throws(
-        () => parsePositiveSafeInteger(badInt, "count"),
-        /positive safe integer/u,
-      );
-    }
 
     assert.deepEqual(parseJsonObject({ a: 1 }, "record"), { a: 1 });
     for (const badObj of [null, [], "text", 42]) {
@@ -233,37 +214,6 @@ describe("verification target validation primitives", () => {
       assert.throws(
         () => parseNonEmptyExactReviewTargetIds(badIds, ["a", "b"]),
         /Verification manifest/u,
-      );
-    }
-  });
-
-  it("parses strict ISO-8601 instants with offsets and rejects calendar rollovers or missing offsets", () => {
-    assert.equal(
-      parseIsoInstantEpochMs("2026-12-19T12:00:00Z"),
-      Date.UTC(2026, 11, 19, 12, 0, 0, 0),
-    );
-    assert.equal(
-      parseIsoInstantEpochMs("2026-12-19T20:00:00+08:00"),
-      Date.UTC(2026, 11, 19, 12, 0, 0, 0),
-    );
-    assert.equal(
-      parseIsoInstantEpochMs("2024-02-29T00:00:00.5Z"),
-      Date.UTC(2024, 1, 29, 0, 0, 0, 500),
-    );
-
-    for (const badInstant of [
-      "2026-02-29T12:00:00Z",
-      "2026-02-30T12:00:00Z",
-      "2026-12-19T12:00:00",
-      "2026-12-19 12:00:00Z",
-      "2026-12-19T12:00:00+24:00",
-      "2026-12-19T12:00:00+08:60",
-      "2026-13-01T00:00:00Z",
-    ]) {
-      assert.equal(parseIsoInstantEpochMs(badInstant), undefined);
-      assert.throws(
-        () => parseIsoInstant(badInstant, "timestamp"),
-        /valid ISO-8601 timestamp with UTC offset/u,
       );
     }
   });

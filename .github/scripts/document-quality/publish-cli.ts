@@ -5,6 +5,7 @@ import {
 } from "../verification-issue-publisher/index.ts";
 import {
   DOCUMENT_QUALITY_ALLOWED_CLASSIFICATIONS,
+  DOCUMENT_QUALITY_FINDING_HEADING,
   DOCUMENT_QUALITY_MANIFEST_FILENAME,
   DOCUMENT_QUALITY_SCOPE,
   DOCUMENT_QUALITY_SCOPE_NAME,
@@ -58,6 +59,7 @@ const repository = new GitHubIssueRepository({
 const result = await publishVerificationFindings(
   {
     allowedClassifications: DOCUMENT_QUALITY_ALLOWED_CLASSIFICATIONS,
+    heading: DOCUMENT_QUALITY_FINDING_HEADING,
     revision: manifest.revision,
     scope: DOCUMENT_QUALITY_SCOPE,
     scopeName: DOCUMENT_QUALITY_SCOPE_NAME,

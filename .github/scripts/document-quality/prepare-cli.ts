@@ -7,7 +7,7 @@ import {
   discoverVerificationTargetCatalog,
   readKnowledgeBaseCatalogs,
 } from "../verification-target-catalog/catalog.ts";
-import { createDocumentQualityManifest } from "./manifest.ts";
+import { buildDocumentQualityManifest } from "./manifest.ts";
 import type { DocumentQualityManifest } from "./manifest-validation.ts";
 import {
   parseDocumentQualitySelectionRequest,
@@ -57,18 +57,16 @@ const resolved = await resolveDocumentQualitySelection(
 
 const manifest: DocumentQualityManifest =
   "targetChanges" in resolved
-    ? createDocumentQualityManifest({
-        catalogs,
+    ? buildDocumentQualityManifest({
         revision,
         selection: resolved.selection,
+        targetCatalog,
         targetChanges: resolved.targetChanges,
-        trackedPaths,
       })
-    : createDocumentQualityManifest({
-        catalogs,
+    : buildDocumentQualityManifest({
         revision,
         selection: resolved.selection,
-        trackedPaths,
+        targetCatalog,
       });
 
 await mkdir(dirname(outputPath), { recursive: true });

@@ -1,9 +1,12 @@
 export {
+  buildDocumentQualityManifest,
   createDocumentQualityManifest,
+  type BuildDocumentQualityManifestInput,
   type CreateDocumentQualityManifestInput,
 } from "./manifest.ts";
 export {
   DOCUMENT_QUALITY_ALLOWED_CLASSIFICATIONS,
+  DOCUMENT_QUALITY_FINDING_HEADING,
   DOCUMENT_QUALITY_MANIFEST_FILENAME,
   DOCUMENT_QUALITY_SCOPE,
   DOCUMENT_QUALITY_SCOPE_NAME,

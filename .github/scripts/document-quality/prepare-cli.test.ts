@@ -627,6 +627,214 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
     }
   });
 
+  it("enforces first-parent ancestry for base_ref across --no-ff merge history", async () => {
+    const directory = await initTempRepo();
+    try {
+      await commitAt(directory, "initial", "2026-12-01T00:00:00Z", {
+        "README.md": "# Root\n",
+        "AGENTS.md": "# Agents\n",
+        "knowledge-base/plugins/knowledge-base/knowledge/index.md":
+          catalogMarkdown([["a.md", "evergreen"]]),
+        "knowledge-base/plugins/knowledge-base/knowledge/a.md": "# A\n",
+      });
+
+      await runGit(directory, ["checkout", "-b", "side"]);
+      const sideCommitSha = await commitAt(
+        directory,
+        "docs: edit knowledge on side branch",
+        "2026-12-05T00:00:00Z",
+        {
+          "knowledge-base/plugins/knowledge-base/knowledge/a.md": "# A v2\n",
+        },
+      );
+
+      await runGit(directory, ["checkout", "main"]);
+      const firstParentBeforeMergeSha = await commitAt(
+        directory,
+        "docs: edit AGENTS on main before merge",
+        "2026-12-06T00:00:00Z",
+        {
+          "AGENTS.md": "# Agents v2\n",
+        },
+      );
+
+      await runGit(
+        directory,
+        ["merge", "--no-ff", "side", "-m", "merge side branch"],
+        {
+          GIT_AUTHOR_DATE: "2026-12-10T00:00:00Z",
+          GIT_COMMITTER_DATE: "2026-12-10T00:00:00Z",
+        },
+      );
+      const mergeSha = await runGit(directory, ["rev-parse", "HEAD"]);
+
+      const headSha = await commitAt(
+        directory,
+        "docs: edit README after merge",
+        "2026-12-15T00:00:00Z",
+        {
+          "README.md": "# Root v2\n",
+        },
+      );
+
+      const fromFirstParentAncestor = assertManifest(
+        await runPrepare(directory, {
+          DOCUMENT_QUALITY_BASE_REF: firstParentBeforeMergeSha,
+        }),
+        headSha,
+      );
+      assert.deepEqual(fromFirstParentAncestor.selection, {
+        baseRef: firstParentBeforeMergeSha,
+        baseRevision: firstParentBeforeMergeSha,
+        basis: "base-ref",
+        mode: "changed",
+      });
+      assert.deepEqual(fromFirstParentAncestor.reviewTargetIds, [
+        "knowledge-base/plugins/knowledge-base/knowledge/a.md",
+        "README.md",
+      ]);
+      assert.ok("targetChanges" in fromFirstParentAncestor);
+      assert.deepEqual(
+        fromFirstParentAncestor.targetChanges.map((change) => ({
+          commitShas: change.commits.map((commit) => commit.sha),
+          targetId: change.targetId,
+        })),
+        [
+          {
+            commitShas: [mergeSha],
+            targetId: "knowledge-base/plugins/knowledge-base/knowledge/a.md",
+          },
+          {
+            commitShas: [headSha],
+            targetId: "README.md",
+          },
+        ],
+      );
+
+      const fromMergeCommit = assertManifest(
+        await runPrepare(directory, {
+          DOCUMENT_QUALITY_BASE_REF: mergeSha,
+        }),
+        headSha,
+      );
+      assert.deepEqual(fromMergeCommit.reviewTargetIds, ["README.md"]);
+
+      await assert.rejects(
+        () =>
+          runPrepare(directory, {
+            DOCUMENT_QUALITY_BASE_REF: sideCommitSha,
+          }),
+        /is not a first-parent ancestor of HEAD/u,
+      );
+    } finally {
+      await rm(directory, { force: true, recursive: true });
+    }
+  });
+
+  it("enforces windowEnd as an upper bound in since-days mode while keeping exact-boundary commits", async () => {
+    const directory = await initTempRepo();
+    try {
+      await commitAt(directory, "initial", "2026-12-01T00:00:00Z", {
+        "README.md": "# Root\n",
+        "AGENTS.md": "# Agents\n",
+        "knowledge-base/plugins/knowledge-base/knowledge/index.md":
+          catalogMarkdown([["a.md", "evergreen"]]),
+        "knowledge-base/plugins/knowledge-base/knowledge/a.md": "# A\n",
+      });
+      await commitAt(directory, "inside window", "2026-12-15T10:00:00Z", {
+        "AGENTS.md": "# Agents v2\n",
+      });
+      await commitAt(directory, "exact windowEnd", "2026-12-19T12:00:00Z", {
+        "README.md": "# Root v2\n",
+      });
+      const afterWindowHeadSha = await commitAt(
+        directory,
+        "after windowEnd",
+        "2026-12-19T12:00:01Z",
+        {
+          "knowledge-base/plugins/knowledge-base/knowledge/a.md": "# A v2\n",
+        },
+      );
+
+      const manifest = assertManifest(
+        await runPrepare(directory, {
+          DOCUMENT_QUALITY_NOW: "2026-12-19T12:00:00Z",
+        }),
+        afterWindowHeadSha,
+      );
+      assert.deepEqual(manifest.selection, {
+        basis: "since-days",
+        mode: "changed",
+        sinceDays: 8,
+        windowEnd: "2026-12-19T12:00:00Z",
+        windowStart: "2026-12-11T12:00:00Z",
+      });
+      assert.deepEqual(manifest.reviewTargetIds, ["AGENTS.md", "README.md"]);
+    } finally {
+      await rm(directory, { force: true, recursive: true });
+    }
+  });
+
+  it("selects the complete Skill bundle when only a Skill reference file changes", async () => {
+    const directory = await initTempRepo();
+    try {
+      await commitAt(directory, "initial", "2026-12-01T00:00:00Z", {
+        "README.md": "# Root\n",
+        ".agents/skills/check/SKILL.md": "# Check\n",
+        ".agents/skills/check/references/local.md": "# Local v1\n",
+        "knowledge-base/plugins/knowledge-base/knowledge/index.md":
+          catalogMarkdown([["a.md", "evergreen"]]),
+        "knowledge-base/plugins/knowledge-base/knowledge/a.md": "# A\n",
+      });
+      const referenceEditSha = await commitAt(
+        directory,
+        "docs: edit only skill reference",
+        "2026-12-16T10:00:00Z",
+        {
+          ".agents/skills/check/references/local.md": "# Local v2\n",
+        },
+      );
+
+      const manifest = assertManifest(
+        await runPrepare(directory, {
+          DOCUMENT_QUALITY_NOW: "2026-12-19T12:00:00Z",
+        }),
+        referenceEditSha,
+      );
+      assert.deepEqual(manifest.reviewTargetIds, [
+        ".agents/skills/check/SKILL.md",
+      ]);
+      const skillTarget = manifest.targetCatalog.find(
+        (target) => target.id === ".agents/skills/check/SKILL.md",
+      );
+      assert.deepEqual(skillTarget, {
+        files: [
+          ".agents/skills/check/SKILL.md",
+          ".agents/skills/check/references/local.md",
+        ],
+        id: ".agents/skills/check/SKILL.md",
+        kind: "skill",
+      });
+      assert.ok("targetChanges" in manifest);
+      assert.deepEqual(manifest.targetChanges, [
+        {
+          changedFiles: [".agents/skills/check/references/local.md"],
+          commitCount: 1,
+          commits: [
+            {
+              committedAt: "2026-12-16T10:00:00Z",
+              sha: referenceEditSha,
+              subject: "docs: edit only skill reference",
+            },
+          ],
+          targetId: ".agents/skills/check/SKILL.md",
+        },
+      ]);
+    } finally {
+      await rm(directory, { force: true, recursive: true });
+    }
+  });
+
   it("fails closed on shallow changed runs, invalid/conflicting overrides, relative output paths, and unresolvable or non-ancestor base_ref", async () => {
     const directory = await initTempRepo();
     const shallowDirectory = await mkdtemp(
@@ -667,7 +875,7 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
           runPrepare(directory, {
             DOCUMENT_QUALITY_BASE_REF: divergedSha,
           }),
-        /is not an ancestor of HEAD/u,
+        /is not a first-parent ancestor of HEAD/u,
       );
       for (const badRef of [
         "refs/heads/does-not-exist",
@@ -703,6 +911,14 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         {
           env: { DOCUMENT_QUALITY_SINCE_DAYS: "1.5" },
           pattern: /DOCUMENT_QUALITY_SINCE_DAYS must be a positive integer/u,
+        },
+        {
+          env: {
+            DOCUMENT_QUALITY_NOW: "2026-12-19T12:00:00Z",
+            DOCUMENT_QUALITY_SINCE_DAYS: "1000000",
+          },
+          pattern:
+            /DOCUMENT_QUALITY_SINCE_DAYS must be a positive integer within a representable date range/u,
         },
         {
           env: { DOCUMENT_QUALITY_NOW: "2026-02-30T00:00:00Z" },

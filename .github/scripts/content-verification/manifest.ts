@@ -31,17 +31,6 @@ export function selectContentVerificationTargets(
   return targets;
 }
 
-export function discoverContentVerificationTargets(
-  scope: ContentVerificationScope,
-  trackedPaths: readonly string[],
-  catalogs: KnowledgeCatalogInputs,
-): VerificationTarget[] {
-  return selectContentVerificationTargets(
-    scope,
-    discoverVerificationTargetCatalog(trackedPaths, catalogs),
-  );
-}
-
 export function createContentVerificationManifest(
   input: CreateContentVerificationManifestInput,
 ): ContentVerificationManifest {

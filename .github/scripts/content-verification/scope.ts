@@ -11,6 +11,8 @@ export type ContentVerificationScope =
 
 export const CONTENT_VERIFICATION_MANIFEST_FILENAME =
   "content-verification-targets.json";
+export const CONTENT_VERIFICATION_FINDING_HEADING =
+  "Content verification finding";
 
 export const CONTENT_VERIFICATION_ALLOWED_CLASSIFICATIONS = [
   "modification-required",
@@ -19,6 +21,7 @@ export const CONTENT_VERIFICATION_ALLOWED_CLASSIFICATIONS = [
 
 export type ContentVerificationPublicationMetadata = {
   readonly allowedClassifications: readonly FindingClassification[];
+  readonly heading: string;
   readonly scopeName: string;
   readonly workflow: string;
 };
@@ -26,16 +29,19 @@ export type ContentVerificationPublicationMetadata = {
 const SCOPE_PUBLICATION_METADATA = {
   "evergreen-knowledge": {
     allowedClassifications: CONTENT_VERIFICATION_ALLOWED_CLASSIFICATIONS,
+    heading: CONTENT_VERIFICATION_FINDING_HEADING,
     scopeName: "evergreen Knowledge",
     workflow: "verify-evergreen-knowledge",
   },
   "maintained-agent-content": {
     allowedClassifications: CONTENT_VERIFICATION_ALLOWED_CLASSIFICATIONS,
+    heading: CONTENT_VERIFICATION_FINDING_HEADING,
     scopeName: "maintained Agent content",
     workflow: "verify-maintained-agent-content",
   },
   "time-sensitive-knowledge": {
     allowedClassifications: CONTENT_VERIFICATION_ALLOWED_CLASSIFICATIONS,
+    heading: CONTENT_VERIFICATION_FINDING_HEADING,
     scopeName: "time-sensitive Knowledge",
     workflow: "verify-time-sensitive-knowledge",
   },

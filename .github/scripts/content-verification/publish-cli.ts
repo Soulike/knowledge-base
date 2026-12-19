@@ -61,6 +61,7 @@ const metadata = getContentVerificationPublicationMetadata(manifest.scope);
 const result = await publishVerificationFindings(
   {
     allowedClassifications: metadata.allowedClassifications,
+    heading: metadata.heading,
     revision: manifest.revision,
     scope: manifest.scope,
     scopeName: metadata.scopeName,

@@ -8,6 +8,7 @@ import {
 } from "@knowledge-base/knowledge-catalog-validation";
 
 import type { VerificationTarget } from "../types.ts";
+import { isValidPluginSegment } from "./plugin-paths.ts";
 
 const ISOMORPHIC_PLUGINS_DIRECTORY = "knowledge-base/plugins";
 const ISOMORPHIC_CATALOG_PATTERN =
@@ -17,10 +18,6 @@ const ISOMORPHIC_KNOWLEDGE_MARKDOWN_PATTERN =
 
 export type KnowledgeCatalogInputs =
   ReadonlyMap<string, string> | Readonly<Record<string, string>>;
-
-function isValidPluginSegment(segment: string): boolean {
-  return segment.length > 0 && segment !== "." && segment !== "..";
-}
 
 export function isKnowledgeCatalogPath(filePath: string): boolean {
   const match = ISOMORPHIC_CATALOG_PATTERN.exec(filePath);

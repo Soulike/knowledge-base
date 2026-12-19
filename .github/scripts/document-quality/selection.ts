@@ -1,12 +1,12 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
-import { parseIsoInstantEpochMs } from "../verification-target-catalog/target-validation.ts";
 import type { VerificationTarget } from "../verification-target-catalog/types.ts";
-import type {
-  DocumentQualityChangedSelection,
-  TargetChangeCommit,
-  TargetChangeSummary,
+import {
+  parseIsoInstantEpochMs,
+  type DocumentQualityChangedSelection,
+  type TargetChangeCommit,
+  type TargetChangeSummary,
 } from "./manifest-validation.ts";
 
 const executeFile = promisify(execFile);
@@ -128,7 +128,20 @@ export function parseDocumentQualitySelectionRequest(
   const windowStartEpochMs = windowEndEpochMs - sinceDays * MS_PER_DAY;
   if (
     !Number.isFinite(windowStartEpochMs) ||
+    windowStartEpochMs < 0 ||
+    windowStartEpochMs >= windowEndEpochMs ||
     Number.isNaN(new Date(windowStartEpochMs).getTime())
+  ) {
+    throw new Error(
+      "DOCUMENT_QUALITY_SINCE_DAYS must be a positive integer within a representable date range.",
+    );
+  }
+
+  const windowEnd = formatUtcSecondIso(windowEndEpochMs);
+  const windowStart = formatUtcSecondIso(windowStartEpochMs);
+  if (
+    parseIsoInstantEpochMs(windowStart) === undefined ||
+    parseIsoInstantEpochMs(windowEnd) === undefined
   ) {
     throw new Error(
       "DOCUMENT_QUALITY_SINCE_DAYS must be a positive integer within a representable date range.",
@@ -139,8 +152,8 @@ export function parseDocumentQualitySelectionRequest(
     basis: "since-days",
     mode: "changed",
     sinceDays,
-    windowEnd: formatUtcSecondIso(windowEndEpochMs),
-    windowStart: formatUtcSecondIso(windowStartEpochMs),
+    windowEnd,
+    windowStart,
   };
 }
 
@@ -336,7 +349,7 @@ async function assertFullGitHistory(workspace: string): Promise<void> {
   }
 }
 
-async function resolveAncestorBaseRevision(
+async function resolveFirstParentBaseRevision(
   workspace: string,
   baseRef: string,
   headRevision: string,
@@ -360,26 +373,32 @@ async function resolveAncestorBaseRevision(
       `DOCUMENT_QUALITY_BASE_REF '${baseRef}' did not resolve to a valid 40-character Git SHA.`,
     );
   }
+  let firstParentOutput: string;
   try {
-    await executeFile(
+    const { stdout } = await executeFile(
       "git",
-      ["merge-base", "--is-ancestor", baseRevision, headRevision],
-      { cwd: workspace },
+      ["rev-list", "--first-parent", headRevision],
+      {
+        cwd: workspace,
+        maxBuffer: GIT_LOG_MAX_BUFFER_BYTES,
+      },
     );
+    firstParentOutput = stdout;
   } catch (error) {
-    const exitCode =
-      typeof error === "object" && error !== null && "code" in error
-        ? error.code
-        : undefined;
-    if (exitCode === 1) {
-      throw new Error(
-        `DOCUMENT_QUALITY_BASE_REF '${baseRef}' (${baseRevision}) is not an ancestor of HEAD (${headRevision}).`,
-        { cause: error },
-      );
-    }
     throw new Error(
-      `Failed to verify ancestry of DOCUMENT_QUALITY_BASE_REF '${baseRef}' (${baseRevision}).`,
+      `Failed to verify first-parent ancestry of DOCUMENT_QUALITY_BASE_REF '${baseRef}' (${baseRevision}).`,
       { cause: error },
+    );
+  }
+  const firstParentLineage = new Set(
+    firstParentOutput
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0),
+  );
+  if (!firstParentLineage.has(baseRevision)) {
+    throw new Error(
+      `DOCUMENT_QUALITY_BASE_REF '${baseRef}' (${baseRevision}) is not a first-parent ancestor of HEAD (${headRevision}).`,
     );
   }
   return baseRevision;
@@ -400,7 +419,7 @@ export async function resolveDocumentQualitySelection(
   let selection: DocumentQualityChangedSelection;
   let rangeArgs: string[];
   if (request.basis === "base-ref") {
-    const baseRevision = await resolveAncestorBaseRevision(
+    const baseRevision = await resolveFirstParentBaseRevision(
       workspace,
       request.baseRef,
       revision,
@@ -423,7 +442,11 @@ export async function resolveDocumentQualitySelection(
       windowEnd: request.windowEnd,
       windowStart: request.windowStart,
     };
-    rangeArgs = [`--since=${request.windowStart}`, revision];
+    rangeArgs = [
+      `--since=${request.windowStart}`,
+      `--until=${request.windowEnd}`,
+      revision,
+    ];
   }
 
   const { stdout } = await executeFile(

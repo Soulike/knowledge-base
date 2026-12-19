@@ -3,7 +3,6 @@ import { describe, it } from "node:test";
 
 import {
   createContentVerificationManifest,
-  discoverContentVerificationTargets,
   selectContentVerificationTargets,
 } from "./manifest.ts";
 import { parseContentVerificationManifest } from "./manifest-validation.ts";
@@ -104,15 +103,6 @@ describe("content-verification manifest creation", () => {
         scope: "maintained-agent-content",
         targetCatalog: expectedCatalog,
       },
-    );
-
-    assert.deepEqual(
-      discoverContentVerificationTargets(
-        "maintained-agent-content",
-        tracked,
-        catalogs,
-      ).map((target) => target.id),
-      [".agents/skills/check/SKILL.md", "AGENTS.md"],
     );
   });
 

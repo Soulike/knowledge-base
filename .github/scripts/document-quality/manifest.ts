@@ -13,20 +13,25 @@ import {
   type TargetChangeSummary,
 } from "./manifest-validation.ts";
 
-type CreateDocumentQualityManifestBaseInput = {
+type DocumentQualityManifestSelectionInput =
+  | {
+      selection: DocumentQualityAllSelection;
+    }
+  | {
+      selection: DocumentQualityChangedSelection;
+      targetChanges: readonly TargetChangeSummary[];
+    };
+
+export type BuildDocumentQualityManifestInput = {
+  revision: string;
+  targetCatalog: readonly VerificationTarget[];
+} & DocumentQualityManifestSelectionInput;
+
+export type CreateDocumentQualityManifestInput = {
   catalogs: KnowledgeCatalogInputs;
   revision: string;
   trackedPaths: readonly string[];
-};
-
-export type CreateDocumentQualityManifestInput =
-  | (CreateDocumentQualityManifestBaseInput & {
-      selection: DocumentQualityAllSelection;
-    })
-  | (CreateDocumentQualityManifestBaseInput & {
-      selection: DocumentQualityChangedSelection;
-      targetChanges: readonly TargetChangeSummary[];
-    });
+} & DocumentQualityManifestSelectionInput;
 
 function orderTargetChangesByCatalog(
   targetCatalog: readonly VerificationTarget[],
@@ -60,28 +65,24 @@ function orderTargetChangesByCatalog(
   return indexed.map((entry) => entry.change);
 }
 
-export function createDocumentQualityManifest(
-  input: CreateDocumentQualityManifestInput,
+export function buildDocumentQualityManifest(
+  input: BuildDocumentQualityManifestInput,
 ): DocumentQualityManifest {
   const revision = parseRevision(input.revision);
-  const targetCatalog = discoverVerificationTargetCatalog(
-    input.trackedPaths,
-    input.catalogs,
-  );
   if (!("targetChanges" in input)) {
     return parseDocumentQualityManifest(
       {
         revision,
-        reviewTargetIds: targetCatalog.map((target) => target.id),
+        reviewTargetIds: input.targetCatalog.map((target) => target.id),
         scope: DOCUMENT_QUALITY_SCOPE,
         selection: { mode: "all" },
-        targetCatalog,
+        targetCatalog: input.targetCatalog,
       },
       revision,
     );
   }
   const orderedTargetChanges = orderTargetChangesByCatalog(
-    targetCatalog,
+    input.targetCatalog,
     input.targetChanges,
   );
   return parseDocumentQualityManifest(
@@ -90,9 +91,30 @@ export function createDocumentQualityManifest(
       reviewTargetIds: orderedTargetChanges.map((change) => change.targetId),
       scope: DOCUMENT_QUALITY_SCOPE,
       selection: input.selection,
-      targetCatalog,
+      targetCatalog: input.targetCatalog,
       targetChanges: orderedTargetChanges,
     },
     revision,
   );
+}
+
+export function createDocumentQualityManifest(
+  input: CreateDocumentQualityManifestInput,
+): DocumentQualityManifest {
+  const targetCatalog = discoverVerificationTargetCatalog(
+    input.trackedPaths,
+    input.catalogs,
+  );
+  return "targetChanges" in input
+    ? buildDocumentQualityManifest({
+        revision: input.revision,
+        selection: input.selection,
+        targetCatalog,
+        targetChanges: input.targetChanges,
+      })
+    : buildDocumentQualityManifest({
+        revision: input.revision,
+        selection: input.selection,
+        targetCatalog,
+      });
 }

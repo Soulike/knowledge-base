@@ -1,9 +1,16 @@
-import type {
-  FindingClassification,
-  VerificationFinding,
-} from "../verification-finding-reducer/finding-events.ts";
-
 const SHA_PATTERN = /^[0-9a-f]{40}$/u;
+const DEFAULT_FINDING_HEADING = "Automated verification finding";
+
+export type FindingClassification =
+  "modification-required" | "verification-inconclusive";
+
+export type VerificationFinding = {
+  classification: FindingClassification;
+  finding: string;
+  findingId: string;
+  relatedTargetIds: string[];
+  targetId: string;
+};
 
 const CLASSIFICATION_NAMES = {
   "modification-required": "modification required",
@@ -12,6 +19,7 @@ const CLASSIFICATION_NAMES = {
 
 export type VerificationPublicationSpec = {
   allowedClassifications: readonly FindingClassification[];
+  heading?: string;
   revision: string;
   scope: string;
   scopeName: string;
@@ -79,6 +87,12 @@ function validateSpec(
   }
   if (spec.workflow.trim().length === 0) {
     fail("spec workflow must be a non-empty string.");
+  }
+  if (
+    spec.heading !== undefined &&
+    (spec.heading.trim().length === 0 || /[\r\n]/u.test(spec.heading))
+  ) {
+    fail("spec heading must be a non-empty single-line string.");
   }
   if (spec.allowedClassifications.length === 0) {
     fail("spec allowedClassifications must be non-empty.");
@@ -242,9 +256,10 @@ function issueBody(
     finding.classification === "modification-required"
       ? "Apply the smallest coherent correction described by the finding across the primary and related targets, preserve the behavior that remains necessary, validate the affected responsibility as a whole, and close this issue when the repository contains one current account."
       : "Determine whether the finding requires a content change. If no change is needed, record the evidence and the condition that would require revalidation before closing the issue; otherwise make the coherent content change and then close it.";
+  const heading = spec.heading?.trim() ?? DEFAULT_FINDING_HEADING;
   return `${marker(record(spec, finding))}
 
-# Content verification finding
+# ${heading}
 
 - Classification: ${finding.classification}
 - Scope: ${spec.scopeName}

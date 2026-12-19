@@ -92,9 +92,12 @@ async function createIsolatedPublisherDirectory(): Promise<{
 async function runPublisher(
   script: string,
   options: {
+    agentResult?: string;
     apiUrl?: string;
     items?: unknown[];
     manifestData?: Record<string, unknown>;
+    repository?: string;
+    runUrl?: string;
   } = {},
 ): Promise<string> {
   const manifestData = options.manifestData ?? manifest;
@@ -119,14 +122,15 @@ async function runPublisher(
     const { stdout } = await executeFile(process.execPath, [script], {
       env: {
         ...process.env,
-        CONTENT_VERIFICATION_AGENT_RESULT: "success",
+        CONTENT_VERIFICATION_AGENT_RESULT: options.agentResult ?? "success",
         CONTENT_VERIFICATION_ARTIFACT_DIRECTORY: artifactDirectory,
         CONTENT_VERIFICATION_EXPECTED_REVISION: revision,
         CONTENT_VERIFICATION_RUN_URL:
+          options.runUrl ??
           "https://github.com/Soulike/knowledge-base/actions/runs/123",
         CONTENT_VERIFICATION_SCOPE: String(manifestData.scope),
         GITHUB_API_URL: apiUrl,
-        GITHUB_REPOSITORY: "Soulike/knowledge-base",
+        GITHUB_REPOSITORY: options.repository ?? "Soulike/knowledge-base",
         GITHUB_TOKEN: "test-token",
       },
     });
@@ -137,12 +141,13 @@ async function runPublisher(
 }
 
 describe("content-verification publish-cli", () => {
-  it("handles noop with zero API calls and publishes both finding classifications without workspace dependencies", async () => {
+  it("handles noop with zero API calls, publishes both finding classifications, suppresses exact duplicates, and enforces CLI guards without workspace dependencies", async () => {
     const requests: Array<{
       body: Record<string, unknown> | undefined;
       method: string | undefined;
       url: string | undefined;
     }> = [];
+    const openIssues: Array<Record<string, unknown>> = [];
     const server = createServer((req, res) => {
       const chunks: Buffer[] = [];
       req.on("data", (chunk: Buffer) => chunks.push(chunk));
@@ -159,20 +164,20 @@ describe("content-verification publish-cli", () => {
         });
         res.setHeader("Content-Type", "application/json");
         if (req.method === "GET") {
-          res.end(JSON.stringify([]));
+          res.end(JSON.stringify(openIssues));
           return;
         }
         res.statusCode = 201;
-        res.end(
-          JSON.stringify({
-            body: parsedBody?.body ?? "",
-            labels: parsedBody?.labels ?? [],
-            number: 500 + requests.length,
-            state: "open",
-            title: parsedBody?.title ?? "",
-            user: { login: "github-actions[bot]" },
-          }),
-        );
+        const createdIssue = {
+          body: parsedBody?.body ?? "",
+          labels: parsedBody?.labels ?? [],
+          number: 500 + requests.length,
+          state: "open",
+          title: parsedBody?.title ?? "",
+          user: { login: "github-actions[bot]" },
+        };
+        openIssues.push(createdIssue);
+        res.end(JSON.stringify(createdIssue));
       });
     });
 
@@ -190,17 +195,30 @@ describe("content-verification publish-cli", () => {
       );
       assert.equal(requests.length, 0);
 
+      await assert.rejects(
+        () => runPublisher(script, { agentResult: "failure", apiUrl }),
+        /Agent job did not succeed/u,
+      );
+      for (const badRepository of ["invalid", "owner/", "/repo", "a/b/c"]) {
+        await assert.rejects(
+          () => runPublisher(script, { apiUrl, repository: badRepository }),
+          /GITHUB_REPOSITORY must be owner\/repo/u,
+        );
+      }
+      assert.equal(requests.length, 0);
+
+      const outdatedClaim = {
+        type: "add_finding",
+        finding_id: "outdated-claim",
+        target_id: "knowledge/a.md",
+        classification: "modification-required",
+        finding: "The API version changed.",
+      };
       assert.equal(
         await runPublisher(script, {
           apiUrl,
           items: [
-            {
-              type: "add_finding",
-              finding_id: "outdated-claim",
-              target_id: "knowledge/a.md",
-              classification: "modification-required",
-              finding: "The API version changed.",
-            },
+            outdatedClaim,
             {
               type: "add_finding",
               finding_id: "uncertain-claim",
@@ -221,10 +239,9 @@ describe("content-verification publish-cli", () => {
         "automated-verification",
         "modification-required",
       ]);
-      assert.match(
-        String(requests[1]?.body?.body ?? ""),
-        /"workflow":"verify-time-sensitive-knowledge"/u,
-      );
+      const firstBody = String(requests[1]?.body?.body ?? "");
+      assert.match(firstBody, /"workflow":"verify-time-sensitive-knowledge"/u);
+      assert.match(firstBody, /^# Content verification finding$/mu);
       assert.equal(
         requests[3]?.body?.title,
         "[time-sensitive Knowledge verification inconclusive] knowledge/a.md",
@@ -233,6 +250,17 @@ describe("content-verification publish-cli", () => {
         "automated-verification",
         "ready-for-human",
       ]);
+
+      assert.equal(
+        await runPublisher(script, {
+          apiUrl,
+          items: [{ ...outdatedClaim, finding_id: "outdated-claim-rerun" }],
+          runUrl: "https://github.com/Soulike/knowledge-base/actions/runs/456",
+        }),
+        "Content verification findings published: 0 created, 1 exact duplicate(s) suppressed.\n",
+      );
+      assert.equal(requests.length, 5);
+      assert.equal(requests[4]?.method, "GET");
     } finally {
       await new Promise<void>((resolve, reject) => {
         server.close((error) => (error ? reject(error) : resolve()));

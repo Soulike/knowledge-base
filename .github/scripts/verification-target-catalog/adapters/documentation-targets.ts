@@ -1,10 +1,7 @@
 import type { DocumentationVerificationTarget } from "../types.ts";
+import { isValidPluginSegment } from "./plugin-paths.ts";
 
 const PLUGIN_README_PATTERN = /^knowledge-base\/plugins\/([^/]+)\/README\.md$/u;
-
-function isValidPluginSegment(segment: string): boolean {
-  return segment.length > 0 && segment !== "." && segment !== "..";
-}
 
 function isLiveDocumentationPath(filePath: string): boolean {
   if (

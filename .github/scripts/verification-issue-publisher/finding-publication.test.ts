@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { VerificationFinding } from "../verification-finding-reducer/finding-events.ts";
 import {
   publishVerificationFindings,
   type FindingIssue,
   type FindingIssueRepository,
+  type VerificationFinding,
   type VerificationPublicationSpec,
 } from "./finding-publication.ts";
 
@@ -101,8 +101,48 @@ describe("publishVerificationFindings", () => {
     );
     assert.match(
       repository.created[0]?.body ?? "",
+      /^# Automated verification finding$/mu,
+    );
+    assert.match(
+      repository.created[0]?.body ?? "",
       /^- Scope: time-sensitive Knowledge$/mu,
     );
+  });
+
+  it("renders a caller-supplied H1 heading while preserving the deduplication marker", async () => {
+    const repository = new FakeIssueRepository();
+    const documentQualitySpec: VerificationPublicationSpec = {
+      allowedClassifications: ["modification-required"],
+      heading: "Document quality finding",
+      revision,
+      scope: "document-quality",
+      scopeName: "document quality",
+      workflow: "verify-document-quality",
+    };
+
+    const first = await publishVerificationFindings(
+      documentQualitySpec,
+      [primaryFinding],
+      context,
+      repository,
+    );
+    assert.equal(first.created.length, 1);
+    const body = repository.created[0]?.body ?? "";
+    assert.match(body, /^<!-- content-verification-finding: \{/u);
+    assert.match(body, /^# Document quality finding$/mu);
+    assert.doesNotMatch(body, /^# Content verification finding$/mu);
+
+    repository.openIssues = first.created;
+    const duplicate = await publishVerificationFindings(
+      documentQualitySpec,
+      [{ ...primaryFinding, findingId: "different-run-id" }],
+      {
+        runUrl: "https://github.com/Soulike/knowledge-base/actions/runs/999",
+      },
+      repository,
+    );
+    assert.equal(duplicate.created.length, 0);
+    assert.equal(duplicate.suppressed.length, 1);
   });
 
   it("publishes independent findings separately and routes inconclusive work to a human", async () => {
@@ -304,6 +344,9 @@ describe("publishVerificationFindings", () => {
 
     for (const badSpec of [
       { ...restrictedSpec, allowedClassifications: [] },
+      { ...restrictedSpec, heading: "" },
+      { ...restrictedSpec, heading: "   " },
+      { ...restrictedSpec, heading: "First line\nSecond line" },
       { ...restrictedSpec, revision: "main" },
       { ...restrictedSpec, scope: "   " },
       { ...restrictedSpec, scopeName: "" },

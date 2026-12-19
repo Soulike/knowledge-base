@@ -1,13 +1,14 @@
 ---
 name: workflow-review-pull-request
-description: Use when reviewing a pull request or merge request to evaluate its changes, including follow-up re-reviews and explicitly authorized review publication.
+description: Use when reviewing one or more pull requests or merge requests to evaluate their changes, including follow-up re-reviews and explicitly authorized review publication.
 ---
 
 # Review a pull request
 
-Review a pull request or merge request on any Git hosting platform using a
-read-only, bias-resistant, evidence-backed workflow. Output a local review
-recommendation by default; publish remotely only when explicitly authorized.
+Review one or more pull requests or merge requests on any Git hosting platform
+using a read-only, bias-resistant, evidence-backed workflow. Output local
+review recommendations by default; publish remotely only when explicitly
+authorized.
 
 ## Workflow
 
@@ -18,11 +19,16 @@ recommendation by default; publish remotely only when explicitly authorized.
      [Code review methodology](../../references/code-review/review-methodology/review-methodology.md)
      in full, and evaluate always-applicable or request-indicated installed
      Handbooks, Workflows, and Skills at start.
-   - Identify target repo, PR/MR ID, and platform; discover CLI/MCP tools
+   - Identify target repo(s), PR/MR ID(s), and platform; discover CLI/MCP tools
      (`gh`, `glab`, `az`, or hosting MCP). Read
      [GitHub specifics](references/github.md) for GitHub PRs or
      [Azure DevOps specifics](references/azure-devops.md) for Azure DevOps PRs;
      adapt on other platforms.
+   - **Multiple independent PRs/MRs (`>= 2`):** Read
+     [Multi-PR parallel orchestration](references/multi-pr.md) to orchestrate
+     one autonomous read-only per-PR reviewer subagent per PR (falling back
+     sequentially if subagents are unavailable) while retaining user prompts
+     and per-PR remote publication in the main orchestrator.
    - Bound publication authority upfront, reading
      [Human decision authorization](../../knowledge/software-design/human-decision-authorization.md)
      whenever remote publication is requested or authorized:
@@ -62,22 +68,27 @@ recommendation by default; publish remotely only when explicitly authorized.
      [Macro design review](../../references/code-review/macro-design-review.md)
      for Pass 2 unless a qualifying fast path applies, and
      [Pass 3 checklist selection](../../references/code-review/review-methodology/checklist-selection.md)
-     for Pass 3.
+     for Pass 3. On large or cross-cutting diffs, consider read-only helper
+     subagents per
+     [Optional read-only helper subagents](../../references/code-review/review-methodology/review-methodology.md#optional-read-only-helper-subagents)
+     to protect context quality.
    - Stop and ask (or fail closed non-interactively) if any tool, permission,
      or visibility gap blocks reliable judgment.
 5. **Format output and execute explicitly authorized publication:**
    - Read [Code review output](../../references/code-review/review-output.md)
      and produce the deduplicated recommendation using conversation language
-     locally and the PR/repo primary language remotely (English fallback).
-   - **Without explicit publication authorization:** Deliver the local report
+     locally and the PR/repo primary language remotely (English fallback). For
+     multiple PRs, lead with the cross-PR overview table per
+     [Multi-PR parallel orchestration](references/multi-pr.md).
+   - **Without explicit publication authorization:** Deliver the local report(s)
      with zero remote writes. In interactive sessions (unless local-only was
      requested), ask the next step—keep local, publish comments only, or
      publish with the review-aligned platform vote—and publish only if
      explicitly authorized.
-   - **With explicit publication authorization:**
+   - **With explicit publication authorization (independently per PR):**
      1. Re-read remote PR `head` SHA and open state immediately before
-        submitting. If `head` moved or the PR closed/merged, abort publication,
-        deliver local findings, and report the change.
+        submitting. If `head` moved or the PR closed/merged, abort publication
+        for that PR, deliver local findings, and report the change.
      2. Publish strictly within authorized scope (non-binding comment review +
         commit-pinned inline comments for new diff-anchorable findings by
         default; formal decision only when authorized). Place cross-file,
@@ -95,13 +106,16 @@ Complete only when all applicable conditions hold:
 - The review satisfied every applicable rule in
   [Code review methodology](../../references/code-review/review-methodology/review-methodology.md),
   [Incremental code review](../../references/code-review/incremental-review.md)
-  (when incremental), and
+  (when incremental),
+  [Multi-PR parallel orchestration](references/multi-pr.md) (when reviewing
+  multiple PRs), and
   [Code review output](../../references/code-review/review-output.md)—including
   comparison-base authority, Pass 1 before PR narrative, guidance
   re-evaluation checkpoints, macro gating / Scoped Early-Exit, blocking
   counterexample disconfirmation, and the metadata footer.
 - Zero remote writes or PR mutations occurred without explicit authorization;
   authorized publication re-verified `head` SHA freshness immediately before
-  submitting, ran only the authorized action, and verified published results.
+  submitting, ran only the authorized action (independently per PR), and
+  verified published results.
 - Any reliability, tool, permission, or freshness gap stopped cleanly with an
-  explicit report.
+  explicit report (isolated per PR in multi-PR runs).

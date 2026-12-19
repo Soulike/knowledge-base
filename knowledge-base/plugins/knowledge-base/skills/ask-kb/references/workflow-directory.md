@@ -30,6 +30,6 @@ whenever the task enters a new stage.
 - **[`workflow-probe-web-usability-with-agents`](../../workflow-probe-web-usability-with-agents/SKILL.md):** Use when Agents should probe an interactive web task path for usability risks, or when a critical flow under design or change has become operable end to end.
 - **[`workflow-remediate-npm-security`](../../workflow-remediate-npm-security/SKILL.md):** Use when remediating a security finding in an npm dependency graph.
 - **[`workflow-review-code-diff`](../../workflow-review-code-diff/SKILL.md):** Use when reviewing local or Git diffs—uncommitted or staged edits, commits, commit ranges, or branch changes.
-- **[`workflow-review-pull-request`](../../workflow-review-pull-request/SKILL.md):** Use when reviewing a pull request or merge request to evaluate its changes, including follow-up re-reviews and explicitly authorized review publication.
+- **[`workflow-review-pull-request`](../../workflow-review-pull-request/SKILL.md):** Use when reviewing one or more pull requests or merge requests to evaluate their changes, including follow-up re-reviews and explicitly authorized review publication.
 - **[`workflow-review-security`](../../workflow-review-security/SKILL.md):** Use when conducting a security review, investigating a suspected vulnerability or trust-boundary failure, or validating a security remediation.
 - **[`workflow-watch-pull-request`](../../workflow-watch-pull-request/SKILL.md):** Use when watching or resuming a pull request through ongoing review and CI activity.

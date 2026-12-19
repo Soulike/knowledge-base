@@ -57,7 +57,10 @@ evidence-backed workflow, and deliver a clear local review recommendation.
      [Macro design review](../../references/code-review/macro-design-review.md)
      for Pass 2 unless a qualifying fast path applies, and
      [Pass 3 checklist selection](../../references/code-review/review-methodology/checklist-selection.md)
-     for Pass 3.
+     for Pass 3. On large or cross-cutting diffs, consider read-only helper
+     subagents per
+     [Optional read-only helper subagents](../../references/code-review/review-methodology/review-methodology.md#optional-read-only-helper-subagents)
+     to protect context quality.
    - If missing context, unreachable revisions, or access limits prevent a
      reliable review, stop immediately, explain the limitation, and ask how to
      proceed (or fail closed non-interactively).

@@ -443,7 +443,7 @@ export async function resolveDocumentQualitySelection(
       windowStart: request.windowStart,
     };
     rangeArgs = [
-      `--since=${request.windowStart}`,
+      `--since-as-filter=${request.windowStart}`,
       `--until=${request.windowEnd}`,
       revision,
     ];

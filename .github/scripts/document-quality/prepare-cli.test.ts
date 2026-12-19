@@ -775,6 +775,88 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
     }
   });
 
+  it("retains qualifying ancestors behind backdated commits when filtering by since-days", async () => {
+    const directory = await initTempRepo();
+    try {
+      await commitAt(directory, "initial", "2026-12-01T00:00:00Z", {
+        "README.md": "# Root\n",
+        ".agents/skills/check/SKILL.md": "# Check\n",
+        ".agents/skills/check/references/local.md": "# Local v1\n",
+        "knowledge-base/plugins/knowledge-base/knowledge/index.md":
+          catalogMarkdown([["a.md", "evergreen"]]),
+        "knowledge-base/plugins/knowledge-base/knowledge/a.md": "# A\n",
+      });
+      const qualifyingSha = await commitAt(
+        directory,
+        "docs: edit readme and skill reference in window",
+        "2026-12-15T10:00:00Z",
+        {
+          "README.md": "# Root v2\n",
+          ".agents/skills/check/references/local.md": "# Local v2\n",
+        },
+      );
+      const backdatedHeadSha = await commitAt(
+        directory,
+        "chore: backdated non-target bookkeeping",
+        "2026-12-10T09:00:00Z",
+        {
+          "notes.txt": "bookkeeping\n",
+        },
+      );
+
+      const manifest = assertManifest(
+        await runPrepare(directory, {
+          DOCUMENT_QUALITY_NOW: "2026-12-19T12:00:00Z",
+        }),
+        backdatedHeadSha,
+      );
+      assert.deepEqual(manifest.reviewTargetIds, [
+        ".agents/skills/check/SKILL.md",
+        "README.md",
+      ]);
+      const skillTarget = manifest.targetCatalog.find(
+        (target) => target.id === ".agents/skills/check/SKILL.md",
+      );
+      assert.deepEqual(skillTarget, {
+        files: [
+          ".agents/skills/check/SKILL.md",
+          ".agents/skills/check/references/local.md",
+        ],
+        id: ".agents/skills/check/SKILL.md",
+        kind: "skill",
+      });
+      assert.ok("targetChanges" in manifest);
+      assert.deepEqual(manifest.targetChanges, [
+        {
+          changedFiles: [".agents/skills/check/references/local.md"],
+          commitCount: 1,
+          commits: [
+            {
+              committedAt: "2026-12-15T10:00:00Z",
+              sha: qualifyingSha,
+              subject: "docs: edit readme and skill reference in window",
+            },
+          ],
+          targetId: ".agents/skills/check/SKILL.md",
+        },
+        {
+          changedFiles: ["README.md"],
+          commitCount: 1,
+          commits: [
+            {
+              committedAt: "2026-12-15T10:00:00Z",
+              sha: qualifyingSha,
+              subject: "docs: edit readme and skill reference in window",
+            },
+          ],
+          targetId: "README.md",
+        },
+      ]);
+    } finally {
+      await rm(directory, { force: true, recursive: true });
+    }
+  });
+
   it("selects the complete Skill bundle when only a Skill reference file changes", async () => {
     const directory = await initTempRepo();
     try {

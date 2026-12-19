@@ -71,8 +71,10 @@ where a rule lives or what an edit affects.
 Keep process and change history—review discussions, superseded designs,
 temporary rollout status, task checklists, and ticket context—in the event
 records that own those events (such as commits, pull requests, issues, or
-decision records) rather than layering old-versus-new history into live
-maintained artifacts.
+decision records). Express live maintained artifacts directly in their current
+state, including during in-place edits, without embedding old-versus-new
+contrasts, negated superseded wording, or review-thread defenses into live
+code, commentary, documentation, or instructions.
 
 Genuinely shared cross-cutting mechanisms or representative end-to-end
 integration boundaries have their own semantic ownership and legitimately stay

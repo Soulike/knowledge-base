@@ -48,10 +48,13 @@ triggers and behavioral reliability, then size and disclosure:
      natural user requests.
    - Audit execution instructions against
      [Write Skill instructions](../../../references/agents/skill-authoring.md#write-skill-instructions)
+     and
+     [Keep revisions coherent](../../../knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent)
      for unstated prerequisites, scattered conditions that force assembly across
      sections, consequential actions lacking observable postcondition checks,
-     fuzzy completion gates that tempt premature skipping, and bare `"don't"`
-     prohibitions that prime the unwanted behavior without a positive target.
+     fuzzy completion gates that tempt premature skipping, bare prohibitions or
+     named deprecated behaviors that prime unwanted patterns, and
+     revision-contrast residue carried over from prior edits or reviews.
 4. **Resolve size pressure and split by responsibility.**
    - Flag any Skill entrypoint, reference, or cumulative `AGENTS.md` chain
      approaching or exceeding the thresholds in

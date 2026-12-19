@@ -269,10 +269,12 @@ Before finalizing authorized changes—especially after repeated review rounds o
 multiple remedies in the same area—inspect the complete resulting modified
 artifacts inside the authorized task boundary against
 [Maintained artifact coherence](../foundation/maintained-artifact-coherence.md).
-When revisions introduced structural decay in touched units, refactor or
-reorganize those units as part of delivering the authorized
-remediation—preserving external contracts, observable behavior outside the
-accepted fix, and meaningful verification—and re-verify the result. If resolving
+For documentation, commentary, and Agent-guidance fixes, rewrite touched
+passages into coherent current-state prose rather than bolting on contrastive
+negations or review-thread defenses. When revisions introduced structural decay
+in touched units, refactor or reorganize those units as part of delivering the
+authorized remediation—preserving external contracts, observable behavior
+outside the accepted fix, and meaningful verification—and re-verify the result. If resolving
 a structural defect would require crossing outside task authority or changing an
 external contract, keep the authorized work clean and report the broader finding
 in the handling account instead of expanding scope silently.

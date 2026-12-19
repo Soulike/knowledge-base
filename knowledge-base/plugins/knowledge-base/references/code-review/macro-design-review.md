@@ -4,10 +4,10 @@
 
 This reference owns the Pass 2 Macro Design & Approach Gate (and incremental
 macro reassessment) shared by diff-review and pull-request-review workflows.
-Read it on every non-trivial change outside the trivial-change and incremental
-fast paths in
+Read it on every reviewed diff in
 [Code review methodology](review-methodology/review-methodology.md) and
-[Incremental code review](incremental-review.md).
+[Incremental code review](incremental-review.md), scaling cross-file
+exploration proportionately to change complexity.
 
 Apply three universal rules throughout:
 
@@ -79,8 +79,10 @@ criteria only) only when its subject or a candidate defect appears in the diff.
      contract or technology volatility).
    - **Under-engineering:** Flag band-aid patches eroding module boundaries or
      semantic ownership, duplicated rules sharing one reason to change, layered
-     conditionals piled onto an outgrown unit, and bypassed application
-     assembly wiring—consulting
+     conditionals piled onto an outgrown unit, bypassed application assembly
+     wiring, and maintained documentation or Agent guidance patched with
+     contrastive negations, review-thread defenses, or contradictory late
+     caveats rather than coherent in-place revision—consulting
      [Judge changes by the resulting unit, not diff size](../foundation/maintained-artifact-coherence.md#judge-changes-by-the-resulting-unit-not-diff-size),
      [Assign single authoritative ownership by shared reason to change](../foundation/maintained-artifact-coherence.md#assign-single-authoritative-ownership-by-shared-reason-to-change),
      [Organize a module around owned meaning](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#organize-a-module-around-owned-meaning),

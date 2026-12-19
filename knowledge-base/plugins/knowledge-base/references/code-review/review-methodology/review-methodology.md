@@ -5,7 +5,7 @@
 This reference defines the shared core review methodology for diff-review and
 pull-request-review workflows: comparison-base authority, read-only safety
 defaults, bias-resistant three-pass inspection, guidance re-evaluation across
-review stages, fast-path and Pass 3 routing, verification and counterexample
+review stages, Pass 3 checklist routing, verification and counterexample
 disconfirmation, and severity grading. Pass 3's checklist catalog lives in
 [Pass 3 checklist selection](checklist-selection.md). Calling workflows own
 input acquisition, platform adaptation, publication authorization, and
@@ -74,17 +74,17 @@ Follow this order on every full review (incremental reviews follow
      authoritative specification, infer and state the narrowest coherent goal
      supported by comparison-base contracts and the diff; stop only when
      material ambiguity blocks judging correctness or scope.
-   - **Complete Checkpoint 2 before any fast path or macro verdict:** Run
+   - **Complete Checkpoint 2 before macro judgment:** Run
      [Evaluate applicable Handbooks, Workflows, and Skills](#evaluate-applicable-handbooks-workflows-and-skills)
      against observed responsibilities, artifacts, and domains (re-checking if
      Pass 2 reveals another domain).
-   - **Run the Macro Design & Approach Gate:** Bypass Pass 2 macro review and
-     Pass 3 checklists **only** on a qualifying trivial-change or incremental
-     fast path (never by line or file count). Otherwise read and apply
-     [Macro design review](../macro-design-review.md) to judge macro design
-     separately from line-level correctness—cleanly written code solving the
-     wrong problem, duplicating machinery, or eroding boundaries remains a
-     substantive defect—and choose full Pass 3 or
+   - **Run the Macro Design & Approach Gate:** Read and apply
+     [Macro design review](../macro-design-review.md) on every reviewed diff
+     (scaling cross-file exploration proportionately to complexity, never
+     skipping by line or file count) to judge macro design separately from
+     line-level correctness—cleanly written code solving the wrong problem,
+     duplicating machinery, or eroding boundaries remains a substantive
+     defect—and choose full Pass 3 or
      [Scoped Early-Exit](../macro-design-review.md#scoped-early-exit).
 3. **Pass 3 — Targeted micro checklists, Checkpoint 3, systematic diff walk,
    and verification:** Read
@@ -101,19 +101,17 @@ Follow this order on every full review (incremental reviews follow
 
 Evaluate installed domain Handbooks (`ask-kb` directories and any `handbook-*`
 Skills), specialized Workflow Skills, and environment or comparison-base Skills
-on **every** review—including incremental runs and fast paths—following the
-reuse and reassessment rules in `ask-kb` (load unread matches with their
+on **every** review—including incremental runs and same-head reruns—following
+the reuse and reassessment rules in `ask-kb` (load unread matches with their
 matching foundation and conditional reading; reuse current loaded units):
 
 1. **Checkpoint 1 (at start, before Pass 1 / delta-first):** Load
    always-applicable or request-indicated installed guidance plus applicable
    comparison-base repository Skills once endpoints are pinned.
 2. **Checkpoint 2 (after Pass 1 / delta-first / same-head inspection, before
-   any fast path, macro verdict, or Pass 3 checklists):** Re-evaluate against
-   actual changed responsibilities, languages, frameworks, platforms, artifact
-   types, and open prior blockers (re-checking if Pass 2 exposes another
-   domain). Purely mechanical edits matching no extra guidance still take the
-   trivial fast path with zero extra reads.
+   macro judgment or Pass 3 checklists):** Re-evaluate against actual changed
+   responsibilities, languages, frameworks, platforms, artifact types, and open
+   prior blockers (re-checking if Pass 2 exposes another domain).
 3. **Checkpoint 3 (after selecting Pass 3 checklists, before walking diff
    hunks):** Re-evaluate against the concrete focus areas and risks surfaced by
    all selected built-in and additive checklists (including under Scoped
@@ -136,33 +134,31 @@ Keep co-selected guidance strictly subordinate to review boundaries:
 ## Progressive review checklist selection
 
 Keep one **primary reviewer** responsible for each review target's overall
-judgment and verdict. Complete Checkpoints 1–2 above before choosing a path:
+judgment and verdict. Complete Checkpoints 1–2 and Pass 2 before selecting
+Pass 3 checklists:
 
-1. **Trivial-change fast path (Full review):** When Checkpoint 2 confirms zero
-   semantic impact (purely non-behavioral typos, comments, or formatting with
-   no behavioral, contract, security, automation, or maintained-doc impact),
-   bypass the Pass 2 Macro Design & Approach Gate and Pass 3 checklists and
-   record the trivial-change tokens per
+1. **Full review and delta incremental review (Full Pass 3 or Scoped
+   Early-Exit):** Read [Pass 3 checklist selection](checklist-selection.md) in
+   full, select only checklists matching the active non-superseded scope,
+   complete Checkpoint 3 over all selected checklists, and walk every
+   non-superseded file and diff hunk.
+2. **Code-free same-head incremental rerun:** When an incremental rerun
+   inspects an unchanged head with no newly unlocked deferred-micro backfill
+   per
+   [Incremental code review](../incremental-review.md#incremental-pass-2-and-pass-3-execution),
+   verify discussion updates, checks, and open blockers directly and record the
+   code-free same-head tokens per
    [Code review output](../review-output.md#5-compact-metadata-footer).
-2. **Incremental fast path (Incremental review):** When the update satisfies
-   [Incremental macro safeguards and fast path](../incremental-review.md#incremental-macro-safeguards-and-fast-path),
-   bypass the Pass 2 Macro Design & Approach Gate and Pass 3 checklists and
-   record the incremental fast-path tokens in the footer.
-3. **Pass 3 checklist routing (Full Pass 3 or Scoped Early-Exit):** Read
-   [Pass 3 checklist selection](checklist-selection.md) in full, complete
-   Checkpoint 3 over all selected checklists, and walk every non-superseded
-   file and diff hunk.
 
 ### Optional read-only helper subagents
 
 Default to reviewing small and ordinary diffs directly in one context. When a
 diff is large or spans multiple subsystems—especially during Pass 3's diff walk
-(after Pass 2 settles fast paths and any Scoped Early-Exit) or Pass 2
-cross-file tracing—consider dispatching read-only helper subagents to prevent
-context saturation and detail recall degradation. Decide whether to split, how
-to partition the work, and how to synthesize results from the actual diff
-(falling back to single-context review if delegation or nesting is
-unavailable).
+(after Pass 2 settles any Scoped Early-Exit) or Pass 2 cross-file tracing—
+consider dispatching read-only helper subagents to prevent context saturation
+and detail recall degradation. Decide whether to split, how to partition the
+work, and how to synthesize results from the actual diff (falling back to
+single-context review if delegation or nesting is unavailable).
 
 Keep three boundaries:
 

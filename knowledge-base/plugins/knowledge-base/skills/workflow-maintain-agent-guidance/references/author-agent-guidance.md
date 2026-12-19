@@ -61,12 +61,13 @@ existing one for a settled requirement.
 
 ## Draft and bind postconditions
 
-1. Write direct, positive instructions using
-   [Write Skill instructions](../../../references/agents/skill-authoring.md#write-skill-instructions)
+1. Write direct, positive, present-state instructions using
+   [Write Skill instructions](../../../references/agents/skill-authoring.md#write-skill-instructions),
+   [Design for reader use](../../../knowledge/documentation/maintained-document-quality.md#design-for-reader-use),
    and
-   [Design for reader use](../../../knowledge/documentation/maintained-document-quality.md#design-for-reader-use).
-   Prefer stating the desired positive rule over bare prohibitions unless a
-   hard guardrail requires an explicit boundary paired with what to do instead.
+   [Keep revisions coherent](../../../knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent)—avoiding
+   bare prohibitions, named deprecated behaviors that prime unwanted patterns,
+   and revision-contrast patches carried over from prior drafts.
 2. Bind every consequential action whose silent omission or partial failure
    could still appear plausible to an observable postcondition (acted-on object,
    expected state, verification step, and recovery/stop rule). Keep completion

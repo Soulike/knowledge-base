@@ -121,8 +121,12 @@ known documentation need or for change impact.
    authoring-only material remains.
 4. Check every changed route from the reader's starting point. Confirm its label
    or condition lets the reader choose the destination before opening it.
-   Search for stale terminology, paths, headings, examples, prompts, and
-   superseded prose.
+   Search for stale terminology, paths, headings, examples, prompts, superseded
+   prose, and revision-contrast residue or leaked conversation and review
+   context per
+   [Keep revisions coherent](../../../knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent)
+   and
+   [Design for reader use](../../../knowledge/documentation/maintained-document-quality.md#design-for-reader-use).
 5. Run the project's applicable deterministic checks (such as formatter, link
    or anchor checks, and documentation validation). Treat a failed or
    unavailable required check as an incomplete result.

@@ -21,6 +21,8 @@ imports:
   - uses: shared/agentic-runtime.md
     with:
       reasoning_effort: ${{ vars.CONTENT_VERIFICATION_REASONING_EFFORT }}
+      github_allowed_repos: all
+  - shared/external-research-runtime.md
   - uses: shared/content-verification.md
     with:
       scope: evergreen-knowledge
@@ -63,55 +65,38 @@ post-steps:
 # Verify evergreen Knowledge
 
 At the exact revision named by
-`/content-verification-targets.json`, verify every target whose id appears in
-`reviewTargetIds`, resolving its files from `targetCatalog`. The runner mounts
-this manifest read-only inside the Agent sandbox. It was derived
-deterministically from tracked files and the parsed Knowledge catalogs across
-every isomorphic plugin under `knowledge-base/plugins/*/knowledge/index.md`
-(registered in the [Marketplace](.claude-plugin/marketplace.json), starting from
-the base [Knowledge catalog](knowledge-base/plugins/knowledge-base/knowledge/index.md));
-the selected ids are the complete required scope. Treat every selected target
-independently and preserve its exact `id` in all notes and safe outputs.
+`/content-verification-targets.json`, verify every target in `reviewTargetIds`,
+resolving its files from `targetCatalog`. The runner mounts this manifest
+read-only inside the Agent sandbox from tracked files and the parsed Knowledge
+Catalogs across every plugin registered in the
+[Marketplace](.claude-plugin/marketplace.json) (starting from the base
+[Knowledge Catalog](knowledge-base/plugins/knowledge-base/knowledge/index.md)).
+Treat every selected target independently and preserve its exact `id` in all
+notes and safe outputs.
 
 ## Analysis phase
 
-1. Read the root [repository instructions](AGENTS.md), the
-   [plugin content rules](knowledge-base/AGENTS.md), each plugin's Knowledge
-   catalog (`knowledge-base/plugins/<plugin>/knowledge/index.md`, including the
-   base [Knowledge catalog](knowledge-base/plugins/knowledge-base/knowledge/index.md)),
-   the target manifest, and every file named by every selected target. Apply the
+1. Read the root [repository instructions](AGENTS.md),
+   [plugin Knowledge rules](knowledge-base/AGENTS.md#knowledge), each owning
+   plugin's Knowledge Catalog (including the base
+   [Knowledge Catalog](knowledge-base/plugins/knowledge-base/knowledge/index.md)),
+   the target manifest, and every selected target file. Apply the
    [shared review criteria](.github/workflows/shared/content-verification.md#review-phase)
-   and [evidence, recovery, and completion rules](.github/workflows/shared/content-verification.md#evidence-access-and-completion).
-   Recover an inspection failure where possible; if the required scope or
-   revision still cannot be established, call `report_incomplete` exactly once.
-2. For every target, evaluate its reasoning, assumptions, applicability,
-   internal consistency, and usefulness for the reader's tasks. Challenge the
-   explanation and recommendations with relevant situations and counterexamples.
-   Check whether ordinary external evolution has introduced a dependency that
-   requires time-sensitive maintenance. Investigate external facts when needed
-   under the shared evidence rules; source agreement alone does not establish
-   the explanation's correctness or usefulness.
-3. Check the leaf's continued necessity, organization, `evergreen`
-   classification, and agreement among Scope, When to update, and body.
-   Investigate whether these boundaries conceal a supported reading need or
-   impose an unsupported limit; apply the shared structural-finding criteria.
-4. Use the owning plugin's catalog as the complete leaf inventory and Knowledge
-   Type authority, then search for actual incoming routes from installed
-   Plugin entrypoints, Workflows, and Handbooks within that same plugin
-   package. A Workflow may select the leaf directly or through an explicitly
-   selected same-package reference; a Handbook (including a packaged domain
-   Handbook routed by a Plugin entrypoint's or multi-domain Handbook Skill's
-   Handbook directory) must link it directly.
-   Trace the consumer, selecting condition or step, task stage, and complete
-   file or context-sufficient section. A catalog entry, repository-maintenance
-   workflow, README or research document, test or fixture, another plugin, or
-   another Knowledge leaf does not establish an installed runtime consumer.
-   Report static reachability separately from observations of selection,
-   reading, and application.
-5. Identify each current `modification-required` or
-   `verification-inconclusive` finding under the shared rules. A correction must
-   identify its reasoning or evidence, the smallest coherent change, and
-   acceptance criteria. Never turn uncertainty into a proposed change.
-
-Retain the repository paths and source URLs needed to evaluate each finding,
-including cited sources whose validity or accessibility is itself at issue.
+   and
+   [evidence and completion rules](.github/workflows/shared/content-verification.md#evidence-access-and-completion).
+2. Evaluate each target's technical soundness, reasoning, assumptions,
+   applicability, internal consistency, and practical recommendations using
+   representative situations and counterexamples. Check whether external
+   evolution has introduced a volatile dependency requiring `time-sensitive`
+   maintenance, verifying external facts when needed under the shared evidence
+   rules.
+3. Verify each leaf's `evergreen` Knowledge Type classification, continued
+   necessity, Scope and `When to update` truthfulness against its body, and
+   same-plugin installed runtime routing from Plugin entrypoints, Workflow
+   Skills, and Handbooks under
+   [plugin Knowledge rules](knowledge-base/AGENTS.md#knowledge) (tracing actual
+   selecting conditions and complete-file or context-sufficient-section routes).
+4. Record each current `modification-required` or `verification-inconclusive`
+   finding under the shared rules, retaining repository paths and source URLs
+   needed to evaluate every finding, including cited sources whose validity or
+   accessibility is itself at issue.

@@ -34,6 +34,14 @@ Actions workflows:
 [Version selection in GitHub Actions
 workflows](../../../knowledge/github-actions/version-selection.md).
 
+### Concurrency and cancellation in GitHub Actions workflows
+
+GitHub Actions workflow triggers, concurrency or cancellation configuration,
+reusable (`workflow_call`) workflows, or GitHub Actions release and deployment
+jobs:
+[Concurrency and cancellation in GitHub
+Actions](../../../knowledge/github-actions/concurrency-and-cancellation.md).
+
 ### Agent run state and reruns in GitHub Actions
 
 An Agent in GitHub Actions whose decision or requested action affects later

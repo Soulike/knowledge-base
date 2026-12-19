@@ -34,6 +34,7 @@ Update this catalog when a leaf Knowledge document is added, removed, renamed, m
 | [knowledge/filesystems/runtime-apis-and-native-commands.md](filesystems/runtime-apis-and-native-commands.md)                       | time-sensitive |
 | [knowledge/git/change-comparison-semantics.md](git/change-comparison-semantics.md)                                                 | evergreen      |
 | [knowledge/github-actions/agent-run-state-and-reruns.md](github-actions/agent-run-state-and-reruns.md)                             | evergreen      |
+| [knowledge/github-actions/concurrency-and-cancellation.md](github-actions/concurrency-and-cancellation.md)                         | time-sensitive |
 | [knowledge/github-actions/gh-aw-copilot-model-compatibility.md](github-actions/gh-aw-copilot-model-compatibility.md)               | time-sensitive |
 | [knowledge/github-actions/permissions.md](github-actions/permissions.md)                                                           | time-sensitive |
 | [knowledge/github-actions/version-selection.md](github-actions/version-selection.md)                                               | evergreen      |

@@ -92,6 +92,10 @@ and task stage—at task start and whenever work or context changes per
   development, excluding client-host configuration.
 - **[Automation Handbook](references/handbook-automation.md):** CI/CD, GitHub
   Actions, gh-aw, scheduled jobs, or multi-step automated workflows.
+- **[Containers Handbook](references/handbook-containers.md):** Container image
+  builds, `Dockerfile`s, BuildKit or Docker Buildx Bake configs,
+  `.dockerignore`, Compose build definitions, or container image hardening and
+  entrypoints, excluding cluster orchestration and container networking.
 - **[Filesystems Handbook](references/handbook-filesystems.md):** Software or
   workflow behavior operating on files, directories, or pathname-based
   resources.

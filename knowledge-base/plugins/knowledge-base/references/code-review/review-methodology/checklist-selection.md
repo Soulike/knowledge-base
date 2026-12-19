@@ -62,7 +62,20 @@ red-line surface under Scoped Early-Exit) covers its listed scope:
   pipelines, GitHub Actions or agentic workflow sources/lockfiles, build/
   packaging/release automation, job gates, workflow permissions, checkout
   topology, artifact handoff, or rerun idempotency. Excludes app runtime logic,
-  app security/dependency audits, test effectiveness, and general project docs.
+  app security/dependency audits, test effectiveness, general project docs, and
+  `Dockerfile`/container-image internals (co-select `containers-and-image-builds`
+  when CI also builds or edits container images).
+- **[`containers-and-image-builds`](../checklists/containers-and-image-builds.md):**
+  `Dockerfile`s, BuildKit or Docker Buildx Bake definitions, Compose `build`
+  configurations, `.dockerignore` files, or container runtime entrypoints—stage
+  DAG and multi-image structure, build-context scoping, layering and BuildKit
+  mounts, shell and PID 1 hygiene, non-root runtime compatibility, and
+  platform-specific `HEALTHCHECK` or linter false-positive boundaries. Excludes
+  CI/CD workflow triggers and job gates, Kubernetes cluster orchestration or
+  networking manifests, application business logic, and adversarial threat
+  modeling beyond container build/runtime hygiene (co-select `security` for
+  secret exposure, untrusted inputs, or supply-chain risks, and
+  `automation-and-ci` when CI pipelines also change).
 - **[`contracts-and-compatibility`](../checklists/contracts-and-compatibility.md):**
   Public APIs, exported interfaces, CLI flags/outputs, config schemas,
   defaults, error semantics, serialization formats, persisted data/schema

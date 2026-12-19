@@ -168,11 +168,7 @@ function assertCredentialsAreGoneBeforeInference(agentSteps: unknown[]): void {
   assert.equal("GITHUB_TOKEN" in environment, false);
 
   const command = String(execution.run);
-  for (const secret of [
-    "COPILOT_GITHUB_TOKEN",
-    "GITHUB_MCP_SERVER_TOKEN",
-    "TAVILY_API_KEY",
-  ]) {
+  for (const secret of ["COPILOT_GITHUB_TOKEN", "GITHUB_MCP_SERVER_TOKEN"]) {
     assert.match(command, new RegExp(`--exclude-env ${secret}`, "u"));
   }
 }
@@ -206,9 +202,14 @@ function assertReadOnlyGitHubMcp(source: string, agentSteps: unknown[]): void {
     assert.ok(tools.includes(requiredTool));
   }
 
-  const gateway = String(stepByName(agentSteps, "Start MCP Gateway").run);
+  const gatewayStep = stepByName(agentSteps, "Start MCP Gateway");
+  const environment = object(gatewayStep.env, "gateway environment");
+  assert.equal(environment.GITHUB_MCP_SERVER_TOKEN, "${{ github.token }}");
+
+  const gateway = String(gatewayStep.run);
   assert.match(gateway, /github-mcp-server:/u);
   assert.match(gateway, /"GITHUB_READ_ONLY": "1"/u);
+  assert.match(gateway, /"min-integrity": "approved"/u);
 }
 
 function assertResearchMcpTools(source: string): void {
@@ -235,7 +236,7 @@ function assertDailyCreditsGuardrailIsOmitted(activation: JsonObject): void {
   );
 }
 
-function assertCommonAgentRuntime(
+function assertLocalAgentRuntime(
   workflow: CompiledWorkflow,
   installStepName: string,
 ): void {
@@ -244,42 +245,51 @@ function assertCommonAgentRuntime(
   assertCredentialsAreGoneBeforeInference(workflow.agentSteps);
   assertDependenciesPrecedeInference(workflow.agentSteps, installStepName);
   assertReadOnlyGitHubMcp(workflow.source, workflow.agentSteps);
-  assertResearchMcpTools(workflow.source);
   assertDailyCreditsGuardrailIsOmitted(workflow.activation);
 }
 
-const contentVerificationFiles = [
+function assertExternalResearchRuntime(workflow: CompiledWorkflow): void {
+  const execution = stepByName(
+    workflow.agentSteps,
+    "Execute GitHub Copilot CLI",
+  );
+  assert.match(String(execution.run), /--exclude-env TAVILY_API_KEY/u);
+  assertResearchMcpTools(workflow.source);
+
+  const agentEnvironment = object(workflow.agent.env, "agent environment");
+  assert.equal(agentEnvironment.PLAYWRIGHT_MCP_SANDBOX, false);
+
+  const gateway = String(
+    stepByName(workflow.agentSteps, "Start MCP Gateway").run,
+  );
+  assert.match(gateway, /"repos": "all"/u);
+  assert.match(gateway, /"forcePublicRepos": false/u);
+  assert.doesNotMatch(gateway, /"sink-visibility"/u);
+}
+
+const externalResearchContentVerificationFiles = [
   "verify-time-sensitive-knowledge",
   "verify-evergreen-knowledge",
   "verify-maintained-agent-content",
 ] as const;
+const contentVerificationFiles = [
+  ...externalResearchContentVerificationFiles,
+] as const;
 const targetManifestSandboxPath = "/content-verification-targets.json";
 
 describe("compiled Agent runtime boundaries", () => {
-  it("allows public upstream workflow reads with only the read-only run token", () => {
+  it("preserves the local base runtime contract in every content-verification workflow", () => {
     for (const file of contentVerificationFiles) {
-      const { agentSteps } = loadCompiledWorkflow(file);
-      const gatewayStep = stepByName(agentSteps, "Start MCP Gateway");
-      const gateway = String(gatewayStep.run);
-      const environment = object(
-        gatewayStep.env,
-        `${file} gateway environment`,
-      );
-      assert.equal(environment.GITHUB_MCP_SERVER_TOKEN, "${{ github.token }}");
-      assert.match(gateway, /"repos": "all"/u);
-      assert.match(gateway, /"forcePublicRepos": false/u);
-      assert.match(gateway, /"min-integrity": "approved"/u);
-      assert.match(gateway, /"GITHUB_READ_ONLY": "1"/u);
-      assert.doesNotMatch(gateway, /"sink-visibility"/u);
-    }
-  });
-
-  it("preserves the shared runtime contract in every Agent workflow", () => {
-    for (const file of contentVerificationFiles) {
-      assertCommonAgentRuntime(
+      assertLocalAgentRuntime(
         loadCompiledWorkflow(file),
         "Install repository dependencies",
       );
+    }
+  });
+
+  it("layers external research and cross-repository read access on external-research workflows", () => {
+    for (const file of externalResearchContentVerificationFiles) {
+      assertExternalResearchRuntime(loadCompiledWorkflow(file));
     }
   });
 });

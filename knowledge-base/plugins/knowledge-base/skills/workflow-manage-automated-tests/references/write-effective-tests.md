@@ -109,10 +109,16 @@ For every required test:
    [Trustworthy test execution](../../../knowledge/software-testing/trustworthy-test-execution.md)
    to collection, fixtures, ambient state, cleanup, time, ordering, retries,
    concurrency, platforms, and external processes that affect the result.
-6. Apply
-   [Test execution cost](../../../knowledge/software-testing/test-execution-cost.md)
-   only to an actual design tradeoff. Do not replace a required real integration
-   seam with a mock merely to make the test cheaper.
+6. When authoring multi-case tests involving asynchronous work, real I/O,
+   external services, subprocesses, databases, containers, or real-time waits—or
+   deciding an explicit cost tradeoff—read and apply
+   [Test execution cost](../../../knowledge/software-testing/test-execution-cost.md).
+   Default to considering bounded intra-suite concurrency (and concurrent
+   independent setup or teardown) rather than leaving cases sequential out of
+   habit, keeping cases sequential when they are fast synchronous in-memory unit
+   checks, lack isolation, contend on CPU or memory, or conflict with runner
+   hooks or project conventions. Do not replace a required real integration seam
+   with a mock merely to make the test cheaper.
 7. Distinguish existing tests that use low-level framework primitives only
    because they mock or isolate a layer (such as view-mocked container tests)
    from tests that must mount, drive, and observe real framework-managed

@@ -138,6 +138,34 @@ Keep a real process, transport, database, or filesystem when it is part of the
 owned contract. Replacing an effective integration test with a fast mock of
 itself reduces cost by discarding evidence.
 
+## Overlap independent waits with intra-suite concurrency
+
+Many test runners execute cases within a file or suite sequentially by default.
+When authoring or revising multi-case suites that perform asynchronous work,
+real I/O, external process or service calls, or real-time waiting, default to
+considering bounded intra-suite concurrency—and running mutually independent
+setup or teardown steps concurrently while preserving dependency order across
+phases (such as stopping consumers before removing shared networks, volumes, or
+temp roots)—rather than leaving independent cases sequential out of habit.
+
+When a subset of cases or a lifecycle phase genuinely needs ordering—such as
+tests sharing a non-partitionable resource, or a post-batch verification check
+owned by one composed test or shared fixture lifecycle—scope serialization
+narrowly to that group or phase rather than turning off concurrency for
+unrelated cases with separate fixtures. Do not introduce an ordering dependency
+between standalone selectable test cases.
+
+Keep cases sequential when concurrency is unsafe or brings no meaningful gain:
+pure in-memory synchronous unit checks, cases lacking private mutable state
+(ephemeral ports, private temp directories, distinct namespaces, isolated
+clocks or mocks, and owned cleanup) or strictly immutable shared fixtures per
+[Trustworthy test execution](trustworthy-test-execution.md#own-execution-inputs),
+CPU-, browser-, or memory-heavy workloads without headroom, or suites whose
+runner hook and fixture model or project conventions make intra-suite
+concurrency counterproductive. Account for cross-file parallelism when bounding
+concurrency, and verify stability and wall-clock impact on the target
+environment rather than assuming concurrency is always faster or safer.
+
 ## Prove the reduction
 
 Compare the same metric and aggregate before and after the change. Report

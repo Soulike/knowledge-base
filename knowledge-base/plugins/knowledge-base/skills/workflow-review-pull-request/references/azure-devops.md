@@ -61,7 +61,7 @@ finding is blocking versus non-blocking severity:
   `Closed` for any thread that carries no actionable finding for the author to
   resolve—specifically the top-level review summary thread when it is purely
   informational, such as:
-  - a clean review with no findings (`Looks good — no issues found`);
+  - a clean review with no findings;
   - a rollup summary whose actionable findings are each published in separate
     `Active` threads; or
   - an incremental follow-up status summary when all prior blockers are

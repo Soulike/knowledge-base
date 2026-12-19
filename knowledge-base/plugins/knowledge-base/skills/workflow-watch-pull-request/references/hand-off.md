@@ -129,10 +129,11 @@ another. Give each PR needing a colleague:
 2. **What the colleague needs to do:** State the exact ask up front—review and
    approve, re-review, confirm a specific design or tradeoff question (noting
    that approval is not requested yet when asking only for direction), or
-   perform a specific unblocking action. Include extra detail only when it
-   directly guides their work: specific focus areas or risks, explicit
-   out-of-scope boundaries, or already-checked troubleshooting for unblock
-   requests.
+   perform a specific unblocking action. Do not coach the colleague on how to
+   review or invent focus areas to inspect on a routine review. Add extra
+   context only when there is a real unresolved question or tradeoff needing
+   their decision, a non-obvious out-of-scope boundary, or already-checked
+   troubleshooting for an unblock request.
 3. **Scope and verified status:** Add one short cue for effort and verified
    state from the final snapshot (approximate size or core files versus tests
    and generated files, plus actual CI and automated-review status). Report
@@ -144,8 +145,9 @@ Keep the message scannable rather than a wall of text:
 
 - Scale length to complexity: 1–3 lines for a small or single-purpose PR;
   roughly 4–6 lines for a typical single PR.
-- Omit optional dimensions that do not apply (risks, open questions,
-  out-of-scope notes) rather than writing placeholders such as `None`.
+- Omit optional context that does not apply (open questions, out-of-scope
+  notes, troubleshooting details) rather than writing placeholders such as
+  `None`.
 - Exclude watch-loop internals and author telemetry: polling intervals, CI
   reruns, counts of resolved bot threads, raw commit SHAs, file-by-file
   changelogs, and local speculative-draft worktree state.

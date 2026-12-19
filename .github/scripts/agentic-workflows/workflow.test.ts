@@ -267,13 +267,63 @@ function assertExternalResearchRuntime(workflow: CompiledWorkflow): void {
   assert.doesNotMatch(gateway, /"sink-visibility"/u);
 }
 
+function assertLocalOnlyRuntimeIsolation(workflow: CompiledWorkflow): void {
+  const manifest = metadata(workflow.source, "gh-aw-manifest");
+  const mcpServerNames = array(manifest.mcp_servers, "MCP servers").map(
+    (server) => String(object(server, "MCP server").name),
+  );
+  assert.equal(mcpServerNames.includes("tavily"), false);
+  assert.equal(mcpServerNames.includes("playwright"), false);
+
+  const secrets = array(manifest.secrets, "manifest secrets").map(String);
+  assert.equal(secrets.includes("TAVILY_API_KEY"), false);
+
+  if (workflow.agent.env !== undefined) {
+    const agentEnvironment = object(workflow.agent.env, "agent environment");
+    assert.equal("PLAYWRIGHT_MCP_SANDBOX" in agentEnvironment, false);
+  }
+
+  const gatewayStep = stepByName(workflow.agentSteps, "Start MCP Gateway");
+  const gatewayEnvironment = object(gatewayStep.env, "gateway environment");
+  assert.equal("TAVILY_API_KEY" in gatewayEnvironment, false);
+
+  const gateway = String(gatewayStep.run);
+  assert.doesNotMatch(gateway, /"repos": "all"/u);
+  assert.match(
+    gateway,
+    /"repos": (?:"\$\{\{ github\.repository \}\}"|\[\s*"\$\{\{ github\.repository \}\}"\s*\])/u,
+  );
+  assert.doesNotMatch(gateway, /"forcePublicRepos": false/u);
+  assert.match(gateway, /"sink-visibility": "\$\{GH_AW_SINK_VISIBILITY\}"/u);
+  assert.doesNotMatch(gateway, /tavily|playwright/iu);
+
+  const execution = stepByName(
+    workflow.agentSteps,
+    "Execute GitHub Copilot CLI",
+  );
+  const executionRun = String(execution.run);
+  assert.doesNotMatch(executionRun, /--allow-all-urls/u);
+  assert.doesNotMatch(executionRun, /--exclude-env TAVILY_API_KEY/u);
+
+  const workflowMetadata = metadata(workflow.source, "gh-aw-metadata");
+  assert.equal(workflowMetadata.strict, true);
+  const activationSteps = array(workflow.activation.steps, "activation steps");
+  const nonStrictPolicyStep = activationSteps.find(
+    (step) =>
+      object(step, "activation step").name === "Enforce strict mode policy",
+  );
+  assert.equal(nonStrictPolicyStep, undefined);
+}
+
 const externalResearchContentVerificationFiles = [
   "verify-time-sensitive-knowledge",
   "verify-evergreen-knowledge",
   "verify-maintained-agent-content",
 ] as const;
+const localOnlyContentVerificationFiles = ["verify-document-quality"] as const;
 const contentVerificationFiles = [
   ...externalResearchContentVerificationFiles,
+  ...localOnlyContentVerificationFiles,
 ] as const;
 const targetManifestSandboxPath = "/content-verification-targets.json";
 
@@ -290,6 +340,12 @@ describe("compiled Agent runtime boundaries", () => {
   it("layers external research and cross-repository read access on external-research workflows", () => {
     for (const file of externalResearchContentVerificationFiles) {
       assertExternalResearchRuntime(loadCompiledWorkflow(file));
+    }
+  });
+
+  it("isolates local-only workflows from external research and cross-repository read access", () => {
+    for (const file of localOnlyContentVerificationFiles) {
+      assertLocalOnlyRuntimeIsolation(loadCompiledWorkflow(file));
     }
   });
 });

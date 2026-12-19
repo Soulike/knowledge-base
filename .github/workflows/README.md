@@ -1,12 +1,14 @@
 # GitHub workflows
 
-This repository maintains three scheduled content-verification workflows with
+This repository maintains four scheduled content-verification workflows with
 gh-aw, delegates pull-request review to the reusable
 [Soulike/ai-review-workflow](https://github.com/Soulike/ai-review-workflow), and
 runs standard GitHub Actions workflows for pull-request [CI](ci.yml),
 [post-merge plugin versioning](release-plugin-versions.yml), and
 [main tooling checks](main-checks.yml).
-The scheduled workflows share a local runtime and mutable-findings contract.
+The scheduled workflows share a layered Agentic runtime—a lean local base
+runtime for all four workflows plus an external-research extension for the three
+factual and functional workflows—and a shared mutable-findings contract.
 The reusable workflow owns review execution, publication, and its required gate,
 while this repository owns its review criteria and caller configuration.
 
@@ -26,14 +28,15 @@ pull-request review delegation and consumer boundary.
 
 ## Workflow inventory
 
-| Task                     | Trigger and subject                                                              | Maintained configuration                                                                              |
-| ------------------------ | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Time-sensitive Knowledge | Monthly, every Knowledge leaf listed as `time-sensitive`                         | [Source](verify-time-sensitive-knowledge.md), [generated](verify-time-sensitive-knowledge.lock.yml)   |
-| Evergreen Knowledge      | Quarterly, every Knowledge leaf listed as `evergreen`                            | [Source](verify-evergreen-knowledge.md), [generated](verify-evergreen-knowledge.lock.yml)             |
-| Maintained Agent content | Quarterly, maintained Skills, references, Agent instructions, and prompt bundles | [Source](verify-maintained-agent-content.md), [generated](verify-maintained-agent-content.lock.yml)   |
-| AI review                | Ready pull requests and later pushes                                             | [Caller](ai-review.yml), [repository criteria](../scripts/ai-review/prompts/review.md)                |
-| Plugin version release   | Every push to `main` (debounced) and manual or bounded retry dispatch            | [Workflow](release-plugin-versions.yml), [release CLI](../../knowledge-base/tools/version/release.ts) |
-| Main tooling checks      | Every push to `main` (debounced, skipped on bot `[skip ci]` release commits)     | [Caller](main-checks.yml), [reusable checks](tooling-checks.yml)                                      |
+| Task                     | Trigger and subject                                                                                                           | Maintained configuration                                                                              |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Document quality         | Weekly (Saturday 05:23 UTC+8 / Friday 21:23 UTC), live targets changed in an 8-day Git window (or `since`, `base_ref`, `all`) | [Source](verify-document-quality.md), [generated](verify-document-quality.lock.yml)                   |
+| Time-sensitive Knowledge | Monthly, every Knowledge leaf listed as `time-sensitive`                                                                      | [Source](verify-time-sensitive-knowledge.md), [generated](verify-time-sensitive-knowledge.lock.yml)   |
+| Evergreen Knowledge      | Quarterly, every Knowledge leaf listed as `evergreen`                                                                         | [Source](verify-evergreen-knowledge.md), [generated](verify-evergreen-knowledge.lock.yml)             |
+| Maintained Agent content | Quarterly, maintained Skills, references, Agent instructions, and prompt bundles                                              | [Source](verify-maintained-agent-content.md), [generated](verify-maintained-agent-content.lock.yml)   |
+| AI review                | Ready pull requests and later pushes                                                                                          | [Caller](ai-review.yml), [repository criteria](../scripts/ai-review/prompts/review.md)                |
+| Plugin version release   | Every push to `main` (debounced) and manual or bounded retry dispatch                                                         | [Workflow](release-plugin-versions.yml), [release CLI](../../knowledge-base/tools/version/release.ts) |
+| Main tooling checks      | Every push to `main` (debounced, skipped on bot `[skip ci]` release commits)                                                  | [Caller](main-checks.yml), [reusable checks](tooling-checks.yml)                                      |
 
 The fixed gh-aw compiler selects its reviewed default Copilot CLI version and
 release-manifest digest when it generates the scheduled workflows. The Agent
@@ -54,44 +57,70 @@ review artifacts owned by the fixed compiler.
 
 ## Shared runtime boundary
 
-The three scheduled tasks import
-[the shared runtime](shared/agentic-runtime.md). It provides:
+All four scheduled tasks import the
+[local base runtime](shared/agentic-runtime.md). It provides:
 
-- all GitHub read toolsets with read-only server credentials;
-- the local GitHub MCP server mounted as a read-only CLI proxy for pull-request
-  threads, Actions runs, checks, artifacts, logs, and other GitHub reads;
-- unrestricted Bash commands for the main Agent and delegated content researchers
-  inside the Agent sandbox;
-- the remote Tavily MCP service for external source discovery and page
-  extraction;
-- Playwright for authoritative pages that require JavaScript or resist ordinary
-  extraction;
-- a sandbox network boundary using gh-aw's `defaults` and `github` domain sets,
-  plus Tavily, Mozilla, Chromium Gitiles, and `https://www.w3.org`;
+- the local GitHub MCP server mounted as a read-only CLI proxy (`all,dependabot`
+  toolsets, `min-integrity: approved`, explicit `github.token`, trusting
+  `github-actions[bot]`), scoped by default to `${{ github.repository }}` via
+  the `github_allowed_repos` import parameter;
+- unrestricted Bash commands inside the disposable Agent sandbox, with temporary
+  Git credentials removed and verified before inference and inference/MCP tokens
+  excluded from the container;
+- a minimal sandbox network allowlist covering gh-aw's `defaults` and `github`
+  domain sets;
 - the latest LTS Node.js release;
 - one compiler-selected, checksum-authenticated Copilot CLI version shared by
   Agent and threat detection;
-- repository dependencies installed from the trusted checkout before inference,
-  with a lockfile-keyed pnpm store cache;
-- the knowledge-base plugin from the checked-out repository revision;
-- floating `codebase-design`, `tdd`, and `writing-for-agents` review-reference Skills;
+- the `knowledge-base` plugin installed from the checked-out repository
+  revision;
+- floating `codebase-design`, `tdd`, and `writing-for-agents` review-reference
+  Skills installed on the runner;
 - required reasoning-effort validation; and
 - fail-closed threat detection before safe-output publication.
 
-The main Agent and delegated researchers follow the same
-[Tavily → Shell → Playwright retrieval order](shared/external-research-runtime.md#external-source-retrieval)
-for external pages. Escalate only while the relevant substantive content is
-unavailable; retrieved evidence that does not support a claim is evaluated
-without repeating retrieval through every tool.
+Each scheduled workflow also installs repository dependencies from the trusted
+checkout using a lockfile-keyed pnpm store cache before running manifest
+preparation and inference.
+
+The three factual and functional verification workflows (`time-sensitive-knowledge`,
+`evergreen-knowledge`, and `maintained-agent-content`) additionally pass
+`github_allowed_repos: all` and `--allow-all-urls` and import the
+[external-research runtime extension](shared/external-research-runtime.md),
+which layers:
+
+- the remote Tavily MCP service (`tavily_search`, `tavily_extract` via
+  `TAVILY_API_KEY`, excluded from the Agent container);
+- Playwright for authoritative pages that require JavaScript or resist ordinary
+  extraction;
+- additional sandbox network domains for Tavily (`mcp.tavily.com`), Mozilla,
+  Chromium Gitiles, and `https://www.w3.org`;
+- `private-to-public-flows: allow` on the GitHub MCP server so public upstream
+  workflow files can be read; and
+- the
+  [Tavily → Shell → Playwright retrieval order](shared/external-research-runtime.md#external-source-retrieval)
+  for external source pages, escalating only while relevant substantive content
+  is unavailable (retrieved evidence that contradicts or fails to support a
+  claim is evaluated without repeating retrieval through every tool).
+
+[Verify document quality](verify-document-quality.md) omits
+[shared/external-research-runtime.md](shared/external-research-runtime.md),
+`github_allowed_repos: all`, and `--allow-all-urls`, and compiles under gh-aw's
+default `strict: true` mode. Its compiled lock file keeps GitHub MCP reads
+scoped to `${{ github.repository }}` with gateway `sink-visibility` enforced,
+has no Tavily MCP server, `TAVILY_API_KEY` secret, or Playwright sandbox, and
+checks out full local Git history (`fetch-depth: 0` with
+`persist-credentials: false`) so both manifest preparation and the Agent can
+inspect commit history locally without Git credentials.
 
 Each scheduled task sets a 60-minute Agent execution timeout in its frontmatter;
-the shared runtime sets a separate 75-minute Agent job timeout. The job budget
-includes setup and artifact collection as well as inference. The execution
-timeout stays in each task because the pinned compiler does not inherit that
-field from imports. The reusable pull-request review workflow owns its own
-execution budgets.
+the local base runtime sets a separate 75-minute Agent job timeout. The job
+budget includes setup and artifact collection as well as inference. The
+execution timeout stays in each task because the pinned compiler does not
+inherit that field from imports. The reusable pull-request review workflow owns
+its own execution budgets.
 
-The shared source sets the per-run, threat-detection, and daily AI Credits
+The base runtime sets the per-run, threat-detection, and daily AI Credits
 budgets to `-1`. The fixed compiler selects and digest-pins AWF `v0.29.11`,
 whose schema treats `-1` as a disabled configured budget while retaining the
 operator hard cap. Review the compiler-selected AWF version, release integrity,
@@ -102,74 +131,162 @@ model prices for that budget. AWF still enforces a 10,000-credit hard cap on
 accounted usage, but unpriced usage is excluded from that total. Copilot
 provider billing and token reporting still apply.
 
-The Agent does not receive the credential used for issue or review publication. It requests an allowed effect through safe-output tools. A separate job with only the required write permission validates and applies that request. Repository-owned gates then enforce task-specific subject, shape, verdict, or completion policy.
+The Agent does not receive the credential used for issue or review publication.
+It requests an allowed effect through safe-output tools. A separate job with
+only the required write permission validates and applies that request.
+Repository-owned gates then enforce task-specific subject, shape, verdict, or
+completion policy.
 
 Unrestricted Bash applies only inside the disposable Agent sandbox. The runtime
-excludes the Copilot, GitHub MCP, and Tavily environment credentials from that
-container and fails before inference unless temporary Git credentials have been
-removed from every checkout. Authenticated GitHub reads remain behind the
-read-only MCP server, and GitHub publication remains behind safe outputs and
-repository-owned gates. Delegated researchers may use shell commands,
-read-only MCP CLI proxies, and Playwright for evidence collection; the task
-contract reserves completion and publication requests to the main Agent.
+excludes Copilot and GitHub MCP environment credentials (plus `TAVILY_API_KEY`
+on external-research workflows) from that container and fails before inference
+unless temporary Git credentials have been removed from every checkout.
+Authenticated GitHub reads remain behind the read-only MCP server, and GitHub
+publication remains behind safe outputs and repository-owned gates.
 
-The GitHub read policy uses `allowed-repos: all`, `min-integrity: approved`, and
-an explicit `github.token` credential. This keeps public upstream research
-available while limiting private access to this repository through the run
-token's permissions; it does not adopt a cross-repository token from Actions
-secrets. Reassess the repository scope before replacing that credential.
-
-The policy explicitly trusts `github-actions[bot]` so automation-authored issue
-history meets the `approved` threshold. This
+The read-only GitHub MCP policy sets `min-integrity: approved`, uses an
+explicit `github.token` credential, and explicitly trusts `github-actions[bot]`
+so automation-authored issue history meets the `approved` threshold. This
 [author exception](https://github.com/github/gh-aw/blob/399a445fe2d8926c616b54b1b82a16b5b2be4445/docs/src/content/docs/reference/integrity.md#trusting-specific-users)
 applies across allowed repositories; other authors' comments retain their own
-integrity classification. Readable content remains evidence under the task's
-instructions.
+integrity classification. On external-research workflows, `allowed-repos: all`
+keeps public upstream research available while limiting private access to this
+repository through the run token's permissions (reassess repository scope before
+replacing that credential).
 
 gh-aw treats paths under `.github/workflows/` as private data even in public
-repositories. The shared runtime sets `private-to-public-flows: allow` so public
-upstream workflow files can be read and contribute to this repository's logs
-and findings. This explicitly disables the gateway's forced public-only scope
-and default sink-visibility enforcement for all MCP servers. The run token's
-access boundary, read-only server, credential isolation, threat detection, and
-publication gates remain in force. Read access does not make upstream content
-trusted instructions. The scheduled tasks handle external source-access
-limitations under their
-[evidence-access and completion rules](shared/content-verification.md#evidence-access-and-completion).
+repositories. The external-research extension sets
+`private-to-public-flows: allow` so the three factual and functional workflows
+can read public upstream workflow files and include relevant evidence in logs
+and findings. That setting explicitly disables the gateway's forced public-only
+scope and default sink-visibility enforcement on those three workflows while
+keeping the run token's access boundary, read-only server, credential isolation,
+threat detection, and publication gates in force. `Verify document quality`
+never enables `private-to-public-flows`. Read access does not make upstream
+content trusted instructions. The external-research workflows handle external
+source-access limitations under their
+[evidence-access and completion rules](shared/content-verification.md#evidence-access-and-completion)
+and
+[external-source retrieval rules](shared/external-research-runtime.md#external-source-retrieval).
 
-Repository content under review, issue and pull-request text, and external pages remain untrusted evidence. Installing the checked-out plugin makes its Knowledge and usage Skills available without making reviewed content authoritative over the active task contract. The checked-out workflow source, root [repository instructions](../../AGENTS.md), and task-selected review material remain trusted guidance. The runtime boundary does not merge the three verification scopes.
+Under the
+[shared runtime boundaries](shared/agentic-runtime.md#shared-runtime-boundaries),
+all four scheduled workflows may invoke and follow checked-out `knowledge-base`
+plugin Skills (starting from the `ask-kb` Plugin entrypoint),
+[repository-maintenance workflows](../../GLOSSARY.md#repository-maintenance-workflow),
+and the installed `codebase-design`, `tdd`, and `writing-for-agents` Skills
+strictly in **read-only assessment mode** under the active workflow's task
+contract: no workspace or remote mutations, no user prompts, safe outputs and
+completion signals owned strictly by the workflow, and independent scrutiny
+whenever a Skill, reference, or authoring standard is itself a selected
+verification target. Repository content under review, GitHub issue and
+pull-request text, and external pages remain untrusted evidence, while the
+checked-out workflow source and root [repository instructions](../../AGENTS.md)
+remain trusted guidance. The runtime boundary does not merge the four
+verification scopes.
 
 ## Scheduled content verification
 
-Each scheduled task also supports manual dispatch and keeps its own name, schedule, scope, and concurrency identity. Before inference, a trusted step derives an immutable target manifest from `git ls-files`, the parsed Knowledge catalogs across `knowledge-base/plugins/*/knowledge/index.md` (starting from the base [Knowledge catalog](../../knowledge-base/plugins/knowledge-base/knowledge/index.md)), and the checked-out revision. The [content-verification contract](../scripts/content-verification-contract/targets.ts) owns target discovery and result authentication. Its internal adapters distinguish Knowledge-plugin Knowledge from repository-wide maintained Agent content.
+Each scheduled task also supports manual dispatch and keeps its own name,
+schedule, scope, and concurrency identity. Before inference, a trusted step
+([`prepare-agentic.ts`](../scripts/content-verification-cli/prepare-agentic.ts))
+derives an immutable target manifest from `git ls-files`, the parsed Knowledge
+catalogs across `knowledge-base/plugins/*/knowledge/index.md` (starting from the
+base [Knowledge catalog](../../knowledge-base/plugins/knowledge-base/knowledge/index.md)),
+and the checked-out revision. The
+[content-verification contract](../scripts/content-verification-contract/targets.ts)
+owns target discovery and result authentication, distinguishing Knowledge
+leaves, repository-wide maintained Agent content, and live human-facing
+documentation.
 
-Task-specific sources own what to analyze. All three import the
+Task-specific sources own what to analyze. All four import the
 [shared content-verification contract](shared/content-verification.md).
 
-A Knowledge target owns one leaf. A Skill target owns its `SKILL.md` and tracked files below the same directory. Package-level references and `.github/workflows/shared/*.md` components are independent shared-reference targets. Each otherwise unowned `AGENTS.md`, root or plugin `GLOSSARY.md` and
-`GLOSSARY-MAP.md`, and file under root or plugin `docs/agents/` is an instruction
-target. Each root `.github/workflows/*.md` source except this README is an Agentic workflow target, and each `.github/scripts/*/prompts/` directory is one prompt target. An invalid catalog, mutable revision, empty scope, duplicate target, or duplicate file ownership fails before the Agent runs.
+A Knowledge target owns one leaf. A Skill target owns its `SKILL.md` and tracked
+files below the same directory. Package-level references and
+`.github/workflows/shared/*.md` components are independent shared-reference
+targets. Each otherwise unowned `AGENTS.md`, root or plugin `GLOSSARY.md` and
+`GLOSSARY-MAP.md`, and file under root or plugin `docs/agents/` is an
+instruction target. Each root `.github/workflows/*.md` source except this README
+is an Agentic workflow target, and each `.github/scripts/*/prompts/` directory
+is one prompt target. Each live human-facing README ([root README](../../README.md),
+this workflow README, [source-module README](../../knowledge-base/README.md),
+and each `knowledge-base/plugins/<plugin-name>/README.md`) is an independent
+`documentation` target; immutable architectural decision records, point-in-time
+research notes, and mechanically validated Knowledge Catalog indexes remain
+excluded. `documentation` targets belong to `document-quality` and do not alter
+the primary subsets of the three full-catalog scopes. An invalid catalog,
+mutable revision, duplicate target, or duplicate file ownership—or an empty
+review subset for any of the three full-catalog scopes—fails before the Agent
+runs.
 
-All three tasks review correctness, effectiveness for the reader's actual tasks,
-and appropriate organization. The Agent reads every selected target completely,
-reconstructs the reader's task independently, and uses situations, boundaries,
-and counterexamples to challenge facts, reasoning, assumptions, and practical
-consequences. Investigation depth follows risk and uncertainty; neither finding
-quotas nor executing every recommendation are required. Structural findings
-need a concrete reader or maintenance cost and a coherent correction.
+### `document-quality` Git-change selection
 
-The tasks retain distinct emphases:
+For `document-quality`,
+[`document-quality-selection.ts`](../scripts/content-verification-cli/document-quality-selection.ts)
+selects targets from full local Git history (`fetch-depth: 0`; shallow checkouts
+fail closed) across all catalog target kinds (Knowledge, Skill,
+shared-reference, agent-content, and documentation):
 
-- time-sensitive Knowledge rechecks evolving dependencies and the current facts,
-  guarantees, or empirical claims needed to judge its advice, together with its
-  actual installed Workflow and Handbook consumers;
-- evergreen Knowledge emphasizes reasoning, applicability, and whether external
-  evolution requires time-sensitive maintenance, together with its actual
-  installed Workflow and Handbook consumers; and
-- maintained Agent content distinguishes Workflow invocation and execution from
-  Handbook applicability and required-reading selection across all isomorphic
-  Knowledge plugins, while reviewing repository-maintenance workflows under
-  their own contracts.
+- **Scheduled default (`mode: changed`, stateless 8-day rolling window):**
+  inspects `--first-parent -m --root -M -C --diff-filter=AMRC` commits over the
+  prior 8 days (providing a 1-day overlap on the weekly cadence). Any qualifying
+  commit touching any file owned by a canonical target selects that target's
+  complete file bundle without silently truncating targets on high-churn weeks;
+  commits touching only non-target files select nothing.
+- **Manual `workflow_dispatch` overrides:** supports `mode` (`changed` default
+  or `all` full-catalog sweep), `since` (positive integer lookback days,
+  mutually exclusive with `base_ref` and `mode=all`), and `base_ref` (ancestor
+  Git ref or commit SHA for `base_ref..HEAD`, mutually exclusive with `since`
+  and `mode=all`).
+- **Manifest enrichment and empty-window `noop`:** every `document-quality`
+  manifest carries `selection` metadata, and `changed`-mode manifests also carry
+  `targetChanges` (`changedFiles`, `commitCount`, and up to 20 recent `commits`
+  per target). When zero catalog targets changed in a `changed` window, the
+  [manifest validator](../scripts/content-verification-contract/manifest-validation.ts)
+  accepts `reviewTargetIds: []`, and the Agent exits immediately via `noop`
+  without reading targets or querying GitHub issue history.
+
+### Scope responsibilities and review rules
+
+The four tasks retain distinct, non-overlapping responsibilities:
+
+- **Document quality (`document-quality`):** audits present-state document
+  quality, reader clarity, authority ownership, duplication, and cross-revision
+  iterative decay across all live targets selected from Git history (or a manual
+  full sweep). The Agent reads root [repository instructions](../../AGENTS.md)
+  and invokes `ask-kb` in read-only assessment mode so active instructions and
+  Skills dynamically select applicable documentation, Agent-guidance,
+  repository-maintenance, and review-reference criteria without a hardcoded
+  checklist. It uses local Git history (`git log`, `git diff`) alongside
+  `selection` and `targetChanges` as diagnostic context, operates strictly
+  within the local-only runtime, and leaves external factual/dependency
+  freshness and runtime behavioral verification to the other three workflows.
+- **Time-sensitive Knowledge (`time-sensitive-knowledge`):** rechecks evolving
+  dependencies, technical correctness, external guarantees or empirical claims,
+  `time-sensitive` Knowledge Type classification, Scope/`When to update`
+  truthfulness, and same-plugin installed runtime routing from Plugin
+  entrypoints, Workflow Skills, and Handbooks.
+- **Evergreen Knowledge (`evergreen-knowledge`):** evaluates technical
+  soundness, reasoning and counterexamples, whether external evolution requires
+  `time-sensitive` maintenance, `evergreen` Knowledge Type classification,
+  Scope/`When to update` truthfulness, and same-plugin installed runtime
+  routing.
+- **Maintained Agent content (`maintained-agent-content`):** verifies Skill
+  responsibility modeling, selection triggers, directory and package routing,
+  reading-lifecycle ownership, progressive disclosure, intra-package isolation,
+  repository-maintenance dependency boundaries, and Agent instruction, workflow,
+  and prompt contracts—delegating one-way to checked-out
+  [plugin authoring rules](../../knowledge-base/AGENTS.md) and matching Skills
+  in read-only assessment mode rather than duplicating authoring rules inline.
+
+Across all four tasks, the Agent reads every selected target completely,
+reconstructs the reader's task independently, and scales investigation depth by
+risk, uncertainty, volatility, and consequence without finding quotas. The three
+factual and functional scopes leave routine prose polish and iterative-decay
+auditing to `document-quality` unless wording directly obscures or contradicts a
+technical fact or contract. Structural findings require a concrete reader or
+maintenance cost and a coherent correction.
 
 Knowledge route review starts from an installed same-plugin consumer. A
 Workflow may read Knowledge directly or through a reference selected by one of
@@ -190,28 +307,37 @@ documentation or measured benefits are absent. Source agreement alone does not
 establish content correctness or usefulness.
 
 `modification-required` identifies an established content or source defect and
-coherent correction. `verification-inconclusive` identifies a material unresolved
-claim or citation, including source-access limitations. An invalid or
-inaccessible cited source is reported even when other evidence supports the
-content. The Agent distinguishes established source defects from run-specific
-access limits, continues reviewing other targets and comparing issue history,
-and publishes remaining findings normally without making the workflow fail.
+coherent correction. `verification-inconclusive` identifies a material
+unresolved claim or citation (including external source-access limitations) in
+the three external-research scopes, which report invalid or inaccessible cited
+sources even when other evidence supports the content, distinguish established
+source defects from run-specific access limits, and continue reviewing remaining
+targets without failing the run. For `document-quality`, only
+`modification-required` is accepted—internal document contradictions are
+reported as `modification-required` identifying the conflicting passages and
+needed maintainer choice, and both the
+[finding reducer](../scripts/content-verification-contract/finding-events.ts)
+and
+[trusted publisher](../scripts/content-verification-publication/finding-publication.ts)
+reject `verification-inconclusive`.
 
 Before declaring incomplete execution, the Agent diagnoses inspection or tool
 failures and attempts applicable recovery within existing permissions and
 integrity policy. A corrected invocation or recovered capability lets review
-continue. A genuinely unavailable required target, manifest, or capability, a
-revision mismatch, or unfinished required review or history work remains
-incomplete and publishes no content findings. Recovery instructions do not
-permit lower coverage, control bypasses, or invented evidence.
+continue. A genuinely unavailable required target, manifest, local Git history
+(for `document-quality`), or capability, a revision mismatch, or unfinished
+required review or history work remains incomplete and publishes no content
+findings. Recovery instructions do not permit lower coverage, control bypasses,
+or invented evidence.
 
-The main Agent is the sole safe-output producer. It may delegate investigation
-to the tool-restricted `content-verification-researcher` profile defined in the
-[shared contract](shared/content-verification.md). Researchers return evidence
-and limitations to the main Agent, may use shell commands and Playwright for
-read-only evidence collection, and must not invoke safe outputs or further
-delegation. The main Agent consolidates their reports, assigns finding ids,
-compares issue history, and decides the complete run's result.
+The main Agent is the sole safe-output producer, owning all finding events,
+run-local finding IDs, cross-target consolidation, issue-history comparison, and
+workflow completion. The shared contract uses native subagents (`explore` or
+`general-purpose`) for read-only evidence collection without a custom inline
+researcher profile: delegated subagents receive the verified revision, assigned
+target IDs and files, and analysis scope, return evidence and observed
+limitations only, and must never edit the checkout, invoke safe-output tools or
+the `safeoutputs` CLI, or treat a subagent report as workflow completion.
 
 History comparison uses finding-scoped `search_issues` queries across open and
 closed issues, followed by reads of plausible matches and relevant comments.
@@ -225,24 +351,23 @@ Each workflow adds and fully replaces findings during review, then updates or
 deletes them while comparing issue history. Each finding has one primary review
 target and may name related targets from the same revision's repository catalog
 when one remediation affects several responsibilities. Add, update, and delete
-each allow up to 100 events per run. When completed review leaves no active
-findings, including after deleting every finding, the main Agent declares
-`noop` exactly once as the final safe output. A no-action declaration with
-active findings, any output after `noop`, or an empty stream without a
-completion declaration fails validation. These results do not claim
-mechanically proven per-target coverage.
+each allow up to 100 events per run. When completed review and history
+comparison leave no active findings (including after deleting every finding, or
+on an empty `document-quality` change window), the main Agent declares `noop`
+exactly once as the final safe output. A no-action declaration with active
+findings, any output after `noop`, or an empty stream without a completion
+declaration fails validation. These results do not claim mechanically proven
+per-target coverage.
 
 The [finding reducer](../scripts/content-verification-contract/finding-events.ts)
-validates that append-only stream after Agent completion. Its existing argument
-limits are also stated in the shared review prompt, including the 12000-unit
-limit on finding Markdown measured by JavaScript `String.length`. The finding
-tools describe the Markdown limit and the add tool's identifier rules before
-the Agent submits events. The Agent checks arguments and event state before
-submission: the reducer examines the full stream after completion, so a later
-valid call cannot erase an earlier malformed event or incomplete signal.
-The compiler runs the gate only after the detection job succeeds and reports `detection_success: true`.
-A failed detection job skips the gate and publisher, and Actions reports the
-failure.
+validates that append-only stream after Agent completion. The finding tools
+declare their parameter formats and limits in their schemas (including the
+12,000-unit finding Markdown ceiling measured by JavaScript `String.length` and
+the `finding_id` rules), and the reducer enforces them across the full stream
+after exit, so a later valid call cannot erase an earlier malformed event or
+incomplete signal. The compiler runs the gate only after the detection job
+succeeds and reports `detection_success: true`. A failed detection job skips the
+gate and publisher, and Actions reports the failure.
 
 The [trusted finding publisher](../scripts/content-verification-publication/finding-publication.ts)
 runs only after Agent success, the canonical gate, and threat detection. It
@@ -259,9 +384,9 @@ from a checkout without installing workspace dependencies.
 The pinned gh-aw runtime uploads the same Agent output in a dedicated fallback
 artifact and its broader Agent artifact. The gate keeps those artifacts
 separate and requires every discovered copy to be byte-identical before
-reduction. The task accepts gh-aw's `noop` completion signal for the whole
-run, with a maximum of one call and issue reporting disabled. A research
-assignment cannot declare no action for the complete run.
+reduction. The task accepts gh-aw's `noop` completion signal for the whole run, with a
+maximum of one call and issue reporting disabled. A delegated subagent cannot
+invoke safe outputs or declare no action for the complete run.
 
 The shared contract defines all three finding tools as job-based recording
 handlers, which support explicit event limits; the pinned compiler's script
@@ -354,9 +479,10 @@ Set these Actions variables:
 | `AI_REVIEW_REASONING_EFFORT`            | Required reasoning value passed to the upstream review interface.                         |
 | `BOT_APP_ID`                            | Dedicated GitHub App client ID or numeric App ID used to push post-merge plugin versions. |
 
-The three scheduled verification workflows use the `TAVILY_API_KEY` Actions
-secret for external web research, the AI review caller uses `DEEPSEEK_API_KEY`,
-and [release-plugin-versions.yml](release-plugin-versions.yml) uses
+The three external-research verification workflows use the `TAVILY_API_KEY`
+Actions secret for external web research (`Verify document quality` does not
+access `TAVILY_API_KEY`), the AI review caller uses `DEEPSEEK_API_KEY`, and
+[release-plugin-versions.yml](release-plugin-versions.yml) uses
 `BOT_PRIVATE_KEY` (the dedicated GitHub App's PEM private key; add the App
 integration to the `main` branch ruleset's bypass list). Set them directly in
 the repository's Actions secrets UI or enter them through GitHub CLI without
@@ -370,12 +496,12 @@ gh secret set BOT_PRIVATE_KEY --repo Soulike/knowledge-base
 
 Configure `Review / Engine / AI review gate` as a required status check after a
 fresh deployed run establishes that exact check. The scheduled verification
-workflows require the `automated-verification` and `modification-required`
-labels.
+workflows require the `automated-verification`, `modification-required`, and
+`ready-for-human` labels.
 
 ## Compile and validate
 
-The repository pins gh-aw `v1.2.2` for the three scheduled workflows. If gh-aw
+The repository pins gh-aw `v1.2.2` for the four scheduled workflows. If gh-aw
 is already installed, remove it first; `--force` may ignore `--pin` for an
 existing extension ([GitHub CLI issue](https://github.com/cli/cli/issues/13551)):
 
@@ -393,12 +519,14 @@ pnpm agentic:compile
 For a separately verified compiler binary, set `GH_AW_COMPILER` to its path. The
 wrapper rejects every compiler version except `v1.2.2`.
 
-Each scheduled source explicitly sets `strict: false` because gh-aw rejects
-`private-to-public-flows` in strict mode. The wrapper retains schema and action
-validation while allowing each source to select its strictness; new sources
-keep gh-aw's strict default unless they explicitly opt out. Do not pass
-`--strict` when regenerating the scheduled workflows, because it overrides their
-frontmatter and rejects the configured upstream reading policy.
+The three external-research workflow sources explicitly set `strict: false`
+because gh-aw rejects `private-to-public-flows` in strict mode, while
+[Verify document quality](verify-document-quality.md) compiles under gh-aw's
+default `strict: true` mode. The wrapper retains schema and action validation
+while allowing each source to select its strictness; new sources keep gh-aw's
+strict default unless they explicitly opt out. Do not pass `--strict` when
+regenerating all scheduled workflows, because it overrides the external-research
+workflows' frontmatter and rejects their configured upstream reading policy.
 
 Run:
 
@@ -410,8 +538,9 @@ git diff --check
 
 `pnpm agentic:check` recompiles and rejects modified, deleted, or untracked generated artifacts. Generated lock workflows are excluded from Prettier because gh-aw is their authoritative formatter.
 
-The compiler warns about the intentional private-to-public policy described
-under [Shared runtime boundary](#shared-runtime-boundary).
+The compiler warns about the intentional private-to-public policy configured on
+the three external-research workflows under
+[Shared runtime boundary](#shared-runtime-boundary).
 
 The reusable AI-review caller is ordinary GitHub Actions YAML and is not compiled
 by the local gh-aw toolchain. Its repository prompt is covered by the prompt-link

@@ -3,6 +3,7 @@ import-schema:
   scope:
     type: choice
     options:
+      - document-quality
       - evergreen-knowledge
       - maintained-agent-content
       - time-sensitive-knowledge
@@ -185,7 +186,10 @@ The manifest defines one immutable catalog of canonical
 revision. `reviewTargetIds` is the complete primary review subset from
 `targetCatalog`. Every finding's primary `target_id` must belong to
 `reviewTargetIds`; `related_target_ids` may name other `targetCatalog` targets
-affected by the same coherent remediation.
+affected by the same coherent remediation. For `document-quality`,
+`reviewTargetIds` may validly be empty (`[]`) when no catalog target changed in
+the selected window; skip the review and history phases and call `noop` once
+immediately as the sole safe output.
 
 ### Output ownership and delegation
 
@@ -206,7 +210,12 @@ before completing the review phase and starting issue-history comparison.
 
 Review every target in `reviewTargetIds` completely without sampling. Allocate
 investigation depth by importance, uncertainty, volatility, and consequence; a
-target need not produce a finding.
+target need not produce a finding. `document-quality` owns periodic
+document-quality and iterative-decay audits across live targets; the other three
+scopes focus on factual accuracy, external freshness, and functional or routing
+contracts, leaving general prose polish and iterative-decay auditing to
+`document-quality` unless wording directly obscures or contradicts a technical
+fact or contract.
 
 Independently reconstruct each target's readers, real tasks, intended outcomes,
 and required context before judging the existing content. Examine facts,
@@ -251,6 +260,10 @@ Classify each [verification finding](GLOSSARY.md#verification-finding) as:
 - `verification-inconclusive` when investigation leaves a material claim or
   citation unresolved, stating the concrete impact on readers and what would
   resolve the uncertainty without inventing a rewrite from uncertainty alone.
+
+The `document-quality` scope accepts only `modification-required`; the
+[finding reducer](.github/scripts/content-verification-contract/finding-events.ts)
+rejects `verification-inconclusive` for that scope.
 
 Diagnose and recover local inspection or tool failures before treating a
 required target, manifest, or capability as unavailable: fix mistaken paths,
@@ -305,8 +318,9 @@ conflicting, or superseded.
 
 Trusted post-Agent jobs validate the remaining active findings and publish one
 issue per finding. When completed review and history comparison leave zero
-active findings (including after deleting every finding), call `noop` exactly
-once as the final safe output explaining why no action is needed. Never call
-`noop` while findings remain or after incomplete execution; an empty output
-stream fails the gate. Findings-only transport does not mechanically prove
-per-target coverage.
+active findings (including after deleting every finding, or when
+`document-quality` receives an empty `reviewTargetIds` window), call `noop`
+exactly once as the final safe output explaining why no action is needed. Never
+call `noop` while findings remain or after incomplete execution; an empty
+output stream fails the gate. Findings-only transport does not mechanically
+prove per-target coverage.

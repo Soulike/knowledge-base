@@ -207,10 +207,10 @@ before completing the review phase and starting issue-history comparison.
 Review every target in `reviewTargetIds` completely without sampling. Allocate
 investigation depth by importance, uncertainty, volatility, and consequence; a
 target need not produce a finding. These category verification workflows focus
-on factual accuracy, external freshness, and functional or routing contracts;
-leave general prose polish and cross-revision iterative-decay auditing to
-[Verify document quality](.github/workflows/verify-document-quality.md) unless
-wording directly obscures or contradicts a technical fact or contract.
+on factual accuracy, external freshness, and functional or routing contracts.
+General prose polish and cross-revision iterative-decay auditing are outside
+their responsibility unless wording directly obscures or contradicts a technical
+fact or contract.
 
 Independently reconstruct each target's readers, real tasks, intended outcomes,
 and required context before judging the existing content. Examine facts,

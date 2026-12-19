@@ -307,13 +307,10 @@ before finishing the review phase and starting issue-history comparison.
    loaded Skills solely as local document-quality and structural criteria—skip
    external web-research or runtime-verification procedures they describe, and
    omit suspected defects whose validity depends on unverified external facts.
-   Do not fetch external web pages, read other repositories, or audit external
-   factual freshness, dependency currency, or runtime tool and behavioral
-   contracts; those responsibilities belong to
-   [Verify time-sensitive Knowledge](.github/workflows/verify-time-sensitive-knowledge.md),
-   [Verify evergreen Knowledge](.github/workflows/verify-evergreen-knowledge.md),
-   and
-   [Verify maintained Agent content](.github/workflows/verify-maintained-agent-content.md).
+   Do not fetch external web pages or read other repositories. Validating
+   technical content correctness, external factual or dependency freshness, and
+   runtime tool or behavioral contracts is outside this workflow's
+   responsibility.
 3. Review every target in `reviewTargetIds` completely without sampling. Read
    every file in each selected target bundle together with the surrounding
    consumers, routes, or sibling documents needed to judge present-state

@@ -25,6 +25,8 @@ Update this catalog when a leaf Knowledge document is added, removed, renamed, m
 | [knowledge/documentation/engineering-accomplishment-reports.md](documentation/engineering-accomplishment-reports.md)               | evergreen      |
 | [knowledge/documentation/maintained-document-quality.md](documentation/maintained-document-quality.md)                             | evergreen      |
 | [knowledge/documentation/software-development-documentation.md](documentation/software-development-documentation.md)               | evergreen      |
+| [knowledge/docker/container-image-runtime-and-security.md](docker/container-image-runtime-and-security.md)                         | time-sensitive |
+| [knowledge/docker/dockerfile-architecture-and-buildkit.md](docker/dockerfile-architecture-and-buildkit.md)                         | time-sensitive |
 | [knowledge/eslint/composable-policy-rules.md](eslint/composable-policy-rules.md)                                                   | time-sensitive |
 | [knowledge/eslint/typed-lint-concurrency.md](eslint/typed-lint-concurrency.md)                                                     | time-sensitive |
 | [knowledge/filesystems/path-length-compatibility.md](filesystems/path-length-compatibility.md)                                     | time-sensitive |

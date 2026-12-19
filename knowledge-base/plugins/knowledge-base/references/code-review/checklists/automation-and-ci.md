@@ -12,9 +12,23 @@ least-privilege configuration, determinism, and safe reruns.
   Catch false-green traps where a skipped, cancelled, or failed upstream stage
   still allows a gate or release job to succeed.
 - **Least-privilege permissions and trigger hygiene:** Verify job- and
-  workflow-level `permissions:` scoping, event/branch/draft guards,
-  concurrency groups and cancellation safety, and explicit checkout
-  `persist-credentials: false` and ref pinning where appropriate.
+  workflow-level `permissions:` scoping, event/branch/draft guards, and explicit
+  checkout `persist-credentials: false` and ref pinning where appropriate.
+- **Concurrency and cancellation:** Check both missing and misconfigured
+  controls separately:
+  - _Missing cancellation on safely supersedable work:_ Side-effect-free
+    validation workflows or jobs (such as PR, `merge_group`, or read-only
+    branch checks) that omit `concurrency` or leave `cancel-in-progress` unset
+    (`false`), letting superseded runs continue consuming runners and caches.
+  - _Misconfigured concurrency or cancellation:_ Configured settings that break
+    safety or correctness—such as `cancel-in-progress: true` interrupting
+    non-idempotent external writes mid-flight, default `pending`-run
+    replacement dropping distinct queued tags or inputs, `pull_request_target`
+    `github.ref` or unisolated `github.head_ref` cross-PR collisions,
+    `workflow_call` inherited `github.*` context collisions or
+    self-cancellation, or workflow-level serialization needlessly blocking
+    independent read-only jobs instead of scoping `jobs.<job_id>.concurrency`
+    to the write job.
 - **Compiled or generated workflow consistency:** Check source-vs.-compiled
   lockfile synchronization (such as `gh-aw` workflows), shared import parity
   across entry workflows, explicit checkout topology (`checkout: false` and
@@ -41,9 +55,9 @@ least-privilege configuration, determinism, and safe reruns.
 
 - Trace every finding to the exact workflow job graph, step expression,
   checkout ref, artifact contract, or shell invocation and explain the concrete
-  trigger scenario (such as a diverged target branch, shallow checkout, skipped
-  dependency, rerun, cross-repo caller, or uninstalled `node_modules`
-  environment) that breaks it.
+  trigger scenario (such as a diverged target branch, shallow checkout,
+  concurrent push, skipped dependency, rerun, cross-repo caller, or uninstalled
+  `node_modules` environment) that breaks it.
 - Verify repository compiler/tooling contracts and ADRs before flagging
   intentional workflow conventions (such as pinned versions or compiled lock
   structure).

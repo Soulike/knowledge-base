@@ -6,12 +6,14 @@ import type {
 } from "@knowledge-base/content-verification-contract";
 
 const WORKFLOW_IDS = {
+  "document-quality": "verify-document-quality",
   "evergreen-knowledge": "verify-evergreen-knowledge",
   "maintained-agent-content": "verify-maintained-agent-content",
   "time-sensitive-knowledge": "verify-time-sensitive-knowledge",
 } as const satisfies Record<VerificationScope, string>;
 
 const SCOPE_NAMES = {
+  "document-quality": "document quality",
   "evergreen-knowledge": "evergreen Knowledge",
   "maintained-agent-content": "maintained Agent content",
   "time-sensitive-knowledge": "time-sensitive Knowledge",
@@ -142,6 +144,12 @@ function parseMarker(body: string): FindingRecord | undefined {
   if (!(candidate.scope in WORKFLOW_IDS)) {
     return undefined;
   }
+  if (
+    candidate.scope === "document-quality" &&
+    candidate.classification !== "modification-required"
+  ) {
+    return undefined;
+  }
   return candidate as FindingRecord;
 }
 
@@ -240,6 +248,16 @@ export async function publishVerificationFindings(
   context: FindingPublicationContext,
   repository: FindingIssueRepository,
 ): Promise<FindingPublicationResult> {
+  if (
+    manifest.scope === "document-quality" &&
+    findings.some(
+      (finding) => finding.classification !== "modification-required",
+    )
+  ) {
+    throw new Error(
+      "Content verification publication: document-quality findings must use classification modification-required.",
+    );
+  }
   const result: FindingPublicationResult = { created: [], suppressed: [] };
   for (const finding of findings) {
     const findingLabels = labels(finding);

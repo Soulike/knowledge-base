@@ -316,4 +316,166 @@ describe("reduceFindingEvents", () => {
       );
     }
   });
+
+  it("restricts document-quality findings to modification-required while preserving inconclusive findings for other scopes", () => {
+    const documentQualityManifest: VerificationManifest = {
+      revision: "a".repeat(40),
+      reviewTargetIds: ["README.md"],
+      scope: "document-quality",
+      selection: {
+        basis: "since-days",
+        mode: "changed",
+        sinceDays: 8,
+        windowEnd: "2026-12-19T12:00:00Z",
+        windowStart: "2026-12-11T12:00:00Z",
+      },
+      targetCatalog: [
+        { files: ["README.md"], id: "README.md", kind: "documentation" },
+        ...manifest.targetCatalog,
+      ],
+      targetChanges: [
+        {
+          changedFiles: ["README.md"],
+          commitCount: 1,
+          commits: [
+            {
+              committedAt: "2026-12-18T10:00:00Z",
+              sha: "1".repeat(40),
+              subject: "docs: update README",
+            },
+          ],
+          targetId: "README.md",
+        },
+      ],
+    };
+
+    assert.deepEqual(
+      reduceFindingEvents(
+        documentQualityManifest,
+        output([
+          add({
+            classification: "modification-required",
+            finding_id: "readme-contradiction",
+            related_target_ids: "skills/check/SKILL.md",
+            target_id: "README.md",
+          }),
+        ]),
+      ),
+      [
+        {
+          classification: "modification-required",
+          finding: "The same rule is maintained by two canonical owners.",
+          findingId: "readme-contradiction",
+          relatedTargetIds: ["skills/check/SKILL.md"],
+          targetId: "README.md",
+        },
+      ],
+    );
+
+    assert.throws(
+      () =>
+        reduceFindingEvents(
+          documentQualityManifest,
+          output([
+            add({
+              classification: "verification-inconclusive",
+              finding_id: "inconclusive-add",
+              related_target_ids: undefined,
+              target_id: "README.md",
+            }),
+          ]),
+        ),
+      /document-quality findings must use classification modification-required/u,
+    );
+
+    assert.throws(
+      () =>
+        reduceFindingEvents(
+          documentQualityManifest,
+          output([
+            add({
+              classification: "modification-required",
+              finding_id: "downgraded-update",
+              related_target_ids: undefined,
+              target_id: "README.md",
+            }),
+            {
+              type: "update_finding",
+              finding_id: "downgraded-update",
+              target_id: "README.md",
+              classification: "verification-inconclusive",
+              finding: "Cannot downgrade to inconclusive in document-quality.",
+            },
+          ]),
+        ),
+      /document-quality findings must use classification modification-required/u,
+    );
+
+    for (const scope of [
+      "evergreen-knowledge",
+      "maintained-agent-content",
+    ] as const) {
+      const targetId =
+        scope === "evergreen-knowledge"
+          ? "knowledge/b.md"
+          : "skills/check/SKILL.md";
+      const scopeManifest: VerificationManifest = {
+        revision: manifest.revision,
+        reviewTargetIds: [targetId],
+        scope,
+        targetCatalog: manifest.targetCatalog,
+      };
+      assert.equal(
+        reduceFindingEvents(
+          scopeManifest,
+          output([
+            add({
+              classification: "verification-inconclusive",
+              finding_id: `${scope}-inconclusive`,
+              related_target_ids: undefined,
+              target_id: targetId,
+            }),
+          ]),
+        )[0]?.classification,
+        "verification-inconclusive",
+      );
+    }
+  });
+
+  it("accepts terminal noop and rejects findings on an empty document-quality review window", () => {
+    const quietManifest: VerificationManifest = {
+      revision: "a".repeat(40),
+      reviewTargetIds: [],
+      scope: "document-quality",
+      selection: {
+        basis: "since-days",
+        mode: "changed",
+        sinceDays: 8,
+        windowEnd: "2026-12-19T12:00:00Z",
+        windowStart: "2026-12-11T12:00:00Z",
+      },
+      targetCatalog: manifest.targetCatalog,
+      targetChanges: [],
+    };
+
+    assert.deepEqual(
+      reduceFindingEvents(
+        quietManifest,
+        output([{ type: "noop", message: "No targets changed in window." }]),
+      ),
+      [],
+    );
+    assert.throws(
+      () =>
+        reduceFindingEvents(
+          quietManifest,
+          output([add({ related_target_ids: undefined })]),
+        ),
+      /outside the review subset/u,
+    );
+    assert.throws(
+      () => reduceFindingEvents(quietManifest, output([])),
+      /empty finding result requires a terminal noop/u,
+    );
+  });
 });

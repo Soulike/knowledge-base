@@ -583,4 +583,110 @@ describe("discoverVerificationTargets", () => {
       ],
     );
   });
+
+  it("discovers live README documentation targets for document-quality while isolating existing scopes and excluding non-live docs", () => {
+    const tracked = [
+      "README.md",
+      ".github/workflows/README.md",
+      "knowledge-base/README.md",
+      "knowledge-base/plugins/knowledge-base/README.md",
+      "knowledge-base/plugins/utilities/README.md",
+      "docs/adr/0001-use-gh-aw-for-agentic-github-workflows.md",
+      "knowledge-base/docs/research/workflow-handbook-skill-discovery.md",
+      "knowledge-base/plugin/README.md",
+      "plugins/legacy/README.md",
+      "docs/README.md",
+      "AGENTS.md",
+      "knowledge-base/plugins/knowledge-base/knowledge/index.md",
+      "knowledge-base/plugins/knowledge-base/knowledge/a.md",
+      "knowledge-base/plugins/knowledge-base/knowledge/b.md",
+      "knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md",
+      "knowledge-base/plugins/knowledge-base/skills/ask-kb/README.md",
+      "knowledge-base/plugins/knowledge-base/skills/ask-kb/tests/README.md",
+    ];
+    const catalogs = {
+      "knowledge-base/plugins/knowledge-base/knowledge/index.md": catalog,
+    };
+
+    assert.deepEqual(
+      discoverVerificationTargets("document-quality", tracked, catalogs),
+      [
+        {
+          files: [".github/workflows/README.md"],
+          id: ".github/workflows/README.md",
+          kind: "documentation",
+        },
+        {
+          files: ["AGENTS.md"],
+          id: "AGENTS.md",
+          kind: "agent-content",
+        },
+        {
+          files: ["knowledge-base/plugins/knowledge-base/knowledge/a.md"],
+          id: "knowledge-base/plugins/knowledge-base/knowledge/a.md",
+          kind: "knowledge",
+          knowledgeType: "time-sensitive",
+        },
+        {
+          files: ["knowledge-base/plugins/knowledge-base/knowledge/b.md"],
+          id: "knowledge-base/plugins/knowledge-base/knowledge/b.md",
+          kind: "knowledge",
+          knowledgeType: "evergreen",
+        },
+        {
+          files: ["knowledge-base/plugins/knowledge-base/README.md"],
+          id: "knowledge-base/plugins/knowledge-base/README.md",
+          kind: "documentation",
+        },
+        {
+          files: [
+            "knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md",
+            "knowledge-base/plugins/knowledge-base/skills/ask-kb/README.md",
+          ],
+          id: "knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md",
+          kind: "skill",
+        },
+        {
+          files: ["knowledge-base/plugins/utilities/README.md"],
+          id: "knowledge-base/plugins/utilities/README.md",
+          kind: "documentation",
+        },
+        {
+          files: ["knowledge-base/README.md"],
+          id: "knowledge-base/README.md",
+          kind: "documentation",
+        },
+        {
+          files: ["README.md"],
+          id: "README.md",
+          kind: "documentation",
+        },
+      ],
+    );
+    assert.deepEqual(
+      discoverVerificationTargets(
+        "maintained-agent-content",
+        tracked,
+        catalogs,
+      ).map((target) => target.id),
+      [
+        "AGENTS.md",
+        "knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md",
+      ],
+    );
+    assert.deepEqual(
+      discoverVerificationTargets(
+        "time-sensitive-knowledge",
+        tracked,
+        catalogs,
+      ).map((target) => target.id),
+      ["knowledge-base/plugins/knowledge-base/knowledge/a.md"],
+    );
+    assert.deepEqual(
+      discoverVerificationTargets("evergreen-knowledge", tracked, catalogs).map(
+        (target) => target.id,
+      ),
+      ["knowledge-base/plugins/knowledge-base/knowledge/b.md"],
+    );
+  });
 });

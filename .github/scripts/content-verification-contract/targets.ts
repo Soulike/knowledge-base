@@ -1,7 +1,6 @@
 import { posix } from "node:path";
 
-import type { KnowledgeType } from "@knowledge-base/knowledge-catalog-validation";
-
+import { discoverDocumentationTargets } from "./adapters/documentation-targets.ts";
 import {
   discoverKnowledgeBaseTargets,
   type KnowledgeCatalogInputs,
@@ -10,14 +9,16 @@ import { discoverMaintainedAgentContentTargets } from "./adapters/maintained-age
 import type { VerificationScope } from "./scope.ts";
 import type { VerificationTarget } from "./types.ts";
 
-function isKnowledgeScope(
-  scope: VerificationScope,
-): scope is `${KnowledgeType}-knowledge` {
-  return scope !== "maintained-agent-content";
-}
-
-function knowledgeType(scope: `${KnowledgeType}-knowledge`): KnowledgeType {
-  return scope === "time-sensitive-knowledge" ? "time-sensitive" : "evergreen";
+function isMaintainedAgentContentTarget(target: VerificationTarget): boolean {
+  switch (target.kind) {
+    case "agent-content":
+    case "shared-reference":
+    case "skill":
+      return true;
+    case "documentation":
+    case "knowledge":
+      return false;
+  }
 }
 
 function normalizedTrackedPaths(trackedPaths: readonly string[]): string[] {
@@ -53,12 +54,28 @@ export function selectVerificationTargets(
   scope: VerificationScope,
   targetCatalog: readonly VerificationTarget[],
 ): VerificationTarget[] {
-  const targets = targetCatalog.filter((target) =>
-    isKnowledgeScope(scope)
-      ? target.kind === "knowledge" &&
-        target.knowledgeType === knowledgeType(scope)
-      : target.kind !== "knowledge",
-  );
+  let targets: VerificationTarget[];
+  switch (scope) {
+    case "time-sensitive-knowledge":
+      targets = targetCatalog.filter(
+        (target) =>
+          target.kind === "knowledge" &&
+          target.knowledgeType === "time-sensitive",
+      );
+      break;
+    case "evergreen-knowledge":
+      targets = targetCatalog.filter(
+        (target) =>
+          target.kind === "knowledge" && target.knowledgeType === "evergreen",
+      );
+      break;
+    case "maintained-agent-content":
+      targets = targetCatalog.filter(isMaintainedAgentContentTarget);
+      break;
+    case "document-quality":
+      targets = [...targetCatalog];
+      break;
+  }
   if (targets.length === 0) {
     throw new Error(
       `Verification scope '${scope}' did not discover any targets.`,
@@ -75,6 +92,7 @@ export function discoverVerificationTargetCatalog(
   const targets = [
     ...discoverKnowledgeBaseTargets(paths, catalogs),
     ...discoverMaintainedAgentContentTargets(paths),
+    ...discoverDocumentationTargets(paths),
   ].sort((left, right) => left.id.localeCompare(right.id));
 
   const ownedFiles = new Set<string>();

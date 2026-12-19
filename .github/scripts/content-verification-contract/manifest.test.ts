@@ -293,4 +293,106 @@ describe("createVerificationManifest", () => {
       maintained,
     );
   });
+
+  it("derives valid document-quality manifests for changed subsets, quiet windows, and full sweeps", () => {
+    const revision = "d".repeat(40);
+    const tracked = [
+      "README.md",
+      "AGENTS.md",
+      ".agents/skills/check/SKILL.md",
+      ".agents/skills/check/references/detail.md",
+      "knowledge-base/plugins/knowledge-base/knowledge/index.md",
+      "knowledge-base/plugins/knowledge-base/knowledge/a.md",
+      "knowledge-base/plugins/knowledge-base/knowledge/b.md",
+    ];
+    const catalogs = {
+      "knowledge-base/plugins/knowledge-base/knowledge/index.md": catalog,
+    };
+
+    const changed = createVerificationManifest({
+      catalogs,
+      revision,
+      scope: "document-quality",
+      selection: {
+        basis: "since-days",
+        mode: "changed",
+        sinceDays: 8,
+        windowEnd: "2026-12-19T12:00:00Z",
+        windowStart: "2026-12-11T12:00:00Z",
+      },
+      targetChanges: [
+        {
+          changedFiles: ["README.md"],
+          commitCount: 1,
+          commits: [
+            {
+              committedAt: "2026-12-18T12:00:00Z",
+              sha: "1".repeat(40),
+              subject: "docs: update root README",
+            },
+          ],
+          targetId: "README.md",
+        },
+        {
+          changedFiles: [".agents/skills/check/references/detail.md"],
+          commitCount: 3,
+          commits: [
+            {
+              committedAt: "2026-12-19T08:00:00Z",
+              sha: "2".repeat(40),
+              subject: "refactor: clarify check reference",
+            },
+          ],
+          targetId: ".agents/skills/check/SKILL.md",
+        },
+      ],
+      trackedPaths: tracked,
+    });
+    assert.deepEqual(changed.reviewTargetIds, [
+      ".agents/skills/check/SKILL.md",
+      "README.md",
+    ]);
+    assert.deepEqual(
+      parseVerificationManifest(changed, revision, "document-quality"),
+      changed,
+    );
+
+    const quiet = createVerificationManifest({
+      catalogs,
+      revision,
+      scope: "document-quality",
+      selection: {
+        baseRef: "HEAD",
+        baseRevision: revision,
+        basis: "base-ref",
+        mode: "changed",
+      },
+      targetChanges: [],
+      trackedPaths: tracked,
+    });
+    assert.deepEqual(quiet.reviewTargetIds, []);
+    assert.deepEqual(
+      parseVerificationManifest(quiet, revision, "document-quality"),
+      quiet,
+    );
+
+    const all = createVerificationManifest({
+      catalogs,
+      revision,
+      scope: "document-quality",
+      selection: { mode: "all" },
+      trackedPaths: tracked,
+    });
+    assert.deepEqual(all.reviewTargetIds, [
+      ".agents/skills/check/SKILL.md",
+      "AGENTS.md",
+      "knowledge-base/plugins/knowledge-base/knowledge/a.md",
+      "knowledge-base/plugins/knowledge-base/knowledge/b.md",
+      "README.md",
+    ]);
+    assert.deepEqual(
+      parseVerificationManifest(all, revision, "document-quality"),
+      all,
+    );
+  });
 });

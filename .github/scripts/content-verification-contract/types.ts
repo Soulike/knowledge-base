@@ -1,5 +1,11 @@
 import type { KnowledgeType } from "@knowledge-base/knowledge-catalog-validation";
 
+export type DocumentationVerificationTarget = {
+  files: string[];
+  id: string;
+  kind: "documentation";
+};
+
 export type MaintainedAgentContentTarget = {
   files: string[];
   id: string;
@@ -14,4 +20,6 @@ export type KnowledgeVerificationTarget = {
 };
 
 export type VerificationTarget =
-  KnowledgeVerificationTarget | MaintainedAgentContentTarget;
+  | DocumentationVerificationTarget
+  | KnowledgeVerificationTarget
+  | MaintainedAgentContentTarget;

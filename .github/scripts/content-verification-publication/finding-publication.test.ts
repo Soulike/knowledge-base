@@ -250,4 +250,160 @@ describe("publishVerificationFindings", () => {
     );
     assert.equal(created.length, 1);
   });
+
+  it("publishes document-quality findings with workflow marker, title prefix, labels, and exact-race suppression", async () => {
+    const documentQualityManifest: VerificationManifest = {
+      revision,
+      reviewTargetIds: ["README.md"],
+      scope: "document-quality",
+      selection: {
+        basis: "since-days",
+        mode: "changed",
+        sinceDays: 8,
+        windowEnd: "2026-12-19T12:00:00Z",
+        windowStart: "2026-12-11T12:00:00Z",
+      },
+      targetCatalog: [
+        { files: ["README.md"], id: "README.md", kind: "documentation" },
+        ...manifest.targetCatalog,
+      ],
+      targetChanges: [
+        {
+          changedFiles: ["README.md"],
+          commitCount: 1,
+          commits: [
+            {
+              committedAt: "2026-12-18T10:00:00Z",
+              sha: "1".repeat(40),
+              subject: "docs: update README",
+            },
+          ],
+          targetId: "README.md",
+        },
+      ],
+    };
+    const qualityFinding: VerificationFinding = {
+      classification: "modification-required",
+      finding:
+        "README contains two contradictory setup instructions added in separate edits.",
+      findingId: "readme-contradiction",
+      relatedTargetIds: ["skills/check/SKILL.md"],
+      targetId: "README.md",
+    };
+    const repository = new FakeIssueRepository();
+
+    const first = await publishVerificationFindings(
+      documentQualityManifest,
+      [qualityFinding],
+      context,
+      repository,
+    );
+    assert.equal(first.created.length, 1);
+    assert.equal(
+      repository.created[0]?.title,
+      "[document quality modification required] README.md",
+    );
+    assert.deepEqual(repository.created[0]?.labels, [
+      "automated-verification",
+      "modification-required",
+    ]);
+    assert.match(
+      repository.created[0]?.body ?? "",
+      /"scope":"document-quality"/u,
+    );
+    assert.match(
+      repository.created[0]?.body ?? "",
+      /"workflow":"verify-document-quality"/u,
+    );
+    assert.match(
+      repository.created[0]?.body ?? "",
+      /^- Scope: document quality$/mu,
+    );
+
+    repository.openIssues = first.created;
+    const second = await publishVerificationFindings(
+      documentQualityManifest,
+      [{ ...qualityFinding, findingId: "retry-run-id" }],
+      {
+        runUrl: "https://github.com/Soulike/knowledge-base/actions/runs/124",
+      },
+      repository,
+    );
+    assert.deepEqual(second, {
+      created: [],
+      suppressed: [
+        {
+          findingId: "retry-run-id",
+          issueNumber: "101",
+          reason: "publication_race",
+        },
+      ],
+    });
+    assert.equal(repository.created.length, 1);
+  });
+
+  it("rejects verification-inconclusive findings for document-quality before touching the repository", async () => {
+    const documentQualityManifest: VerificationManifest = {
+      revision,
+      reviewTargetIds: ["README.md"],
+      scope: "document-quality",
+      selection: {
+        basis: "since-days",
+        mode: "changed",
+        sinceDays: 8,
+        windowEnd: "2026-12-19T12:00:00Z",
+        windowStart: "2026-12-11T12:00:00Z",
+      },
+      targetCatalog: [
+        { files: ["README.md"], id: "README.md", kind: "documentation" },
+      ],
+      targetChanges: [
+        {
+          changedFiles: ["README.md"],
+          commitCount: 1,
+          commits: [
+            {
+              committedAt: "2026-12-18T10:00:00Z",
+              sha: "1".repeat(40),
+              subject: "docs: update README",
+            },
+          ],
+          targetId: "README.md",
+        },
+      ],
+    };
+
+    await assert.rejects(
+      () =>
+        publishVerificationFindings(
+          documentQualityManifest,
+          [
+            {
+              ...primaryFinding,
+              targetId: "README.md",
+              relatedTargetIds: [],
+            },
+            {
+              classification: "verification-inconclusive",
+              finding: "Cannot publish inconclusive in document-quality.",
+              findingId: "forbidden-inconclusive",
+              relatedTargetIds: [],
+              targetId: "README.md",
+            },
+          ],
+          context,
+          {
+            async createIssue() {
+              assert.fail(
+                "Must not create any issue when findings are invalid.",
+              );
+            },
+            async listOpenIssues() {
+              assert.fail("Must not query issues when findings are invalid.");
+            },
+          },
+        ),
+      /document-quality findings must use classification modification-required/u,
+    );
+  });
 });

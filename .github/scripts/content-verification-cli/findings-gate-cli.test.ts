@@ -26,7 +26,17 @@ const script = fileURLToPath(
   new URL("./findings-gate-cli.ts", import.meta.url),
 );
 
-async function runGate(items: unknown[], gateScript = script): Promise<void> {
+async function runGate(
+  items: unknown[],
+  options: {
+    gateScript?: string;
+    manifestOverride?: Record<string, unknown>;
+    scope?: string;
+  } = {},
+): Promise<void> {
+  const gateScript = options.gateScript ?? script;
+  const manifestData = options.manifestOverride ?? manifest;
+  const scope = options.scope ?? String(manifestData.scope);
   const directory = await mkdtemp(
     join(tmpdir(), "content-verification-findings-gate-"),
   );
@@ -36,7 +46,7 @@ async function runGate(items: unknown[], gateScript = script): Promise<void> {
     await Promise.all([
       writeFile(
         join(directory, "content-verification-targets.json"),
-        JSON.stringify(manifest),
+        JSON.stringify(manifestData),
       ),
       writeFile(
         join(nested, "agent_output.json"),
@@ -49,7 +59,7 @@ async function runGate(items: unknown[], gateScript = script): Promise<void> {
         CONTENT_VERIFICATION_AGENT_RESULT: "success",
         CONTENT_VERIFICATION_ARTIFACT_DIRECTORY: directory,
         CONTENT_VERIFICATION_EXPECTED_REVISION: revision,
-        CONTENT_VERIFICATION_SCOPE: manifest.scope,
+        CONTENT_VERIFICATION_SCOPE: scope,
       },
     });
   } finally {
@@ -57,7 +67,13 @@ async function runGate(items: unknown[], gateScript = script): Promise<void> {
   }
 }
 
-async function runIsolatedGate(items: unknown[]): Promise<void> {
+async function runIsolatedGate(
+  items: unknown[],
+  options: {
+    manifestOverride?: Record<string, unknown>;
+    scope?: string;
+  } = {},
+): Promise<void> {
   const directory = await mkdtemp(
     join(tmpdir(), "content-verification-findings-runtime-"),
   );
@@ -82,11 +98,59 @@ async function runIsolatedGate(items: unknown[]): Promise<void> {
         join(contractDirectory, file),
       );
     }
-    await runGate(items, join(cliDirectory, "findings-gate-cli.ts"));
+    await runGate(items, {
+      ...options,
+      gateScript: join(cliDirectory, "findings-gate-cli.ts"),
+    });
   } finally {
     await rm(directory, { force: true, recursive: true });
   }
 }
+
+const quietDocumentQualityManifest = {
+  revision,
+  reviewTargetIds: [],
+  scope: "document-quality",
+  selection: {
+    basis: "since-days",
+    mode: "changed",
+    sinceDays: 8,
+    windowEnd: "2026-12-19T12:00:00Z",
+    windowStart: "2026-12-11T12:00:00Z",
+  },
+  targetCatalog: [
+    {
+      files: ["AGENTS.md"],
+      id: "AGENTS.md",
+      kind: "agent-content",
+    },
+    {
+      files: ["README.md"],
+      id: "README.md",
+      kind: "documentation",
+    },
+  ],
+  targetChanges: [],
+};
+
+const activeDocumentQualityManifest = {
+  ...quietDocumentQualityManifest,
+  reviewTargetIds: ["README.md"],
+  targetChanges: [
+    {
+      changedFiles: ["README.md"],
+      commitCount: 1,
+      commits: [
+        {
+          committedAt: "2026-12-18T10:00:00Z",
+          sha: "1".repeat(40),
+          subject: "docs: revise README",
+        },
+      ],
+      targetId: "README.md",
+    },
+  ],
+};
 
 describe("content verification findings gate CLI", () => {
   it("accepts a downloaded no-action completion", async () => {
@@ -100,6 +164,77 @@ describe("content verification findings gate CLI", () => {
   it("runs without installed workspace dependencies", async () => {
     await assert.doesNotReject(() =>
       runIsolatedGate([{ type: "noop", message: "No action is needed." }]),
+    );
+  });
+
+  it("enforces document-quality empty-window noop and modification-required rules without workspace dependencies", async () => {
+    await assert.doesNotReject(() =>
+      runIsolatedGate(
+        [{ type: "noop", message: "No live documents changed in window." }],
+        { manifestOverride: quietDocumentQualityManifest },
+      ),
+    );
+    await assert.doesNotReject(() =>
+      runIsolatedGate(
+        [
+          {
+            type: "add_finding",
+            finding_id: "readme-drift",
+            target_id: "README.md",
+            classification: "modification-required",
+            finding: "README states contradictory setup steps.",
+          },
+        ],
+        { manifestOverride: activeDocumentQualityManifest },
+      ),
+    );
+    await assert.rejects(
+      () =>
+        runIsolatedGate(
+          [
+            {
+              type: "add_finding",
+              finding_id: "inconclusive-readme",
+              target_id: "README.md",
+              classification: "verification-inconclusive",
+              finding:
+                "Inconclusive findings are forbidden for document-quality.",
+            },
+          ],
+          { manifestOverride: activeDocumentQualityManifest },
+        ),
+      /document-quality findings must use classification modification-required/u,
+    );
+    await assert.rejects(
+      () =>
+        runIsolatedGate(
+          [
+            {
+              type: "add_finding",
+              finding_id: "unselected-target",
+              target_id: "AGENTS.md",
+              classification: "modification-required",
+              finding: "Target exists in catalog but was not selected.",
+            },
+          ],
+          { manifestOverride: activeDocumentQualityManifest },
+        ),
+      /outside the review subset/u,
+    );
+    await assert.rejects(
+      () =>
+        runIsolatedGate(
+          [{ type: "report_incomplete", reason: "Git history unreadable." }],
+          { manifestOverride: activeDocumentQualityManifest },
+        ),
+      /Agent reported incomplete work/u,
+    );
+    await assert.rejects(
+      () =>
+        runIsolatedGate([{ type: "noop", message: "No findings." }], {
+          manifestOverride: { ...manifest, reviewTargetIds: [] },
+        }),
+      /review target ids must be a non-empty array/u,
     );
   });
 

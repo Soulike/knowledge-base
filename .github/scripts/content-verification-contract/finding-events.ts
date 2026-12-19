@@ -1,4 +1,5 @@
 import type { VerificationManifest } from "./manifest.ts";
+import type { VerificationScope } from "./scope.ts";
 
 type JsonObject = Record<string, unknown>;
 
@@ -77,13 +78,21 @@ function findingId(value: unknown): string {
   return parsed;
 }
 
-function classification(value: unknown): FindingClassification {
+function classification(
+  value: unknown,
+  scope: VerificationScope,
+): FindingClassification {
   if (
     value !== "modification-required" &&
     value !== "verification-inconclusive"
   ) {
     fail(
       "finding classification must be modification-required or verification-inconclusive.",
+    );
+  }
+  if (scope === "document-quality" && value !== "modification-required") {
+    fail(
+      "document-quality findings must use classification modification-required.",
     );
   }
   return value;
@@ -119,6 +128,7 @@ function relatedTargetIds(
 
 function parseFinding(
   item: JsonObject,
+  scope: VerificationScope,
   reviewTargetIds: ReadonlySet<string>,
   catalogTargetIds: ReadonlySet<string>,
 ): VerificationFinding {
@@ -138,7 +148,7 @@ function parseFinding(
     fail(`finding names target '${targetId}' outside the review subset.`);
   }
   return {
-    classification: classification(item.classification),
+    classification: classification(item.classification, scope),
     finding: boundedString(item.finding, "finding", 12000),
     findingId: findingId(item.finding_id),
     relatedTargetIds: relatedTargetIds(
@@ -207,7 +217,12 @@ export function reduceFindingEvents(
       fail(`unexpected safe output type '${type}'.`);
     }
 
-    const finding = parseFinding(item, reviewTargetIds, catalogTargetIds);
+    const finding = parseFinding(
+      item,
+      manifest.scope,
+      reviewTargetIds,
+      catalogTargetIds,
+    );
     if (type === "add_finding") {
       if (addedFindingIds.has(finding.findingId)) {
         fail(`finding '${finding.findingId}' was added more than once.`);

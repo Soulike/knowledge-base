@@ -22,25 +22,26 @@ only the relevant topic(s):
 
 ## Conditional packages
 
-### GitHub Actions permissions
+### GitHub Actions workflows
 
-`GITHUB_TOKEN` permissions or permission scopes for a GitHub API operation:
-[GitHub Actions permissions](../../../knowledge/github-actions/permissions.md).
+Read all three documents in full for primary GitHub Actions workflow work
+(workflows, jobs, triggers, or workflow structure); for a scoped question with
+no concrete workflow artifact—or an isolated single-topic edit that changes
+only one Action or tool version or one permission scope without altering
+triggers, jobs, or side effects—match only the relevant topic(s):
 
-### Version selection in GitHub Actions workflows
-
-Declaring or selecting third-party Action, runtime, or tool versions in GitHub
-Actions workflows:
-[Version selection in GitHub Actions
-workflows](../../../knowledge/github-actions/version-selection.md).
-
-### Concurrency and cancellation in GitHub Actions workflows
-
-GitHub Actions workflow triggers, concurrency or cancellation configuration,
-reusable (`workflow_call`) workflows, or GitHub Actions release and deployment
-jobs:
-[Concurrency and cancellation in GitHub
-Actions](../../../knowledge/github-actions/concurrency-and-cancellation.md).
+- **Concurrency, cancellation, and reusable calls** (side-effect safety,
+  `concurrency` keys across triggers, `workflow_call` context isolation, and
+  cancellation gates):
+  [Concurrency and cancellation in GitHub
+  Actions](../../../knowledge/github-actions/concurrency-and-cancellation.md)
+- **`GITHUB_TOKEN` permissions** (verifying workflow or job `permissions`
+  scopes from current GitHub sources):
+  [GitHub Actions permissions](../../../knowledge/github-actions/permissions.md)
+- **Action, runtime, and tool versions** (verifying upstream releases and
+  reference pinning):
+  [Version selection in GitHub Actions
+  workflows](../../../knowledge/github-actions/version-selection.md)
 
 ### Agent run state and reruns in GitHub Actions
 

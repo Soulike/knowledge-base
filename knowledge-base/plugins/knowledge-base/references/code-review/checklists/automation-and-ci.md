@@ -13,7 +13,11 @@ least-privilege configuration, determinism, and safe reruns.
   still allows a gate or release job to succeed.
 - **Least-privilege permissions and trigger hygiene:** Verify job- and
   workflow-level `permissions:` scoping, event/branch/draft guards,
-  concurrency groups and cancellation safety, and explicit checkout
+  concurrency groups and cancellation safety (omitted PR concurrency, unsafe
+  `cancel-in-progress: true` on non-idempotent external writes, `pending`-run
+  replacement dropping distinct queued events, `pull_request_target`
+  `github.ref` cross-PR collisions, and `workflow_call` inherited `github.*`
+  context collisions or self-cancellation), and explicit checkout
   `persist-credentials: false` and ref pinning where appropriate.
 - **Compiled or generated workflow consistency:** Check source-vs.-compiled
   lockfile synchronization (such as `gh-aw` workflows), shared import parity
@@ -41,9 +45,9 @@ least-privilege configuration, determinism, and safe reruns.
 
 - Trace every finding to the exact workflow job graph, step expression,
   checkout ref, artifact contract, or shell invocation and explain the concrete
-  trigger scenario (such as a diverged target branch, shallow checkout, skipped
-  dependency, rerun, cross-repo caller, or uninstalled `node_modules`
-  environment) that breaks it.
+  trigger scenario (such as a diverged target branch, shallow checkout,
+  concurrent push, skipped dependency, rerun, cross-repo caller, or uninstalled
+  `node_modules` environment) that breaks it.
 - Verify repository compiler/tooling contracts and ADRs before flagging
   intentional workflow conventions (such as pinned versions or compiled lock
   structure).

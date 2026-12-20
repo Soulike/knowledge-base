@@ -183,8 +183,8 @@ Under the
 all four scheduled workflows may invoke and follow checked-out `knowledge-base`
 plugin Skills (starting from the `ask-kb` Plugin entrypoint),
 [repository-maintenance workflows](../../GLOSSARY.md#repository-maintenance-workflow),
-and the installed `codebase-design`, `tdd`, and `writing-for-agents` Skills
-strictly in **read-only assessment mode** under the active workflow's task
+and any other available installed Skills strictly in **read-only assessment
+mode** under the active workflow's task
 contract: no workspace or remote mutations, no user prompts, safe outputs and
 completion signals owned strictly by the workflow, and independent scrutiny
 whenever a Skill, reference, or authoring standard is itself a selected

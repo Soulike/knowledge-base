@@ -64,15 +64,9 @@ post-steps:
 
 # Verify time-sensitive Knowledge
 
-At the exact revision named by
-`/content-verification-targets.json`, verify every target in `reviewTargetIds`,
-resolving its files from `targetCatalog`. The runner mounts this manifest
-read-only inside the Agent sandbox from tracked files and the parsed Knowledge
-Catalogs across every plugin registered in the
-[Marketplace](.claude-plugin/marketplace.json) (starting from the base
-[Knowledge Catalog](knowledge-base/plugins/knowledge-base/knowledge/index.md)).
-Treat every selected target independently and preserve its exact `id` in all
-notes and safe outputs.
+Read the read-only target manifest at `/content-verification-targets.json` and
+verify every selected target at its pinned revision, treating each target
+independently and preserving exact target IDs in all notes and safe outputs.
 
 ## Analysis phase
 

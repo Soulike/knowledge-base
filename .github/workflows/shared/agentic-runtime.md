@@ -83,8 +83,8 @@ The checked-out repository revision and its root
 installed `knowledge-base` plugin Skills (starting from the `ask-kb` Plugin
 entrypoint),
 [repository-maintenance workflows](GLOSSARY.md#repository-maintenance-workflow),
-and the installed `codebase-design`, `tdd`, and `writing-for-agents` Skills
-strictly in **read-only assessment mode** under the active workflow's
+and any other available installed Skills strictly in **read-only assessment
+mode** under the active workflow's
 [task contract](GLOSSARY.md#task-contract):
 
 - Keep the workspace and remote state unchanged; perform no file edits,

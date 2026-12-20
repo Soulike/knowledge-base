@@ -64,16 +64,9 @@ post-steps:
 
 # Verify maintained Agent content
 
-At the exact revision named by
-`/content-verification-targets.json`, verify every target in `reviewTargetIds`,
-resolving its files from `targetCatalog`. The runner mounts this manifest
-read-only inside the Agent sandbox from tracked files and the parsed Knowledge
-Catalogs across every plugin registered in the
-[Marketplace](.claude-plugin/marketplace.json) (starting from the base
-[Knowledge Catalog](knowledge-base/plugins/knowledge-base/knowledge/index.md)).
-Each selected target is one Skill bundle, shared reference, Agent instruction,
-Agentic workflow source, or repository-owned prompt bundle. Preserve every exact
-selected target `id` in all notes and safe outputs.
+Read the read-only target manifest at `/content-verification-targets.json` and
+verify every selected target at its pinned revision, preserving exact target IDs
+in all notes and safe outputs.
 
 ## Analysis phase
 

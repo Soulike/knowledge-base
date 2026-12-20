@@ -249,28 +249,19 @@ safe-outputs:
 
 # Verify document quality
 
-At the exact revision named by `/document-quality-targets.json`, audit the
-present-state document quality and cross-revision coherence of every target in
-`reviewTargetIds`, resolving each target's complete file bundle from
-`targetCatalog`. The runner mounts this manifest read-only inside the Agent
-sandbox with one immutable repository-wide catalog of canonical
-[verification targets](GLOSSARY.md#verification-target)—spanning Knowledge
-leaves, Skill bundles, shared references, Agent instructions, Agentic
-workflows, prompt bundles, and live human-facing README documentation—together
-with `selection` metadata describing how `reviewTargetIds` was selected and
-`targetChanges` (`changedFiles`, `commitCount`, and up to 20 recent `commits`
-per target when `selection.mode` is `changed`; omitted for full-catalog
-`mode: "all"` sweeps). Every finding's primary `target_id` must belong to
-`reviewTargetIds`; `related_target_ids` may name other `targetCatalog` targets
-affected by the same coherent remediation. Preserve every exact target `id` in
-all notes and safe outputs.
+Read the read-only target manifest at `/document-quality-targets.json` and audit
+the present-state document quality and cross-revision coherence of every
+selected [verification target](GLOSSARY.md#verification-target) at its pinned
+revision. Every finding's primary `target_id` must name one of the manifest's
+selected review targets, and any `related_target_ids` must name other targets
+from the manifest's target catalog, preserving exact target IDs.
 
 ## Empty-window fast path
 
-Inspect the target manifest first. When `reviewTargetIds` is empty (`[]`), stop
-immediately without reading repository targets or querying GitHub issue history
-and call `noop` once as the sole safe output explaining that no verification
-targets changed in the selected window (`selection`).
+Inspect the target manifest first. When it selects no targets for review, stop
+immediately without reading repository targets or querying GitHub issue history,
+and call `noop` once as the sole safe output explaining why no review was
+needed.
 
 ## Output ownership and delegation
 
@@ -294,13 +285,12 @@ before finishing the review phase and starting issue-history comparison.
    [shared runtime boundaries](.github/workflows/shared/agentic-runtime.md#shared-runtime-boundaries).
    Let `ask-kb` and active repository instructions (which take precedence over
    supplemental Skills) dynamically select every matching Workflow Skill,
-   Handbook,
-   [repository-maintenance workflow](GLOSSARY.md#repository-maintenance-workflow),
-   and installed review-reference Skill (`codebase-design`, `tdd`,
-   `writing-for-agents`) for the reviewed target kinds rather than applying a
-   hardcoded checklist. Keep the checkout unchanged, run non-interactively, and
-   scrutinize any Skill, reference, or authoring standard independently when it
-   is itself in `reviewTargetIds` rather than treating it as self-exempt.
+   Handbook, and
+   [repository-maintenance workflow](GLOSSARY.md#repository-maintenance-workflow)
+   for the reviewed target kinds rather than applying a hardcoded checklist.
+   Keep the checkout unchanged, run non-interactively, and scrutinize any Skill,
+   reference, or authoring standard independently when it is itself a selected
+   target rather than treating it as self-exempt.
 2. Stay strictly within this workflow's local-only document-quality boundary:
    inspect only the checked-out repository, local Git history, and this
    repository's read-only GitHub issue history (during the history phase). Apply
@@ -311,37 +301,33 @@ before finishing the review phase and starting issue-history comparison.
    technical content correctness, external factual or dependency freshness, and
    runtime tool or behavioral contracts is outside this workflow's
    responsibility.
-3. Review every target in `reviewTargetIds` completely without sampling. Read
-   every file in each selected target bundle together with the surrounding
-   consumers, routes, or sibling documents needed to judge present-state
-   clarity, organization, authority ownership, and cross-file duplication.
-   Independently reconstruct each target's readers, real tasks, intended
-   outcomes, and required context before judging the existing content, and
-   allocate depth by risk, churn, and consequence without finding quotas.
-   Preserve user-owned goals and policy choices; report unresolved policy
-   decisions rather than making them for maintainers. Require a concrete reader
-   or maintenance cost and a coherent correction for any structural finding,
-   keeping static reachability and scenario reasoning distinct from observed
-   Agent behavior. Leave mechanical formatting, link syntax, and static schema
-   checks to deterministic validation unless they expose a semantic or
-   structural defect.
-4. Use local Git history (`git log`, `git diff`) alongside `selection` and
-   `targetChanges` as diagnostic context for iterative document decay across
-   revisions—such as accumulated revision-contrast residue, bolted-on caveats
-   that contradict earlier statements, duplicated or fragmented ownership, or
-   leaked review justifications—allocating deeper historical inspection to
-   heavily churned targets while evaluating every selected target as one
-   complete present-state document rather than only a narrow diff.
+3. Review every selected target completely without sampling. Read every file in
+   each selected target bundle together with the surrounding consumers, routes,
+   or sibling documents needed to judge present-state clarity, organization,
+   authority ownership, and cross-file duplication. Independently reconstruct
+   each target's readers, real tasks, intended outcomes, and required context
+   before judging the existing content, and allocate depth by risk, churn, and
+   consequence without finding quotas. Preserve user-owned goals and policy
+   choices; report unresolved policy decisions rather than making them for
+   maintainers. Require a concrete reader or maintenance cost and a coherent
+   correction for any structural finding, keeping static reachability and
+   scenario reasoning distinct from observed Agent behavior. Leave mechanical
+   formatting, link syntax, and static schema checks to deterministic validation
+   unless they expose a semantic or structural defect.
+4. Use local Git history (`git log`, `git diff`) alongside any change context
+   included in the manifest as diagnostic context for iterative document decay
+   across revisions—such as accumulated revision-contrast residue, bolted-on
+   caveats that contradict earlier statements, duplicated or fragmented
+   ownership, or leaked review justifications—allocating deeper historical
+   inspection to heavily churned targets while evaluating every selected target
+   as one complete present-state document rather than only a narrow diff.
 5. Classify every actionable
    [verification finding](GLOSSARY.md#verification-finding) strictly as
    `modification-required`, with supporting evidence or reasoning, the smallest
    coherent remediation, and observable acceptance criteria. Report internal
    contradictions within a document or across related targets as
    `modification-required`, stating the conflicting passages, why they conflict,
-   and the maintainer choice or smallest coherent resolution required. Both the
-   safe-output tool schema and the
-   [finding reducer](.github/scripts/verification-finding-reducer/finding-events.ts)
-   accept `modification-required` exclusively.
+   and the maintainer choice or smallest coherent resolution required.
 
 ## Failure recovery and finding events
 
@@ -369,11 +355,10 @@ declared in each tool schema.
 
 Add each `finding_id` once, mutate only active findings, never reuse a deleted
 ID, and keep `related_target_ids` distinct from `target_id` (omitting the field
-when none apply). Because the
-[finding reducer](.github/scripts/verification-finding-reducer/finding-events.ts)
-validates the complete append-only stream after Agent exit, a later valid call
-cannot erase an earlier malformed event or incomplete signal; verify arguments
-and diagnose any rejected tool call before continuing.
+when none apply). Because post-Agent validation checks the complete append-only
+safe-output stream after exit, a later valid call cannot erase an earlier
+malformed event or incomplete signal; verify arguments and diagnose any rejected
+tool call before continuing.
 
 ## History phase
 
@@ -397,8 +382,8 @@ conflicting, or superseded.
 
 Trusted post-Agent jobs validate the remaining active findings and publish one
 issue per finding. When completed review and history comparison leave zero
-active findings (including after deleting every finding, or when
-`reviewTargetIds` is empty), call `noop` exactly once as the final safe output
+active findings (including after deleting every finding, or when the manifest
+selects no targets), call `noop` exactly once as the final safe output
 explaining why no action is needed. Never call `noop` while findings remain or
 after incomplete execution; an empty output stream fails the gate. Findings-only
 transport does not mechanically prove per-target coverage.

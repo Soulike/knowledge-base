@@ -180,12 +180,11 @@ safe-outputs:
 
 ## Shared content-verification contract
 
-The manifest defines one immutable catalog of canonical
-[verification targets](GLOSSARY.md#verification-target) at the verified
-revision. `reviewTargetIds` is the complete primary review subset from
-`targetCatalog`. Every finding's primary `target_id` must belong to
-`reviewTargetIds`; `related_target_ids` may name other `targetCatalog` targets
-affected by the same coherent remediation.
+The target manifest pins the verified revision, the full repository catalog of
+canonical [verification targets](GLOSSARY.md#verification-target), and the
+selected review subset for this run. Every finding's primary `target_id` must
+name one of the selected review targets, and any `related_target_ids` must name
+other targets from the manifest's target catalog.
 
 ### Output ownership and delegation
 
@@ -204,7 +203,7 @@ before completing the review phase and starting issue-history comparison.
 
 ### Review phase
 
-Review every target in `reviewTargetIds` completely without sampling. Allocate
+Review every selected target completely without sampling. Allocate
 investigation depth by importance, uncertainty, volatility, and consequence; a
 target need not produce a finding. These category verification workflows focus
 on factual accuracy, external freshness, and functional or routing contracts.
@@ -281,11 +280,10 @@ formats and limits declared in each tool schema.
 
 Add each `finding_id` once, mutate only active findings, never reuse a deleted
 ID, and keep `related_target_ids` distinct from `target_id` (omitting the field
-when none apply). Because the
-[finding reducer](.github/scripts/verification-finding-reducer/finding-events.ts)
-validates the complete append-only stream after Agent exit, a later valid call
-cannot erase an earlier malformed event or incomplete signal; verify arguments
-and diagnose any rejected tool call before continuing.
+when none apply). Because post-Agent validation checks the complete append-only
+safe-output stream after exit, a later valid call cannot erase an earlier
+malformed event or incomplete signal; verify arguments and diagnose any rejected
+tool call before continuing.
 
 ### History phase
 

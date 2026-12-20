@@ -88,11 +88,11 @@ clarity, trigger precision, and sustainable maintenance boundaries.
   completion criteria, stopping rules, or guardrail prose; verifiable no-op
   instructions—content-free exhortations defining no checkable decision or
   action constraint, rules duplicating an already-loaded governing instruction,
-  or rules restating routine mechanical checks (such as formatting or default
-  compiler/lint checks) that require no upfront design decision (keep
-  non-obvious upfront design constraints even when a downstream gate also
-  validates them); measured UTF-8 byte-budget violations; scattered
-  interdependent
+  or passive restatements of automatically enforced formatting or lint rules
+  that require no upfront design decision (retain both non-obvious upfront
+  design constraints validated by downstream gates and executable steps that
+  run required validation and verify its result); measured UTF-8 byte-budget
+  violations; scattered interdependent
   prerequisites; or hardcoded runtime specifics failing the **necessity
   test**—retain a concrete peer name, external Skill/plugin, host/engine
   built-in tool or subagent name, input schema field, internal limit, or

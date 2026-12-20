@@ -47,16 +47,20 @@ supplemental unless interaction is the contract, split into focused scenarios
 when one fixture cannot distinguish forwarded values, and apply
 [controlled mutation evidence](#prove-the-test-has-teeth) when unsure.
 
-For example, if current configuration leaves an input unclassified while
-historical configuration selects no action, forwarding the historical result
-yields no action whereas omitting it fails as unclassified; fixtures yielding
+For example, suppose an alert router forwards both a current-rules lookup and
+an archived-rules lookup to a classifier that suppresses an alert when an
+archived rule matches, applies a matching current rule, and rejects unmatched
+alerts as unclassified. In a fixture where current rules do not match the alert
+while archived rules mark it suppressed, forwarding the archived lookup
+suppresses the alert, whereas omitting that argument or substituting the
+current lookup rejects it as unclassified; fixtures where both lookups yield
 the same decision cannot prove forwarding.
 
-Schema parsing and dismissal checks do not prove freshness, identity, or
-precondition checks elsewhere. Exercise each independently implemented
-admission or execution path that can omit a required check, asserting that
-stale or mismatched input changes the semantic outcome at the owner rather than
-merely being accepted or forwarded.
+Input-shape validation or rejection on one entry path does not prove that
+freshness, identity, or precondition checks run elsewhere. Exercise each
+independently implemented admission or execution path that can omit a required
+check, asserting that stale or mismatched input changes the semantic outcome at
+the owner rather than merely being accepted or forwarded.
 
 Cover detailed combinations at the narrowest owning seam, adding a
 representative composed check at the highest-risk user-observable state (such

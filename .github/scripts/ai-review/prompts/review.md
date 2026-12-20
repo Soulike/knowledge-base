@@ -55,8 +55,10 @@ Review every applicable repository-specific dimension:
    to verify that a new artifact or section earns independent ownership rather
    than consolidating into an existing owner, carries no duplicated rules
    across `.agents/` and plugins or stale caches of cheaply inspectable
-   repository scripts/layout, and prunes no-op instructions that target Agents
-   already obey by default.
+   repository scripts/layout, and prunes verifiable no-op instructions
+   (content-free exhortations with no checkable decision or action constraint,
+   or rules duplicating an already-loaded governing rule or active enforced
+   check).
 3. Content clarity, hidden prerequisites, omitted reasoning, boundary
    ambiguity, and suitability for intended readers using
    [Maintained document quality](knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#validate-the-result)

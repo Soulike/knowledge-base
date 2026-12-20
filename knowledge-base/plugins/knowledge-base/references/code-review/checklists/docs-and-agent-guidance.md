@@ -85,9 +85,10 @@ clarity, trigger precision, and sustainable maintenance boundaries.
 - **Agent trigger, disclosure, budget, and hardcoding traps:** Overlapping,
   synonym-padded, or vague (`"when relevant"`) selection triggers with a
   concrete misrouting scenario; missing, unverifiable, or contradictory
-  completion criteria, stopping rules, or guardrail prose; no-op instructions
-  that target Agents already follow by default without changing behavior;
-  measured UTF-8 byte-budget violations; scattered interdependent
+  completion criteria, stopping rules, or guardrail prose; verifiable no-op
+  instructions (content-free exhortations defining no checkable decision or
+  action constraint, or rules duplicating an already-loaded governing
+  instruction or active enforced gate); measured UTF-8 byte-budget violations; scattered interdependent
   prerequisites; or hardcoded runtime specifics failing the **necessity
   test**—retain a concrete peer name, external Skill/plugin, host/engine
   built-in tool or subagent name, input schema field, internal limit, or
@@ -122,11 +123,13 @@ clarity, trigger precision, and sustainable maintenance boundaries.
   - Confirmed unjustified standalone docs, stale caches of cheaply inspectable
     source/manifest/layout facts without a justified unwritten convention or
     recurring pitfall, duplicated rules competing with an authoritative owner,
-    no-op instructions, or substantive/repeating low-signal filler (aggregate
-    multiple minor filler blocks across the diff into one `Medium` finding;
-    cite the existing authoritative owner, manifest, or source file and propose
-    deletion, linking, or structural consolidation rather than vague requests
-    to "make it shorter").
+    verifiable no-op instructions (content-free exhortations with no checkable
+    decision or action constraint, or rules duplicating an already-loaded
+    governing instruction or active enforced gate), or substantive/repeating
+    low-signal filler (aggregate multiple minor filler blocks across the diff
+    into one `Medium` finding; cite the existing authoritative owner, manifest,
+    or source file and propose deletion, linking, or structural consolidation
+    rather than vague requests to "make it shorter").
   - Confirmed unnecessary hardcoding or coupling failing the necessity test
     outside the owning contract definition (cite the passage and a
     principle-first decoupled rewrite; a design spec or issue describing peer

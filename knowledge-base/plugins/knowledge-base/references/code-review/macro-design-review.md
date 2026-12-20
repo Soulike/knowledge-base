@@ -196,11 +196,12 @@ recall collapse.
 
 ## Scoped Early-Exit
 
-When a confirmed blocking (`High` or `Medium`) foundational macro defect—after
-verifying contract equivalence, reachable callers, and test-coverage blind
-spots—will replace, delete, or substantially restructure affected
-implementation or maintained-artifact content (**superseded areas**—for example replacing a
-reinvented parser with an existing library, substituting a materially simpler
+When a confirmed blocking (`High` or `Medium`) foundational macro
+defect—verified against contracts and reachable callers, plus contract
+equivalence and test-coverage blind spots for simplification or deletion
+findings—will replace, delete, or substantially restructure affected
+implementation or maintained-artifact content (**superseded areas**—for example
+replacing a reinvented parser with an existing library, substituting a materially simpler
 contract-equivalent design or type model for a roundabout multi-layer
 implementation, collapsing a speculative wrapper hierarchy, deleting or
 consolidating an unjustified standalone document or Skill, or splitting out a

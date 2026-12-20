@@ -29,10 +29,12 @@ triggers and behavioral reliability, then size and disclosure:
 
 1. **Delete stale sediment, no-ops, and redundant caches.**
    - Identify obsolete rules, edit-history patches, duplicated authority across
-     files, and rules that merely restate information cheaply inspected from
-     `package.json`, configs, directory layout, or CLI `--help` (retain cached
-     facts only when an unwritten convention, gotcha, or high lookup cost
-     justifies the context load).
+     files, and unnecessary hardcoding—such as self-describing runtime input
+     fields or internal limits, private implementation paths, concrete host or
+     engine tool/subagent names, or facts cheaply inspected from `package.json`,
+     configs, directory layout, or CLI `--help`—retaining concrete specifics
+     only when omitting them leaves the Agent without enough information to
+     perform the work or avoid a recurring pitfall.
    - Remove references no current step or pointer selects.
 2. **Correct factual claims and authority boundaries.**
    - Verify every command, path, schema constraint, environment assumption, and
@@ -40,6 +42,9 @@ triggers and behavioral reliability, then size and disclosure:
      classifying each as **Keep**, **Correct**, **Delete**, or **Unverified**
      per
      [Establish authority and evidence](../../../knowledge/documentation/maintained-document-quality.md#establish-authority-and-evidence).
+   - Test every hardcoded peer name, external Skill or plugin, host-specific
+     tool or subagent name, and schema assumption for necessity: remove any
+     coupling not required to execute this artifact's own contract.
 3. **Diagnose triggers, hierarchy, and behavioral traps.**
    - Audit Skill descriptions, internal conditions, and context pointers against
      [Design selection triggers](../../../references/agents/selection-triggers.md)

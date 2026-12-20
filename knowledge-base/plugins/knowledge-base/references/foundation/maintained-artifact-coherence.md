@@ -96,6 +96,14 @@ upstream contracts, or surrounding configuration. When a non-obvious constraint
 or exception must hold, state the condition and consequence locally so future
 edits do not break it unintentionally.
 
+Define each artifact from its own contract, goals, and non-obvious invariants
+rather than hardcoding external or runtime specifics that belong elsewhere.
+Hardcode a concrete name, path, structure, or mechanism only when omitting it
+leaves the reader without enough information to fulfill the contract—avoiding
+coupled peer ownership, host- or engine-specific tool or component names,
+self-describing input shapes, or private internals that readers can discover
+directly or adapt to at runtime.
+
 ## Bound restructuring to authorized scope
 
 Structural coherence never authorizes expanding the task's semantic scope or

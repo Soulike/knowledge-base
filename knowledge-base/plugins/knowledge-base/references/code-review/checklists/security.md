@@ -4,39 +4,63 @@ Evaluate trust boundaries, attacker-controlled data flows, privilege
 enforcement, secret handling, and supply-chain integrity so untrusted inputs or
 dependencies cannot bypass security controls or expose sensitive data.
 
-## Focus areas
+## What to inspect
 
-- **Trust boundaries and untrusted inputs:** Trace untrusted data (request
-  parameters, files, untrusted candidate branch content in
-  `pull_request_target` workflows, third-party API responses, LLM/tool outputs)
-  across trust transitions. Check path traversal, symlink escape, TOCTOU
-  containment bypasses, SSRF, open redirects, and unsafe deserialization.
-- **Authentication, authorization, and access control:** Verify identity
-  checks, object- and tenant-level authorization, privilege boundaries,
-  fail-closed defaults, session/token validation, CSRF/CORS boundaries, and
-  removal of bypassable client-side-only enforcement.
-- **Injection and output encoding:** Inspect shell/command construction, SQL
-  and query builders, template rendering, HTML sanitization and DOM XSS sinks,
-  regex-based security validation or sanitization bypasses, header/CRLF
-  injection, YAML/JSON parsing pitfalls, and prompt-injection boundaries where
-  untrusted text could override privileged instructions.
-- **Secrets, cryptography, and privacy-safe telemetry:** Detect hardcoded
-  secrets, credential leaks in logs/errors/artifacts/URLs/`.git/config`,
-  weak or misused cryptographic primitives, predictable randomness, and
-  excessive PII/secret persistence.
-- **Abuse cases and supply-chain security:** Check for attacker-triggered
-  resource exhaustion (including ReDoS / catastrophic regex backtracking on
-  untrusted input, CWE-1333) or quota bypass, unpinned or unverified external
-  actions and installers, risky lifecycle scripts, and vulnerable or suspicious
-  changes in dependency manifests and lockfiles.
+- **Trust boundaries and documented threat models:** Map untrusted or
+  lower-privilege inputs (request parameters, files, untrusted candidate branch
+  content in `pull_request_target` workflows, third-party API responses,
+  LLM/tool outputs) across every trust transition, and inspect documented
+  repository threat models and accepted ADRs (such as intentional
+  instruction-level boundaries versus hard execution barriers) to establish
+  enforced guarantees.
+- **Access-control and execution sinks:** Inspect authentication, object- and
+  tenant-level authorization, privilege boundaries, session/token/CSRF/CORS
+  controls, and server-side enforcement, alongside command, query, template,
+  HTML/DOM, HTTP header, YAML/JSON deserializer, security-regex, and
+  prompt-instruction sinks.
+- **Secrets, cryptography, and supply-chain surfaces:** Inspect credential
+  handling across code, logs, errors, artifacts, URLs, and `.git/config`;
+  cryptographic primitives and randomness; PII persistence; and changes to
+  dependency manifests, lockfiles, lifecycle scripts, external actions, or
+  installers.
 
-## Evidence and verification bar
+## Defect signals
 
-- For every finding, identify the concrete trust boundary, the
-  attacker-controlled input or untrusted source, the missing or flawed control
-  in the proposed change, and a realistic exploitation or exposure mechanism.
-- Respect documented repository threat models and accepted ADRs (for example,
-  intentional instruction-level boundaries vs. hard execution barriers) rather
-  than reporting already-accepted architectural tradeoffs as new bugs.
-- Do not report hypothetical vulnerabilities without a reachable entry point
-  or concrete weakness.
+- **Containment and trust-transition failures:** Path traversal, symlink
+  escape, or TOCTOU containment bypasses; SSRF, open redirects, or unsafe
+  deserialization; and privileged workflows (such as `pull_request_target`)
+  executing, sourcing, or trusting untrusted candidate branch code or config.
+- **Access-control and fail-open weaknesses:** Missing or bypassable
+  authentication, object/tenant authorization, or privilege checks; fail-open
+  defaults on error or absent configuration; weakened session, token, CSRF, or
+  CORS validation; and client-side-only enforcement.
+- **Injection and sanitization bypasses:** Unescaped or interpolated untrusted
+  input reaching shell commands, SQL/query builders, templates, HTML/DOM XSS
+  sinks, HTTP headers (CRLF), or unsafe YAML/JSON parsers; bypassable
+  regex-based security validation or sanitization; and untrusted text able to
+  override privileged prompt instructions.
+- **Secret exposure, weak cryptography, and abuse/supply-chain hazards:**
+  Hardcoded secrets; credentials or excessive PII leaked to logs, errors,
+  artifacts, URLs, or `.git/config`; weak or misused cryptographic primitives
+  or predictable randomness on security values; attacker-triggered resource
+  exhaustion, ReDoS (CWE-1333), or quota bypasses; unpinned or unverified
+  external actions and installers; risky lifecycle scripts; and vulnerable or
+  suspicious dependency updates.
+
+## Severity calibration
+
+- **`High` (blocking):** Verified reachable authentication or authorization
+  bypasses, privilege escalations, injections (command, SQL, template, HTML/DOM
+  XSS, CRLF, prompt), path traversal or symlink/TOCTOU containment escapes,
+  SSRF or unsafe deserialization, hardcoded or exposed secrets or credentials,
+  or untrusted-code and supply-chain trust-boundary execution.
+- **`Medium` (blocking):** Verified defense-in-depth regressions, fail-open
+  fallbacks, or baseline security weaknesses requiring additional preconditions
+  (weakened CSRF/CORS/session hardening, weak cryptography or predictable
+  randomness on secondary tokens, excessive PII or sensitive telemetry logging,
+  constrained ReDoS or resource-abuse vectors, or unpinned third-party actions
+  or installers violating repository pinning baselines).
+- **Threat-model boundary:** Respect documented repository threat models and
+  accepted ADRs; treat explicitly documented, accepted architectural tradeoffs
+  as out of scope unless the change violates their documented guarantees or
+  introduces a new reachable bypass.

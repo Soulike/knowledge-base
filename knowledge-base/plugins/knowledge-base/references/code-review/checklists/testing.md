@@ -35,10 +35,11 @@ missing coverage.
   no other covering protection; tautological assertions recomputing expected
   output with production logic or comparing constants to themselves;
   producer–test mirrored hardcoding where both independently copy the same
-  volatile upstream path, step, or field snapshot (passing local production
-  mutations while drifting silently together on upstream changes); shape-only
-  checks missing semantic faults; negative assertions without a positive
-  control; or fragile prose/inventory snapshots replacing behavioral invariants.
+  volatile upstream path, step, or field snapshot (detecting local producer
+  mutations while drifting silently together when the upstream authority
+  changes); shape-only checks missing semantic faults; negative assertions
+  without a positive control; or fragile prose/inventory snapshots replacing
+  behavioral invariants.
 - **Redundant, duplicate, mislayered, or obsolete tests:** Substantial added or
   edited blocks repeating coverage already enforced by an owning-layer test,
   static gate, or downstream owner beyond local seam checks; costly journeys or

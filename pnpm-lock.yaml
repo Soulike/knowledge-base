@@ -68,28 +68,41 @@ importers:
         specifier: ^4.0.4
         version: 4.0.4
 
-  .github/scripts/content-verification-cli:
+  .github/scripts/content-verification:
     dependencies:
-      "@knowledge-base/content-verification-contract":
+      "@knowledge-base/verification-finding-reducer":
         specifier: workspace:*
-        version: link:../content-verification-contract
-      "@knowledge-base/content-verification-publication":
+        version: link:../verification-finding-reducer
+      "@knowledge-base/verification-issue-publisher":
         specifier: workspace:*
-        version: link:../content-verification-publication
+        version: link:../verification-issue-publisher
+      "@knowledge-base/verification-target-catalog":
+        specifier: workspace:*
+        version: link:../verification-target-catalog
 
-  .github/scripts/content-verification-contract:
+  .github/scripts/document-quality:
+    dependencies:
+      "@knowledge-base/verification-finding-reducer":
+        specifier: workspace:*
+        version: link:../verification-finding-reducer
+      "@knowledge-base/verification-issue-publisher":
+        specifier: workspace:*
+        version: link:../verification-issue-publisher
+      "@knowledge-base/verification-target-catalog":
+        specifier: workspace:*
+        version: link:../verification-target-catalog
+
+  .github/scripts/smoke-plugin-install: {}
+
+  .github/scripts/verification-finding-reducer: {}
+
+  .github/scripts/verification-issue-publisher: {}
+
+  .github/scripts/verification-target-catalog:
     dependencies:
       "@knowledge-base/knowledge-catalog-validation":
         specifier: workspace:*
         version: link:../../../knowledge-base/lib/knowledge-catalog-validation
-
-  .github/scripts/content-verification-publication:
-    dependencies:
-      "@knowledge-base/content-verification-contract":
-        specifier: workspace:*
-        version: link:../content-verification-contract
-
-  .github/scripts/smoke-plugin-install: {}
 
   knowledge-base/lib/knowledge-catalog-validation:
     dependencies:

@@ -1,0 +1,23 @@
+{
+  "name": "@knowledge-base/document-quality",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Prepare, authenticate, and publish Git-change-driven document-quality verification runs.",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./manifest": "./manifest.ts",
+    "./manifest-validation": "./manifest-validation.ts",
+    "./result": "./result.ts",
+    "./selection": "./selection.ts"
+  },
+  "scripts": {
+    "test": "node --test *.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@knowledge-base/verification-finding-reducer": "workspace:*",
+    "@knowledge-base/verification-issue-publisher": "workspace:*",
+    "@knowledge-base/verification-target-catalog": "workspace:*"
+  }
+}

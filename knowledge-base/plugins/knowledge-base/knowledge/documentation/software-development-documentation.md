@@ -54,6 +54,33 @@ behavior. Conversely, a machine-enforced constraint can own its represented
 facet while leaving rationale, cross-field meaning, and operational consequences
 to maintained explanation.
 
+### Point to authorities instead of hand-copying volatile snapshots
+
+Avoid embedding unchecked secondary copies of volatile file-path tables,
+directory trees, workflow step inventories, configuration-key rosters, or
+component lists into maintained prose, architecture explanations, or
+specifications when another artifact already owns them. Unverified prose
+snapshots carry two compounding hazards: they silently drift whenever the
+codebase evolves, and readers—especially coding Agents—frequently copy concrete
+paths, step arrays, or key inventories from specifications straight into code
+as statically unchecked literals.
+
+Express specifications, READMEs, and architectural explanations through:
+
+- the **authoritative source** that owns the volatile set (such as a schema,
+  manifest, registry, or package entrypoint), linked through a mechanically
+  checked reference when supported;
+- the **discovery, derivation, or resolution mechanism** implementers and
+  callers should use; and
+- the **contract invariants** that must hold regardless of incidental layout or
+  step changes.
+
+Retain a concrete path, list, or step sequence in prose only when the document
+itself is the authoritative contract definition, when generation or automated
+checks keep it synchronized with its source, when it names a required bootstrap
+or contract entrypoint, or when it is clearly marked as a small illustrative
+example that preserves the choices permitted by the contract.
+
 ## Separate public contracts from implementation commentary
 
 Public reference documentation owns a systematic caller-facing surface when a

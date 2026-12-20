@@ -67,10 +67,12 @@ only when its subject or a candidate defect appears in the diff.
    [Respect test-specific DRY boundaries](../../knowledge/software-testing/test-code-maintainability.md#respect-test-specific-dry-boundaries).
 3. **Reuse and build-vs.-adopt boundary:** Before accepting a new helper,
    parser, validator, client, or harness, check existing repository utilities,
-   host-runtime capabilities, standard libraries, and directly declared
-   dependencies (never transitive-only packages). Flag duplicate utilities,
-   hand-rolled structured-format parsers, unnecessary external commands, and
-   unnecessary dependencies for trivial logic. Apply read-only criteria of
+   authoritative manifests, registries, or discovery helpers, host-runtime
+   capabilities, standard libraries, and directly declared dependencies (never
+   transitive-only packages). Flag duplicate utilities, bypassed registries or
+   manifests replaced by copied literal snapshots, hand-rolled structured-format
+   parsers, unnecessary external commands, and unnecessary dependencies for
+   trivial logic. Apply read-only criteria of
    `workflow-evaluate-library-adoption` when reusable machinery or dependencies
    change; consult
    [Start from the capability](../../knowledge/software-design/runtime-apis-and-external-commands.md#start-from-the-capability)

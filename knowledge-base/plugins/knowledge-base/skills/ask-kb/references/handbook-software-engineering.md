@@ -2,9 +2,9 @@
 
 ## Foundation
 
-Read all seven documents in full for work on production code, automated test code,
-or developer-facing APIs; for a scoped question on one foundation topic, match
-only the relevant document:
+Read all eight documents in full for work on production code, automated test
+code, or developer-facing APIs; for a scoped question on one foundation topic,
+match only the relevant document:
 
 - **Identifier naming:**
   [Meaningful names in code](../../../knowledge/code-foundation/meaningful-naming.md)
@@ -20,6 +20,8 @@ only the relevant document:
   [Module responsibility and interfaces](../../../knowledge/code-foundation/module-responsibility-and-interfaces.md)
 - **Regular expressions, ad-hoc string matching, and text parsing:**
   [Regular expressions and ad-hoc string matching](../../../knowledge/code-foundation/regular-expressions-and-string-matching.md)
+- **Unchecked hardcoding, literal paths or steps, and silent-drift coupling:**
+  [Statically unchecked hardcoding](../../../knowledge/code-foundation/statically-unchecked-hardcoding.md)
 
 ## Conditional packages
 

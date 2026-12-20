@@ -56,8 +56,12 @@ resources, including resources acquired before a later startup step fails.
 
 Separating startup does not make startup infallible. Establish what must be ready
 before the application accepts work and what may legitimately initialize later.
-Check required configuration and dependencies at the stage their contracts demand;
-do not announce readiness merely because component constructors returned.
+Parse required environment variables, configuration keys, and external file or
+directory paths once at the composition boundary into typed domain values, and
+fail fast on missing, empty, or invalid inputs rather than scattering raw lookups
+or silent defaults across business operations. Check required configuration and
+dependencies at the stage their contracts demand; do not announce readiness
+merely because component constructors returned.
 
 ## Connect shared mechanisms to the required paths
 

@@ -102,8 +102,12 @@ known documentation need or for change impact.
    [Assign authority by claim facet](../../../knowledge/documentation/software-development-documentation.md#assign-authority-by-claim-facet):
    distinguish caller-visible contracts from observed single-version runtime
    behavior, do not infer undeclared intent from names or observed value
-   propagation alone, and treat declarations and passing examples as
-   establishing only the facets they actually define or exercise.
+   propagation alone, treat declarations and passing examples as establishing
+   only the facets they actually define or exercise, and verify that
+   specifications, READMEs, and architectural explanations point to
+   authoritative sources, discovery mechanisms, and contract invariants instead
+   of hand-copying unchecked volatile paths, directory trees, or step
+   inventories that drift or induce hardcoded implementations.
 
 3. Perform a thorough self-check of the final content and required routes
    against

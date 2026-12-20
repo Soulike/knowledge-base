@@ -57,31 +57,42 @@ clarity, trigger precision, and sustainable maintenance boundaries.
        non-matching examples for a real boundary ambiguity; or belongs to a
        change-oriented form (changelogs, release notes, migration guides,
        deprecation notices, ADRs).
-- **Unjustified docs, stale caches, duplication, and low-signal filler
-  (two-step check):**
+- **Unjustified docs, stale caches, snapshot specs, duplication, and low-signal
+  filler (two-step check):**
   1. **Triggers:** Newly created standalone documents or sections; `AGENTS.md`,
      `CLAUDE.md`, Skill files, or guides duplicating directory trees, package
      scripts, config defaults, or symbol inventories directly inspectable from
-     source files or manifests (stale caches); rules or checklists restated
-     across multiple documents instead of linking one authoritative owner; and
-     low-density padding such as generic overview or wrap-up summaries,
-     rhetorical puffery, boilerplate caveats, or examples illustrating
-     self-evident declarations.
+     source files or manifests (stale caches); human-facing docs or
+     specifications embedding unchecked secondary copies of volatile file
+     paths, step lists, or inventories owned elsewhere or prescribing temporary
+     snapshot layouts or step sequences as fixed implementation requirements
+     without naming the authoritative source or discovery mechanism; rules or
+     checklists restated across multiple documents instead of linking one
+     authoritative owner; and low-density padding such as generic overview or
+     wrap-up summaries, rhetorical puffery, boilerplate caveats, or examples
+     illustrating self-evident declarations.
   2. **Fresh-reader and context-value check** per
-     [Justify the maintained document](../../../knowledge/documentation/maintained-document-quality.md#justify-the-maintained-document)
+     [Justify the maintained document](../../../knowledge/documentation/maintained-document-quality.md#justify-the-maintained-document),
+     [Point to authorities instead of hand-copying volatile snapshots](../../../knowledge/documentation/software-development-documentation.md#point-to-authorities-instead-of-hand-copying-volatile-snapshots),
      and
      [Establish necessity and choose the simplest sound design first](../../foundation/maintained-artifact-coherence.md#establish-necessity-and-choose-the-simplest-sound-design-first):
      - **Defect** when a standalone document lacks an independent reader
        justification or belongs consolidated into an existing owner; when
        maintained docs or Agent instructions cache cheaply inspectable source
        facts without a justified unwritten convention or recurring pitfall;
+       when human-facing docs or specs embed unchecked secondary path, step, or
+       inventory copies or prescribe temporary snapshots as fixed requirements
+       without pointing to the authoritative source or discovery mechanism;
        when rules duplicate another authoritative owner; or when substantive
        filler or repeating low-signal padding degrades discoverability or Agent
        context budget.
-     - **Pass with zero comments** when the passage conveys non-obvious
-       constraints, decision rationale (`why`), unwritten ordering or gotchas,
-       or boundary-clarifying examples that readers cannot recover reliably and
-       cheaply from source files, manifests, or an existing authoritative doc.
+     - **Pass with zero comments** when the passage is an authoritative
+       contract definition, a mechanically synchronized or link-verified view,
+       a required contract entrypoint, or conveys non-obvious constraints,
+       decision rationale (`why`), unwritten ordering or gotchas, or clearly
+       illustrative boundary-clarifying examples that readers cannot recover
+       reliably and cheaply from source files, manifests, or an existing
+       authoritative doc.
 - **Agent trigger, disclosure, budget, and hardcoding traps:** Overlapping,
   synonym-padded, or vague (`"when relevant"`) selection triggers with a
   concrete misrouting scenario; missing, unverifiable, or contradictory
@@ -92,8 +103,9 @@ clarity, trigger precision, and sustainable maintenance boundaries.
   that require no upfront design decision (retain both non-obvious upfront
   design constraints validated by downstream gates and executable steps that
   run required validation and verify its result); measured UTF-8 byte-budget
-  violations; scattered interdependent
-  prerequisites; or hardcoded runtime specifics failing the **necessity
+  violations; scattered interdependent prerequisites; or hardcoded runtime
+  specifics in Skills, repo instructions, workflow prompts, or dual-audience
+  documents executed directly by Agents at runtime failing the **necessity
   test**—retain a concrete peer name, external Skill/plugin, host/engine
   built-in tool or subagent name, input schema field, internal limit, or
   private implementation path only when omitting it leaves the Agent unable to
@@ -124,14 +136,17 @@ clarity, trigger precision, and sustainable maintenance boundaries.
   - Confirmed revision-contrast residue, leaked edit/review context,
     contradictory late caveats, or priming negations (cite the passage, echoed
     `-` lines, and a current-state rewrite).
-  - Confirmed unjustified standalone docs, stale caches, duplicated rules,
-    verifiable no-op instructions, or substantive/repeating low-signal filler
-    (aggregate multiple minor filler blocks across the diff into one `Medium`
-    finding; cite the existing authoritative owner, manifest, or source file
-    and propose deletion, linking, or structural consolidation rather than
-    vague requests to "make it shorter").
-  - Confirmed unnecessary hardcoding or coupling failing the necessity test
-    outside the owning contract definition (cite the passage and a
+  - Confirmed unjustified standalone docs, stale caches, unchecked secondary
+    path/step/inventory copies or snapshot-prescribing specifications lacking
+    authority pointers or mechanical verification, duplicated rules, verifiable
+    no-op instructions, or substantive/repeating low-signal filler (aggregate
+    multiple minor filler blocks across the diff into one `Medium` finding;
+    cite the existing authoritative owner, manifest, or source file and propose
+    deletion, authority-pointer linking, mechanical verification, or structural
+    consolidation rather than vague requests to "make it shorter").
+  - Confirmed unnecessary hardcoding or coupling failing the necessity test in
+    Agent instructions, Skills, workflow prompts, or dual-audience runtime
+    documents outside the owning contract definition (cite the passage and a
     principle-first decoupled rewrite; a design spec or issue describing peer
     division of labor, runtime setup, or payload layout for human reviewers
     does not authorize hardcoding those details into runtime instructions).
@@ -139,6 +154,6 @@ clarity, trigger precision, and sustainable maintenance boundaries.
   formatting, or readability polish on already accurate, coherent, concise,
   decoupled, within-budget prose, or non-misleading syntax-restating comments.
   Confirmed factual inaccuracies, revision-contrast residue, priming negations,
-  unjustified docs, stale caches, duplicated rules, verifiable no-ops,
-  substantive filler, and guidance coupling or drift traps remain at least
-  `Medium`.
+  unjustified docs, stale caches, snapshot-prescribing specs, duplicated rules,
+  verifiable no-ops, substantive filler, and guidance coupling or drift traps
+  remain at least `Medium`.

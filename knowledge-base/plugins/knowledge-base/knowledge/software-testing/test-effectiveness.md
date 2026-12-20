@@ -93,7 +93,12 @@ timeouts.
 Derive expected results independently from the code under test; calling
 production logic on both sides, importing the tested constant, or
 reimplementing the algorithm mirrors defects, as can comparing unverified
-artifacts. Reusable test-side verification plumbing stays independent when each
+artifacts. Avoid mirrored hardcoding where both production code and tests
+independently copy the same volatile upstream snapshot—such as a path table,
+step sequence, or external field list—because local production edits still fail
+the test while an upstream rename or addition leaves both green and out of sync;
+anchor those tests to the authoritative schema, manifest, or external contract
+instead. Reusable test-side verification plumbing stays independent when each
 test passes independently derived expected values.
 
 For snapshots, structural equality, and text matching, establish why a
@@ -125,7 +130,9 @@ behavior and absence of consumed legacy fields.
 
 One test diagnoses one behavior: group assertions jointly defining one contract
 (such as rejection plus absence of a write) and split unrelated contracts with
-different failure owners.
+different failure owners. Assert observable outcomes and contract invariants
+rather than private filesystem layouts, exact internal call or step sequences,
+or fixed host paths and ports so permitted refactors do not shatter the suite.
 
 Large or growing setup across tests is often a design signal; before hiding it
 in a helper, check whether a narrower interface or different owning layer makes

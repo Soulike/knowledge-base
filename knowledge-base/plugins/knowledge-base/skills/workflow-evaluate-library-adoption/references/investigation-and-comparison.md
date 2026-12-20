@@ -3,6 +3,24 @@
 Supporting investigation order, version verification, and total-ownership-cost
 comparison for `workflow-evaluate-library-adoption`.
 
+## Review-mode application
+
+When co-selected or referenced by a code review, apply this reference read-only:
+compare candidates and ownership costs, challenge a missing decision, and leave
+dependency adoption or a packaging/CI boundary change to its decision owner.
+Reviewing never authorizes edits or a unilateral dependency addition.
+
+When web or registry lookup tools are available, verify an uninstalled
+external candidate's existence, maturity and maintenance health, and
+compatibility with the project's supported target runtime before naming it in a
+blocking finding. Ground each factual claim in current authoritative sources;
+an unknown version or compatibility is not a verified recommendation. When
+offline or lookup is restricted, still flag undocumented custom machinery from
+observable complexity, external-spec or platform surface, and exposed defects;
+ask the author to evaluate adoption without inventing package names, versions,
+or compatibility claims. Existing repository utilities, stdlib or host APIs,
+and directly declared dependencies can be verified from local evidence.
+
 ## Investigate already-available solutions first
 
 Complete these checks before writing custom local machinery or searching for

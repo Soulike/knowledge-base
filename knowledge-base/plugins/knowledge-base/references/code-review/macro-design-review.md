@@ -57,6 +57,8 @@ only when its subject or a candidate defect appears in the diff.
      higher-leverage semantic owner, using a declarative contract or
      runtime/library primitive instead of hand-rolled orchestration, or
      reorganizing a patchwork of document rules into one clearer structure.
+     Separate domain-owned logic from general-purpose technical capabilities
+     before judging their packaging or CI boundaries.
 2. **Scope discipline and untangled changes:** Flag scope creep, opportunistic
    refactoring, unrelated churn, unrequested test or doc bloat, and multi-task
    bundling. Verify changes stay with independently changing semantic owners
@@ -65,16 +67,19 @@ only when its subject or a candidate defect appears in the diff.
    [Bound restructuring to authorized scope](../foundation/maintained-artifact-coherence.md#bound-restructuring-to-authorized-scope),
    and (for tests)
    [Respect test-specific DRY boundaries](../../knowledge/software-testing/test-code-maintainability.md#respect-test-specific-dry-boundaries).
-3. **Reuse and build-vs.-adopt boundary:** Before accepting a new helper,
-   parser, validator, client, or harness, check existing repository utilities,
-   authoritative manifests, registries, or discovery helpers, host-runtime
-   capabilities, standard libraries, and directly declared dependencies (never
-   transitive-only packages). Flag duplicate utilities, bypassed registries or
-   manifests replaced by copied literal snapshots, hand-rolled structured-format
-   parsers, unnecessary external commands, and unnecessary dependencies for
-   trivial logic. Apply read-only criteria of
-   `workflow-evaluate-library-adoption` when reusable machinery or dependencies
-   change; consult
+3. **Reuse and build-vs.-adopt boundary:** For general-purpose technical
+   capabilities in the change, check repository utilities, authoritative manifests,
+   registries or discovery helpers, host-runtime APIs, standard libraries, and
+   directly declared dependencies (never transitive-only packages), then
+   official SDKs or mature packages when no available option fits. Flag bypassed
+   utilities, copied registries/manifests, hand-rolled structured parsers,
+   unnecessary external commands, and dependencies for trivial logic.
+   Challenge artificial zero-dependency or no-install packaging/CI boundaries
+   introduced or misapplied by the diff when they force non-trivial external
+   protocol or platform machinery to be reimplemented; it is not proof that
+   custom ownership is justified. Apply the read-only criteria of
+   [Evaluate library adoption](../../skills/workflow-evaluate-library-adoption/SKILL.md);
+   consult
    [Start from the capability](../../knowledge/software-design/runtime-apis-and-external-commands.md#start-from-the-capability)
    for subprocess/CLI calls and
    [Prefer structured data and established parsers over four traps](../../knowledge/code-foundation/regular-expressions-and-string-matching.md#prefer-structured-data-and-established-parsers-over-four-traps)
@@ -164,11 +169,23 @@ count alone:
      low-signal filler blocks recur across the diff, aggregate them into
      **one blocking `Medium` finding** rather than splitting them into separate
      `Low` suggestions that allow gradual complexity creep.
+  3. **Bypassed options or undocumented custom ownership:** Bypassing a
+     directly declared dependency, host/stdlib primitive, or utility serving
+     the same contract without a verified constraint, or reimplementing a
+     non-trivial general-purpose capability with material external-spec,
+     protocol, security, cross-platform, or edge-case ownership cost without
+     documentation, blocks at `Medium`. Challenge the missing decision:
+     adopt an established option (adjust package/CI boundaries to reuse a
+     declared dependency), or supply a verified hard constraint under the
+     withdrawal bar below. Trigger `Scoped Early-Exit` when replacement would
+     supersede a substantial custom unit.
 - **Bounded `Low` alternatives on compliant code:** Reserve `Low` strictly for
   conceptually equivalent stylistic or idiomatic alternatives—where the current
   implementation already solves the requirement directly and cleanly without
-  adding extra abstractions, state, or maintenance surfaces—and for a genuinely
-  isolated minor local polish that forms no repeating pattern. Confirmed
+  adding extra abstractions, state, or maintenance surfaces—and for isolated
+  minor local polish forming no repeating pattern. For build-vs.-adopt, `Low`
+  is strictly for a genuinely small, low-burden, defect-free borderline helper
+  where a package is merely a plausible alternative. Confirmed
   duplicate logic, boundary erosion, silent error swallowing, fragile defenses,
   verifiable net-negative redundancy, materially roundabout designs, and other
   in-scope structural defects above grade at least `Medium`.
@@ -184,9 +201,10 @@ count alone:
      enforced constraint by constraint by a configured decoder or upstream
      contract before any interpretation or effect remain removable per
      [Rely on the supported contract and establish uncertain assumptions](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#rely-on-the-supported-contract-and-establish-uncertain-assumptions));
-  2. Legitimate thin external adapters isolating an external protocol or SDK
-     contract, representation translation, failure mapping, or technology
-     volatility (a single implementation alone is not a defect);
+  2. Thin translation adapters wrapping an authoritative SDK or external client
+     and isolating representation translation, failure mapping, or technology
+     volatility; this excludes in-house reimplementation of the underlying
+     protocol, client, authentication, pagination, or platform machinery;
   3. Explicitly approved staged interfaces with named cutovers, or live legacy,
      persistence, or rollback compatibility obligations; and
   4. Concise comments explaining non-obvious `why`, invariants, resource
@@ -196,14 +214,25 @@ count alone:
   [File cohesion and splitting review](file-cohesion-review.md#triage-split-responsibility-and-severity)
   where a bounded `Low` advisory applies to touched legacy low-cohesion files).
 
+### Build-vs.-adopt blocker withdrawal
+
+Withdraw only when the author supplies a **concrete, checkable hard constraint**
+verified against primary sources or repository contracts (such as target-runtime
+incompatibility, a measured bundle/cold-start ceiling, security or supply-chain
+policy, or missing required semantics), and non-obvious constraints absent from
+an existing repository contract or ADR are recorded briefly in a maintained
+artifact (code commentary, package documentation, or ADR), not solely in a PR
+reply. Vague preference or sunk effort is insufficient. For an incremental
+review, withdrawal triggers [deferred-micro backfill](incremental-review.md#incremental-pass-2-and-pass-3-execution)
+over the now-justified custom unit.
+
 ## Bounded cross-file exploration
 
-Keep Pass 2 lookups targeted and hypothesis-driven (sibling utilities, direct
-callers, dependency manifests, upstream contracts), using
+Keep Pass 2 lookups targeted (sibling utilities, callers, manifests, upstream
+contracts); use
 [Optional read-only helper subagents](review-methodology/review-methodology.md#optional-read-only-helper-subagents)
-on large diffs when helpful while verifying returned leads. Pass 3a still walks
-every non-superseded file and diff hunk so wider lookups never cause diff-level
-recall collapse.
+on large diffs, verifying leads. Pass 3a still walks every non-superseded file
+and diff hunk.
 
 ## Scoped Early-Exit
 

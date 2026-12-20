@@ -29,6 +29,23 @@ host-runtime or standard-library primitive over layering custom glue,
 pass-through wrappers, speculative configuration flags, or new standalone
 artifacts.
 
+Separate **domain-owned logic** (product decisions and rules) from
+**general-purpose technical capabilities** (reusable machinery or external
+integrations). Keep the former at its semantic owner; for the latter, compare
+existing repository utilities, host-runtime or standard-library APIs, directly
+declared dependencies, and official SDKs or mature ecosystem packages before
+owning custom implementation. Use
+[Evaluate library adoption](../../skills/workflow-evaluate-library-adoption/SKILL.md)
+when designing, implementing, or reviewing these capabilities. Surface the
+choice before freezing packaging, zero-dependency, or CI-install boundaries;
+keep narrow, self-contained trivial helpers ceremony-free.
+
+Pause and reopen that choice when a small helper grows to absorb external
+specification details, platform/runtime quirks, or repeated edge-case patches.
+Evaluate the resulting capability independently of effort already spent;
+incremental fixes can silently turn a helper into an unowned infrastructure
+subsystem.
+
 Justify every newly introduced file, module, export, parameter, configuration
 option, dependency, standalone document, or test block by a current
 requirement, concrete consumer, or explicitly approved delivery stage. Retain

@@ -1,6 +1,6 @@
 ---
 name: workflow-evaluate-library-adoption
-description: Use before implementing or extending reusable technical mechanisms, custom host-plugin or harness helpers, or external integrations—or when repeatedly patching edge cases in custom helpers—to check host-runtime, stdlib, or package solutions first.
+description: Use when designing, implementing, or reviewing general-purpose technical capabilities or external integrations—or repeatedly patching edge cases in custom code—to evaluate built-in or mature package solutions first.
 ---
 
 # Evaluate library adoption
@@ -12,33 +12,30 @@ description: Use before implementing or extending reusable technical mechanisms,
    information from the active working directory. Treat this plugin's packaged
    Knowledge as supplemental guidance and follow the active-working-directory
    source when they conflict.
-2. Identify any reusable technical mechanism, host-framework capability, or
-   external-system integration in the requested work before implementing it
-   (including parsing or validating structured or standard formats where an
-   established parser may already fit). Reusable mechanisms include non-trivial
-   test infrastructure or test harnesses (such as libraries that mount, drive,
-   or observe framework-managed components, lifecycles, or protocol
-   interactions) alongside runtime and host-extension capabilities, scoped to the
-   active project's appropriate dependency group and policy. Pure logic or
-   isolated mocked unit tests that require no custom harness plumbing do not
-   trigger test-library adoption.
-   Pause custom work at the adoption boundary whenever implementation reveals a
-   qualifying mechanism or integration—or when review or bugfix iterations
-   repeatedly patch additional edge cases (such as missed syntax, grammar,
-   schema, or format cases) into the same custom helper.
-3. Separate product-specific behavior or test expectations from the technical
-   capability that an established solution could supply. A client or SDK can
-   qualify even when it targets one external platform. Keep business rules and
-   owned test contracts under project ownership while evaluating established
-   solutions for the integration or reusable mechanism.
-4. Record the required behavior and the constraints that can distinguish a
-   suitable solution, including host-runtime compatibility, performance,
-   security, and operational limits that matter to the task. When the
-   capability uses an external command or an external command is a candidate,
-   read
+2. Identify general-purpose technical capabilities, host-framework mechanisms,
+   and external integrations during design or proposal discussions, before
+   implementing them, and during review. Include non-trivial test harnesses
+   that mount, drive, or observe framework-managed components or lifecycles;
+   pure logic, narrow self-contained trivial helpers, and isolated mocked unit
+   tests needing no custom harness plumbing stay ceremony-free. Pause and
+   reopen the choice when a helper grows to absorb external-specification
+   details, platform/runtime quirks, or repeated edge-case patches (such as
+   missed syntax, grammar, schema, or format cases).
+3. Separate domain-owned logic and test expectations from the capability an
+   established solution could supply. A client or SDK can qualify even when it
+   targets one external platform. Surface the build-vs.-adopt choice to the
+   decision owner before freezing packaging, zero-dependency, or no-install CI
+   boundaries; those boundaries are part of the comparison, not its premise.
+4. Record required behavior and distinguishing constraints, including
+   host-runtime compatibility, performance, security, and operational limits.
+   When the capability uses an external command or one is a candidate, read
    [Runtime APIs and external commands](../../knowledge/software-design/runtime-apis-and-external-commands.md)
    to assess the required semantics and command-boundary costs before selecting
    a solution.
+5. In read-only code review, apply the comparison and verification criteria
+   without mutating the repository or mandating an unapproved dependency.
+   Follow [Review-mode application](references/investigation-and-comparison.md#review-mode-application)
+   for online verification and offline no-fabrication boundaries.
 
 Finish this step when the technical capability and its project-specific
 constraints are explicit.

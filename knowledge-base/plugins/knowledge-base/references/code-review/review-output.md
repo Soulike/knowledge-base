@@ -4,7 +4,9 @@
 
 This reference defines the shared voice, language selection, deduplication,
 structure, and metadata footer for local diff-review reports and locally or
-remotely delivered pull-request reviews. Calling workflows own publication
+remotely delivered pull-request reviews. Step 5 formats the locked Pass 1–3
+findings, severities, and recommended verdict as-is without re-grading,
+softening, dropping, or reinterpreting them. Calling workflows own publication
 authorization, platform API mechanics, and completion verification.
 
 ## When to update
@@ -15,12 +17,17 @@ between local prompts and remote PR publications, or missing coverage metadata.
 
 ## Voice, evidence, and deduplication
 
-- **Candid teammate voice:** Address the author and human reviewers as a
-  helpful teammate focused on code substance. Keep mode/SHA work-log openers,
-  file-count recaps, checklist attribution tags (such as `[security]`), and
-  routine read-only disclaimers out of the prose; mention an unverified surface
-  only when a specific unrun environment or post-merge dependency genuinely
-  affects the merge decision.
+- **Direct peer-engineer voice:** Address the author and human reviewers as a
+  direct, candid, emotionally neutral peer engineer focused on code substance
+  and concrete evidence, using plain, natural, human-readable prose. Keep
+  mode/SHA work-log openers, file-count recaps, checklist attribution tags
+  (such as `[security]`), and routine read-only disclaimers out of the prose;
+  mention an unverified surface only when a specific unrun environment or
+  post-merge dependency genuinely affects the merge decision.
+- **Preserve locked Pass 1–3 conclusions:** Format the exact findings, severity
+  tiers, and verdict locked at the end of Pass 3b. Never soften blocking
+  severity, fold blocking defects into optional prose, or downgrade the
+  recommended verdict during output formatting.
 - **Keep findings visible and single-sourced:** Keep all findings directly
   visible—never place findings inside `<details>`. Put each newly adopted
   finding's complete write-up (severity label, evidence, and actionable fix) in
@@ -60,33 +67,39 @@ Select output language strictly by delivery destination:
 
 ### 1. Recommended verdict heading
 
-Frame every review strictly as a recommendation:
+Derive the verdict heading directly from the locked Pass 1–3 finding set,
+framing every review strictly as a recommendation:
 
 - **Looks good (0 findings):** `### 🎉 Looks good — no issues found`
 - **Looks good (`Low`/`Nit` only):**
-  `### ✨ Looks good overall — N small suggestion(s)`
+  `### ✨ Looks good overall — N small suggestion(s)` (`N` = count of `Low` and
+  `Nit` findings)
 - **Needs changes (any open `High`/`Medium`):**
-  `### 🛠️ N thing(s) to fix before merging`
+  `### 🛠️ N thing(s) to fix before merging` (`N` = count of open `High` and
+  `Medium` findings)
 
 ### 2. Summary
 
-Organize the summary naturally as teammate feedback tailored to the pull
-request:
+Organize the summary in plain, natural prose scaled to the change's size and
+complexity:
 
-- **Anchor before detail:** Lead with a brief, grounded reaction to the change's
-  core approach or outcome so any follow-up observation has clear context, and
-  let the PR's size and complexity guide how much you say—a short confirmation
-  fits a small straightforward change, while larger or multi-part PRs benefit
-  from addressing their main themes alongside any standout edge case, watchpoint,
-  or external verification gap.
-- **Keep signal high:** Ground remarks in what you actually verified or noticed
-  in the code and contracts, skipping generic PR-description recaps and
-  unchanged-invariant lists. On clean incremental rounds, keep the opening brief
-  and leave per-blocker resolution details to `#### Prior blocking findings`.
+- **Lead with blockers when blockers exist:** When open `High` or `Medium`
+  findings remain, open directly with what must change and why, putting the core
+  blocking issues first ahead of secondary observations or optional suggestions.
+- **Keep clean and suggestion-only summaries concise and grounded:** When no
+  blockers exist, state briefly what you verified in the code and contracts—a
+  short confirmation fits a small straightforward change, while larger or
+  multi-part changes benefit from covering their main themes alongside any
+  standout edge case, watchpoint, or external verification gap. On clean
+  incremental rounds, keep the opening brief and leave per-blocker resolution
+  details to `#### Prior blocking findings`.
+- **Keep signal high:** Ground every remark in observed code, contracts, and
+  behavior, skipping generic PR-description recaps and unchanged-invariant
+  lists.
 - **Keep remote inline reviews self-contained:** When findings live inline on a
-  remote PR, explain the core issues and where they sit in plain words upfront
-  (keeping blockers prominent ahead of optional suggestions) so readers grasp
-  what needs attention before opening individual diff hunks.
+  remote PR, name the core issues and where they sit in plain words upfront
+  (blockers first, ahead of optional suggestions) so readers grasp what needs
+  attention before opening individual diff hunks.
 - **Disclose [Scoped Early-Exit](macro-design-review.md#scoped-early-exit)
   when triggered:** State which superseded areas had Pass 3 micro review
   deferred and confirm that independent non-superseded changes and the three
@@ -120,12 +133,15 @@ or anchor.
 
 End with a horizontal rule (`---`) and format coverage metadata strictly using
 **7-character short SHAs** and exact field values without extra commentary
-suffixes (such as event-base annotations or notes about unconfigured custom
+suffixes (such as parenthetical annotations or notes about unconfigured custom
 checklists).
 
 Required fields and values:
 
-- **Mode and scope:** ``Full (`<merge_base_short>..<head_short>`)``,
+- **Mode and scope:** ``Full (`<base_short>..<head_short>`)`` (using the
+  merge-base short SHA for three-dot PR or branch diffs, or the exact base short
+  SHA for two-dot direct diffs), ``Full (`<base_short>..working-tree`)``
+  (uncommitted local working-tree changes against `HEAD`),
   ``Incremental (`<prev_short>..<head_short>`)``, or
   ``Incremental (`same-head rerun`, `<head_short>`)``.
 - **Findings:** severity counts (e.g., `1 high, 1 medium, 2 low`) or `none`.
@@ -135,9 +151,11 @@ Required fields and values:
   triggered Scoped Early-Exit), or `n/a (same-head rerun, no code delta)`
   (code-free same-head rerun with no unlocked deferred-micro backfill).
 - **Checklists:** comma-separated backticked sorted list of applied built-in
-  checklist IDs (and any additive custom checklist IDs),
-  `` `none (general review)` `` (direct inspection within active Pass 3 scope
-  when no checklist matches), or `` `n/a (same-head rerun, no code delta)` ``.
+  checklist IDs and any additive custom checklist IDs (using a custom
+  checklist's declared ID when specified, or a concise kebab-case slug derived
+  from its title or filename), `` `none (general review)` `` (direct inspection
+  within active Pass 3 scope when no checklist matches), or
+  `` `n/a (same-head rerun, no code delta)` ``.
 - **Approval reminder (remote PR publication):** `Human approval still applies`.
 
 Destination layouts:
@@ -147,93 +165,38 @@ Destination layouts:
   ```markdown
   ---
 
-  **Review:** Full (`9f8e7d6..a1b2c3d`) · **Findings:** none
-  **Macro:** `sound` · **Checklists:** `correctness`, `testing`
+  **Review:** <Mode and scope> · **Findings:** <counts or none>
+  **Macro:** `<macro_token>` · **Checklists:** <checklists>
   ```
 
 - **Remote PR publication (platforms supporting `<details>` and `<sub>`, such as
   GitHub and Azure DevOps):** Emit one `<sub>` status line followed by one
   collapsed `<details>` block (integrating CI provenance/model tokens inside the
   `<sub>` prefix when supplied by a CI caller):
-  - **Visible `<sub>` line:**
-    `` `<sub>🤖 Full review · [`<head_short>`](<commit_url>) · **Findings:** <counts or none> · Human approval still applies</sub>` ``
-    (replacing `Full review` with
-    ``Incremental · `<prev_short>..<head_short>` `` or
-    `Incremental · same-head rerun` in incremental mode).
-  - **Collapsed `<details>` block:** Use a plain-text `<summary>` with no
-    backticks—`Review coverage — Macro: <macro_token> · <N> checklist(s)` (or
-    `Review coverage — Macro: <macro_token> · general review`, or
-    `Review coverage — same-head rerun (no code delta)`)—and list only the three
-    exact fields inside:
-    - `- **Scope:** <Mode and scope>`
-    - `- **Macro:** \`<macro_token>\``
-    - `- **Checklists:** <backticked sorted list or backticked fallback token>`
 
-### Examples
+  ```markdown
+  ---
 
-**Clean remote PR:**
+  <sub>🤖 <mode_header> · [`<head_short>`](commit_url) · **Findings:** <counts or none> · Human approval still applies</sub>
 
-```markdown
-### 🎉 Looks good — no issues found
+  <details>
+  <summary>Review coverage — <coverage_summary></summary>
 
-Splitting the retry backoff helper out of the queue consumer keeps both units much easier to reason about. Double-checked `drainQueue()` on empty batches too—it exits cleanly without scheduling a spurious retry.
+  - **Scope:** <Mode and scope>
+  - **Macro:** `<macro_token>`
+  - **Checklists:** <checklists>
 
----
+  </details>
+  ```
 
-<sub>🤖 Full review · [`a1b2c3d`](https://example.com/commit/a1b2c3d) · **Findings:** none · Human approval still applies</sub>
-
-<details>
-<summary>Review coverage — Macro: sound · 2 checklists</summary>
-
-- **Scope:** Full (`9f8e7d6..a1b2c3d`)
-- **Macro:** `sound`
-- **Checklists:** `correctness`, `reliability-and-operations`
-
-</details>
-```
-
-**Remote PR with an inline blocker:**
-
-```markdown
-### 🛠️ 1 thing to fix before merging
-
-The config refactor is clean overall, though `validateInputs()` in `src/config.ts` still lets negative timeouts slip through when `strict` is unset—which causes bad CLI flags to fail silently downstream (details and suggested fix inline, along with a minor naming note in `src/cli.ts`).
-
----
-
-<sub>🤖 Full review · [`4f4fbce`](https://example.com/commit/4f4fbce) · **Findings:** 1 medium, 1 low · Human approval still applies</sub>
-
-<details>
-<summary>Review coverage — Macro: sound · 3 checklists</summary>
-
-- **Scope:** Full (`6b14722..4f4fbce`)
-- **Macro:** `sound`
-- **Checklists:** `contracts-and-compatibility`, `correctness`, `testing`
-
-</details>
-```
-
-**Incremental follow-up (all blockers resolved):**
-
-```markdown
-### 🎉 Looks good — no issues found
-
-Thanks for clamping negative timeouts upfront in `validateInputs()`—the updated guard and regression test cover the path cleanly.
-
-#### Prior blocking findings
-
-- ✅ **F1 — Resolved:** Negative values now reject upfront in `src/config.ts`, with a matching regression test ([earlier comment](https://example.com/discussion_r1001)).
-
----
-
-<sub>🤖 Incremental · `4f4fbce..1122334` · [`1122334`](https://example.com/commit/1122334) · **Findings:** none · Human approval still applies</sub>
-
-<details>
-<summary>Review coverage — Macro: sound · 2 checklists</summary>
-
-- **Scope:** Incremental (`4f4fbce..1122334`)
-- **Macro:** `sound`
-- **Checklists:** `correctness`, `testing`
-
-</details>
-```
+  Placeholder values:
+  - `<mode_header>`: `Full review`,
+    ``Incremental · `<prev_short>..<head_short>` ``, or
+    `Incremental · same-head rerun`.
+  - `<coverage_summary>` (plain text, no backticks):
+    `Macro: <macro_token> · <N> checklist(s)`,
+    `Macro: <macro_token> · general review`, or
+    `same-head rerun (no code delta)`.
+  - `<checklists>`: comma-separated backticked sorted checklist IDs, or the
+    backticked fallback token (`` `none (general review)` `` or
+    `` `n/a (same-head rerun, no code delta)` ``).

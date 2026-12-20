@@ -56,11 +56,11 @@ Review every applicable repository-specific dimension:
    for Knowledge-plugin Knowledge reading and package traces.
 3. Independent probe-coverage evaluation under the shared standard in
    [Verify reader understanding](knowledge-base/plugins/knowledge-base/references/agents/reader-understanding.md):
-   approve clear, low-risk, or adequately probed diffs without asking for
-   boilerplate probe runs. Request a targeted probe only when the diff exhibits
-   a concrete trigger ambiguity or unverified implicit-premise blind spot, and
-   identify that exact scenario or passage rather than requesting a broad
-   multi-scenario test suite.
+   skip extra probe requests for clear, low-risk, or adequately probed diffs,
+   and avoid boilerplate probe demands. Request a targeted probe only when the
+   diff exhibits a concrete trigger ambiguity or an unverified
+   implicit-premise blind spot, identifying that exact scenario or passage
+   rather than requesting a broad multi-scenario test suite.
 4. Packaging and delivery completeness across affected plugin, marketplace,
    manifest, version, reference, installation, and automation paths.
 5. Applicable

@@ -29,6 +29,16 @@ host-runtime or standard-library primitive over layering custom glue,
 pass-through wrappers, speculative configuration flags, or new standalone
 artifacts.
 
+Separate domain-owned decisions from general-purpose technical capabilities:
+keep domain rules at their semantic owner, and prefer existing utilities,
+built-in host or standard-library primitives, directly declared dependencies, or
+established external solutions over custom ownership—accepting custom
+implementation of non-trivial capabilities only under explicit, justified
+constraints while keeping narrow, self-contained trivial helpers ceremony-free.
+Evaluate that choice before freezing packaging, zero-dependency, or
+automation-install boundaries, and reopen it independent of sunk effort whenever
+incremental fixes turn a small local helper into growing infrastructure.
+
 Justify every newly introduced file, module, export, parameter, configuration
 option, dependency, standalone document, or test block by a current
 requirement, concrete consumer, or explicitly approved delivery stage. Retain

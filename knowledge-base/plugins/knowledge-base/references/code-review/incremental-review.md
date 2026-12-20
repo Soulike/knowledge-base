@@ -48,6 +48,12 @@ Otherwise proceed in **Incremental review**:
   `current_head`. Skip re-auditing clean untouched files unless new evidence
   invalidates prior coverage or deferred-micro backfill triggers below.
 
+On a **Full-review reset** (including a changed base or rewritten history),
+prior resolved micro-fixes prove only that those patches landed, never that
+the surrounding component's macro design or custom-build premise was vetted.
+Accumulated defect churn on a component is evidence for whole-unit Pass 2
+reassessment, not architectural approval.
+
 ## Delta-first pass and bidirectional verification
 
 ### Delta-first pass
@@ -92,7 +98,11 @@ rules for the active incremental scope:
     drift, trial-and-error residue, roundabout patch accumulation, bolted-on
     contrastive negations or review-thread disavowals, or late caveats
     contradicting earlier prose), warranting whole-unit necessity and
-    design-simplicity reassessment.
+    design-simplicity reassessment; or
+  - successive rounds uncover new edge-case defects in the same custom
+    technical capability, even when each patch looks locally clean. Include
+    recurring defect churn as evidence when reassessing its build-vs.-adopt
+    premise; prior resolved fixes do not validate that premise.
 - **Deferred micro backfill (after prior Scoped Early-Exit):** Evaluate each
   deferred area independently:
   - When its blocking macro defect resolves, is withdrawn, or is reclassified
@@ -100,7 +110,10 @@ rules for the active incremental scope:
     [Macro design review](macro-design-review.md) on the resulting design and
     **backfill full Pass 3** (checklists, Checkpoint 3, and every changed hunk)
     across **`comparison base..current_head`** for that area—or stay in Scoped
-    Early-Exit if a new foundational macro defect appears.
+    Early-Exit if a new foundational macro defect appears. A build-vs.-adopt
+    blocker withdrawn on
+    [verified, documented justification](macro-design-review.md#build-vs-adopt-blocker-withdrawal)
+    unlocks that same backfill over the now-justified custom unit.
   - When its foundational macro defect remains `still open` and affected areas
     remain superseded, keep that area in deferred micro scope while reviewing
     new independent changes, any newly resolved deferred areas, and all three

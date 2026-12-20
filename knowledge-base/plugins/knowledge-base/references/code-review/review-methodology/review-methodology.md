@@ -74,7 +74,8 @@ Follow this order on every full review (incremental reviews follow
      artifacts, and behavioral changes needed to satisfy the goal (scaling depth
      proportionately to complexity without bypassing small diffs). Use this
      baseline to counter diff and author-narrative anchoring during macro
-     review.
+     review; separate domain-owned logic from general-purpose technical
+     capabilities before accepting custom ownership or packaging/CI boundaries.
    - **Checkpoint 2 & Macro Gate:** Complete Checkpoint 2 of
      [Evaluate applicable Handbooks, Workflows, and Skills](#evaluate-applicable-handbooks-workflows-and-skills),
      then apply [Macro design review](../macro-design-review.md) on every
@@ -109,8 +110,28 @@ Follow this order on every full review (incremental reviews follow
      Run
      [Verification, severity, and blocking bar](#verification-severity-and-blocking-bar)
      to verify candidates, downgrades, and clean passes against grounded
-     evidence, grade confirmed findings, and lock findings, severities, and the
-     recommended verdict before output formatting.
+     evidence and grade confirmed findings. Then apply **pre-lock root-cause
+     synthesis** before locking findings, severities, and the recommended
+     verdict ahead of output formatting:
+     - Inspect confirmed Pass 3b defects alongside prior-round defect history
+       on the same unit (when available). Ask whether one or more defects—
+       especially a cluster or recurring edge-case churn—expose a shared
+       foundational Pass 2 flaw whose structural fix supersedes local patches.
+       This applies to every macro lens, without a fixed bug count.
+     - If so, re-enter Pass 2 **at most once per affected unit per review run**.
+       Preserve already-verified findings in independent non-superseded areas
+       without re-running Pass 3a. If re-entry does not confirm a superseding
+       flaw, retain the existing finding set.
+     - When confirmed, elevate the shared root cause to a blocking macro
+       finding, citing discovered non-red-line defects concisely as evidence of
+       materialized cost; drop those local patch findings inside the superseded
+       area. Preserve all three
+       [cross-cutting red lines](../macro-design-review.md#scoped-early-exit)
+       (security/trust-boundary, irreversible data/migration, test tampering)
+       as independent immediate findings. Set `Macro: early-exit (micro deferred)`
+       and record the superseded unit as deferred micro scope for later
+       backfill, disclosing it in the summary. Independent findings stay as
+       verified.
 
 ## Evaluate applicable Handbooks, Workflows, and Skills
 

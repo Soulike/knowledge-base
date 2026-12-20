@@ -109,15 +109,15 @@ time, build time, or startup rather than silently during execution:
 
 Apply the lightest level that actually closes the silent-drift window. Do not
 add code generation or a custom lint rule when a plain shared import (L1) or a
-parameter (L3) eliminates the literal directly. Module-relative runtime URL
-resolution (such as `import.meta.url`) eliminates working-directory (`cwd`)
-coupling without verifying target file existence statically; pair it with an L2
-build-time check or an L4 startup fail-fast load when drift must not pass
-silently. Conversely, when a project relies on cross-artifact conventions that
-compilers cannot inspect—such as documentation links, directory inventories, or
-multi-step automation gates—pair the convention with an automated build-time
-synchronization check (L2) or an unconditional fail-fast startup check (L4) so
-drift cannot pass unnoticed.
+parameter (L3) eliminates the literal directly. Conversely, when a project
+relies on cross-artifact conventions that compilers cannot inspect—such as
+documentation links, directory inventories, or multi-step automation gates—pair
+the convention with an automated build-time synchronization check (L2) or an
+unconditional fail-fast startup check (L4) so drift cannot pass unnoticed.
+Similarly, module-relative runtime URL resolution (such as `import.meta.url`)
+eliminates working-directory (`cwd`) coupling without verifying target file
+existence statically; pair it with an L2 build-time check or an L4 startup
+fail-fast load when drift must not pass silently.
 
 ## Keep tests and automation resilient to drift
 

@@ -23,14 +23,17 @@ only the relevant document:
 
 ## Conditional packages
 
-### Components and composition
+### Defensive scope and external boundaries
 
-Software components and their composition (module boundaries, defensive scope,
-and application composition):
+External integrations or adapters, runtime validation, defensive guards,
+fallbacks, or compatibility or staged migration paths:
+[Defensive scope and boundary ownership](../../../knowledge/software-design/defensive-scope-and-boundary-ownership.md).
 
-- [Module responsibility and interfaces](../../../knowledge/code-foundation/module-responsibility-and-interfaces.md)
-- [Defensive scope and boundary ownership](../../../knowledge/software-design/defensive-scope-and-boundary-ownership.md)
-- [Application composition](../../../knowledge/software-design/application-composition.md)
+### Application composition
+
+Application composition, startup assembly, dependency wiring, component
+lifetimes, or shared wrappers/middleware:
+[Application composition](../../../knowledge/software-design/application-composition.md).
 
 ### Features and externally observable operations
 

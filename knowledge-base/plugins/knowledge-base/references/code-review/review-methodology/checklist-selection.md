@@ -50,10 +50,10 @@ Read each matching checklist when the non-superseded diff (or a touched
 red-line surface under Scoped Early-Exit) covers its listed scope:
 
 - **[`correctness`](../checklists/correctness.md):** Non-trivial executable
-  logic: functional correctness, state/control-flow invariants, edge cases,
-  regressions across full affected responsibility, language/runtime/filesystem
-  semantics, structured failure classification, and regex/ad-hoc string
-  matching. Excludes Pass 2 macro architecture/reuse/defensive scope, runtime
+  logic: functional correctness, state/control-flow invariants, semantic
+  exploration residue, local roundabout logic, edge cases, regressions across
+  full affected responsibility, language/runtime/filesystem semantics,
+  structured failure classification, and regex/ad-hoc string matching. Excludes Pass 2 macro architecture/reuse/defensive scope, runtime
   concurrency/scaling/recovery, external wire/API/CLI/schema compatibility,
   adversarial security, test design, frontend internals, UX/accessibility, CI
   mechanics, and doc/Agent audits.

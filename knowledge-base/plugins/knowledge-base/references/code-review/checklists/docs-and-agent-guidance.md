@@ -19,6 +19,12 @@ clarity, trigger precision, and sustainable maintenance boundaries.
 - **Fresh-reader continuity:** Read complete modified sections and commentary
   without edit history, comparing `-` against `+` diff lines for
   superseded-concept echoes.
+- **Artifact necessity and signal density:** Verify each new standalone
+  document or section has an independent reader justification rather than
+  belonging inside an existing owner, check whether maintained docs or Agent
+  instructions duplicate cheaply inspectable source files, manifests, or
+  directory layouts (or another authoritative document), and inspect for
+  low-signal filler or no-op rules.
 
 ## Defect signals
 
@@ -51,21 +57,53 @@ clarity, trigger precision, and sustainable maintenance boundaries.
        non-matching examples for a real boundary ambiguity; or belongs to a
        change-oriented form (changelogs, release notes, migration guides,
        deprecation notices, ADRs).
+- **Unjustified docs, stale caches, duplication, and low-signal filler
+  (two-step check):**
+  1. **Triggers:** Newly created standalone documents or sections; `AGENTS.md`,
+     `CLAUDE.md`, Skill files, or guides duplicating directory trees, package
+     scripts, config defaults, or symbol inventories directly inspectable from
+     source files or manifests (stale caches); rules or checklists restated
+     across multiple documents instead of linking one authoritative owner; and
+     low-density padding such as generic overview or wrap-up summaries,
+     rhetorical puffery, boilerplate caveats, or examples illustrating
+     self-evident declarations.
+  2. **Fresh-reader and context-value check** per
+     [Justify the maintained document](../../../knowledge/documentation/maintained-document-quality.md#justify-the-maintained-document)
+     and
+     [Establish necessity and choose the simplest sound design first](../../foundation/maintained-artifact-coherence.md#establish-necessity-and-choose-the-simplest-sound-design-first):
+     - **Defect** when a standalone document lacks an independent reader
+       justification or belongs consolidated into an existing owner; when
+       maintained docs or Agent instructions cache cheaply inspectable source
+       facts without a justified unwritten convention or recurring pitfall;
+       when rules duplicate another authoritative owner; or when substantive
+       filler or repeating low-signal padding degrades discoverability or Agent
+       context budget.
+     - **Pass with zero comments** when the passage conveys non-obvious
+       constraints, decision rationale (`why`), unwritten ordering or gotchas,
+       or boundary-clarifying examples that readers cannot recover reliably and
+       cheaply from source files, manifests, or an existing authoritative doc.
 - **Agent trigger, disclosure, budget, and hardcoding traps:** Overlapping,
   synonym-padded, or vague (`"when relevant"`) selection triggers with a
   concrete misrouting scenario; missing, unverifiable, or contradictory
-  completion criteria, stopping rules, or guardrail prose; measured UTF-8
-  byte-budget violations; scattered interdependent prerequisites; or hardcoded
-  runtime specifics failing the **necessity test**—retain a concrete peer name,
-  external Skill/plugin, host/engine built-in tool or subagent name, input
-  schema field, internal limit, or private implementation path only when
-  omitting it leaves the Agent unable to perform the task or satisfy a hard
-  contract (explicit routing/handoff target, required contract entrypoint,
-  owning tool/interface contract definition where schema syntax cannot express
-  the constraint mechanically, or non-obvious pitfall); flag peer names in
-  exclusion prose, optional ambient Skills/plugins, live-catalog host/engine
-  tool or subagent names, and secondary prose restating self-describing inputs,
-  internal limits, or private paths outside the owning contract definition.
+  completion criteria, stopping rules, or guardrail prose; verifiable no-op
+  instructions—content-free exhortations defining no checkable decision or
+  action constraint, rules duplicating an already-loaded governing instruction,
+  or passive restatements of automatically enforced formatting or lint rules
+  that require no upfront design decision (retain both non-obvious upfront
+  design constraints validated by downstream gates and executable steps that
+  run required validation and verify its result); measured UTF-8 byte-budget
+  violations; scattered interdependent
+  prerequisites; or hardcoded runtime specifics failing the **necessity
+  test**—retain a concrete peer name, external Skill/plugin, host/engine
+  built-in tool or subagent name, input schema field, internal limit, or
+  private implementation path only when omitting it leaves the Agent unable to
+  perform the task or satisfy a hard contract (explicit routing/handoff target,
+  required contract entrypoint, owning tool/interface contract definition where
+  schema syntax cannot express the constraint mechanically, or non-obvious
+  pitfall); flag peer names in exclusion prose, optional ambient
+  Skills/plugins, live-catalog host/engine tool or subagent names, and
+  secondary prose restating self-describing inputs, internal limits, or private
+  paths outside the owning contract definition.
 - **Low-value commentary:** Comments merely restating syntax instead of
   non-obvious invariants.
 
@@ -86,13 +124,21 @@ clarity, trigger precision, and sustainable maintenance boundaries.
   - Confirmed revision-contrast residue, leaked edit/review context,
     contradictory late caveats, or priming negations (cite the passage, echoed
     `-` lines, and a current-state rewrite).
+  - Confirmed unjustified standalone docs, stale caches, duplicated rules,
+    verifiable no-op instructions, or substantive/repeating low-signal filler
+    (aggregate multiple minor filler blocks across the diff into one `Medium`
+    finding; cite the existing authoritative owner, manifest, or source file
+    and propose deletion, linking, or structural consolidation rather than
+    vague requests to "make it shorter").
   - Confirmed unnecessary hardcoding or coupling failing the necessity test
     outside the owning contract definition (cite the passage and a
     principle-first decoupled rewrite; a design spec or issue describing peer
     division of labor, runtime setup, or payload layout for human reviewers
     does not authorize hardcoding those details into runtime instructions).
-- **`Low` (optional):** Phrasing, formatting, or readability polish on already
-  accurate, coherent, decoupled, within-budget prose, or non-misleading
-  syntax-restating comments. Confirmed factual inaccuracies, revision-contrast
-  residue, priming negations, and guidance coupling or drift traps remain at
-  least `Medium`.
+- **`Low` (optional):** Strictly reserved for a single isolated minor wording,
+  formatting, or readability polish on already accurate, coherent, concise,
+  decoupled, within-budget prose, or non-misleading syntax-restating comments.
+  Confirmed factual inaccuracies, revision-contrast residue, priming negations,
+  unjustified docs, stale caches, duplicated rules, verifiable no-ops,
+  substantive filler, and guidance coupling or drift traps remain at least
+  `Medium`.

@@ -46,7 +46,17 @@ Review every applicable repository-specific dimension:
    boundaries, symmetric downstream-project independence and domain-model
    neutrality, product-interface isolation, and the dependency-boundary and
    one-way delegation rule for repository-maintenance workflows.
-2. Content clarity, hidden prerequisites, omitted reasoning, boundary
+2. Artifact necessity, consolidation, and context-budget discipline for every
+   added or expanded Knowledge leaf, Skill, Skill reference, or repository
+   instruction—verifying independent ownership versus consolidation into an
+   existing owner and applying
+   [Establish necessity and choose the simplest sound design first](knowledge-base/plugins/knowledge-base/references/foundation/maintained-artifact-coherence.md#establish-necessity-and-choose-the-simplest-sound-design-first),
+   [Justify the maintained document](knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#justify-the-maintained-document),
+   and
+   [Documentation and Agent guidance checklist](knowledge-base/plugins/knowledge-base/references/code-review/checklists/docs-and-agent-guidance.md)
+   for stale caches, rule duplication, verifiable no-ops, and low-signal
+   filler.
+3. Content clarity, hidden prerequisites, omitted reasoning, boundary
    ambiguity, and suitability for intended readers using
    [Maintained document quality](knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#validate-the-result)
    and, for Skills,
@@ -54,16 +64,16 @@ Review every applicable repository-specific dimension:
    alongside
    [Prove Handbook and Workflow behavior](.agents/skills/maintain-knowledge-base/references/maintain-skill.md#prove-handbook-and-workflow-behavior)
    for Knowledge-plugin Knowledge reading and package traces.
-3. Independent probe-coverage evaluation under the shared standard in
+4. Independent probe-coverage evaluation under the shared standard in
    [Verify reader understanding](knowledge-base/plugins/knowledge-base/references/agents/reader-understanding.md):
    skip extra probe requests for clear, low-risk, or adequately probed diffs,
    and avoid boilerplate probe demands. Request a targeted probe only when the
    diff exhibits a concrete trigger ambiguity or an unverified
    implicit-premise blind spot, identifying that exact scenario or passage
    rather than requesting a broad multi-scenario test suite.
-4. Packaging and delivery completeness across affected plugin, marketplace,
+5. Packaging and delivery completeness across affected plugin, marketplace,
    manifest, version, reference, installation, and automation paths.
-5. Applicable
+6. Applicable
    [historical dispositions](GLOSSARY.md#historical-disposition), including
    their recorded premises and recheck triggers.
 

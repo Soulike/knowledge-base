@@ -86,11 +86,13 @@ rules for the active incremental scope:
     comparison-base size limits (or ~500 lines) with suspected mixed
     responsibilities (apply
     [File cohesion and splitting review](file-cohesion-review.md)); or
-  - accumulated patch rounds show structural decay across code, tests,
-    documentation, or Agent guidance (layered conditionals, duplicated logic,
-    growing defensive machinery, eroded boundaries, scope drift, bolted-on
+  - accumulated patch rounds show structural decay or creeping complexity
+    across code, tests, documentation, or Agent guidance (layered conditionals,
+    duplicated logic, growing defensive machinery, eroded boundaries, scope
+    drift, trial-and-error residue, roundabout patch accumulation, bolted-on
     contrastive negations or review-thread disavowals, or late caveats
-    contradicting earlier prose).
+    contradicting earlier prose), warranting whole-unit necessity and
+    design-simplicity reassessment.
 - **Deferred micro backfill (after prior Scoped Early-Exit):** Evaluate each
   deferred area independently:
   - When its blocking macro defect resolves, is withdrawn, or is reclassified
@@ -99,10 +101,10 @@ rules for the active incremental scope:
     **backfill full Pass 3** (checklists, Checkpoint 3, and every changed hunk)
     across **`comparison base..current_head`** for that area—or stay in Scoped
     Early-Exit if a new foundational macro defect appears.
-  - When its foundational macro defect remains `still open` and code remains
-    superseded, keep that area in deferred micro scope while reviewing new
-    independent changes, any newly resolved deferred areas, and all three red
-    lines across the full diff.
+  - When its foundational macro defect remains `still open` and affected areas
+    remain superseded, keep that area in deferred micro scope while reviewing
+    new independent changes, any newly resolved deferred areas, and all three
+    red lines across the full diff.
 - **Same-head rerun (`prior_reviewed_head == current_head`) without backfill:**
   When no new code or documentation delta exists and no deferred micro area
   unlocks, inspect discussion updates, author evidence, authoritative contract

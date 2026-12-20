@@ -1,8 +1,10 @@
 # Correctness checklist
 
-Evaluate functional correctness across the complete affected responsibility
-without regressions, edge-case gaps, or runtime and matching defects. (Macro
-design, boundaries, reuse, and defensive scope belong to Pass 2's
+Evaluate functional correctness and directness across the complete affected
+responsibility without regressions, edge-case gaps, semantic exploration
+residue, roundabout local logic, or runtime and matching defects. (Whole-change
+architecture, module boundaries, cross-module reuse, and defensive scope belong
+to Pass 2's
 [Macro design review](../macro-design-review.md).)
 
 ## What to inspect
@@ -11,6 +13,11 @@ design, boundaries, reuse, and defensive scope belong to Pass 2's
   mutation visibility, and error propagation across callers, sibling paths, and
   comparison-base contracts to separate upstream-enforced from locally owned
   preconditions.
+- **Directness and semantic residue:** Inspect whether newly wired branches,
+  toggles, helpers, and local control flow serve a live requirement directly or
+  carry trial-and-error residue or unnecessary local indirection; verify
+  reachable contracts and test-coverage blind spots before concluding logic can
+  be removed or simplified.
 - **Untyped, failure, and lexical seams:** Inspect untyped runtime boundaries
   (JSON, env, CLI, files, JS/TS, Node.js, cross-platform filesystems),
   error-handling branches (for genuinely unstructured external dependencies,
@@ -23,6 +30,14 @@ design, boundaries, reuse, and defensive scope belong to Pass 2's
 - **Functional, state, and regression faults:** Inverted predicates, off-by-one
   bounds, shadowed/unreachable branches, unintended aliasing, stale derived
   state, broken early-return or error invariants, or baseline regressions.
+- **Semantic exploration residue and local roundabout logic:** Trial-and-error
+  leftovers still wired into call paths or configuration without serving a
+  current requirement (abandoned diagnostic branches, fallback toggles,
+  temporary scaffolding, or side edits retained once tests passed), superfluous
+  intermediate transforms, single-use pass-through helpers, duplicated local
+  branching, or multi-step local workarounds where a direct language/runtime
+  primitive or cleaner local representation satisfies the same contract with
+  fewer concepts or states.
 - **Boundary and runtime semantics:** Unhandled empty, missing, zero, negative,
   overflow, duplicate, out-of-order, Unicode, or malformed inputs; falsy
   coercion conflating `0`/`""`/`false` with absence; `undefined` conflated with
@@ -46,7 +61,12 @@ design, boundaries, reuse, and defensive scope belong to Pass 2's
 - **`Medium` (blocking):** Verified reachable functional, state, boundary,
   regression, or runtime/filesystem defects (including non-default paths);
   internal/propagatable error-message matching or unquarantined/unauthorized
-  external fallbacks; or brittle regex/scraping with a confirmed mismatch or
-  structured-parser gap.
-- **`Low` (optional):** Optional clarity or simplification on already-correct
-  logic or bounded, justified lexical checks.
+  external fallbacks; brittle regex/scraping with a confirmed mismatch or
+  structured-parser gap; or verifiable semantic exploration residue,
+  net-negative local indirection, materially roundabout local implementations
+  (with a concrete removal anchor or contract-equivalent simpler local
+  replacement and verified contract/test blind spots), or repeating patterns of
+  minor local bloat aggregated across the diff.
+- **`Low` (optional):** Strictly reserved for conceptually equivalent stylistic
+  alternatives, a single isolated minor expression polish on already-direct
+  correct logic, or bounded, justified lexical checks.

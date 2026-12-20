@@ -31,15 +31,32 @@ and sibling Workflows below are **on-demand conditional reads**: reuse units
 loaded at Checkpoint 2 and open an unread link (for read-only criteria only)
 only when its subject or a candidate defect appears in the diff.
 
-1. **Problem fit and necessity:** Verify the change solves an authorized
-   requirement, new abstractions or artifacts need to exist, and no materially
-   simpler approach meets the contract. Challenge spent migration scaffolding,
-   speculative responsibilities, and unnecessary machinery—consulting
+1. **Problem fit, necessity, and design simplicity:** Evaluate whether the
+   change's artifacts and overall approach should exist and be structured this
+   way at all before judging line-level correctness, consulting
+   [Establish necessity and choose the simplest sound design first](../foundation/maintained-artifact-coherence.md#establish-necessity-and-choose-the-simplest-sound-design-first),
    [Justify responsibilities throughout staged changes](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#justify-responsibilities-throughout-staged-changes),
    [Decide where proposed behavior belongs](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#decide-where-proposed-behavior-belongs),
    [Bound restructuring to authorized scope](../foundation/maintained-artifact-coherence.md#bound-restructuring-to-authorized-scope),
    and (for docs)
-   [Justify the maintained document](../../knowledge/documentation/maintained-document-quality.md#justify-the-maintained-document).
+   [Justify the maintained document](../../knowledge/documentation/maintained-document-quality.md#justify-the-maintained-document):
+   - **Existence and deletion/collapse check:** Against Pass 2's de-anchored
+     minimum-change baseline, challenge every newly introduced entity—file,
+     module or abstraction, public export, configuration flag or parameter,
+     dependency, standalone document, or substantial test block. Confirm which
+     current authorized requirement, concrete consumer, or explicitly approved
+     delivery stage establishes it, and ask what real capability or contract
+     guarantee would be lost if it were removed or collapsed inline. Flag
+     speculative responsibilities, spent migration scaffolding,
+     multi-interpretation hedging branches, and semantic exploration residue.
+   - **Whole-change design and implementation simplification:** Step outside the
+     candidate diff's chosen path to test whether a materially smaller,
+     lower-complexity, contract-equivalent design or mechanism meets the same
+     contract—such as encoding an invariant directly in the data or type model
+     to eliminate scattered runtime guards, placing behavior at a
+     higher-leverage semantic owner, using a declarative contract or
+     runtime/library primitive instead of hand-rolled orchestration, or
+     reorganizing a patchwork of document rules into one clearer structure.
 2. **Scope discipline and untangled changes:** Flag scope creep, opportunistic
    refactoring, unrelated churn, unrequested test or doc bloat, and multi-task
    bundling. Verify changes stay with independently changing semantic owners
@@ -118,27 +135,64 @@ only when its subject or a candidate defect appears in the diff.
 
 Apply
 [Verification, severity, and blocking bar](review-methodology/review-methodology.md#verification-severity-and-blocking-bar)
-with strict evidence and scope discipline:
+by grading redundancy and design complexity on **net conceptual, structural,
+and maintenance burden plus cumulative impact across the diff**—never by line
+count alone:
 
 - **Confirmed in-scope macro defects block (`Medium` or `High`) regardless of
-  small diff size:** Ground every blocker in concrete repository, diff, or
-  contract evidence—existing utility/runtime/stdlib/declared package serving
-  the same contract; traced boundary erosion, duplicate logic, or caller
-  burden; silent error swallowing, unauthorized fallback, or fragile defensive
-  machinery outside trust boundaries; test weakening; or proved out-of-scope
-  churn. Escalate to `High` for severe systemic, irreversible, or gate-breaking
-  harm (such as test tampering or unauthorized breaking boundaries). Grade
-  file-splitting findings per
-  [File cohesion and splitting review](file-cohesion-review.md#triage-split-responsibility-and-severity).
+  small diff size:**
+  1. **Single-spot verifiable macro defect, net-negative redundancy, or
+     roundabout design (at any size):** Ground every blocker in concrete
+     repository, diff, or contract evidence—existing
+     utility/runtime/stdlib/declared package serving the same contract; traced
+     boundary erosion, duplicate logic, or caller burden; silent error
+     swallowing, unauthorized fallback, or unreachable/fragile defensive
+     machinery outside trust boundaries; demonstrated pass-through layer,
+     single-use speculative flag, semantic exploration residue, or stale-cache
+     doc section; test weakening; proved out-of-scope churn; **or, for a
+     materially simpler design, a concrete outline of the replacement model or
+     mechanism and the specific states, layers, branches, or synchronization
+     points it eliminates** (never a vague instruction to "rewrite this
+     shorter"). Escalate to `High` for severe systemic, irreversible, or
+     gate-breaking harm (such as test tampering or unauthorized breaking
+     boundaries). Grade file-splitting findings per
+     [File cohesion and splitting review](file-cohesion-review.md#triage-split-responsibility-and-severity).
+  2. **Cumulative small redundancy across the diff:** When multiple minor
+     redundant wrappers, intermediate transforms, unnecessary branches, or
+     low-signal filler blocks recur across the diff, aggregate them into
+     **one blocking `Medium` finding** rather than splitting them into separate
+     `Low` suggestions that allow gradual complexity creep.
 - **Bounded `Low` alternatives on compliant code:** Reserve `Low` strictly for
-  optional simpler or cleaner alternatives to an already-compliant,
-  maintainable, boundary-preserving implementation. Confirmed duplicate logic,
-  boundary erosion, silent error swallowing, fragile defenses, and other
+  conceptually equivalent stylistic or idiomatic alternatives—where the current
+  implementation already solves the requirement directly and cleanly without
+  adding extra abstractions, state, or maintenance surfaces—and for a genuinely
+  isolated minor local polish that forms no repeating pattern. Confirmed
+  duplicate logic, boundary erosion, silent error swallowing, fragile defenses,
+  verifiable net-negative redundancy, materially roundabout designs, and other
   in-scope structural defects above grade at least `Medium`.
-- **Untouched out-of-scope debt and pure style remain non-blocking:** Leave
-  untouched legacy debt outside authorized scope and pure stylistic taste
-  lacking verifiable correctness, reuse, scope, contract, or maintenance cost
-  non-blocking.
+- **Contract verification and protected exemptions:** Before recommending
+  deletion or simplification, verify contract equivalence, reachable callers,
+  and **test-coverage blind spots** so weak tests never mask a live edge case.
+  Emit zero redundancy, deletion, or over-engineering findings for necessary
+  protection and obligations in these four categories, while still permitting
+  verified contract-preserving removal of duplicate machinery within them:
+  1. Validation and decoding needed to enforce an owned guarantee at a
+     reachable external, untrusted, or effect-owning trust boundary (including
+     stricter local acceptance rules and bypass paths; duplicate checks already
+     enforced constraint by constraint by a configured decoder or upstream
+     contract before any interpretation or effect remain removable per
+     [Rely on the supported contract and establish uncertain assumptions](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#rely-on-the-supported-contract-and-establish-uncertain-assumptions));
+  2. Legitimate thin external adapters isolating an external protocol or SDK
+     contract, representation translation, failure mapping, or technology
+     volatility (a single implementation alone is not a defect);
+  3. Explicitly approved staged interfaces with named cutovers, or live legacy,
+     persistence, or rollback compatibility obligations; and
+  4. Concise comments explaining non-obvious `why`, invariants, resource
+     ownership, or constraints.
+- **Untouched pre-existing debt remains non-blocking:** Never block on
+  untouched legacy debt outside the authorized boundary (follow
+  [File cohesion and splitting review](file-cohesion-review.md#triage-split-responsibility-and-severity)
+  where a bounded `Low` advisory applies to touched legacy low-cohesion files).
 
 ## Bounded cross-file exploration
 
@@ -151,18 +205,26 @@ recall collapse.
 
 ## Scoped Early-Exit
 
-When a confirmed blocking (`High` or `Medium`) foundational macro defect will
-replace, delete, or substantially restructure affected implementation code
-(**superseded code**—e.g., replacing a reinvented parser with an existing
-library, collapsing a speculative wrapper hierarchy, or splitting a newly
-authored monolith or out-of-scope subsystem), trigger **Scoped Early-Exit** to
-focus on the architectural fix rather than micro-polishing doomed code. When a
-blocking macro defect leaves retained implementation intact, run full Pass 3.
+When a confirmed blocking (`High` or `Medium`) foundational macro
+defect—verified against contracts and reachable callers, plus contract
+equivalence and test-coverage blind spots for simplification or deletion
+findings—will replace, delete, or substantially restructure affected
+implementation or maintained-artifact content (**superseded areas**—for example
+replacing a reinvented parser with an existing library, substituting a materially simpler
+contract-equivalent design or type model for a roundabout multi-layer
+implementation, collapsing a speculative wrapper hierarchy, deleting or
+consolidating an unjustified standalone document or Skill, or splitting out a
+newly authored monolith or out-of-scope subsystem), trigger **Scoped
+Early-Exit** to focus feedback on the foundational fix rather than
+micro-polishing doomed content. When a blocking macro defect leaves the
+retained implementation or document structure intact (e.g., reverting one
+unrelated refactored file or trimming one localized stale-cache block inside a
+retained file), run full Pass 3 instead.
 
 Under **Scoped Early-Exit**:
 
 1. **Defer micro-polishing inside superseded areas:** Skip line-level cleanup
-   and minor edge cases there, record those areas by semantic anchor
+   and minor edge cases there, record those areas by durable semantic anchor
    (**deferred micro scope**) for later backfill, and disclose them in the
    summary.
 2. **Review independent non-superseded changes normally** across every file,
@@ -184,7 +246,7 @@ Record the `Macro:` outcome below (formatted at output time per
 - **Sound (`sound`):** no blocking macro defects (`Low`/`Nit` suggestions may
   appear); run full Pass 3.
 - **Blocking (`blocking`):** blocking macro defect(s) without superseding
-  retained implementation; run full Pass 3.
+  retained implementation or document structure; run full Pass 3.
 - **Scoped Early-Exit (`early-exit (micro deferred)`):** confirmed foundational
-  macro defect supersedes implementation code; apply the three obligations
-  above.
+  macro defect supersedes implementation or maintained-artifact areas; apply
+  the three obligations above.

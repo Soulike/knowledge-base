@@ -35,8 +35,8 @@ fallbacks, or compatibility or staged migration paths:
 
 General-purpose technical capabilities, external integrations, host-framework
 plugins or extensions, non-trivial test harnesses, dependency or
-zero-dependency packaging choices, or repeated edge-case patches in custom
-code:
+zero-dependency packaging choices, or repeated edge-case patches in a
+general-purpose technical helper or capability:
 [Library adoption and custom implementation](../../../knowledge/software-design/library-adoption-and-custom-implementation.md).
 
 ### Application composition

@@ -1,39 +1,41 @@
 # Contracts and compatibility checklist
 
 Evaluate whether public, cross-process, persisted, and tool/protocol interfaces
-remain clear, consistent, backward- and forward-compatible where expected, and
-safe to evolve across versions.
+remain clear, consistent, compatible where expected, and safe to evolve.
 
-## Focus areas
+## What to inspect
 
-- **Public API and exported interface compatibility:** Detect breaking changes
-  to HTTP/RPC routes, exported functions/types, return shapes, status codes,
-  pagination/filtering semantics, and versioned contracts, including subtle
-  behavioral changes masked by identical signatures.
-- **CLI, configuration, and defaults:** Check flags, environment variables,
-  config file schemas, precedence rules, exit codes, machine-readable
-  stdout/stderr formats, default values, and fail-closed validation of unknown,
-  empty, or contradictory inputs.
-- **Serialization, schemas, and data migrations:** Inspect JSON/YAML/binary
-  wire formats, persisted artifacts, database/storage migrations, enum and
-  union evolution, optional-vs.-required field transitions, expand-contract
-  compatibility during mixed-version reads/writes, and irreversible data loss.
-- **Error semantics and boundary ownership:** Verify that error types, codes,
-  and rejection boundaries match caller expectations, distinguish caller error
-  from internal failure, expose stable machine-readable identifiers rather than
-  requiring callers to parse mutable or localizable error messages, and place
-  validation at the authoritative boundary rather than silently coercing
-  invalid inputs.
-- **LLM tool and MCP contracts:** Review MCP server interfaces, tool
-  definitions, JSON schemas, argument validation, structured outputs, error
-  payloads, capability boundaries, and host/client contract assumptions.
+- Compare every changed public API, CLI, config, wire, persisted, migration,
+  error, or LLM/MCP tool interface against its comparison-base definition and
+  known callers, checking accepted ADRs, specs, or major-version migration
+  plans to establish whether breaking changes are explicitly authorized.
 
-## Evidence and verification bar
+## Defect signals
 
-- Identify the exact contract surface (exported symbol, endpoint, CLI option,
-  config field, persisted record, or tool schema), the affected consumer or
-  existing caller, and the concrete baseline-to-candidate mismatch or
-  incompatibility.
-- Verify whether an apparent breaking change is explicitly authorized by an
-  accepted ADR, specification, or major-version migration plan in the
-  repository before grading its severity.
+- **Breaking API, CLI, or wire shifts:** Removed, renamed, or tightened routes,
+  exported symbols/types, return shapes, status codes, pagination/filtering,
+  CLI flags, env vars, exit codes, or machine-readable stdout/stderr formats;
+  subtle behavioral shifts behind identical signatures.
+- **Unsafe schema, default, and migration transitions:** Optional fields made
+  required or required fields removed without expand-contract staging; narrowed
+  enums/unions; irreversible data-loss or mixed-version migration failures;
+  silent default/precedence shifts; or missing fail-closed validation coercing
+  unknown, empty, or contradictory inputs.
+- **Error and tool-schema gaps:** Caller vs. internal error conflation; missing
+  or unstable machine-readable error identifiers forcing message parsing;
+  validation downstream of the authoritative boundary; LLM/MCP tool JSON
+  schemas diverging from runtime validation or missing types/constraints/
+  required fields; unstructured tool outputs/errors; or undocumented
+  host/client assumptions.
+
+## Severity calibration
+
+- **`High` (blocking):** Unauthorized breaking public API, exported interface,
+  CLI, config, wire, or persisted-format changes (including signature-preserving
+  behavioral breaks), or irreversible/mixed-version-incompatible migrations.
+- **`Medium` (blocking):** Verified contract ambiguities, inconsistent
+  defaults/precedence, missing fail-closed validation, inconsistent error
+  semantics or unstable error identifiers, LLM/MCP tool schema/validation/output
+  gaps, or authorized breaks omitting ADR-required migration steps or shims.
+- **`Low` (optional):** Non-breaking additive naming, schema-description, or
+  ergonomics improvements on an already-compatible, validated contract.

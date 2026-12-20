@@ -1,37 +1,46 @@
 # UX and product experience checklist
 
-Evaluate how real people perceive, navigate, understand, and recover within
-changed user-facing surfaces—whether Web, mobile, desktop, or CLI/TUI—so
-interaction flows remain usable, accessible, and clear.
+Evaluate how people perceive, navigate, understand, and recover within changed
+user-facing surfaces—Web, mobile, desktop, or CLI/TUI—so flows stay usable,
+accessible, and clear.
 
-## Focus areas
+## What to inspect
 
-- **Task flows, discoverability, and friction:** Trace end-to-end user tasks
-  across changed screens, dialogs, forms, or CLI/TUI prompts. Spot dead ends,
-  ambiguous controls, hidden prerequisites, surprising defaults, missing
-  confirmation or undo for destructive actions, and unnecessary cognitive load.
-- **Accessibility and inclusive interaction (WCAG):** Check keyboard-only
-  operability, logical tab order, focus restoration after modal/drawer/popover
-  dismissal, visible focus indicators, accessible names/roles/labels,
-  live-region status and error announcements, color-independent state
-  signaling, contrast/reduced-motion respect, and CLI/TUI usability under
-  non-color, narrow-width, or screen-reader terminals.
-- **States and feedback clarity:** Verify empty, loading, partial-progress,
-  stale/offline, permission-denied, and success states so users always know
-  what happened and what remains in progress.
-- **User-facing errors and recovery guidance:** Inspect error text, validation
-  messages, and CLI failure diagnostics for plain language, specific cause, and
-  a concrete next recovery action—avoiding raw stack traces, internal codes, or
-  vague failures that strand the user.
-- **Consistency and copy precision:** Flag contradictory terminology across
-  adjacent controls, misleading button labels that hide side effects, or
-  inconsistent formatting/units/locales presented to users.
+- Walk end-to-end user tasks across changed screens, dialogs, forms, and
+  CLI/TUI prompts, tracing WCAG keyboard/focus/assistive-technology and
+  constrained-terminal operability, operational states, error/recovery
+  diagnostics, and terminology/unit/locale consistency across adjacent controls.
 
-## Evidence and verification bar
+## Defect signals
 
-- Anchor every UX or accessibility finding to a concrete user task step,
-  interaction state, or assistive-technology failure visible in the diff
-  (such as an unlabeled interactive control, trapped or lost focus, silent
-  failure state, or misleading error message).
-- Distinguish genuine usability or WCAG barriers from subjective visual polish
-  or brand-style preferences.
+- **Flow friction and unsafe actions:** Task dead ends lacking escape or
+  recovery, ambiguous controls, hidden prerequisites, risky defaults,
+  unconfirmed/unrecoverable destructive actions, or blocking cognitive load.
+- **Accessibility barriers:** Keyboard-inoperable controls, broken tab order,
+  focus traps or lost focus after modal/drawer/popover dismissal, missing
+  visible focus indicators, unlabeled controls or invalid ARIA, unannounced
+  async status/errors, color-only signaling, insufficient contrast or ignored
+  reduced motion, or CLI/TUI breaking in non-color, narrow-width, or
+  screen-reader terminals.
+- **Feedback, diagnostics, and copy:** Swallowed failures, missing empty/
+  loading/partial-progress/stale-offline/permission-denied states, misleading
+  success while pending/failed, raw stack traces or vague errors lacking cause
+  and next recovery step, contradictory terminology, misleading labels hiding
+  side effects, or inconsistent units/locales/formatting.
+
+## Severity calibration
+
+- **`High` (blocking):** Verified UX or accessibility defects causing
+  irreversible user harm (e.g., unconfirmed, unrecoverable destructive actions
+  easily triggered or disguised behind misleading labels) or total
+  inoperability of a primary user flow for general, keyboard-only, or
+  assistive-technology users.
+- **`Medium` (blocking):** Verified bounded or recoverable destructive actions
+  lacking confirmation/undo, localized or secondary-flow task dead ends, hidden
+  prerequisites, concrete WCAG or constrained-terminal barriers impairing
+  rather than totally blocking a primary flow, swallowed failure feedback or
+  misleading states, unactionable error diagnostics, or contradictory
+  labeling/formatting across adjacent controls.
+- **`Low` (optional):** Subjective visual polish, brand-style preferences, or
+  optional copy refinements when task completion, recovery clarity,
+  consistency, and WCAG accessibility already hold.

@@ -5,53 +5,64 @@ Evaluate `Dockerfile`s, BuildKit or Docker Buildx Bake definitions, Compose
 entrypoints for modular build structure, layer and cache correctness, runtime
 process hygiene, and clear separation from deterministic linters.
 
-## Focus areas
+## What to inspect
 
-- **Stage DAG cohesion and multi-image decomposition:** Check whether
-  shared-artifact variants stay cleanly in one multi-stage `Dockerfile` versus
-  splitting independent deployment lifecycles, divergent runtime stacks, or
-  distinct build contexts across multiple `Dockerfile`s coordinated with Buildx
-  Bake (`inherits`, `matrix`, `target:` contexts) or `--build-context`. Flag
-  `ARG`-driven `if/else` shell branching inside `RUN` where conditional stage
-  dispatch or distinct `--target` stages apply, and catch stacked
-  trial-and-error patch layers left behind by iterative fixes.
-- **Build context, `.dockerignore`, and script boundaries:** Verify build
-  context roots, per-Dockerfile `<dockerfile>.dockerignore` isolation, and
-  `COPY` paths against ignored files. Check whether complex control flow or
-  startup logic should be extracted into standalone lintable scripts
-  (`RUN --mount=type=bind` for build-time scripts; `COPY --chmod=755` for
-  runtime entrypoints) without replacing transparent package installation with
-  opaque installer wrappers.
-- **Layering, BuildKit mounts, shell strictness, and multi-platform builds:**
-  Catch inverted cache ordering, split `apt-get update` / `install` layers,
-  lower-layer cleanup leaks, `RUN chown -R` / `chmod -R` OverlayFS `copy_up`
-  duplication where `COPY --chown` / `--chmod` fits, missing `set -e` in
-  multi-line heredocs, non-portable `pipefail` under `/bin/sh` (`dash`), `apt`
-  cache mounts missing `sharing=locked` or `docker-clean` handling, unportable
-  frontend flag assumptions (`COPY --link` non-numeric `--chown` or symlink
-  targets, `COPY --parents`, `type=secret,env=`), and accidental QEMU
-  compilation where `$BUILDPLATFORM` cross-compilation fits.
-- **Runtime process, least privilege, and platform semantics:** Verify
-  build-to-runtime separation, deterministic non-root `USER` (including
-  `useradd --no-log-init` for large UIDs), read-only root filesystem
-  compatibility, JSON exec-form `ENTRYPOINT`/`CMD`, `exec "$@"` in entrypoint
-  scripts, PID 1 signal/`STOPSIGNAL`/zombie-reaping needs, and
-  platform-appropriate `HEALTHCHECK` handling (avoiding false-positive findings
-  for Kubernetes-only or shell-less images).
-- **Supply-chain hygiene and linter boundary:** Flag build secrets passed via
-  `ARG`, `ENV`, or `COPY` + `rm` (including SLSA provenance `mode=max` exposure
-  of `--build-arg` values), unverified remote downloads, per-commit
-  `SOURCE_DATE_EPOCH` cache busting, and static base-image pins lacking an
-  update path. Separate checks better enforced by deterministic tools
-  (`docker build --check`, Hadolint/ShellCheck, Trivy, Dockle) from contextual
-  architecture findings and false positives on hardened private base images.
+- **Platform, builder, and base-image baselines:** Confirm comparison-base
+  builder/frontend versions, target runtime platform (Docker/Compose versus
+  Kubernetes), and base-image defaults—including packaged files inside
+  directories overlaid by `COPY` (even when only copied runtime config files
+  change while leaving `Dockerfile` untouched), implicit `USER` in hardened
+  private base images, default `ENTRYPOINT`/`CMD`, and shell availability—
+  before judging syntax, overlay conflicts, `USER`, or `HEALTHCHECK`.
+- **Build graph, context, runtime, and linter seams:** Inspect multi-stage vs.
+  multi-`Dockerfile` Buildx Bake (`inherits`, `matrix`, `target:`,
+  `--build-context`) or Compose `build` boundaries, context roots and
+  per-Dockerfile `<dockerfile>.dockerignore` isolation, standalone script seams
+  (`RUN --mount=type=bind` for build scripts; `COPY --chmod=755` for runtime
+  entrypoints), runtime process/privilege setup, supply-chain inputs, and
+  separation from deterministic linters (`docker build --check`,
+  Hadolint/ShellCheck, Trivy, Dockle).
 
-## Evidence and verification bar
+## Defect signals
 
-- Trace every finding to the exact stage, instruction, build context,
-  `.dockerignore`, Bake target, or entrypoint path and explain the concrete
-  build, cache, runtime, or security failure mode.
-- Confirm comparison-base builder versions, base-image defaults (including
-  hardened private base images), and target runtime platform (Docker/Compose
-  versus Kubernetes) before flagging frontend syntax, implicit `USER`, or
-  omitted `HEALTHCHECK`.
+- **Secrets and supply chain:** Secrets passed via `ARG`, `ENV`, or `COPY` +
+  `RUN rm` (including SLSA provenance `mode=max` `--build-arg` leaks);
+  unverified remote downloads; or static base-image digest pins lacking an
+  update loop.
+- **Runtime privilege, startup, and overlay conflicts:** Build toolchains left
+  in runtime images; root runtime absent a verified hardened base default;
+  missing `useradd --no-log-init` for large UIDs; broken read-only rootfs;
+  shell-form `ENTRYPOINT`/`CMD` in shell-less images; missing `COPY` targets
+  excluded by `.dockerignore`; or renamed/overlaid runtime config files leaving
+  an active conflicting base-image default config file (even when syntax checks
+  pass).
+- **Build structure, caching, and portability:** Independent lifecycles or
+  divergent stacks tangled in one `Dockerfile`, `ARG`-driven `if/else` shell
+  branching in `RUN` where stage dispatch or `--target` applies, stacked
+  trial-and-error patch layers, or opaque installer wrappers; inverted cache
+  order, split `apt-get update`/`install`, lower-layer cleanup leaks,
+  `RUN chown -R`/`chmod -R` OverlayFS `copy_up` duplication where
+  `COPY --chown`/`--chmod` fits, per-commit `SOURCE_DATE_EPOCH` cache busting,
+  `apt` mounts missing `sharing=locked` or `docker-clean`, or accidental QEMU
+  compilation where `$BUILDPLATFORM` fits; multi-line heredocs missing
+  `set -e`, non-portable `pipefail` under `/bin/sh` (`dash`), entrypoints
+  missing `exec "$@"` or PID 1 signal/`STOPSIGNAL`/zombie-reaping, or frontend
+  flags (`COPY --link` non-numeric `--chown`/symlinks, `COPY --parents`,
+  `type=secret,env=`) unsupported by the comparison-base builder.
+
+## Severity calibration
+
+- **`High` (blocking):** Build-time secret exposure; privilege, non-root, or
+  read-only rootfs security-baseline breaks or unverified remote executables;
+  or broken build or container startup behavior.
+- **`Medium` (blocking):** Verified runtime configuration conflicts (such as an
+  active base-image default config conflicting with a renamed or overlaid
+  config file); cache-busting, OverlayFS `copy_up`, or cleanup leaks; shell,
+  heredoc, or PID 1 defects; build-context, `.dockerignore`, or frontend-flag
+  defects; accidental QEMU compilation; tangled stages, `ARG`-branched `RUN`
+  monoliths, stacked patches, or opaque wrappers; or unmaintained static digest
+  pins.
+- **`Low` (optional):** Minor formatting or linter readability tweaks when
+  build, runtime config, caching, process hygiene, and security hold. Omitted
+  `HEALTHCHECK` on Kubernetes-only or shell-less images and inherited non-root
+  `USER` on verified hardened base images require no finding.

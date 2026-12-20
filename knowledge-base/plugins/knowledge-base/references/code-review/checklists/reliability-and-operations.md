@@ -1,41 +1,48 @@
 # Reliability and operations checklist
 
-Evaluate how the proposed change behaves under partial failure, concurrency,
-load, long-running execution, restarts, and staged rollouts so operational
-faults stay bounded, diagnosable, and recoverable.
+Evaluate partial failure, concurrency, load, long-running execution, restarts,
+and staged rollouts so operational faults stay bounded, diagnosable, and
+recoverable.
 
-## Focus areas
+## What to inspect
 
-- **Concurrency, ordering, and state integrity:** Identify race conditions,
-  check-then-act (TOCTOU) windows, stale reads/writes, missing idempotency
-  keys, non-atomic multi-step updates, lost updates, deadlock/livelock risks,
-  and broken invariants under duplicate or reordered delivery.
-- **Failure recovery, retries, and degradation:** Verify timeout budgets,
-  cancellation propagation, bounded retries with backoff/jitter, structured
-  non-retryable vs. retryable error classification (never matching
-  human-readable error message strings), retry storms, circuit-breaking,
-  fallback integrity, and consumer recovery paths for failure-prone,
-  multi-state, or background operations.
-- **Performance, scalability, and resource bounds:** Catch superlinear loops,
-  catastrophic regular-expression backtracking (ReDoS), N+1 queries or RPC
-  fan-out, unbounded queues/caches/buffers/concurrency, blocking operations on
-  shared event loops, memory or file-descriptor leaks, and missing cleanup on
-  error or abort paths.
-- **Observability and diagnostic evidence:** Check that failures preserve
-  actionable diagnostic context (causal errors, correlation identifiers,
-  structured low-cardinality failure attribution rather than parsed or raw
-  error-message keys, phase/state attribution, bounded cardinality) and avoid
-  silent swallowing or misleading success reporting when work degraded or
-  failed.
-- **Rollout and rollback safety:** Verify that feature flags, config changes,
-  cache formats, background workers, and staged deployments degrade safely
-  during mixed-version operation and remain cleanly reversible on rollback.
+- Trace shared/persisted state mutations, lock/lease/transaction scopes,
+  timeouts/cancellation/retries, consumer recovery for failure-prone,
+  multi-state, or background operations, resource bounds against realistic
+  input cardinality, error/abort cleanup, degraded-state telemetry, and
+  staggered rollout/rollback transitions.
 
-## Evidence and verification bar
+## Defect signals
 
-- For concurrency or recovery findings, specify the concrete interleaving,
-  failure point, timeout, or retry sequence and the resulting corrupted state,
-  stuck workflow, or unrecoverable consumer outcome.
-- For performance or resource-bound findings, identify the concrete growth
-  driver (such as input cardinality, fan-out factor, or leaked handle per call)
-  and realistic operational trigger rather than flagging micro-optimizations.
+- **Concurrency and ordering:** TOCTOU windows, stale reads/writes, non-atomic
+  multi-step updates, lost updates, deadlock/livelock, or missing idempotency
+  keys under retried, duplicate, or reordered delivery.
+- **Recovery and retry hazards:** Missing timeout budgets or cancellation
+  propagation; unbounded retries lacking backoff/jitter or causing retry
+  storms; retryability decided by matching human-readable error strings;
+  missing consumer recovery after partial failure or restart; or fallbacks
+  silently returning stale, corrupted, or misleading success outcomes.
+- **Scaling and resource leaks:** Superlinear loops, ReDoS, N+1 queries or
+  unbounded RPC fan-out, unbounded queues/caches/buffers/concurrency, shared
+  event-loop blocking, or memory/timer/FD leaks on error or abort paths.
+- **Diagnostic and rollout faults:** Swallowed failures, dropped causal/
+  correlation/phase context, misleading degraded success, raw/parsed error
+  messages as high-cardinality telemetry keys, or feature flags, configs,
+  cache/queue formats, and background workers failing during mixed-version
+  rollouts or rollback.
+
+## Severity calibration
+
+- **`High` (blocking):** Verified concurrency, ordering, recovery, or
+  resource-bound defects causing data/state corruption, permanent stuck or
+  deadlocked workflows, unrecoverable consumer outcomes, realistic-load
+  exhaustion crashes, or irreversible rollout/rollback failures.
+- **`Medium` (blocking):** Verified missing timeout/cancellation/retry bounds,
+  string-matched retryability, broken recovery/fallback paths, reachable races
+  or idempotency gaps, resource leaks, event-loop blocking, realistic
+  scalability/ReDoS regressions, reversible mixed-version faults, or diagnostic
+  blind spots.
+- **`Low` (optional):** Optional observability enrichments when operational
+  bounds, recovery, and diagnostic attribution are already sound. Reject
+  speculative micro-optimizations lacking a concrete operational growth driver
+  as non-findings rather than grading them `Low`.

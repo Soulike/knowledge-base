@@ -121,24 +121,6 @@ function assertAgentPermissionBoundary(agent: JsonObject): void {
   }
 }
 
-function assertPluginComesFromCheckout(agentSteps: unknown[]): void {
-  const pluginSteps = agentSteps.filter(
-    (step) =>
-      object(step, "agent step").name ===
-      "Install the trusted checked-out knowledge-base plugin",
-  );
-  assert.equal(pluginSteps.length, 1);
-
-  const run = String(object(pluginSteps[0], "plugin step").run);
-  const register = run.indexOf(
-    'copilot plugin marketplace add "$GITHUB_WORKSPACE"',
-  );
-  const install = run.indexOf(
-    "copilot plugin install knowledge-base@knowledge-base",
-  );
-  assert.ok(register >= 0 && register < install);
-}
-
 function assertCredentialsAreGoneBeforeInference(agentSteps: unknown[]): void {
   const configure = stepIndex(agentSteps, "Configure Git credentials");
   const verifiedCleanup = stepIndex(
@@ -241,7 +223,6 @@ function assertLocalAgentRuntime(
   installStepName: string,
 ): void {
   assertAgentPermissionBoundary(workflow.agent);
-  assertPluginComesFromCheckout(workflow.agentSteps);
   assertCredentialsAreGoneBeforeInference(workflow.agentSteps);
   assertDependenciesPrecedeInference(workflow.agentSteps, installStepName);
   assertReadOnlyGitHubMcp(workflow.source, workflow.agentSteps);

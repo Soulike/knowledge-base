@@ -193,9 +193,9 @@ The main Agent solely owns all safe-output calls (`add_finding`,
 IDs, cross-target consolidation, issue-history comparison, and workflow
 completion.
 
-The main Agent may delegate read-only evidence collection to native subagents
-(`explore` or `general-purpose`), passing the exact verified revision, assigned
-target IDs and files, and analysis scope. Delegated subagents return evidence
+The main Agent may delegate read-only evidence collection to available native
+subagents, passing the exact verified revision, assigned target IDs and files,
+and analysis scope. Delegated subagents return evidence
 and observed limitations only; they must keep the checkout and remote state
 unchanged, never invoke safe-output tools or the `safeoutputs` CLI, and never
 treat a subagent report as workflow completion. Collect all delegated reports
@@ -255,6 +255,21 @@ Classify each [verification finding](GLOSSARY.md#verification-finding) as:
   citation unresolved, stating the concrete impact on readers and what would
   resolve the uncertainty without inventing a rewrite from uncertainty alone.
 
+Follow the runtime's external-source retrieval order and check suitable
+alternative evidence before treating a remote source as inaccessible. Report an
+invalid or inaccessible cited source even when other evidence supports the
+content, distinguishing an established broken or misleading citation from an
+access limitation in this run and stating the affected claims or citations,
+source URLs, observed failures and attempted retrieval methods, corroboration,
+and what would resolve the uncertainty. Scope the finding to what remains broken
+or unresolved without prescribing a content rewrite from an access failure
+alone. Treat an external source-access limitation as a
+[`verification-inconclusive`](GLOSSARY.md#verification-inconclusive) finding
+outcome rather than incomplete execution—continue reviewing remaining targets
+and completing issue-history comparison without calling `report_incomplete`,
+`report_missing_tool`, or `report_missing_data` solely for external access
+failures.
+
 Diagnose and recover local inspection or tool failures before treating a
 required target, manifest, or capability as unavailable: fix mistaken paths,
 parameters, or queries, retry transient errors, and use available read-only
@@ -289,9 +304,9 @@ tool call before continuing.
 
 After the review phase, inspect this repository's issue history (both open and
 closed issues) for each active finding through the read-only `github` CLI proxy
-using finding-scoped `search_issues` queries and `issue_read` on plausible
-matches and relevant comments. Retain author-association metadata and paginate
-relevant results rather than enumerating repository history with `list_issues`.
+using finding-scoped issue search and reading plausible matches and relevant
+comments. Retain author-association metadata and paginate relevant results
+rather than enumerating the repository's entire issue history.
 Refine unhelpful queries and retry transient failures; a completed search with
 no plausible match finishes comparison for that finding, whereas an
 unrecoverable search failure or unreadable plausible match makes the run

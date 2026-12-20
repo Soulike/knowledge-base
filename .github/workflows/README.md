@@ -322,15 +322,15 @@ and documentation):
 The four tasks retain distinct, non-overlapping responsibilities:
 
 - **Document quality (`document-quality`):** audits present-state document
-  quality, reader clarity, authority ownership, duplication, and cross-revision
-  iterative decay across all live targets selected from Git history (or a manual
-  full sweep). The Agent reads root [repository instructions](../../AGENTS.md)
-  and invokes `ask-kb` in read-only assessment mode so active instructions and
-  Skills dynamically select applicable documentation, Agent-guidance,
-  repository-maintenance, and review-reference criteria without a hardcoded
-  checklist. It uses local Git history (`git log`, `git diff`) alongside
-  `selection` and `targetChanges` as diagnostic context, operates strictly
-  within the local-only runtime, and leaves external factual/dependency
+  quality, conciseness, reader clarity, authority ownership, redundancy or
+  duplication, and cross-revision iterative decay across all live targets
+  selected from Git history (or a manual full sweep). The Agent reads root
+  [repository instructions](../../AGENTS.md) and invokes `ask-kb` in read-only
+  assessment mode so active instructions and Skills dynamically select
+  applicable documentation, Agent-guidance, repository-maintenance, and
+  review-reference criteria. It uses local Git history (`git log`, `git diff`)
+  alongside `selection` and `targetChanges` as diagnostic context, operates
+  strictly within the local-only runtime, and leaves external factual/dependency
   freshness and runtime behavioral verification to the other three workflows.
 - **Time-sensitive Knowledge (`time-sensitive-knowledge`):** rechecks evolving
   dependencies, technical correctness, external guarantees or empirical claims,
@@ -348,7 +348,7 @@ The four tasks retain distinct, non-overlapping responsibilities:
   repository-maintenance dependency boundaries, and Agent instruction, workflow,
   and prompt contracts—delegating one-way to checked-out
   [plugin authoring rules](../../knowledge-base/AGENTS.md) and matching Skills
-  in read-only assessment mode rather than duplicating authoring rules inline.
+  in read-only assessment mode.
 
 Across all four tasks, the Agent reads every selected target completely,
 reconstructs the reader's task independently, and scales investigation depth by
@@ -406,13 +406,13 @@ or invented evidence.
 The main Agent is the sole safe-output producer, owning all finding events,
 run-local finding IDs, cross-target consolidation, issue-history comparison, and
 workflow completion. Both workflow contracts delegate read-only evidence
-collection through native subagents (`explore` or `general-purpose`): delegated
+collection through available native subagents: delegated
 subagents receive the verified revision, assigned target IDs and files, and
 analysis scope, return evidence and observed limitations only, and must never
 edit the checkout, invoke safe-output tools or the `safeoutputs` CLI, or treat
 a subagent report as workflow completion.
 
-History comparison uses finding-scoped `search_issues` queries across open and
+History comparison uses finding-scoped issue search across open and
 closed issues, followed by reads of plausible matches and relevant comments.
 The Agent refines queries, follows relevant pagination, and retries failed
 reads. A completed search with no plausible match completes comparison without
@@ -464,8 +464,11 @@ artifact and its broader Agent artifact. The
 [artifact loader](../scripts/verification-finding-reducer/artifacts.ts) keeps
 those artifacts separate and requires every discovered copy to be byte-identical
 before reduction. Each task accepts gh-aw's `noop` completion signal for the
-whole run, with a maximum of one call and issue reporting disabled. A delegated
-subagent cannot invoke safe outputs or declare no action for the complete run.
+whole run, with a maximum of one call and issue reporting disabled. Task-contract
+instructions prohibit delegated subagents from invoking safe outputs or
+declaring `noop` for the complete run; because native subagents share the
+sandbox runtime, post-Agent reduction and threat detection remain the mechanical
+validation boundary.
 
 Both workflow contracts define all three finding tools as job-based recording
 handlers, which support explicit event limits; the pinned compiler's script

@@ -40,19 +40,6 @@ return the relevant substantive content:
 Stop escalating once the relevant substantive content is retrieved. A search
 snippet, HTTP success status alone, navigation-only output, or challenge page is
 not successful retrieval. Retrieved content that contradicts or fails to support
-a claim is an evidence conclusion rather than a retrieval failure.
-
-Follow this retrieval order and check suitable alternative evidence before
-treating a remote source as inaccessible. Report an invalid or inaccessible
-cited source even when other evidence supports the content, distinguishing an
-established broken or misleading citation from an access limitation in this run
-and stating the affected claims or citations, source URLs, observed failures and
-attempted retrieval methods, corroboration, and what would resolve the
-uncertainty. Scope the finding to what remains broken or unresolved without
-prescribing a content rewrite from an access failure alone. Treat an external
-source-access limitation as a
-[`verification-inconclusive`](GLOSSARY.md#verification-inconclusive) finding
-outcome rather than incomplete execution—continue reviewing remaining targets
-and completing issue-history comparison without calling `report_incomplete`,
-`report_missing_tool`, or `report_missing_data` solely for external access
-failures.
+a claim is an evidence conclusion rather than a retrieval failure. If all three
+methods fail, report the attempted retrieval methods and remaining access
+limitation under the active task contract's result rules.

@@ -22,7 +22,7 @@ on:
         default: ""
         required: false
       base_ref:
-        description: Optional ancestor Git ref or commit SHA for base_ref..HEAD selection (only valid with mode=changed and without since).
+        description: Optional first-parent ancestor Git ref or commit SHA for base_ref..HEAD selection (only valid with mode=changed and without since).
         type: string
         default: ""
         required: false
@@ -270,9 +270,9 @@ The main Agent solely owns all safe-output calls (`add_finding`,
 IDs, cross-target consolidation, issue-history comparison, and workflow
 completion.
 
-The main Agent may delegate read-only evidence collection to native subagents
-(`explore` or `general-purpose`), passing the exact verified revision, assigned
-target IDs and files, and analysis scope. Delegated subagents return evidence
+The main Agent may delegate read-only evidence collection to available native
+subagents, passing the exact verified revision, assigned target IDs and files,
+and analysis scope. Delegated subagents return evidence
 and observed limitations only; they must keep the checkout and remote state
 unchanged, never invoke safe-output tools or the `safeoutputs` CLI, and never
 treat a subagent report as workflow completion. Collect all delegated reports
@@ -287,10 +287,7 @@ before finishing the review phase and starting issue-history comparison.
    supplemental Skills) dynamically select every matching Workflow Skill,
    Handbook, and
    [repository-maintenance workflow](GLOSSARY.md#repository-maintenance-workflow)
-   for the reviewed target kinds rather than applying a hardcoded checklist.
-   Keep the checkout unchanged, run non-interactively, and scrutinize any Skill,
-   reference, or authoring standard independently when it is itself a selected
-   target rather than treating it as self-exempt.
+   for each reviewed target kind.
 2. Stay strictly within this workflow's local-only document-quality boundary:
    inspect only the checked-out repository, local Git history, and this
    repository's read-only GitHub issue history (during the history phase). Apply
@@ -365,9 +362,9 @@ tool call before continuing.
 
 After the review phase, inspect this repository's issue history (both open and
 closed issues) for each active finding through the read-only `github` CLI proxy
-using finding-scoped `search_issues` queries and `issue_read` on plausible
-matches and relevant comments. Retain author-association metadata and paginate
-relevant results rather than enumerating repository history with `list_issues`.
+using finding-scoped issue search and reading plausible matches and relevant
+comments. Retain author-association metadata and paginate relevant results
+rather than enumerating the repository's entire issue history.
 Refine unhelpful queries and retry transient failures; a completed search with
 no plausible match finishes comparison for that finding, whereas an
 unrecoverable search failure or unreadable plausible match makes the run

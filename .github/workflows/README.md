@@ -76,12 +76,16 @@ All four scheduled tasks import the
 - the latest LTS Node.js release;
 - one compiler-selected, checksum-authenticated Copilot CLI version shared by
   Agent and threat detection;
-- the `knowledge-base` plugin installed from the checked-out repository
-  revision;
+- the `knowledge-base` plugin installed from the `Soulike/knowledge-base`
+  marketplace (stored under `~/.copilot/installed-plugins/` so it persists when
+  gh-aw resets `$HOME/.copilot/settings.json` before Copilot CLI startup);
 - floating `codebase-design`, `tdd`, and `writing-for-agents` review-reference
   Skills installed on the runner;
+- `GH_AW_HARNESS_WATCHDOG_TIMEOUT_MS: "600000"` (the maximum 10-minute
+  post-result inactivity watchdog ceiling supported by gh-aw's Copilot harness);
 - required reasoning-effort validation; and
-- fail-closed threat detection before safe-output publication.
+- fail-closed threat detection on the dedicated lightweight `detection` model
+  alias before safe-output publication.
 
 Each scheduled workflow also installs repository dependencies from the trusted
 checkout using a lockfile-keyed pnpm store cache before running manifest
@@ -180,7 +184,7 @@ and
 
 Under the
 [shared runtime boundaries](shared/agentic-runtime.md#shared-runtime-boundaries),
-all four scheduled workflows may invoke and follow checked-out `knowledge-base`
+all four scheduled workflows may invoke and follow installed `knowledge-base`
 plugin Skills (starting from the `ask-kb` Plugin entrypoint),
 [repository-maintenance workflows](../../GLOSSARY.md#repository-maintenance-workflow),
 and any other available installed Skills strictly in **read-only assessment
@@ -421,11 +425,14 @@ enumerating the repository's entire issue history. The
 [document-quality history rules](verify-document-quality.md#history-phase)
 define when unresolved search or reading failures make the run incomplete.
 
-Each workflow adds and fully replaces findings during review, then updates or
-deletes them while comparing issue history. Each finding has one primary review
-target and may name related targets from the same revision's repository catalog
-when one remediation affects several responsibilities. Add, update, and delete
-each allow up to 100 events per run. When completed review and history
+Each workflow keeps candidate findings in working notes throughout review and
+issue-history comparison, then emits the final verified `add_finding` batch
+immediately before exiting (keeping `update_finding` and `delete_finding`
+available for post-emission adjustments) so gh-aw's post-result inactivity
+watchdog does not arm while review or issue-history work is still running. Each
+finding has one primary review target and may name related targets from the same
+revision's repository catalog when one remediation affects several
+responsibilities. Add, update, and delete each allow up to 100 events per run. When completed review and history
 comparison leave no active findings (including after deleting every finding, or
 on an empty `document-quality` change window), the main Agent declares `noop`
 exactly once as the final safe output. A no-action declaration with active

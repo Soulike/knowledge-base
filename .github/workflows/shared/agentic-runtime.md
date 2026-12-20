@@ -1,4 +1,7 @@
 ---
+env:
+  GH_AW_HARNESS_WATCHDOG_TIMEOUT_MS: "600000"
+
 permissions:
   vulnerability-alerts: read
   security-events: read
@@ -57,11 +60,11 @@ pre-agent-steps:
       --yes
       --full-depth
 
-  - name: Install the trusted checked-out knowledge-base plugin
+  - name: Install the knowledge-base plugin
     env:
       COPILOT_GITHUB_TOKEN: ${{ github.token }}
     run: |
-      copilot plugin marketplace add "$GITHUB_WORKSPACE"
+      copilot plugin marketplace add Soulike/knowledge-base
       copilot plugin install knowledge-base@knowledge-base
       copilot plugin list
 
@@ -72,6 +75,8 @@ pre-agent-steps:
 
 safe-outputs:
   threat-detection:
+    # Keep detection on the dedicated lightweight alias instead of inheriting heavy verification models.
+    model: detection
     max-ai-credits: -1
     continue-on-error: false
 ---

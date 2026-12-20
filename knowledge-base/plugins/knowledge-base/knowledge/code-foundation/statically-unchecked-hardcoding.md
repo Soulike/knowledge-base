@@ -102,18 +102,22 @@ time, build time, or startup rather than silently during execution:
 
 | Priority | Mechanism                                               | When to use                                                                                                                             | Typical shift-left techniques                                                                                                                                                                                                                                                                                                                          |
 | -------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **L1**   | **Static symbol and module-resolution binding**         | The producer and consumer live in the same language, workspace, or build graph.                                                         | Shared imports and typed exports; package entrypoints and module-relative asset resolution (`import.meta.url` / bundler or compile-time file inclusion); typed unions or constants exported by the owner.                                                                                                                                              |
+| **L1**   | **Static symbol and module-resolution binding**         | The producer and consumer live in the same language, workspace, or build graph.                                                         | Shared imports and typed exports; package entrypoints, static module or JSON imports, bundler-checked asset imports, or compile-time file inclusion; typed unions or constants exported by the owner.                                                                                                                                                  |
 | **L2**   | **Authoritative schema, generation, and sync gates**    | Two artifacts cross language, format, or tool boundaries (code ↔ schema, code ↔ CI, docs ↔ code, manifest ↔ runtime).                   | Schema-first type and validator generation (JSON Schema, OpenAPI, IDL); deriving secondary files from one manifest with a zero-drift CI check; custom AST lint rules forbidding raw paths, bare env lookups, or regex scraping of structured files.                                                                                                    |
 | **L3**   | **Explicit runtime discovery and dependency injection** | The set of targets, plugins, steps, or paths is open or varies by environment, checkout, or deployment.                                 | Convention- or manifest-based discovery instead of hand-maintained target lists; passing resolved roots, registries, or step definitions through constructors or parameters rather than hardcoding globals inside operations.                                                                                                                          |
 | **L4**   | **Fail-fast boundary parsing and contract checks**      | An external boundary cannot be verified statically or generated at build time (env vars, external configs, remote APIs, external CLIs). | Parse all required environment, config, and path inputs once at startup or the owning boundary into validated domain types, failing loudly on missing, empty, or unmatched inputs (no silent empty-glob `0` exits or defaulting away missing contract keys); protect cross-service assumptions with consumer-driven contract or drift-sensitive tests. |
 
 Apply the lightest level that actually closes the silent-drift window. Do not
 add code generation or a custom lint rule when a plain shared import (L1) or a
-parameter (L3) eliminates the literal directly. Conversely, when a project
-relies on cross-artifact conventions that compilers cannot inspect—such as
-documentation links, directory inventories, or multi-step automation gates—pair
-the convention with an automated build-time synchronization check (L2) or an
-unconditional fail-fast startup check (L4) so drift cannot pass unnoticed.
+parameter (L3) eliminates the literal directly. Module-relative runtime URL
+resolution (such as `import.meta.url`) eliminates working-directory (`cwd`)
+coupling without verifying target file existence statically; pair it with an L2
+build-time check or an L4 startup fail-fast load when drift must not pass
+silently. Conversely, when a project relies on cross-artifact conventions that
+compilers cannot inspect—such as documentation links, directory inventories, or
+multi-step automation gates—pair the convention with an automated build-time
+synchronization check (L2) or an unconditional fail-fast startup check (L4) so
+drift cannot pass unnoticed.
 
 ## Keep tests and automation resilient to drift
 

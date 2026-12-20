@@ -4,10 +4,10 @@
 
 This reference defines the shared voice, language selection, deduplication,
 structure, and metadata footer for local diff-review reports and locally or
-remotely delivered pull-request reviews. Step 5 formats the locked Pass 1–3
-findings, severities, and recommended verdict as-is without re-grading,
-softening, dropping, or reinterpreting them. Calling workflows own publication
-authorization, platform API mechanics, and completion verification.
+remotely delivered pull-request reviews. Output formatting presents the locked
+Pass 1–3 findings, severities, and recommended verdict as-is without
+re-grading, softening, dropping, or reinterpreting them. Calling workflows own
+publication authorization, platform API mechanics, and completion verification.
 
 ## When to update
 
@@ -19,49 +19,41 @@ between local prompts and remote PR publications, or missing coverage metadata.
 
 - **Direct peer-engineer voice:** Address the author and human reviewers as a
   direct, candid, emotionally neutral peer engineer focused on code substance
-  and concrete evidence, using plain, natural, human-readable prose. Keep
-  mode/SHA work-log openers, file-count recaps, checklist attribution tags
-  (such as `[security]`), and routine read-only disclaimers out of the prose;
-  mention an unverified surface only when a specific unrun environment or
-  post-merge dependency genuinely affects the merge decision.
+  and concrete evidence in plain, natural, human-readable prose. Keep mode/SHA
+  work-log openers, file-count recaps, checklist attribution tags (such as
+  `[security]`), and routine read-only disclaimers out of prose; mention an
+  unverified surface only when a specific unrun environment or post-merge
+  dependency genuinely affects the merge decision.
 - **Preserve locked Pass 1–3 conclusions:** Format the exact findings, severity
-  tiers, and verdict locked at the end of Pass 3b. Never soften blocking
-  severity, fold blocking defects into optional prose, or downgrade the
-  recommended verdict during output formatting.
-- **Keep findings visible and single-sourced:** Keep all findings directly
-  visible—never place findings inside `<details>`. Put each newly adopted
-  finding's complete write-up (severity label, evidence, and actionable fix) in
-  one place: either as an anchored inline comment or under
+  tiers, and verdict locked at the end of Pass 3b—never softening blocking
+  severity, folding blocking defects into optional prose, or downgrading the
+  verdict during output formatting.
+- **Visible, single-sourced findings:** Keep all findings directly visible
+  (never inside `<details>`). Put each newly adopted finding's complete
+  write-up once: as an anchored inline comment or under
   `#### Blocking findings` / `#### Optional suggestions` in the review body. On
-  remote PRs with inline comments, briefly framing or naming those inline issues
-  in the summary is expected so the summary stands on its own.
-- **Incremental non-repetition and false-positive filtering:** Account for prior
-  open blockers once under `#### Prior blocking findings` without re-posting
-  duplicate inline comments on untouched lines, and exclude rejected false
-  positives from user-facing output.
-- **Per-finding essentials:** Include for every reported finding:
-  - Severity icon and label: `🔴 High`, `🟠 Medium`, `💡 Low`, or `🧹 Nit`;
-  - Concise title (plus exact location `path:line` or semantic anchor in local
-    reports or body-only findings; keep redundant `Location:` headers out of
-    line-anchored inline comments);
-  - Concrete trigger and impact evidence grounded in actual code and contracts;
-    and
-  - An actionable fix or suggestion (use a platform `suggestion` code fence
-    only for an exact, verified single-hunk edit).
+  remote PRs with inline comments, briefly name those inline issues in the
+  summary so it stands on its own.
+- **Incremental non-repetition and filtering:** Account for prior open blockers
+  once under `#### Prior blocking findings` without re-posting duplicate inline
+  comments on untouched lines; omit rejected false positives.
+- **Per-finding essentials:** Include severity icon and label (`🔴 High`,
+  `🟠 Medium`, `💡 Low`, `🧹 Nit`), concise title (plus `path:line` or semantic
+  anchor in local reports or body-only findings; omit redundant `Location:`
+  headers on line-anchored inline comments), concrete code/contract trigger and
+  impact evidence, and an actionable fix (using a platform `suggestion` fence
+  only for an exact, verified single-hunk edit).
 
 ## Dual-track language policy
 
 Select output language strictly by delivery destination:
 
 - **Local conversation output** (diff reviews and local read-only PR reviews):
-  match the user's current conversation language unless the user explicitly
-  requests another language.
-- **Authorized remote PR publication:** match the PR description and
-  repository discussion's primary language (falling back to English when
-  unclear), unless the user explicitly specifies a target publication language.
-  When a user prompts in one language to review and publish on a repository
-  using another language, keep local status updates in the user's language
-  while authoring the published PR review in the PR/repository language.
+  match the user's conversation language unless another language is requested.
+- **Authorized remote PR publication:** match the PR description and repository
+  discussion's primary language (English fallback when unclear) unless a target
+  language is explicitly specified. Keep local status updates in the user's
+  language while authoring the published review in the PR/repository language.
 
 ## Review structure
 
@@ -80,30 +72,26 @@ framing every review strictly as a recommendation:
 
 ### 2. Summary
 
-Organize the summary in plain, natural prose scaled to the change's size and
-complexity:
+Write plain, natural prose scaled to the change's size and complexity:
 
-- **Lead with blockers when blockers exist:** When open `High` or `Medium`
-  findings remain, open directly with what must change and why, putting the core
-  blocking issues first ahead of secondary observations or optional suggestions.
-- **Keep clean and suggestion-only summaries concise and grounded:** When no
-  blockers exist, state briefly what you verified in the code and contracts—a
-  short confirmation fits a small straightforward change, while larger or
-  multi-part changes benefit from covering their main themes alongside any
-  standout edge case, watchpoint, or external verification gap. On clean
-  incremental rounds, keep the opening brief and leave per-blocker resolution
-  details to `#### Prior blocking findings`.
+- **Lead with blockers when blockers exist:** Open directly with what must
+  change and why, putting core blocking issues first ahead of secondary
+  observations or optional suggestions.
+- **Keep clean and suggestion-only summaries concise and grounded:** State
+  briefly what you verified in code and contracts—a short confirmation for a
+  small change, or main themes plus any standout edge case, watchpoint, or
+  external verification gap for larger changes. On clean incremental rounds,
+  keep the opening brief and leave resolution details to
+  `#### Prior blocking findings`.
 - **Keep signal high:** Ground every remark in observed code, contracts, and
-  behavior, skipping generic PR-description recaps and unchanged-invariant
-  lists.
-- **Keep remote inline reviews self-contained:** When findings live inline on a
-  remote PR, name the core issues and where they sit in plain words upfront
-  (blockers first, ahead of optional suggestions) so readers grasp what needs
-  attention before opening individual diff hunks.
+  behavior; skip generic PR-description recaps and unchanged-invariant lists.
+- **Keep remote inline reviews self-contained:** Name the core inline issues
+  and where they sit in plain words upfront (blockers first) so readers grasp
+  what needs attention before opening individual hunks.
 - **Disclose [Scoped Early-Exit](macro-design-review.md#scoped-early-exit)
   when triggered:** State which superseded areas had Pass 3 micro review
-  deferred and confirm that independent non-superseded changes and the three
-  cross-cutting red lines were checked.
+  deferred and confirm that independent changes and the three red lines were
+  checked.
 
 ### 3. Prior blocking findings (incremental reviews with prior blockers)
 
@@ -115,47 +103,41 @@ or anchor.
 
 ### 4. Findings
 
-- **Severity ordering:** Group findings under `#### Blocking findings` (`High`
-  then `Medium`) and `#### Optional suggestions` (`Low` then `Nit`). Within
-  each severity tier, place foundational **macro findings first** ahead of
-  implementation-level findings so structural priorities stand out immediately.
-- **Local report:** Present every finding under `#### Blocking findings` and
-  `#### Optional suggestions` with location/anchor, evidence, and concrete fix.
+- **Severity ordering:** Group under `#### Blocking findings` (`High` then
+  `Medium`) and `#### Optional suggestions` (`Low` then `Nit`), placing
+  foundational **macro findings first** within each tier.
+- **Local report:** Present every finding under those headings with
+  location/anchor, evidence, and concrete fix.
 - **Authorized remote PR publication:** Post newly adopted diff-anchorable
-  findings as inline comments pinned to the reviewed head commit—including
-  macro findings whose concrete evidence lives cleanly inside a single diff
-  hunk (never duplicated as full write-ups in both body and inline). Place
-  cross-file, macro-design, out-of-hunk, and platform-limit overflow findings
-  under `#### Blocking findings` and/or `#### Optional suggestions` in the
-  consolidated review body (or platform PR-level threads).
+  findings (including single-hunk macro findings) as inline comments pinned to
+  the reviewed head commit without duplicating full write-ups in the body. Put
+  cross-file, macro-design, out-of-hunk, and overflow findings in the
+  consolidated review body (or PR-level threads).
 
 ### 5. Compact metadata footer
 
-End with a horizontal rule (`---`) and format coverage metadata strictly using
-**7-character short SHAs** and exact field values without extra commentary
-suffixes (such as parenthetical annotations or notes about unconfigured custom
-checklists).
+End with `---` and format coverage metadata strictly with **7-character short
+SHAs** and exact field values without extra commentary suffixes (such as
+parenthetical annotations or notes about unconfigured custom checklists).
 
 Required fields and values:
 
-- **Mode and scope:** ``Full (`<base_short>..<head_short>`)`` (using the
-  merge-base short SHA for three-dot PR or branch diffs, or the exact base short
-  SHA for two-dot direct diffs), ``Full (`<base_short>..working-tree`)``
-  (uncommitted local working-tree changes against `HEAD`),
-  ``Incremental (`<prev_short>..<head_short>`)``, or
+- **Mode and scope:** ``Full (`<base_short>..<head_short>`)`` (merge-base short
+  SHA for three-dot PR/branch diffs; exact base short SHA for two-dot direct
+  diffs), ``Full (`<base_short>..working-tree`)`` (uncommitted local working
+  tree against `HEAD`), ``Incremental (`<prev_short>..<head_short>`)``, or
   ``Incremental (`same-head rerun`, `<head_short>`)``.
 - **Findings:** severity counts (e.g., `1 high, 1 medium, 2 low`) or `none`.
-- **Macro:** `sound` (no blocking macro defects; optional `Low`/`Nit`
-  suggestions may appear), `blocking` (blocking macro defect(s) without Scoped
-  Early-Exit), `early-exit (micro deferred)` (foundational macro defect
-  triggered Scoped Early-Exit), or `n/a (same-head rerun, no code delta)`
-  (code-free same-head rerun with no unlocked deferred-micro backfill).
+- **Macro:** `sound` (no blocking macro defects; `Low`/`Nit` suggestions may
+  appear), `blocking` (blocking macro defect(s) without Scoped Early-Exit),
+  `early-exit (micro deferred)` (foundational macro defect triggered Scoped
+  Early-Exit), or `n/a (same-head rerun, no code delta)` (code-free same-head
+  rerun without unlocked deferred-micro backfill).
 - **Checklists:** comma-separated backticked sorted list of applied built-in
-  checklist IDs and any additive custom checklist IDs (using a custom
-  checklist's declared ID when specified, or a concise kebab-case slug derived
-  from its title or filename), `` `none (general review)` `` (direct inspection
-  within active Pass 3 scope when no checklist matches), or
-  `` `n/a (same-head rerun, no code delta)` ``.
+  and additive custom checklist IDs (using its declared ID when specified, else
+  a concise kebab-case slug from its title, falling back to its filename),
+  `` `none (general review)` `` (direct inspection when no checklist matches),
+  or `` `n/a (same-head rerun, no code delta)` ``.
 - **Approval reminder (remote PR publication):** `Human approval still applies`.
 
 Destination layouts:
@@ -170,9 +152,9 @@ Destination layouts:
   ```
 
 - **Remote PR publication (platforms supporting `<details>` and `<sub>`, such as
-  GitHub and Azure DevOps):** Emit one `<sub>` status line followed by one
-  collapsed `<details>` block (integrating CI provenance/model tokens inside the
-  `<sub>` prefix when supplied by a CI caller):
+  GitHub and Azure DevOps):** One `<sub>` status line followed by one collapsed
+  `<details>` block (integrating CI provenance/model tokens inside the `<sub>`
+  prefix when supplied by a CI caller):
 
   ```markdown
   ---

@@ -59,23 +59,22 @@ recommendations by default; publish remotely only when explicitly authorized.
      and choose **Full** vs. **Incremental** mode before reading PR/commit prose
      or author replies.
 4. **Execute the review and lock the verdict:**
-   - Run the three-pass, comparison-base-governed review in
+   - Execute the comparison-base-governed review in
      [Code review methodology](../../references/code-review/review-methodology/review-methodology.md)
-     (or the delta-first protocol when Step 3 selects Incremental mode), loading
+     (or Step 3's incremental protocol), loading
      [Macro design review](../../references/code-review/macro-design-review.md)
      for Pass 2 and
      [Pass 3 checklist selection](../../references/code-review/review-methodology/checklist-selection.md)
-     for Pass 3 on every reviewed diff (scaling depth proportionately;
-     code-free same-head reruns without deferred backfill follow Step 3's
-     incremental protocol). Complete Pass 3a high-recall discovery across every
-     non-superseded file and diff hunk before Pass 3b grounded symmetric
-     verification, and lock findings, severities, and the recommended verdict at
-     the end of Pass 3b before Step 5. On large or cross-cutting diffs, consider
+     for Pass 3 on every reviewed diff (code-free same-head reruns without
+     deferred backfill follow Step 3's incremental protocol). Complete Pass 3a
+     discovery before Pass 3b grounded symmetric verification, and lock
+     findings, severities, and the recommended verdict before Step 5. On large
+     or cross-cutting diffs, consider
      [Optional read-only helper subagents](../../references/code-review/review-methodology/review-methodology.md#optional-read-only-helper-subagents).
    - Stop and ask (or fail closed non-interactively) if any tool, permission,
      or visibility gap blocks reliable judgment.
 5. **Format output and execute explicitly authorized publication:**
-   - Only after Pass 1–3 findings, severities, and the verdict are locked, read
+   - Only after Step 4 locks findings, severities, and the verdict, read
      [Code review output](../../references/code-review/review-output.md) and
      format the deduplicated recommendation without re-grading, softening, or
      dropping locked findings (conversation language locally; PR/repo primary
@@ -111,11 +110,8 @@ Complete only when all applicable conditions hold:
   [Multi-PR parallel orchestration](references/multi-pr.md) (when reviewing
   multiple PRs), and
   [Code review output](../../references/code-review/review-output.md)—including
-  comparison-base authority, Pass 1 before PR narrative, guidance
-  re-evaluation checkpoints, macro gating / Scoped Early-Exit, Pass 3a
-  discovery and Pass 3b grounded symmetric verification (anti-downgrade and
-  clean-pass falsification), locking findings, severities, and verdict before
-  Step 5 output formatting, and the metadata footer.
+  Pass 3a/3b grounded symmetric verification, the Step 5 verdict lock, and the
+  metadata footer.
 - Zero remote writes or PR mutations occurred without explicit authorization;
   authorized publication re-verified `head` SHA freshness immediately before
   submitting, ran only the authorized action (independently per PR), and

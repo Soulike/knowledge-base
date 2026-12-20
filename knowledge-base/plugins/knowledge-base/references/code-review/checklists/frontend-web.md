@@ -1,82 +1,52 @@
 # Frontend web checklist
 
-Evaluate browser, DOM, CSS, UI framework, and Chrome Extension engineering so
-client-side web code uses modern platform capabilities cleanly, renders
-predictably, and avoids lifecycle or performance defects.
+Evaluate browser, DOM, CSS, UI framework, and Chrome Extension engineering for
+modern platform usage, predictable rendering, and lifecycle or performance
+correctness.
 
 ## What to inspect
 
-- **Target browser, framework, and styling baselines:** Verify target browser
-  support, framework versions, and styling/theming conventions from the target
-  repository before assessing modern versus legacy web platform APIs,
-  framework Hooks, or CSS features.
-- **Component lifecycle, Hooks, and hydration:** Inspect component state
-  ownership, effect dependency lists and cleanup functions, list identity keys,
-  memoization/callback stability, and server-to-client hydration boundaries.
-- **HTML, DOM, and web platform APIs:** Inspect markup semantics, native
-  platform primitives (`<dialog>`, Popover API, form constraint validation,
-  autofill attributes, anchor positioning, container queries, view
-  transitions), DOM event delegation/propagation, and date/timezone or
-  internationalization usage.
-- **CSS, theming, and rendering performance (Core Web Vitals):** Inspect
-  DOM read/write interleaving, media sizing and dynamic layout injections
-  (CLS), main-thread interaction work (INP), render-blocking assets and fetch
-  priority (LCP), CSS specificity/cascade boundaries, responsive breakpoints,
-  and dark-mode/theming tokens.
-- **Client-side data, state, routing, and storage:** Inspect asynchronous fetch
-  lifecycles, optimistic updates and rollback paths, URL/history
-  synchronization, and browser storage (`localStorage`, `sessionStorage`,
-  `IndexedDB`, `chrome.storage`) quota and serialization boundaries.
-- **Chrome Extensions (Manifest V3):** Inspect `manifest.json` permissions and
-  host scopes, ephemeral service-worker state and restart lifecycles,
-  content-script isolation, message-passing lifecycles, `declarativeNetRequest`
-  rules, side panel/popup state, and `chrome.*` API constraints.
+- Verify target browser support, framework versions, and styling/theming
+  conventions from the repository before assessing web APIs, Hooks, or CSS;
+  inspect component lifecycles, DOM/CSS rendering, client fetches/routing/
+  storage, and Manifest V3 extension surfaces.
 
 ## Defect signals
 
-- Stale closures, missing or unstable effect dependencies causing skipped
-  updates or infinite/cascading re-render loops, derived state duplicated from
-  props or source state via effects, unstable list keys, uncleaned event
-  listeners, subscriptions, or timers, and SSR/client hydration mismatches.
-- Fragile custom reimplementations of native HTML/DOM primitives supported by
-  target browsers, DOM node or observer leaks, broken event delegation or
-  propagation stops, and date/timezone or locale/i18n formatting/parsing
-  errors.
-- Layout thrashing or forced synchronous reflows inside loops/handlers,
-  unsized images or late DOM injections causing CLS, heavy synchronous
-  main-thread work degrading INP, render-blocking resources or missing fetch
-  priority degrading LCP, brittle cascade/specificity overrides, or broken
-  responsive and dark-mode/theming tokens.
-- Concurrent client fetches missing `AbortController` or stale-response guards
-  (allowing out-of-order responses to overwrite newer state), optimistic
-  updates that fail to roll back cleanly on error, history/URL state drifting
-  from rendered state, or unhandled browser storage quota/serialization
-  exceptions.
-- MV3 service workers relying on module-scoped in-memory state across idle
-  restarts, over-broad manifest permissions or host scopes, broken
-  content-script isolation or message-channel teardown, invalid
-  `declarativeNetRequest` constraints, or popup/side-panel state loss on
-  lifecycle transitions.
+- **Lifecycle and hydration:** Stale closures; missing/unstable effect
+  dependencies causing skipped updates or infinite/runaway re-render loops;
+  derived state duplicated via effects; unstable list keys; uncleaned
+  listeners, subscriptions, or timers; or SSR/client hydration mismatches.
+- **DOM, CSS, and Core Web Vitals:** Fragile custom reimplementations of
+  supported native primitives (`<dialog>`, Popover API, form validation,
+  autofill, anchor positioning, container queries, view transitions); DOM/
+  observer leaks; event delegation/propagation or date/timezone/i18n bugs;
+  layout thrashing/forced reflows, unsized media or late injections (CLS),
+  main-thread INP blocking, render-blocking/fetch-priority LCP regressions,
+  cascade fragility, or broken responsive/dark-mode tokens.
+- **Client state and MV3 extensions:** Concurrent fetches lacking
+  `AbortController` or stale-response guards; broken optimistic rollback;
+  URL/history drift; unhandled browser storage (`localStorage`,
+  `sessionStorage`, `IndexedDB`, `chrome.storage`) quota/serialization errors;
+  MV3 service workers keeping module-scoped in-memory state across idle
+  restarts, over-broad manifest permissions/host scopes, broken content-script
+  isolation/message teardown, invalid `declarativeNetRequest` rules, or
+  popup/side-panel state loss.
 
 ## Severity calibration
 
-- **`High` (blocking):** Verified frontend defects causing severe feature
-  failure, browser/tab freeze, or client/persisted data corruption—such as
-  unhandled rendering crashes taking down a core view, infinite re-render loops
-  freezing interaction, stale-response data races overwriting or corrupting
-  persisted user state, or broken MV3 manifest/service-worker contracts
-  rendering core extension capabilities inoperable or exposing excessive host
-  permissions.
-- **`Medium` (blocking):** Verified rendering crashes, infinite or runaway
-  re-render loops, stale-response fetch races, or MV3 ephemeral-worker
-  in-memory state defects; stale closures, missing effect cleanup/resource
-  leaks, hydration mismatches, or unstable keys corrupting component state;
-  broken optimistic rollback, URL/history desynchronization, or unhandled
-  storage quota/serialization errors; concrete Core Web Vitals (CLS, INP, LCP),
-  layout-thrashing, or responsive/dark-mode token regressions; date/timezone,
-  i18n, or event-propagation bugs; or brittle custom DOM widgets failing where
-  supported native platform primitives apply.
-- **`Low` (optional):** Optional modernization to newer web APIs or minor CSS
-  refactoring and non-cascading render cleanups when current behavior renders
-  correctly within target browser support and introduces no lifecycle, state,
-  or measurable Core Web Vitals defect.
+- **`High` (blocking):** Verified defects causing severe feature failure,
+  browser/tab freeze, or persisted data corruption—unhandled rendering crashes
+  taking down a core view, interaction-freezing infinite re-render loops,
+  stale-response races corrupting persisted user state, or broken MV3
+  manifest/worker contracts rendering core extension capabilities inoperable or
+  exposing excessive host permissions.
+- **`Medium` (blocking):** Verified contained or non-core rendering crashes,
+  non-freezing runaway re-render loops, transient UI stale-fetch races, or MV3
+  ephemeral-worker state loss; or any other confirmed lifecycle, DOM/widget,
+  Core Web Vitals, responsive/theming, routing, storage, or i18n defect that
+  degrades affected components without core-view failure or persisted-state
+  corruption.
+- **`Low` (optional):** Optional modernization to newer web APIs, minor CSS
+  cleanup, or non-cascading render refactors when rendering, lifecycles, state,
+  and Core Web Vitals already hold within target browser support.

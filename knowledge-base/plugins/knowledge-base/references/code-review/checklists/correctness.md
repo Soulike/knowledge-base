@@ -1,67 +1,52 @@
 # Correctness checklist
 
-Evaluate whether the proposed implementation achieves the understood behavior
-correctly across the complete affected responsibility without introducing
-functional regressions, unhandled edge cases, or runtime and matching defects.
-(Macro design, module boundaries, reuse, and defensive scope are evaluated
-earlier in Pass 2 via [Macro design review](../macro-design-review.md).)
+Evaluate functional correctness across the complete affected responsibility
+without regressions, edge-case gaps, or runtime and matching defects. (Macro
+design, boundaries, reuse, and defensive scope belong to Pass 2's
+[Macro design review](../macro-design-review.md).)
 
 ## What to inspect
 
-- **Full affected responsibility and upstream preconditions:** Trace control
-  flow, state transitions, mutation visibility, and error propagation across
-  the complete affected responsibility beyond the changed lines, inspecting
-  direct callers, sibling code paths, and comparison-base contracts to see
-  which preconditions are enforced upstream versus owned locally.
-- **Untyped runtime and platform boundaries:** Inspect paths consuming parsed
-  JSON, environment variables, CLI input, file contents, or external payloads
-  where static types stop, alongside touched JavaScript/TypeScript and Node.js
-  runtime boundaries and pathname, encoding, symlink, and cross-platform
-  filesystem semantics.
-- **Failure classification and string-matching seams:** Inspect error-handling
-  branches for producer-owned structured error types, codes, enums, or `cause`
-  chains—verifying for genuinely unstructured external dependencies that
-  structured alternatives were exhausted, explicit user authorization was
-  obtained, and the fallback is quarantined in the narrowest external adapter
-  seam with boundary tests—and scrutinize every newly introduced or modified
-  regular expression or ad-hoc substring/split match against exact or
-  structural primitives.
+- **Full affected responsibility:** Trace control flow, state transitions,
+  mutation visibility, and error propagation across callers, sibling paths, and
+  comparison-base contracts to separate upstream-enforced from locally owned
+  preconditions.
+- **Untyped, failure, and lexical seams:** Inspect untyped runtime boundaries
+  (JSON, env, CLI, files, JS/TS, Node.js, cross-platform filesystems),
+  error-handling branches (for genuinely unstructured external dependencies,
+  confirm structured alternatives were exhausted, explicit user authorization
+  was obtained, and fallback stays in the narrowest tested adapter), and every
+  added or edited regex or substring/split match.
 
 ## Defect signals
 
 - **Functional, state, and regression faults:** Inverted predicates, off-by-one
-  bounds, shadowed or unreachable branches, unintended mutation aliasing, stale
-  derived state, broken invariants on early-return or error paths, or
-  behavioral regressions for existing callers relative to the comparison
-  baseline.
-- **Boundary and runtime-semantics faults:** Unhandled empty, missing, zero,
-  negative, overflow, duplicate, out-of-order, non-ASCII/Unicode, or malformed
-  inputs at runtime boundaries; falsy coercion conflating `0`, `""`, or `false`
-  with absence; `undefined` property values conflated with absent keys;
-  unhandled or swallowed async rejections; lost `Error` `cause` chains; and
-  cross-platform pathname, encoding, or symlink bugs.
-- **Message-string failure classification:** Classifying, branching on,
-  translating, or attributing failures by matching human-readable error strings
-  (`err.message`, `err.Error()`, formatted prose) instead of structured error
-  types, codes, enums, or `cause` chains, or letting an external message
-  fallback escape a narrow, authorized, tested adapter seam.
-- **Brittle regular expressions and ad-hoc text scraping:** Regular expressions
-  or substring/split matching replacing exact comparisons or structured
-  parsers, missing anchors or metacharacter escaping, broken Unicode or
-  multiline semantics, or concrete mismatch and catastrophic-backtracking bugs.
+  bounds, shadowed/unreachable branches, unintended aliasing, stale derived
+  state, broken early-return or error invariants, or baseline regressions.
+- **Boundary and runtime semantics:** Unhandled empty, missing, zero, negative,
+  overflow, duplicate, out-of-order, Unicode, or malformed inputs; falsy
+  coercion conflating `0`/`""`/`false` with absence; `undefined` conflated with
+  absent keys; swallowed async rejections; lost `Error` `cause`; or pathname,
+  encoding, and symlink bugs.
+- **Message-string failure classification:** Classifying, branching on, or
+  translating failures by matching human-readable strings (`err.message`,
+  `err.Error()`, prose) instead of structured types, codes, enums, or `cause`
+  chains, or letting an external fallback escape a narrow, authorized, tested
+  adapter seam.
+- **Brittle regex and ad-hoc scraping:** Regex or substring/split matching
+  replacing exact or structural primitives, missing anchors/escaping, broken
+  Unicode/multiline handling, mismatches, or catastrophic backtracking.
 
 ## Severity calibration
 
-- **`High` (blocking):** Verified reachable defects causing deterministic
-  crashes or fatal unhandled exceptions on supported paths, silent data loss or
-  state corruption, broken core workflows, or message-string failure
-  classification that corrupts state or masks critical failures.
-- **`Medium` (blocking):** Verified reachable functional, control-flow,
-  state-invariant, boundary/edge-case, regression, or language/runtime/
-  filesystem-semantics defects (including on non-default paths); matching
-  internal or propagatable error-message strings or an unquarantined/
-  unauthorized external error-message fallback; and brittle regex or ad-hoc
-  string scraping with a confirmed matching defect or structured-parser gap.
-- **`Low` (optional):** Optional clarity or simplification improvements to
-  already-correct logic or bounded, justified lexical checks where no reachable
-  defect, regression, or brittle-matching flaw exists.
+- **`High` (blocking):** Verified reachable deterministic crashes or unhandled
+  fatal exceptions on supported paths, silent data loss or state corruption,
+  broken core workflows, or message-string classification corrupting state or
+  masking critical failures.
+- **`Medium` (blocking):** Verified reachable functional, state, boundary,
+  regression, or runtime/filesystem defects (including non-default paths);
+  internal/propagatable error-message matching or unquarantined/unauthorized
+  external fallbacks; or brittle regex/scraping with a confirmed mismatch or
+  structured-parser gap.
+- **`Low` (optional):** Optional clarity or simplification on already-correct
+  logic or bounded, justified lexical checks.

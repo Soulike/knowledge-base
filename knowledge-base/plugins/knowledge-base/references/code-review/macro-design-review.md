@@ -77,11 +77,10 @@ only when its subject or a candidate defect appears in the diff.
    Challenge artificial zero-dependency or no-install packaging/CI boundaries
    introduced or misapplied by the diff when they force non-trivial external
    protocol or platform machinery to be reimplemented; it is not proof that
-   custom ownership is justified. Apply the read-only criteria of
-   [Evaluate library adoption](../../skills/workflow-evaluate-library-adoption/SKILL.md);
-   consult
+   custom ownership is justified. Consult
+   [Library adoption and custom implementation](../../knowledge/software-design/library-adoption-and-custom-implementation.md),
    [Start from the capability](../../knowledge/software-design/runtime-apis-and-external-commands.md#start-from-the-capability)
-   for subprocess/CLI calls and
+   for subprocess/CLI calls, and
    [Prefer structured data and established parsers over four traps](../../knowledge/code-foundation/regular-expressions-and-string-matching.md#prefer-structured-data-and-established-parsers-over-four-traps)
    for regex or ad-hoc string parsing.
 4. **Architectural fit — over-engineering vs. under-engineering:** Judge the
@@ -150,45 +149,44 @@ count alone:
   small diff size:**
   1. **Single-spot verifiable macro defect, net-negative redundancy, or
      roundabout design (at any size):** Ground every blocker in concrete
-     repository, diff, or contract evidence—existing
-     utility/runtime/stdlib/declared package serving the same contract; traced
-     boundary erosion, duplicate logic, or caller burden; silent error
-     swallowing, unauthorized fallback, or unreachable/fragile defensive
-     machinery outside trust boundaries; demonstrated pass-through layer,
-     single-use speculative flag, semantic exploration residue, or stale-cache
-     doc section; test weakening; proved out-of-scope churn; **or, for a
-     materially simpler design, a concrete outline of the replacement model or
-     mechanism and the specific states, layers, branches, or synchronization
-     points it eliminates** (never a vague instruction to "rewrite this
-     shorter"). Escalate to `High` for severe systemic, irreversible, or
-     gate-breaking harm (such as test tampering or unauthorized breaking
-     boundaries). Grade file-splitting findings per
+     repository, diff, or contract evidence—traced boundary erosion, duplicate
+     logic, or caller burden; silent error swallowing, unauthorized fallback,
+     or unreachable/fragile defenses outside trust boundaries; demonstrated
+     pass-through layer, single-use speculative flag, semantic exploration
+     residue, or stale-cache doc section; test weakening; proved out-of-scope
+     churn; **or, for a materially simpler design, a concrete outline of the
+     replacement model or mechanism and the specific states, layers, branches,
+     or synchronization points it eliminates** (never a vague instruction to
+     "rewrite this shorter"). Escalate to `High` for severe systemic,
+     irreversible, or gate-breaking harm (such as test tampering or
+     unauthorized breaking boundaries). Grade file-splitting findings per
      [File cohesion and splitting review](file-cohesion-review.md#triage-split-responsibility-and-severity).
-  2. **Cumulative small redundancy across the diff:** When multiple minor
+  2. **Cumulative small redundancy across the diff:** Aggregate recurring minor
      redundant wrappers, intermediate transforms, unnecessary branches, or
-     low-signal filler blocks recur across the diff, aggregate them into
-     **one blocking `Medium` finding** rather than splitting them into separate
-     `Low` suggestions that allow gradual complexity creep.
-  3. **Bypassed options or undocumented custom ownership:** Bypassing a
-     directly declared dependency, host/stdlib primitive, or utility serving
-     the same contract without a verified constraint, or reimplementing a
-     non-trivial general-purpose capability with material external-spec,
-     protocol, security, cross-platform, or edge-case ownership cost without
-     documentation, blocks at `Medium`. Challenge the missing decision:
-     adopt an established option (adjust package/CI boundaries to reuse a
-     declared dependency), or supply a verified hard constraint under the
-     withdrawal bar below. Trigger `Scoped Early-Exit` when replacement would
-     supersede a substantial custom unit.
+     low-signal filler blocks across the diff into **one blocking `Medium`
+     finding** rather than splitting them into separate `Low` suggestions.
+  3. **Bypassed options or undocumented custom ownership:** Bypassing an
+     existing utility, host/stdlib primitive, or directly declared dependency
+     serving the same contract, or reimplementing a non-trivial general-purpose
+     capability with material external-spec, protocol, security,
+     cross-platform, or edge-case cost without a documented constraint, blocks
+     at `Medium` (triggering `Scoped Early-Exit` when adopting an established
+     option would supersede a substantial custom unit, including offline
+     pending adoption evaluation). Challenge the missing decision—adopt an established
+     option (adjusting package/CI boundaries when needed) or establish a
+     verified hard constraint below—verifying uninstalled candidates online
+     before naming them and never fabricating package claims offline per
+     [Verify versions, host compatibility, and evidence](../../knowledge/software-design/library-adoption-and-custom-implementation.md#verify-versions-host-compatibility-and-evidence).
 - **Bounded `Low` alternatives on compliant code:** Reserve `Low` strictly for
   conceptually equivalent stylistic or idiomatic alternatives—where the current
-  implementation already solves the requirement directly and cleanly without
-  adding extra abstractions, state, or maintenance surfaces—and for isolated
-  minor local polish forming no repeating pattern. For build-vs.-adopt, `Low`
-  is strictly for a genuinely small, low-burden, defect-free borderline helper
-  where a package is merely a plausible alternative. Confirmed
-  duplicate logic, boundary erosion, silent error swallowing, fragile defenses,
-  verifiable net-negative redundancy, materially roundabout designs, and other
-  in-scope structural defects above grade at least `Medium`.
+  implementation already solves the requirement directly without adding extra
+  abstractions, state, or maintenance surfaces—and isolated minor polish forming
+  no repeating pattern. For build-vs.-adopt, `Low` applies only to a small,
+  low-burden, defect-free borderline helper where a package is merely a
+  plausible alternative. Confirmed duplicate logic, boundary erosion, silent
+  error swallowing, fragile defenses, verifiable net-negative redundancy,
+  materially roundabout designs, and structural defects above grade at least
+  `Medium`.
 - **Contract verification and protected exemptions:** Before recommending
   deletion or simplification, verify contract equivalence, reachable callers,
   and **test-coverage blind spots** so weak tests never mask a live edge case.
@@ -202,9 +200,10 @@ count alone:
      contract before any interpretation or effect remain removable per
      [Rely on the supported contract and establish uncertain assumptions](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#rely-on-the-supported-contract-and-establish-uncertain-assumptions));
   2. Thin translation adapters wrapping an authoritative SDK or external client
-     and isolating representation translation, failure mapping, or technology
-     volatility; this excludes in-house reimplementation of the underlying
-     protocol, client, authentication, pagination, or platform machinery;
+     to isolate representation translation, failure mapping, or technology
+     volatility (a single implementation alone is not a defect; in-house
+     reimplementation of the underlying protocol, client, auth, pagination, or
+     platform machinery is excluded);
   3. Explicitly approved staged interfaces with named cutovers, or live legacy,
      persistence, or rollback compatibility obligations; and
   4. Concise comments explaining non-obvious `why`, invariants, resource

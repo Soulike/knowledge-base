@@ -80,7 +80,10 @@ authoritative text before deciding how to act:
   because the document omitted a prerequisite, compressed a causal step, left a
   term undefined, or left a trigger or boundary ambiguous, write the missing
   premise or distinction directly into the authoritative document and re-probe
-  the affected passage or scenario in a fresh context.
+  the affected passage or scenario in a fresh context. Repair the missing
+  premise, principle, or responsibility boundary directly—without patching
+  probe questions by hardcoding runtime-discoverable schemas, concrete tool or
+  subagent names, internal constants, or unrelated peer lists.
 - **Model capability boundary (stop):** When inspection confirms that the
   needed prerequisite, distinction, or instruction is already explicitly and
   unambiguously stated in the document, treat a weaker model's missed

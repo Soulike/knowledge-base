@@ -62,6 +62,17 @@ maintenance boundaries.
     budgets).
   - Verifiable completion criteria, stopping rules, and synchronization with
     enforced runtime guardrails or hooks.
+  - **Principle-first guidance and anti-hardcoding:** Prefer goals, principles,
+    and hard contract invariants that let the executing Agent adapt to its live
+    environment and inputs over hardcoded runtime specifics. Apply one
+    necessity test to every hardcoded peer name, external Skill or plugin, host
+    or engine built-in tool or subagent name, input schema field or internal
+    limit, and private implementation path: flag it unless omitting it would
+    leave the Agent without enough information to perform the task or satisfy a
+    hard contract (such as an explicit routing or handoff target, a required
+    contract entrypoint, an owning tool or interface contract definition whose
+    schema syntax cannot express a constraint mechanically, or a non-obvious
+    pitfall).
 - **Reader suitability and commentary value:** Spot scattered rules readers
   must assemble from multiple locations, or code comments that merely restate
   syntax instead of clarifying non-obvious invariants or constraints.
@@ -77,10 +88,23 @@ maintenance boundaries.
   priming negations uniformly as **`Medium` (blocking)**, citing the passage
   (and any echoed `-` diff lines or review phrasing) together with a direct
   current-state rewrite.
+- Grade unnecessary hardcoding and coupling in Agent instructions, Skills, and
+  workflow prompts—concrete peer names in exclusion text, optional ambient
+  Skills or plugins, concrete host or engine built-in tool or subagent names
+  when the Agent can choose from its live runtime catalog, or secondary prose
+  restating self-describing runtime inputs, internal limits, or private
+  implementation paths—uniformly as **`Medium` (blocking)**, citing the passage
+  together with a principle-first decoupled rewrite. Before flagging, confirm
+  the hardcoded detail is neither strictly necessary to perform the task nor
+  the owning tool or interface contract definition itself. A system-level design
+  specification or issue describing peer division of labor, runtime setup, or
+  payload layout for human reviewers does not authorize hardcoding those details
+  into one component's runtime instructions.
 - Measure document size or budget violations directly when raising size
   findings, and specify the concrete misrouting scenario when flagging
   overlapping or weak selection triggers.
 - Avoid nitpicking prose style when meaning, accuracy, discoverability, and
   current-state presentation are sound; confirmed revision-contrast residue,
-  leaked review context, and priming negations are maintainability and
-  comprehension defects rather than prose-style nitpicks.
+  leaked review context, priming negations, and guidance decoupling or drift
+  traps are maintainability and comprehension defects rather than prose-style
+  nitpicks.

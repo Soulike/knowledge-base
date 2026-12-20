@@ -74,7 +74,7 @@ AI 制造的静态不可检硬编码并非全新学科问题，而是经典软�
    - Martin Fowler 在 [_Refactoring_](https://martinfowler.com/books/refactoring.html)（1999 / 2018 第二版）中将用原生字符串/整数承载结构化领域概念的坏味称为 _Primitive Obsession_，将一处概念变更被迫同步修改分散多处文件的坏味称为 _Shotgun Surgery_。裸字符串路径、裸环境变量名、裸状态码与跨文件硬编码清单正是二者联手制造静默漂移的经典载体。
 5. **Parse, Don't Validate 与 Make Illegal States Unrepresentable**
    - Yaron Minsky 在 Jane Street 经典文章 [_Effective ML_](https://blog.janestreet.com/effective-ml/)（2010）中提出两项互补原则：**Make illegal states unrepresentable**（让非法状态在类型系统中无法构造）与 **Code for exhaustiveness**（为穷尽性编码，确保新增变体立刻在编译期暴露所有未处理点）。
-   - Alexis King 在 [_Parse, don't validate_](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/)（2019）中进一步指出：普通“校验（validate）”检查完输入后仍把原始弱类型（如 `string` / `list`）传给下游，丢弃了刚刚证明的不变量，导致下游要么重复做防御性检查（_shotgun parsing_），要么在上游校验变动时静默失效；而“解析（parse）”在系统边界一次性把低结构外部字节流转换为携带类型证明的高结构领域类型，**一旦上游契约或边界逻辑改变，编译器会直接拒绝下游编译**。
+   - Alexis King 在 [_Parse, don't validate_](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/)（2019）中进一步指出：普通“校验（validate）”检查完输入后仍把原始弱类型（如 `string` / `list`）传给下游，丢弃了刚刚证明的不变量，导致下游要么重复做防御性检查（_shotgun parsing_），要么在上游校验变动时静默失效；而“解析（parse）”在系统边界一次性把低结构外部输入转换为携带类型证明的高结构领域类型——**只要改动触及类型签名所编码的不变量，编译器就会直接拒绝下游编译**；而对于不改变返回类型签名的外部键名或解析规则漂移，仍须依赖边界启动期 fail-fast 拒绝或抗漂移契约检查兜底。
 6. **Hyrum's Law（隐式接口定律）**
    - Hyrum Wright 在 [hyrumslaw.com](https://www.hyrumslaw.com/) 指出：当一个系统或接口存在足够多消费者时，无论显式契约承诺了什么，**系统的所有可观测行为（布局、顺序、报错文案、内部结构）最终都会被某些消费者隐式依赖**。AI 编程 Agent 恰恰是 Hyrum's Law 的超级加速器——它在编写代码与测试时会自动观察当前仓库文件树、CLI 原始 stdout、DOM 层级和错误文案，并把这些**从未承诺为契约的偶然快照**直接固化为硬编码依赖。
 

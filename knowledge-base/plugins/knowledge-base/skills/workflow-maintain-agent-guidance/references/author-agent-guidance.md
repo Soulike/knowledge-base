@@ -20,12 +20,21 @@ existing one for a settled requirement.
      every existing file in the chain from repository root to deepest working
      directory so new rules do not duplicate, override unexpectedly, or push the
      combined chain past its client budget.
-2. Verify any project commands, file paths, schemas, or contracts the guidance
-   will rely on directly against the workspace. Omit facts cheaply read from
-   existing project manifests, configs, or `--help` output unless an unwritten
-   convention, ordering constraint, or recurring failure pitfall justifies
-   caching them.
-3. For updates to existing guidance, inspect the complete bundle or instruction
+2. Write from the consuming Agent's runtime perspective, emphasizing goals,
+   principles, and hard contract invariants so the Agent can adapt to its live
+   workspace, inputs, and tools—rather than copying system-wide design
+   specifications into one artifact's instructions. Treat concrete hardcoding
+   as a last resort: name a specific peer, external Skill or plugin, host or
+   engine built-in tool or subagent, path, schema field, or constant only when
+   omitting it leaves the Agent without enough information to do the work or
+   satisfy a hard contract.
+3. Verify any workspace commands, paths, schemas, or contracts that pass that
+   necessity test directly against the workspace. Keep non-obvious invariants,
+   required entrypoints, ordering constraints, and recurring failure pitfalls
+   explicit; omit details the Agent can reliably inspect or choose at runtime
+   from self-describing inputs, its live tool and subagent catalog, project
+   manifests, configs, or `--help` output.
+4. For updates to existing guidance, inspect the complete bundle or instruction
    chain and state the structural judgment in a work update using
    [Keep revisions coherent](../../../knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent)
    before picking insertion points. Resolve project-owned design tradeoffs with

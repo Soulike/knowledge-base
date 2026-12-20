@@ -173,9 +173,15 @@ count alone:
 - **Contract verification and protected exemptions:** Before recommending
   deletion or simplification, verify contract equivalence, reachable callers,
   and **test-coverage blind spots** so weak tests never mask a live edge case.
-  Emit zero redundancy, deletion, or over-engineering findings for:
-  1. Reachable external, untrusted, or effect-owning trust-boundary validation
-     and decoding;
+  Emit zero redundancy, deletion, or over-engineering findings for necessary
+  protection and obligations in these four categories, while still permitting
+  verified contract-preserving removal of duplicate machinery within them:
+  1. Validation and decoding needed to enforce an owned guarantee at a
+     reachable external, untrusted, or effect-owning trust boundary (including
+     stricter local acceptance rules and bypass paths; duplicate checks already
+     enforced constraint by constraint by a configured decoder or upstream
+     contract before any interpretation or effect remain removable per
+     [Rely on the supported contract and establish uncertain assumptions](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#rely-on-the-supported-contract-and-establish-uncertain-assumptions));
   2. Legitimate thin external adapters isolating an external protocol or SDK
      contract, representation translation, failure mapping, or technology
      volatility (a single implementation alone is not a defect);

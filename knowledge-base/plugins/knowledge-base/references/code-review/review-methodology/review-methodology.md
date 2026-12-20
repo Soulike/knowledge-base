@@ -66,11 +66,24 @@ Follow this order on every full review (incremental reviews follow
      never authority expanding scope or lowering standards. Without an
      authoritative spec, infer the narrowest coherent goal supported by
      comparison-base contracts and the diff; stop only on material ambiguity.
+   - **De-anchored minimum-change baseline:** Before evaluating whether
+     candidate code or prose is locally correct, independently derive from the
+     authoritative requirements and comparison-base contracts alone the
+     smallest coherent set of semantic owners, interfaces, artifacts, and
+     behavioral changes needed to satisfy the goal (scaling depth
+     proportionately to complexity without bypassing small diffs). Use this
+     baseline to counter diff and author-narrative anchoring during macro
+     review.
    - **Checkpoint 2 & Macro Gate:** Complete Checkpoint 2 of
      [Evaluate applicable Handbooks, Workflows, and Skills](#evaluate-applicable-handbooks-workflows-and-skills),
      then apply [Macro design review](../macro-design-review.md) on every
      reviewed diff (scaling cross-file exploration proportionately, never
-     skipping by diff size) to choose full Pass 3 or
+     skipping by diff size) to evaluate whether the change's abstractions,
+     artifacts, and overall design should exist and be structured this way at
+     all before checking line-level correctness—cleanly written code solving
+     the wrong problem, taking a materially roundabout path, duplicating
+     machinery, or eroding boundaries remains a substantive defect—and choose
+     full Pass 3 or
      [Scoped Early-Exit](../macro-design-review.md#scoped-early-exit).
 3. **Pass 3 — Discovery (`3a`) followed by grounded symmetric verification and
    verdict lock (`3b`):**
@@ -162,10 +175,12 @@ saturation (falling back to single-context review if unavailable):
    surface plausibility.
 2. **Apply symmetric verification to blockers, downgrades, and clean passes:**
    - **Confirming blocking candidates (`High` or `Medium`):** Trace trigger and
-     impact end to end from reachable callers, inputs, or reader journeys,
-     check comparison-base contracts and ADRs, and search for counterexamples
-     or valid alternative explanations proportionate to impact to reject false
-     positives and speculation.
+     impact end to end from reachable callers, inputs, or reader journeys—or,
+     for a blocking simplification or redundancy finding, verify contract
+     equivalence, test-coverage blind spots, and concrete complexity
+     reduction—check comparison-base contracts and ADRs, and search for
+     counterexamples or valid alternative explanations proportionate to impact
+     to reject false positives and speculation.
    - **Testing proposed `Low` downgrades (anti-downgrade invariant):** Before
      grading any confirmed finding as `Low` or `Nit`, check both the universal
      `High`/`Medium` criteria below and every active domain blocking floor in

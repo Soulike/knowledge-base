@@ -2,20 +2,56 @@
 
 ## Scope
 
-This reference supplies cross-artifact structural and maintenance principles
-for creating, modifying, planning changes to, refactoring, or reviewing any
-maintained artifact—such as code, tests, documentation, Skills, prompts,
-workflows, configuration, or other authored assets expected to be read,
-executed, or maintained over time. Active-project instructions and consuming
-workflows own task scope, mutation authority, domain rules, and completion.
+This reference supplies cross-artifact necessity, simplicity, structural, and
+maintenance principles for creating, modifying, planning changes to,
+refactoring, or reviewing any maintained artifact—such as code, tests,
+documentation, Skills, prompts, workflows, configuration, or other authored
+assets expected to be read, executed, or maintained over time. Active-project
+instructions and consuming workflows own task scope, mutation authority, domain
+rules, and completion.
 
 ## When to update
 
 Update this reference when recurring authoring, iterative revision,
 refactoring, or review outcomes reveal a missing or misstated principle,
-boundary, or scope guardrail for preserving structural coherence, single
-authoritative ownership, semantic-owner organization, or point-of-use clarity
-across maintained artifacts.
+boundary, or scope guardrail for establishing necessity and design simplicity,
+preserving structural coherence, assigning single authoritative ownership,
+organizing by semantic owner, or maintaining point-of-use clarity across
+maintained artifacts.
+
+## Establish necessity and choose the simplest sound design first
+
+Before writing code, tests, documentation, instructions, or configuration, start
+from the authorized requirement and existing contracts to select the smallest,
+most direct design that satisfies them. Favor a cleaner data or type model, a
+better-fitting semantic owner, an existing repository utility, or a
+host-runtime or standard-library primitive over layering custom glue,
+pass-through wrappers, speculative configuration flags, or new standalone
+artifacts.
+
+Justify every newly introduced file, module, export, parameter, configuration
+option, dependency, standalone document, or test block by a current
+requirement, concrete consumer, or explicitly approved delivery stage. Retain
+reachable external trust-boundary validation, legitimate thin adapters isolating
+volatile external contracts, and `why`-explaining rationale while omitting
+speculative future hooks and cached copies of facts already cheap to read
+directly from source files, manifests, or directory layouts.
+
+Keep ambiguity and incidental discoveries inside task discipline: surface an
+ambiguity to the decision owner whenever it blocks correctness, security, or an
+owned product choice; when a minor, non-blocking ambiguity has a direct valid
+interpretation, implement that single simplest interpretation and state the
+assumption explicitly rather than encoding parallel hedging branches. Report
+unrelated pre-existing defects or cleanup opportunities separately instead of
+folding opportunistic edits into the task.
+
+Before delivering a change, inspect the full resulting diff against the task
+goal to remove semantic exploration residue—abandoned trial branches, flags or
+helpers left wired into call paths, leftover debug scaffolding, unrequested
+side edits, and unnecessary intermediate layers—and replace any roundabout
+passage with a concrete, contract-preserving simpler structure rather than
+running directionless rewrite passes. Verify contract equivalence and reachable
+edge cases directly, since a passing test suite alone can miss uncovered paths.
 
 ## Judge changes by the resulting unit, not diff size
 

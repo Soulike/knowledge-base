@@ -33,9 +33,13 @@ missing coverage.
   non-empty strings while omitting `null`, `""`, `0`, or `false` on a strict
   `undefined` check) letting a simple realistic production mutation pass with
   no other covering protection; tautological assertions recomputing expected
-  output with production logic or comparing constants to themselves; shape-only
-  checks missing semantic faults; negative assertions without a positive
-  control; or fragile prose/inventory snapshots replacing behavioral invariants.
+  output with production logic or comparing constants to themselves;
+  producer–test mirrored hardcoding where both independently copy the same
+  volatile upstream path, step, or field snapshot (detecting local producer
+  mutations while drifting silently together when the upstream authority
+  changes); shape-only checks missing semantic faults; negative assertions
+  without a positive control; or fragile prose/inventory snapshots replacing
+  behavioral invariants.
 - **Redundant, duplicate, mislayered, or obsolete tests:** Substantial added or
   edited blocks repeating coverage already enforced by an owning-layer test,
   static gate, or downstream owner beyond local seam checks; costly journeys or
@@ -57,9 +61,10 @@ missing coverage.
 - **`Medium` (blocking):**
   - Significant missing automated protection not enforced by static gates (name
     contract, slipping regression, owning seam).
-  - Confirmed assertion blind spots, tautological assertions, or weak oracles
-    bypassable by a simple realistic production mutation with no other covering
-    protection (demonstrate the specific mutation).
+  - Confirmed assertion blind spots, tautological assertions, mirrored
+    producer–test upstream snapshots, or weak oracles bypassable by a simple
+    realistic production mutation or upstream contract drift with no other
+    covering protection (demonstrate the specific mutation or drift path).
   - Substantial redundant, duplicate, mislayered, ineffective, or
     post-ownership-shift obsolete tests within authorized scope (cite inspected
     production path and existing coverage, narrower seam, or non-divergent

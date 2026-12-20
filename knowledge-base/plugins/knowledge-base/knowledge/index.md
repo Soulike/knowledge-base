@@ -22,6 +22,7 @@ Update this catalog when a leaf Knowledge document is added, removed, renamed, m
 | [knowledge/code-foundation/module-responsibility-and-interfaces.md](code-foundation/module-responsibility-and-interfaces.md)       | evergreen      |
 | [knowledge/code-foundation/regular-expressions-and-string-matching.md](code-foundation/regular-expressions-and-string-matching.md) | evergreen      |
 | [knowledge/code-foundation/source-code-layout.md](code-foundation/source-code-layout.md)                                           | evergreen      |
+| [knowledge/code-foundation/statically-unchecked-hardcoding.md](code-foundation/statically-unchecked-hardcoding.md)                 | evergreen      |
 | [knowledge/documentation/engineering-accomplishment-reports.md](documentation/engineering-accomplishment-reports.md)               | evergreen      |
 | [knowledge/documentation/maintained-document-quality.md](documentation/maintained-document-quality.md)                             | evergreen      |
 | [knowledge/documentation/software-development-documentation.md](documentation/software-development-documentation.md)               | evergreen      |

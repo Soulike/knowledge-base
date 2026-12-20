@@ -133,12 +133,15 @@ or exception must hold, state the condition and consequence locally so future
 edits do not break it unintentionally.
 
 Define each artifact from its own contract, goals, and non-obvious invariants
-rather than hardcoding external or runtime specifics that belong elsewhere.
-Hardcode a concrete name, path, structure, or mechanism only when omitting it
-leaves the reader without enough information to fulfill the contract—avoiding
-coupled peer ownership, host- or engine-specific tool or component names,
-self-describing input shapes, or private internals that readers can discover
-directly or adapt to at runtime.
+rather than hardcoding external, cross-boundary, or runtime specifics owned
+elsewhere. Apply one shared standard across code, tests, automation,
+documentation, and Agent guidance: keep each volatile path, layout, step
+sequence, key, schema field, peer name, tool name, or inventory at its single
+authoritative owner; prefer static bindings, mechanical synchronization checks,
+or runtime discovery so upstream changes cannot drift silently; and hardcode a
+concrete external or runtime detail only when omitting it leaves the consumer
+or reader unable to fulfill the contract, isolating that necessary literal at
+the narrowest owning boundary.
 
 ## Bound restructuring to authorized scope
 

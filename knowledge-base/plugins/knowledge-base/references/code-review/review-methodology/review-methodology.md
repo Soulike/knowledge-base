@@ -91,13 +91,20 @@ Follow this order on every full review (incremental reviews follow
    - **Pass 3a — High-recall candidate discovery:** Select checklists via
      [Pass 3 checklist selection](checklist-selection.md), complete Checkpoint
      3, and walk **every** non-superseded changed file and diff hunk against
-     each checklist's `What to inspect` and `Defect signals` (plus additive
-     criteria or the zero-match fallback) so cross-file tracing never causes
+     both each selected checklist's `What to inspect` and `Defect signals`
+     (plus additive criteria or the zero-match fallback) and universal
+     **static-blind-spot checks**—recording candidate unchecked cross-boundary
+     literals, implicit path/layout/step/environment assumptions, and secondary
+     snapshot copies that static checks cannot catch on drift (applying
+     [Statically unchecked hardcoding](../../../knowledge/code-foundation/statically-unchecked-hardcoding.md)
+     across code, tests, scripts, CI, configs, and contracts, and
+     [Documentation and Agent guidance checklist](../checklists/docs-and-agent-guidance.md)
+     for prose and Agent guidance) so cross-file tracing never causes
      diff-level recall collapse. Record all concrete candidate defects without
      premature self-censoring or grading. Under
      [Scoped Early-Exit](../macro-design-review.md#scoped-early-exit), defer
-     micro-polishing inside superseded areas while reviewing independent changes
-     and the three red lines normally.
+     micro-polishing inside superseded areas while reviewing independent
+     changes and the three red lines normally.
    - **Pass 3b — Grounded symmetric verification, grading, and verdict lock:**
      Run
      [Verification, severity, and blocking bar](#verification-severity-and-blocking-bar)
@@ -173,7 +180,14 @@ saturation (falling back to single-context review if unavailable):
    prior-review, or helper candidate. Ground technical, API, platform, and
    contract checks in repository code, comparison-base contracts/ADRs, or
    authoritative external primary sources—never ungrounded self-reflection or
-   surface plausibility.
+   surface plausibility. For candidate unchecked cross-boundary literals or
+   copied inventories, verify across the repository before adopting or
+   dismissing: whether an existing authoritative owner (manifest, schema,
+   registry, typed export, or discovery helper) was bypassed, whether an active
+   static or deterministic CI gate already locks the literal, whether
+   legitimate upstream drift causes a silent pass or silent fallback (such as
+   an empty-match glob exiting `0`, swallowed error, or default masking), and
+   whether covering tests merely mirror the same hardcoded copy.
 2. **Apply symmetric verification to blockers, downgrades, and clean passes:**
    - **Confirming blocking candidates (`High` or `Medium`):** Trace trigger and
      impact end to end from reachable callers, inputs, or reader journeys—or,
@@ -218,9 +232,16 @@ saturation (falling back to single-context review if unavailable):
      or unauthorized external contract breakage) or breaking/bypassing a
      required verification or enforcement gate.
    - **`Medium` (blocking):** Any confirmed in-scope defect, factual or
-     semantic inaccuracy, contract violation, or missing required protection
-     causing reachable failure, misleading callers/readers, or introducing
-     material maintenance regression.
+     semantic inaccuracy, contract violation, missing required protection, or
+     non-authoritative silent-drift hardcoding (leaving active static checks
+     and tests silently green on legitimate upstream drift—or shattering tests
+     on permitted refactors—when a concrete authorized lower-drift remedy
+     exists) causing reachable failure, misleading callers/readers, or
+     introducing material maintenance regression. (Sole authoritative
+     definitions, necessary external protocol entrypoints isolated at their
+     owning adapter, literals locked by an active static or CI sync gate,
+     self-contained illustrative test inputs, and purely stylistic
+     constant-extraction preferences are non-defects—zero findings.)
    - **`Low` (optional):** Strictly reserved for optional improvements to an
      already-correct, contract-compliant change where no defect, inaccuracy, or
      required-protection gap exists.

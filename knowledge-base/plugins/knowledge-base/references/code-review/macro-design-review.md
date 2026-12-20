@@ -131,19 +131,27 @@ Apply
 [Verification, severity, and blocking bar](review-methodology/review-methodology.md#verification-severity-and-blocking-bar)
 with strict evidence and scope discipline:
 
-- **Blocking (`High`/`Medium`) macro defects require verifiable evidence inside
-  authorized scope:** Ground every blocker in concrete repository, diff, or
-  contract evidence—exact reusable symbol/API/declared package, traced boundary
-  erosion or caller burden, proved unreachable guard or unauthorized fallback,
-  demonstrated test weakening, or proved out-of-scope churn. Grade file-splitting
-  findings per
+- **Confirmed in-scope macro defects block as `Medium` or `High` regardless of
+  small diff size:** Ground every blocker in concrete repository, diff, or
+  contract evidence—such as an existing repository utility, runtime capability,
+  standard library, or declared package serving the same contract; traced
+  boundary erosion, duplicate logic, or caller burden; silent error swallowing,
+  unauthorized hidden fallback, or fragile/unreachable defensive machinery
+  outside genuine trust boundaries; demonstrated test weakening; or proved
+  out-of-scope churn. Escalate to `High` for severe systemic, irreversible, or
+  gate-breaking harm (such as test tampering or unauthorized breaking
+  boundaries). Grade file-splitting findings per
   [File cohesion and splitting review](file-cohesion-review.md#triage-split-responsibility-and-severity).
-- **Alternatives to compliant code are `Low`:** When the implementation meets
-  its contract and remains maintainable, offer a simpler or cleaner alternative
-  as a non-blocking `Low` suggestion with tradeoffs.
-- **No out-of-scope debt blocking or bikeshedding:** Never block on untouched
-  pre-existing debt outside the authorized boundary or stylistic taste lacking
-  verifiable correctness, reuse, scope, contract, or maintenance cost.
+- **Bounded `Low` alternatives on compliant code:** Reserve `Low` strictly for
+  optional simpler or cleaner alternatives to an implementation that already
+  satisfies its contract, preserves boundaries, and remains maintainable. This
+  `Low` path does not apply to confirmed duplicate logic, boundary erosion,
+  silent error swallowing, fragile defenses, or other in-scope structural
+  defects above—those grade at least `Medium`.
+- **Untouched out-of-scope debt and pure style remain non-blocking:** Keep
+  untouched pre-existing debt outside the authorized boundary and pure stylistic
+  taste (lacking verifiable correctness, reuse, scope, contract, or maintenance
+  cost) non-blocking.
 
 ## Bounded cross-file exploration
 
@@ -152,7 +160,7 @@ Keep Pass 2 lookups targeted and hypothesis-driven around the six lenses
 using
 [Optional read-only helper subagents](review-methodology/review-methodology.md#optional-read-only-helper-subagents)
 on large diffs when helpful while verifying returned leads. Once Pass 2
-finishes, Pass 3 must still walk every non-superseded file and diff hunk so
+finishes, Pass 3a must still walk every non-superseded file and diff hunk so
 wider lookups never cause diff-level recall collapse.
 
 ## Scoped Early-Exit

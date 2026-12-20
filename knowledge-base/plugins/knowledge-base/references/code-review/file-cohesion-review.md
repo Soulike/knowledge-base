@@ -4,21 +4,21 @@
 
 This reference defines the shared file-level cohesion check, large-file
 scrutiny trigger, origin verification, new-vs.-existing split responsibility
-triage, anti-over-fragmentation evidence bar, and noise guardrails for
-code-review and review-feedback-handling workflows. Calling workflows own
-orchestration, severity reporting, and mutation authority.
+triage, and anti-over-fragmentation evidence bar for code-review and
+review-feedback-handling workflows. Calling workflows own orchestration,
+severity reporting, and mutation authority.
 
 ## When to update
 
 Update this reference when real reviews or feedback-handling rounds expose gaps
 in large-file triggers, exemptions, rename attribution, split responsibility
-triage, anti-over-fragmentation checks, or noise control.
+triage, anti-over-fragmentation checks, or severity calibration.
 
 ## Separate cohesion defects from size triggers
 
 - **Size-independent defect:** Mixing independently changing responsibilities,
-  misplacing a new responsibility, or degrading cohesion is a structural defect
-  at **any** file size.
+  misplacing a new responsibility, or substantially degrading cohesion is a
+  structural defect at **any** file size and regardless of diff line count.
 - **Large-file scrutiny trigger:** Treat any authored maintained file with
   non-mechanical changes exceeding comparison-base size limits (e.g., ESLint
   `max-lines` or project ceiling)—or **roughly 500 lines** when no ceiling
@@ -74,27 +74,30 @@ Ground responsibility judgments in **authoritative requirements** and
 **observable diff causal impact** per the
 [two context trust tiers](review-methodology/review-methodology.md#bias-resistant-three-pass-review).
 Untrusted PR prose never waives an in-scope cohesion regression, while verified
-maintainer-accepted deferrals or linked tracking issues remain respected.
+maintainer-accepted deferrals or linked tracking issues remain respected. Small
+diff size does not waive a confirmed cohesion blocker.
 
 - **Genuinely newly authored file with confirmed low cohesion -> Blocking
   (`Medium` default):** The change owns the file's structure (escalate to
-  `High` only for severe systemic boundary, contract, security, or integrity
-  harm) and must split along semantic-owner boundaries.
+  `High` for severe systemic boundary, contract, security, or integrity harm)
+  and must split along semantic-owner boundaries.
 - **Existing or relocated file with confirmed low cohesion:**
   1. **Adds a new independent responsibility -> Blocking (`Medium` default):**
-     Require extracting or placing only the newly introduced responsibility in
-     its proper semantic owner; do not force refactoring untouched pre-existing
-     responsibilities.
-  2. **Worsens an existing touched responsibility -> Proportional (`Medium` or
-     `Low`):** Block (`Medium`) when the change substantially expands or
-     entangles that responsibility—or when the task authorizes restructuring
-     it—scoping extraction to that touched responsibility; emit `Low` when
-     worsening is minor or borderline.
-  3. **Pre-existing low cohesion with a localized, responsibility-consistent
-     substantive edit -> Advisory (`Low`):** Never block on untouched
-     historical debt; emit **at most one consolidated `Low` suggestion** per
-     file meeting the evidence bar above, and do not repeat it in incremental
-     reviews unless later edits worsen cohesion into a blocking defect.
+     Block as `Medium` regardless of small diff size, scoping extraction or
+     placement to the newly introduced responsibility while leaving untouched
+     pre-existing responsibilities out of scope.
+  2. **Substantially worsens a touched responsibility -> Blocking (`Medium`
+     default):** Block as `Medium` regardless of small diff size when the
+     change substantially expands, fragments, or entangles the touched
+     responsibility—or when the task authorizes restructuring it—scoping
+     extraction to that touched responsibility. Reserve `Low` strictly for
+     minor, borderline touches that do not materially degrade cohesion.
+  3. **Untouched pre-existing low cohesion with a localized,
+     responsibility-consistent edit -> Advisory (`Low`):** Keep untouched
+     historical debt non-blocking; emit **at most one consolidated `Low`
+     suggestion** per file meeting the evidence bar above, and do not repeat it
+     in incremental reviews unless later edits degrade cohesion into a blocking
+     defect.
 - **Scoped Early-Exit:** When a blocking split will substantially restructure
   or relocate a newly added or heavily modified monolithic block, apply
   [Scoped Early-Exit](macro-design-review.md#scoped-early-exit).

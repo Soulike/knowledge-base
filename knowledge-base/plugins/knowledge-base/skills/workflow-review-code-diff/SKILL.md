@@ -49,7 +49,7 @@ evidence-backed workflow, and deliver a clear local review recommendation.
      [Incremental code review](../../references/code-review/incremental-review.md)
      and establish **Full** vs. **Incremental** mode before reading framing
      prose or checklists.
-4. **Execute the review:**
+4. **Execute the review and lock the verdict:**
    - Run the complete three-pass, comparison-base-governed review in
      [Code review methodology](../../references/code-review/review-methodology/review-methodology.md)
      (or the delta-first incremental protocol when Step 3 selects Incremental
@@ -60,16 +60,22 @@ evidence-backed workflow, and deliver a clear local review recommendation.
      for Pass 3 on every reviewed diff (scaling depth proportionately;
      code-free same-head reruns without deferred backfill follow
      [Incremental code review](../../references/code-review/incremental-review.md)).
-     On large or cross-cutting diffs, consider read-only helper subagents per
+     Complete Pass 3a high-recall discovery across every non-superseded file
+     and diff hunk before Pass 3b grounded symmetric verification, and lock all
+     findings, severities, and the recommended verdict at the end of Pass 3b
+     before Step 5. On large or cross-cutting diffs, consider read-only helper
+     subagents per
      [Optional read-only helper subagents](../../references/code-review/review-methodology/review-methodology.md#optional-read-only-helper-subagents)
      to protect context quality.
    - If missing context, unreachable revisions, or access limits prevent a
      reliable review, stop immediately, explain the limitation, and ask how to
      proceed (or fail closed non-interactively).
 5. **Format and deliver the local review:**
-   - Read [Code review output](../../references/code-review/review-output.md)
+   - Only after Pass 1–3 findings, severities, and the recommended verdict are
+     locked, read [Code review output](../../references/code-review/review-output.md)
      and deliver the deduplicated local recommendation in the user's
-     conversation language (unless another language was requested).
+     conversation language (unless another language was requested) without
+     re-grading, softening, or dropping locked findings.
 
 ## Completion criteria
 
@@ -85,6 +91,8 @@ Complete only when all applicable conditions hold:
   (when incremental), and
   [Code review output](../../references/code-review/review-output.md)—including
   comparison-base authority, Pass 1 before framing prose, guidance
-  re-evaluation checkpoints, macro gating / Scoped Early-Exit, blocking
-  counterexample disconfirmation, and the metadata footer—or stopped cleanly on
-  a reliability limit.
+  re-evaluation checkpoints, macro gating / Scoped Early-Exit, Pass 3a
+  discovery followed by Pass 3b grounded symmetric verification (including
+  anti-downgrade checks and clean-pass falsification), locking findings,
+  severities, and the recommended verdict before Step 5 output formatting, and
+  the metadata footer—or stopped cleanly on a reliability limit.

@@ -5,16 +5,18 @@
 This internal sub-reference of
 [Code review methodology](review-methodology.md) owns Pass 3 semantic
 checklist selection, Scoped Early-Exit checklist scoping, the zero-match
-fallback, and the built-in internal review checklist catalog. Read it when
-entering Pass 3 on every full or delta incremental review (code-free same-head
-incremental reruns without deferred backfill follow
+fallback, the three-section checklist contract for Pass 3a/3b, and the built-in
+internal review checklist catalog. Read it when entering Pass 3a on every full
+or delta incremental review (code-free same-head incremental reruns without
+deferred backfill follow
 [Incremental code review](../incremental-review.md#incremental-pass-2-and-pass-3-execution)).
 
 ## When to update
 
 Update this reference when adding, revising, merging, or removing an internal
-Pass 3 review checklist or changing how Pass 3 matches semantic scopes,
-Scoped Early-Exit subsets, or zero-match fallbacks.
+Pass 3 review checklist or changing how Pass 3 matches semantic scopes, applies
+checklists across Pass 3a and Pass 3b, handles Scoped Early-Exit subsets, or
+runs the zero-match fallback.
 
 ## Pass 3 selection paths
 
@@ -32,10 +34,21 @@ and record `Macro:` and `Checklists:` per
    select checklists only for independent non-superseded changes and touched
    red-line surfaces (`security`, `testing`, `contracts-and-compatibility`,
    `reliability-and-operations`).
-2. **Zero-match fallback:** When no internal checklist matches the active
-   Pass 3 scope, record `Checklists: none (general review)` and inspect
-   directly across correctness, reliability, compatibility, security,
-   ownership, documentation, and tests (scoped under
+2. **Apply checklists across Pass 3a and Pass 3b:** Each internal checklist
+   follows a uniform three-section contract separating discovery from grading:
+   - Use **`What to inspect`** (domain surfaces, boundaries, and specialized
+     lookup or measurement actions) and **`Defect signals`** (observable
+     diff-level red flags) during **Pass 3a** while walking every
+     non-superseded file and diff hunk at high recall.
+   - Use **`Severity calibration`** (domain-anchored `High`/`Medium` blocking
+     floors and non-obvious `Low` boundaries) during **Pass 3b** alongside
+     [Verification, severity, and blocking bar](review-methodology.md#verification-severity-and-blocking-bar)
+     for grounded symmetric verification, rubric grading, and verdict locking.
+3. **Zero-match fallback:** When no internal checklist matches the active
+   Pass 3 scope, record `Checklists: none (general review)` and run Pass 3a
+   discovery and Pass 3b grounded symmetric verification directly across
+   correctness, reliability, compatibility, security, ownership, documentation,
+   and tests (scoped under
    [Scoped Early-Exit](../macro-design-review.md#scoped-early-exit) to
    independent non-superseded changes and the three red lines).
 

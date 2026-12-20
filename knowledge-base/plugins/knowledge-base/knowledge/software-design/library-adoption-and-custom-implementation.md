@@ -144,9 +144,6 @@ lower total ownership cost than custom code. When an external command is
 involved or is a candidate, evaluate semantic fit and command-boundary costs
 using
 [Runtime APIs and external commands](runtime-apis-and-external-commands.md#start-from-the-capability).
-When placing an adapter or validation, compatibility, or policy boundary
-between an adopted or custom solution and project code, apply
-[Defensive scope and boundary ownership](defensive-scope-and-boundary-ownership.md#keep-translation-and-policy-with-their-owners).
 
 ## Govern adoption decisions and justified custom ownership
 

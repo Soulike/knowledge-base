@@ -112,7 +112,7 @@ rules for the active incremental scope:
     across **`comparison base..current_head`** for that area—or stay in Scoped
     Early-Exit if a new foundational macro defect appears. A build-vs.-adopt
     blocker withdrawn on
-    [verified, documented hard-constraint evidence](macro-design-review.md#build-vs-adopt-blocker-withdrawal)
+    [verified, documented justification](macro-design-review.md#build-vs-adopt-blocker-withdrawal)
     unlocks that same backfill over the now-justified custom unit.
   - When its foundational macro defect remains `still open` and affected areas
     remain superseded, keep that area in deferred micro scope while reviewing

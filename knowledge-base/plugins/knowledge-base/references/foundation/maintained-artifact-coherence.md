@@ -29,20 +29,15 @@ host-runtime or standard-library primitive over layering custom glue,
 pass-through wrappers, speculative configuration flags, or new standalone
 artifacts.
 
-Separate **domain-owned logic** (product decisions and rules) from
-**general-purpose technical capabilities** (reusable machinery or external
-integrations). Keep domain decisions at their semantic owner; for
-general-purpose capabilities, compare existing repository utilities,
-host-runtime or standard-library APIs, directly declared dependencies, and
-official SDKs or mature ecosystem packages before owning custom implementation.
-Surface that choice before freezing packaging, zero-dependency, or CI-install
-boundaries, and keep narrow, self-contained trivial helpers ceremony-free.
-
-Pause and reopen that choice whenever a small helper grows to absorb external
-specification details, platform/runtime quirks, or repeated edge-case patches.
-Evaluate the resulting capability independently of effort already spent;
-incremental fixes can silently turn a helper into an unowned infrastructure
-subsystem.
+Separate domain-owned decisions from general-purpose technical capabilities:
+keep domain rules at their semantic owner, and prefer existing utilities,
+built-in host or standard-library primitives, directly declared dependencies, or
+established external solutions over custom ownership—accepting custom
+implementation of non-trivial capabilities only under explicit, justified
+constraints while keeping narrow, self-contained trivial helpers ceremony-free.
+Evaluate that choice before freezing packaging, zero-dependency, or
+automation-install boundaries, and reopen it independent of sunk effort whenever
+incremental fixes turn a small local helper into growing infrastructure.
 
 Justify every newly introduced file, module, export, parameter, configuration
 option, dependency, standalone document, or test block by a current

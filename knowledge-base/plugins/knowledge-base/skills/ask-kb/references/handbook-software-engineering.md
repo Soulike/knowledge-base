@@ -33,9 +33,10 @@ fallbacks, or compatibility or staged migration paths:
 
 ### Library adoption and custom implementation
 
-General-purpose technical capabilities, external integrations, reusable helpers
-or test harnesses, dependency or zero-dependency packaging choices, or repeated
-edge-case patches in custom code:
+General-purpose technical capabilities, external integrations, host-framework
+plugins or extensions, non-trivial test harnesses, dependency or
+zero-dependency packaging choices, or repeated edge-case patches in custom
+code:
 [Library adoption and custom implementation](../../../knowledge/software-design/library-adoption-and-custom-implementation.md).
 
 ### Application composition

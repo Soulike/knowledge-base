@@ -57,8 +57,6 @@ only when its subject or a candidate defect appears in the diff.
      higher-leverage semantic owner, using a declarative contract or
      runtime/library primitive instead of hand-rolled orchestration, or
      reorganizing a patchwork of document rules into one clearer structure.
-     Separate domain-owned logic from general-purpose technical capabilities
-     before judging their packaging or CI boundaries.
 2. **Scope discipline and untangled changes:** Flag scope creep, opportunistic
    refactoring, unrelated churn, unrequested test or doc bloat, and multi-task
    bundling. Verify changes stay with independently changing semantic owners
@@ -215,14 +213,16 @@ count alone:
 
 ### Build-vs.-adopt blocker withdrawal
 
-Withdraw only when the author supplies a **concrete, checkable hard constraint**
-verified against primary sources or repository contracts (such as target-runtime
-incompatibility, a measured bundle/cold-start ceiling, security or supply-chain
-policy, or missing required semantics), and non-obvious constraints absent from
-an existing repository contract or ADR are recorded briefly in a maintained
-artifact (code commentary, package documentation, or ADR), not solely in a PR
-reply. Vague preference or sunk effort is insufficient. For an incremental
-review, withdrawal triggers [deferred-micro backfill](incremental-review.md#incremental-pass-2-and-pass-3-execution)
+Withdraw only when custom ownership satisfies
+[Govern adoption decisions and justified custom ownership](../../knowledge/software-design/library-adoption-and-custom-implementation.md#govern-adoption-decisions-and-justified-custom-ownership)—via
+a concrete, checkable hard constraint verified against primary sources or
+repository contracts, or an explicit authoritative decision-owner selection per
+[Two context trust tiers](review-methodology/review-methodology.md#bias-resistant-three-pass-review)
+(never untrusted author preference or sunk effort)—and non-obvious rationale
+absent from an existing repository contract or ADR is recorded briefly in a
+maintained artifact rather than solely in a PR reply. In incremental reviews,
+withdrawal triggers
+[deferred-micro backfill](incremental-review.md#incremental-pass-2-and-pass-3-execution)
 over the now-justified custom unit.
 
 ## Bounded cross-file exploration

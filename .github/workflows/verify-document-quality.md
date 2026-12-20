@@ -303,8 +303,9 @@ before finishing the review phase and starting issue-history comparison.
    responsibility.
 3. Review every selected target completely without sampling. Read every file in
    each selected target bundle together with the surrounding consumers, routes,
-   or sibling documents needed to judge present-state clarity, organization,
-   authority ownership, and cross-file duplication. Independently reconstruct
+   or sibling documents needed to judge present-state clarity, conciseness,
+   organization, authority ownership, and redundancy or duplication.
+   Independently reconstruct
    each target's readers, real tasks, intended outcomes, and required context
    before judging the existing content, and allocate depth by risk, churn, and
    consequence without finding quotas. Preserve user-owned goals and policy

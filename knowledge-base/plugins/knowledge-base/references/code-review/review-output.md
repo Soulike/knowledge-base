@@ -152,19 +152,23 @@ Destination layouts:
   ```
 
 - **Remote PR publication (platforms supporting `<details>` and `<sub>`, such as
-  GitHub and Azure DevOps):** One `<sub>` status line followed by one collapsed
-  `<details>` block (integrating CI provenance/model tokens inside the `<sub>`
-  prefix when supplied by a CI caller):
+  GitHub and Azure DevOps):** One plain-text `<sub>` status line followed by
+  one collapsed `<details>` block (with any caller-supplied metadata appended
+  inside `<details>` rather than inside `<sub>`). Keep every token inside
+  `<sub>...</sub>` and `<summary>...</summary>` strictly plain text: write
+  plain text only and never emit Markdown formatting (backticks, `**`, or links)
+  or nested HTML tags (`<a>`, `<code>`, `<b>`) inside them—even when another
+  review in the thread renders HTML—because platform and CI HTML sanitizers or
+  inline parsers rewrite or escape nested tags:
 
   ```markdown
   ---
 
-  <sub>🤖 <mode_header> · [`<head_short>`](commit_url) · **Findings:** <counts or none> · Human approval still applies</sub>
+  <sub>🤖 AI review · <Scope_plain> · Findings: <counts or none> · Human approval still applies</sub>
 
   <details>
   <summary>Review coverage — <coverage_summary></summary>
 
-  - **Scope:** <Mode and scope>
   - **Macro:** `<macro_token>`
   - **Checklists:** <checklists>
 
@@ -172,10 +176,11 @@ Destination layouts:
   ```
 
   Placeholder values:
-  - `<mode_header>`: `Full review`,
-    ``Incremental · `<prev_short>..<head_short>` ``, or
-    `Incremental · same-head rerun`.
-  - `<coverage_summary>` (plain text, no backticks):
+  - `<Scope_plain>` (plain text, exact **Mode and scope** value without
+    backticks): `Full (<base_short>..<head_short>)`,
+    `Incremental (<prev_short>..<head_short>)`, or
+    `Incremental (same-head rerun, <head_short>)`.
+  - `<coverage_summary>` (plain text, no backticks or nested HTML):
     `Macro: <macro_token> · <N> checklist(s)`,
     `Macro: <macro_token> · general review`, or
     `same-head rerun (no code delta)`.

@@ -170,20 +170,23 @@ count alone:
   duplicate logic, boundary erosion, silent error swallowing, fragile defenses,
   verifiable net-negative redundancy, materially roundabout designs, and other
   in-scope structural defects above grade at least `Medium`.
-- **Contract verification and protected exemptions (zero findings):** Before
-  recommending deletion or simplification, verify contract equivalence,
-  reachable callers, and **test-coverage blind spots** so weak tests never mask
-  a live edge case. Emit zero findings for:
+- **Contract verification and protected exemptions:** Before recommending
+  deletion or simplification, verify contract equivalence, reachable callers,
+  and **test-coverage blind spots** so weak tests never mask a live edge case.
+  Emit zero redundancy, deletion, or over-engineering findings for:
   1. Reachable external, untrusted, or effect-owning trust-boundary validation
      and decoding;
   2. Legitimate thin external adapters isolating an external protocol or SDK
      contract, representation translation, failure mapping, or technology
      volatility (a single implementation alone is not a defect);
-  3. Explicitly approved staged interfaces with named cutovers and live legacy,
-     persistence, or rollback compatibility obligations;
+  3. Explicitly approved staged interfaces with named cutovers, or live legacy,
+     persistence, or rollback compatibility obligations; and
   4. Concise comments explaining non-obvious `why`, invariants, resource
-     ownership, or constraints; and
-  5. Untouched pre-existing debt outside the authorized boundary.
+     ownership, or constraints.
+- **Untouched pre-existing debt remains non-blocking:** Never block on
+  untouched legacy debt outside the authorized boundary (follow
+  [File cohesion and splitting review](file-cohesion-review.md#triage-split-responsibility-and-severity)
+  where a bounded `Low` advisory applies to touched legacy low-cohesion files).
 
 ## Bounded cross-file exploration
 

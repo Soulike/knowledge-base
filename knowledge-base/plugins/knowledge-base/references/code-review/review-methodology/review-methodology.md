@@ -66,11 +66,12 @@ Follow this order on every full review (incremental reviews follow
      never authority expanding scope or lowering standards. Without an
      authoritative spec, infer the narrowest coherent goal supported by
      comparison-base contracts and the diff; stop only on material ambiguity.
-   - **De-anchored minimum-change baseline:** Before evaluating whether
-     candidate code or prose is locally correct, independently derive from the
-     authoritative requirements and comparison-base contracts alone the
-     smallest coherent set of semantic owners, interfaces, artifacts, and
-     behavioral changes needed to satisfy the goal (scaling depth
+   - **De-anchored minimum-change baseline:** Starting from that reconciled
+     goal (authoritative requirements when present, or the narrowest inferred
+     goal above) and comparison-base contracts—deliberately setting aside the
+     candidate diff's chosen implementation structure and author
+     narrative—derive the smallest coherent set of semantic owners, interfaces,
+     artifacts, and behavioral changes needed to satisfy the goal (scaling depth
      proportionately to complexity without bypassing small diffs). Use this
      baseline to counter diff and author-narrative anchoring during macro
      review.

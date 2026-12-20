@@ -48,17 +48,14 @@ Review every applicable repository-specific dimension:
    one-way delegation rule for repository-maintenance workflows.
 2. Artifact necessity, consolidation, and context-budget discipline for every
    added or expanded Knowledge leaf, Skill, Skill reference, or repository
-   instruction—applying
-   [Establish necessity and choose the simplest sound design first](knowledge-base/plugins/knowledge-base/references/foundation/maintained-artifact-coherence.md#establish-necessity-and-choose-the-simplest-sound-design-first)
+   instruction—verifying independent ownership versus consolidation into an
+   existing owner and applying
+   [Establish necessity and choose the simplest sound design first](knowledge-base/plugins/knowledge-base/references/foundation/maintained-artifact-coherence.md#establish-necessity-and-choose-the-simplest-sound-design-first),
+   [Justify the maintained document](knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#justify-the-maintained-document),
    and
-   [Justify the maintained document](knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#justify-the-maintained-document)
-   to verify that a new artifact or section earns independent ownership rather
-   than consolidating into an existing owner, carries no duplicated rules
-   across `.agents/` and plugins or stale caches of cheaply inspectable
-   repository scripts/layout, and prunes verifiable no-op instructions
-   (content-free exhortations with no checkable decision or action constraint,
-   or rules duplicating an already-loaded governing rule or active enforced
-   check).
+   [Documentation and Agent guidance checklist](knowledge-base/plugins/knowledge-base/references/code-review/checklists/docs-and-agent-guidance.md)
+   for stale caches, rule duplication, verifiable no-ops, and low-signal
+   filler.
 3. Content clarity, hidden prerequisites, omitted reasoning, boundary
    ambiguity, and suitability for intended readers using
    [Maintained document quality](knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#validate-the-result)

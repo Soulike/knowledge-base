@@ -86,9 +86,13 @@ clarity, trigger precision, and sustainable maintenance boundaries.
   synonym-padded, or vague (`"when relevant"`) selection triggers with a
   concrete misrouting scenario; missing, unverifiable, or contradictory
   completion criteria, stopping rules, or guardrail prose; verifiable no-op
-  instructions (content-free exhortations defining no checkable decision or
-  action constraint, or rules duplicating an already-loaded governing
-  instruction or active enforced gate); measured UTF-8 byte-budget violations; scattered interdependent
+  instructions—content-free exhortations defining no checkable decision or
+  action constraint, rules duplicating an already-loaded governing instruction,
+  or rules restating routine mechanical checks (such as formatting or default
+  compiler/lint checks) that require no upfront design decision (keep
+  non-obvious upfront design constraints even when a downstream gate also
+  validates them); measured UTF-8 byte-budget violations; scattered
+  interdependent
   prerequisites; or hardcoded runtime specifics failing the **necessity
   test**—retain a concrete peer name, external Skill/plugin, host/engine
   built-in tool or subagent name, input schema field, internal limit, or
@@ -120,16 +124,12 @@ clarity, trigger precision, and sustainable maintenance boundaries.
   - Confirmed revision-contrast residue, leaked edit/review context,
     contradictory late caveats, or priming negations (cite the passage, echoed
     `-` lines, and a current-state rewrite).
-  - Confirmed unjustified standalone docs, stale caches of cheaply inspectable
-    source/manifest/layout facts without a justified unwritten convention or
-    recurring pitfall, duplicated rules competing with an authoritative owner,
-    verifiable no-op instructions (content-free exhortations with no checkable
-    decision or action constraint, or rules duplicating an already-loaded
-    governing instruction or active enforced gate), or substantive/repeating
-    low-signal filler (aggregate multiple minor filler blocks across the diff
-    into one `Medium` finding; cite the existing authoritative owner, manifest,
-    or source file and propose deletion, linking, or structural consolidation
-    rather than vague requests to "make it shorter").
+  - Confirmed unjustified standalone docs, stale caches, duplicated rules,
+    verifiable no-op instructions, or substantive/repeating low-signal filler
+    (aggregate multiple minor filler blocks across the diff into one `Medium`
+    finding; cite the existing authoritative owner, manifest, or source file
+    and propose deletion, linking, or structural consolidation rather than
+    vague requests to "make it shorter").
   - Confirmed unnecessary hardcoding or coupling failing the necessity test
     outside the owning contract definition (cite the passage and a
     principle-first decoupled rewrite; a design spec or issue describing peer
@@ -139,5 +139,6 @@ clarity, trigger precision, and sustainable maintenance boundaries.
   formatting, or readability polish on already accurate, coherent, concise,
   decoupled, within-budget prose, or non-misleading syntax-restating comments.
   Confirmed factual inaccuracies, revision-contrast residue, priming negations,
-  unjustified docs, stale caches, duplicated rules, no-ops, substantive filler,
-  and guidance coupling or drift traps remain at least `Medium`.
+  unjustified docs, stale caches, duplicated rules, verifiable no-ops,
+  substantive filler, and guidance coupling or drift traps remain at least
+  `Medium`.

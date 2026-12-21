@@ -35,7 +35,8 @@ between local prompts and remote PR publications, or missing coverage metadata.
   remote PRs with inline comments, briefly name those inline issues in the
   summary so it stands on its own.
 - **Incremental non-repetition and filtering:** Account for prior open blockers
-  once under `#### Prior blocking findings` without re-posting duplicate inline
+  once under `#### Prior blocking findings` without repeating their full
+  write-ups under `#### Blocking findings` or re-posting duplicate inline
   comments on untouched lines; omit rejected false positives.
 - **Per-finding essentials:** Include severity icon and label (`🔴 High`,
   `🟠 Medium`, `💡 Low`, `🧹 Nit`), concise title (plus `path:line` or semantic
@@ -68,7 +69,7 @@ framing every review strictly as a recommendation:
   `Nit` findings)
 - **Needs changes (any open `High`/`Medium`):**
   `### 🛠️ N thing(s) to fix before merging` (`N` = count of open `High` and
-  `Medium` findings)
+  `Medium` findings, including still-open carried-over blockers)
 
 ### 2. Summary
 
@@ -89,9 +90,10 @@ Write plain, natural prose scaled to the change's size and complexity:
   and where they sit in plain words upfront (blockers first) so readers grasp
   what needs attention before opening individual hunks.
 - **Disclose [Scoped Early-Exit](macro-design-review.md#scoped-early-exit)
-  when triggered:** State which superseded areas had Pass 3 micro review
-  deferred and confirm that independent changes and the three red lines were
-  checked.
+  when triggered:** State which superseded areas are in deferred micro scope—
+  accurately noting whether line-level micro checks were skipped in Pass 2 or
+  non-red-line local findings were withheld after late Pass 3b escalation—and
+  confirm that independent changes and the three red lines were checked.
 
 ### 3. Prior blocking findings (incremental reviews with prior blockers)
 
@@ -99,15 +101,24 @@ Use `#### Prior blocking findings` with one concise line per prior open blocker
 showing its disposition (`✅ **F1 — Resolved:** ...`,
 `🔄 **F1 — Withdrawn / Reclassified:** ...`, or
 `🟠 **F1 — Still open:** ...`) and a reference or link to its earlier comment
-or anchor.
+or anchor. Carried-over blockers belong solely in this section (without
+repeating their full write-ups under `#### Blocking findings`), while
+still-open blockers continue to count toward the verdict heading and metadata
+footer `Findings:` counts.
 
 ### 4. Findings
 
-- **Severity ordering:** Group under `#### Blocking findings` (`High` then
-  `Medium`) and `#### Optional suggestions` (`Low` then `Nit`), placing
-  foundational **macro findings first** within each tier.
-- **Local report:** Present every finding under those headings with
-  location/anchor, evidence, and concrete fix.
+Present only **newly adopted findings** in this section (omit empty finding
+headings, or omit this section altogether when no newly adopted findings
+exist):
+
+- **Severity ordering:** Group newly adopted findings under
+  `#### Blocking findings` (`High` then `Medium`) and
+  `#### Optional suggestions` (`Low` then `Nit`), placing foundational
+  **macro findings first** within each tier.
+- **Local report:** Present each newly adopted finding once under those
+  headings with location/anchor, evidence, and concrete fix, keeping
+  carried-over blockers solely in `#### Prior blocking findings`.
 - **Authorized remote PR publication:** Choose each newly adopted finding's
   destination by single-hunk diff anchorability—never duplicating its full
   write-up in both places:
@@ -130,7 +141,9 @@ Required fields and values:
   diffs), ``Full (`<base_short>..working-tree`)`` (uncommitted local working
   tree against `HEAD`), ``Incremental (`<prev_short>..<head_short>`)``, or
   ``Incremental (`same-head rerun`, `<head_short>`)``.
-- **Findings:** severity counts (e.g., `1 high, 1 medium, 2 low`) or `none`.
+- **Findings:** severity counts combining newly adopted findings and
+  still-open carried-over blockers (e.g., `1 high, 1 medium, 2 low`), or
+  `none`.
 - **Macro:** `sound` (no blocking macro defects; `Low`/`Nit` suggestions may
   appear), `blocking` (blocking macro defect(s) without Scoped Early-Exit),
   `early-exit (micro deferred)` (foundational macro defect triggered Scoped

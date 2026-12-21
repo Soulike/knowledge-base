@@ -103,7 +103,13 @@ active incremental scope:
     or is reclassified—even on a same-head rerun—run Pass 2 on the resulting
     design and **backfill full Pass 3** across `comparison base..current_head`
     for that area (staying in Scoped Early-Exit if a new foundational macro
-    defect appears).
+    defect appears). Full Pass 3 backfill applies uniformly regardless of how
+    the prior round entered
+    [Scoped Early-Exit](macro-design-review.md#scoped-early-exit): it performs
+    the first micro inspection when Pass 3 was skipped in Pass 2, and performs
+    intentional full reassessment—including on an unchanged-head withdrawal—when
+    late Pass 3b escalation previously withheld non-red-line local findings
+    inside that area.
   - While its foundational macro defect stays `still open`, keep that area
     deferred and review new independent changes, newly unlocked areas, and the
     three red lines across the full diff.

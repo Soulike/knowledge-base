@@ -8,11 +8,12 @@ runs standard GitHub Actions workflows for pull-request [CI](ci.yml),
 [main tooling checks](main-checks.yml).
 The scheduled workflows share a layered Agentic runtime—a lean local base
 runtime for all four workflows plus an external-research extension for the three
-factual and functional category workflows—while splitting their task contracts
-symmetrically: the three category workflows share the
+factual and functional category workflows—while keeping their two task contracts
+independent: the three category workflows share the
 [content-verification contract](shared/content-verification.md), whereas
 [Verify document quality](verify-document-quality.md) defines a self-contained
-local-only task contract.
+local-only task contract. Both task contracts share only the prompt-only
+[history and finding-emission policy](shared/verification-history-and-emission.md).
 The reusable workflow owns review execution, publication, and its required gate,
 while this repository owns its review criteria and caller configuration.
 
@@ -111,8 +112,9 @@ which layers:
   is unavailable (retrieved evidence that contradicts or fails to support a
   claim is evaluated without repeating retrieval through every tool).
 
-[Verify document quality](verify-document-quality.md) imports only
-[shared/agentic-runtime.md](shared/agentic-runtime.md)—omitting
+[Verify document quality](verify-document-quality.md) imports only the
+[local base runtime](shared/agentic-runtime.md) and the prompt-only
+[history and finding-emission policy](shared/verification-history-and-emission.md)—omitting
 [shared/external-research-runtime.md](shared/external-research-runtime.md),
 [shared/content-verification.md](shared/content-verification.md),
 `github_allowed_repos: all`, and `--allow-all-urls`—and compiles under gh-aw's
@@ -262,18 +264,22 @@ The workflow task contracts follow the same split:
   ([Verify time-sensitive Knowledge](verify-time-sensitive-knowledge.md),
   [Verify evergreen Knowledge](verify-evergreen-knowledge.md), and
   [Verify maintained Agent content](verify-maintained-agent-content.md)) import
-  [shared/content-verification.md](shared/content-verification.md), mount
-  `/content-verification-targets.json`, expose both `modification-required` and
-  `verification-inconclusive` in `add-finding` and `update-finding`, and wire
-  `content_verification_gate` and `content_verification_publish` to
+  [shared/content-verification.md](shared/content-verification.md) (which
+  transitively imports the prompt-only
+  [shared/verification-history-and-emission.md](shared/verification-history-and-emission.md)),
+  mount `/content-verification-targets.json`, expose both
+  `modification-required` and `verification-inconclusive` in `add-finding` and
+  `update-finding`, and wire `content_verification_gate` and
+  `content_verification_publish` to
   `content-verification/{gate,publish}-cli.ts`.
 - [Verify document quality](verify-document-quality.md) imports only
-  [shared/agentic-runtime.md](shared/agentic-runtime.md) and defines its own
-  self-contained task contract, mounting `/document-quality-targets.json`,
-  exposing only `modification-required` in `add-finding` and `update-finding`
-  (never exposing `verification-inconclusive` in the tool schema), and wiring
-  `document_quality_gate` and `document_quality_publish` to
-  `document-quality/{gate,publish}-cli.ts`.
+  [shared/agentic-runtime.md](shared/agentic-runtime.md) and the prompt-only
+  [shared/verification-history-and-emission.md](shared/verification-history-and-emission.md),
+  and defines its own self-contained local-only task contract, mounting
+  `/document-quality-targets.json`, exposing only `modification-required` in
+  `add-finding` and `update-finding` (never exposing `verification-inconclusive`
+  in the tool schema), and wiring `document_quality_gate` and
+  `document_quality_publish` to `document-quality/{gate,publish}-cli.ts`.
 
 A Knowledge target owns one leaf. A Skill target owns its `SKILL.md` and tracked
 files below the same directory. Package-level references and
@@ -330,146 +336,116 @@ executability, Knowledge-duplication, and UTF-8 headroom checks run in both
 weekly `document-quality` and quarterly `maintained-agent-content` and
 deduplicate through issue history):
 
-- **Document quality (`document-quality`):** audits present-state document
-  quality, conciseness, reader clarity, authority ownership, procedural
-  executability, cross-file redundancy or duplication (including Skills or
-  references restating directly linked canonical Knowledge), near-ceiling UTF-8
-  byte headroom under
+- **Document quality (`document-quality`,
+  [verify-document-quality.md](verify-document-quality.md)):** local-only
+  present-state document quality, conciseness, reader clarity, authority
+  ownership, procedural executability, cross-file duplication, near-ceiling
+  UTF-8 byte headroom under
   [Agent document size limits](../../AGENTS.md#agent-document-size-limits), and
-  cross-revision iterative decay across all live targets selected from Git
-  history (or a manual full sweep). The Agent reads root
-  [repository instructions](../../AGENTS.md) and invokes `ask-kb` in read-only
-  assessment mode so active instructions and Skills dynamically select
-  applicable documentation, Agent-guidance, repository-maintenance, and
-  review-reference criteria. It uses local Git history (`git log`, `git diff`)
-  alongside `selection` and `targetChanges` as diagnostic context, operates
-  strictly within the local-only runtime, and leaves external factual/dependency
-  freshness and runtime behavioral verification to the other three workflows.
-- **Time-sensitive Knowledge (`time-sensitive-knowledge`):** rechecks evolving
-  dependencies, technical correctness, external guarantees or empirical claims,
+  cross-revision iterative decay across live targets selected from local Git
+  history (or a manual full sweep). It invokes `ask-kb` in read-only assessment
+  mode against root [repository instructions](../../AGENTS.md), uses local Git
+  history alongside `selection` and `targetChanges` as diagnostic context, and
+  leaves external factual/dependency freshness and runtime behavioral
+  verification to the three category workflows.
+- **Time-sensitive Knowledge (`time-sensitive-knowledge`,
+  [verify-time-sensitive-knowledge.md](verify-time-sensitive-knowledge.md)):**
+  evolving dependencies, external technical accuracy and empirical claims,
   `time-sensitive` Knowledge Type classification, Scope/`When to update`
-  truthfulness, and same-plugin installed runtime routing from Plugin
-  entrypoints, Workflow Skills, and Handbooks.
-- **Evergreen Knowledge (`evergreen-knowledge`):** evaluates technical
+  truthfulness, and same-plugin installed runtime routing.
+- **Evergreen Knowledge (`evergreen-knowledge`,
+  [verify-evergreen-knowledge.md](verify-evergreen-knowledge.md)):** technical
   soundness, reasoning and counterexamples, whether external evolution requires
   `time-sensitive` maintenance, `evergreen` Knowledge Type classification,
   Scope/`When to update` truthfulness, and same-plugin installed runtime
   routing.
-- **Maintained Agent content (`maintained-agent-content`):** verifies Skill
-  responsibility modeling, selection triggers, directory and package routing,
-  reading-lifecycle ownership, procedural executability and risk-proportioned
-  recovery, progressive disclosure, intra-package isolation, near-ceiling UTF-8
-  byte headroom, repository-maintenance dependency boundaries, and Agent
-  instruction, workflow, and prompt contracts—delegating one-way to checked-out
+- **Maintained Agent content (`maintained-agent-content`,
+  [verify-maintained-agent-content.md](verify-maintained-agent-content.md)):**
+  Skill responsibility modeling, selection triggers, directory and package
+  routing, reading-lifecycle ownership, procedural executability and
+  risk-proportioned recovery, progressive disclosure, intra-package isolation,
+  near-ceiling UTF-8 byte headroom, repository-maintenance dependency
+  boundaries, and Agent instruction, workflow, and prompt contracts—delegating
+  one-way to checked-out
   [plugin authoring rules](../../knowledge-base/AGENTS.md) and matching Skills
   in read-only assessment mode.
 
-Across all four tasks, the Agent reads every selected target completely,
-reconstructs the reader's task independently, and scales investigation depth by
-risk, uncertainty, volatility, and consequence without finding quotas. Every
-workflow preserves user-owned goals, authority boundaries, and policy choices
-while challenging unnecessary structural or procedural complexity and duplicated
-authority. The three factual and functional scopes leave routine prose polish
-and iterative-decay auditing to `document-quality` unless wording directly
-obscures or contradicts a technical fact or contract. Structural findings
-require a concrete reader or maintenance cost and a coherent correction;
-requiring the smallest coherent remediation shapes each proposed fix without
-suppressing established duplication or structural defects.
+Detailed execution procedures, review criteria, and output schemas live in
+their authoritative workflow contracts and code rather than this overview:
 
-Knowledge route review starts from an installed same-plugin consumer. A
-Workflow may read Knowledge directly or through a reference selected by one of
-its steps; a Handbook (including a packaged domain Handbook routed by a
-multi-domain Handbook Skill's Handbook directory) links required Knowledge
-directly. The verifier checks the selecting condition or task stage and whether
-the route supplies a complete file or context-sufficient section. Catalog
-inventory and static reachability show that content and a path exist;
-behavioral evidence separately establishes whether an Agent selected, read, and
-applied the material.
+- **Review criteria, evidence standards, and failure recovery:**
+  - `document-quality`:
+    [Verify document quality — Review phase](verify-document-quality.md#review-phase)
+    and [Failure recovery](verify-document-quality.md#failure-recovery) own
+    local-only review expectations, dynamic `ask-kb` Skill selection, internal
+    contradiction reporting, and local Git-history failure applicability.
+  - Category workflows:
+    [Shared content-verification contract — Review phase](shared/content-verification.md#review-phase)
+    and
+    [Evidence access and completion](shared/content-verification.md#evidence-access-and-completion)
+    own shared review expectations, evidence selection, external source-access
+    limitation handling (`verification-inconclusive`), and incomplete-run
+    conditions; scope-specific checks live in each workflow's analysis phase
+    ([time-sensitive Knowledge](verify-time-sensitive-knowledge.md#analysis-phase),
+    [evergreen Knowledge](verify-evergreen-knowledge.md#analysis-phase),
+    [maintained Agent content](verify-maintained-agent-content.md#analysis-phase)),
+    and installed Knowledge-routing requirements live in
+    [plugin authoring rules](../../knowledge-base/AGENTS.md#knowledge) and
+    [Skills and references](../../knowledge-base/AGENTS.md#skills-and-references).
+- **Coordinator and subagent delegation:**
+  [Coordinator and subagent delegation](shared/agentic-runtime.md#coordinator-and-subagent-delegation)
+  owns workload sizing, cluster batching, coupled-context inspection, read-only
+  subagent boundaries, compact return shape, and consolidation.
+- **Issue-history comparison:**
+  [History phase](shared/verification-history-and-emission.md#history-phase)
+  owns finding-scoped open/closed issue search, trusted collaborator
+  [historical disposition](../../GLOSSARY.md#historical-disposition) criteria,
+  and unrecoverable search/read failure rules across all four workflows.
+- **Finding emission and terminal signaling:**
+  [Finding events](shared/verification-history-and-emission.md#finding-events)
+  owns candidate-finding working notes, deferred batch emission,
+  `add_finding`/`update_finding`/`delete_finding` mutation rules,
+  malformed-stream consequences, and terminal `noop` signaling.
+- **Tool parameter formats, limits, and stream validation:** each task
+  contract's `safe-outputs` tool schemas
+  ([Verify document quality](verify-document-quality.md) and
+  [shared/content-verification.md](shared/content-verification.md)) declare the
+  permitted classifications, field formats, finding Markdown ceilings, and
+  per-run event limits, enforced across the full append-only stream after Agent
+  exit by the
+  [finding reducer](../scripts/verification-finding-reducer/finding-events.ts).
 
-For the three category workflows, the
-[shared review and evidence rules](shared/content-verification.md#review-phase)
-select evidence for the question: contracts for requirements, implementation or
-observations for behavior, and reasoning or counterexamples for explanations
-and applicability. Empirical effectiveness, recurrence, and causation need
-suitable evidence; a bounded suggestion is not invalid merely because official
-documentation or measured benefits are absent. Source agreement alone does not
-establish content correctness or usefulness.
-
-`modification-required` identifies an established content or source defect and
-coherent correction. `verification-inconclusive` identifies a material
-unresolved claim or citation (including external source-access limitations) in
-the three external-research category workflows, which report invalid or
-inaccessible cited sources even when other evidence supports the content,
-distinguish established source defects from run-specific access limits, and
-continue reviewing remaining targets without failing the run. For
-[Verify document quality](verify-document-quality.md), only
-`modification-required` is accepted—internal document contradictions are
-reported as `modification-required` identifying the conflicting passages and
-needed maintainer choice, `verification-inconclusive` is omitted from the
-workflow's safe-output tool schema, and both the
+The two task contracts stay intentionally separate at the classification and
+runtime boundary: the three external-research category workflows accept both
+`modification-required` and `verification-inconclusive` (letting run-specific
+external source-access limits be reported without failing the whole run),
+whereas [Verify document quality](verify-document-quality.md) accepts only
+`modification-required`—omitting `verification-inconclusive` from its tool
+schema and enforcing the caller-supplied `modification-required`-only policy in
+both the
 [finding reducer](../scripts/verification-finding-reducer/finding-events.ts)
 and
-[trusted publisher](../scripts/verification-issue-publisher/finding-publication.ts)
-enforce the caller-supplied `modification-required`-only policy.
+[trusted finding publisher](../scripts/verification-issue-publisher/finding-publication.ts).
+In all four workflows, recording `report_incomplete`, `report_missing_tool`, or
+`report_missing_data` rejects all findings and fails the workflow without
+publishing content issues.
 
-Before declaring incomplete execution, the Agent diagnoses inspection or tool
-failures and attempts applicable recovery within existing permissions and
-integrity policy. A corrected invocation or recovered capability lets review
-continue. A genuinely unavailable required target, manifest, local Git history
-(for `document-quality`), or capability, a revision mismatch, or unfinished
-required review or history work remains incomplete and publishes no content
-findings. Recovery instructions do not permit lower coverage, control bypasses,
-or invented evidence.
-
-The main Agent is the sole safe-output producer, owning all finding events,
-run-local finding IDs, cross-target consolidation, issue-history comparison, and
-workflow completion. All four scheduled workflows inherit the shared
-[coordinator and subagent delegation contract](shared/agentic-runtime.md#coordinator-and-subagent-delegation):
-before reading target bodies in bulk, the main Agent inspects the manifest's
-selected target count and live workspace sizes, reviewing small workloads
-directly while acting as a lightweight coordinator for larger workloads—splitting
-targets autonomously into small, cohesive read-only subagent clusters run in
-bounded parallel waves with disjoint primary ownership, coupled-subsystem and
-linked-authority inspection, compact findings-only returns, and
-evidence-grounded consolidation. Delegated subagents receive the verified
-revision, assigned primary target IDs and files, and active task scope, and must
-never edit the checkout, perform this repository's issue-history comparison,
-invoke safe-output tools or the `safeoutputs` CLI, or treat a subagent report as
-workflow completion.
-
-History comparison uses finding-scoped issue search across open and
-closed issues, followed by reads of plausible matches and relevant comments.
-The Agent refines queries, follows relevant pagination, and retries failed
-reads. A completed search with no plausible match completes comparison without
-enumerating the repository's entire issue history. The
-[shared history rules](shared/content-verification.md#history-phase) and
-[document-quality history rules](verify-document-quality.md#history-phase)
-define when unresolved search or reading failures make the run incomplete.
-
-Each workflow keeps candidate findings in working notes throughout review and
-issue-history comparison, then emits the final verified `add_finding` batch
-immediately before exiting (keeping `update_finding` and `delete_finding`
-available for post-emission adjustments) so gh-aw's post-result inactivity
-watchdog does not arm while review or issue-history work is still running. Each
-finding has one primary review target and may name related targets from the same
-revision's repository catalog when one remediation affects several
-responsibilities. Add, update, and delete each allow up to 100 events per run. When completed review and history
-comparison leave no active findings (including after deleting every finding, or
-on an empty `document-quality` change window), the main Agent declares `noop`
-exactly once as the final safe output. A no-action declaration with active
-findings, any output after `noop`, or an empty stream without a completion
-declaration fails validation. These results do not claim mechanically proven
-per-target coverage.
+**Watchdog rationale for late emission:** gh-aw's post-result inactivity
+watchdog arms as soon as a finding tool records a result. Keeping candidates in
+working notes and deferring the verified `add_finding` batch until after review
+and issue-history comparison (as required by
+[Finding events](shared/verification-history-and-emission.md#finding-events)),
+alongside `GH_AW_HARNESS_WATCHDOG_TIMEOUT_MS` in
+[shared/agentic-runtime.md](shared/agentic-runtime.md), prevents long review or
+history phases from hitting the post-result watchdog mid-run.
 
 The [finding reducer](../scripts/verification-finding-reducer/finding-events.ts)
-validates that append-only stream after Agent completion. The finding tools
-declare their parameter formats and limits in their schemas (including the
-12,000-unit finding Markdown ceiling measured by JavaScript `String.length` and
-the `finding_id` rules), and the reducer enforces them across the full stream
-after exit, so a later valid call cannot erase an earlier malformed event or
-incomplete signal. The compiler runs the gate only after the detection job
-succeeds and reports `detection_success: true`. A failed detection job skips the
-gate and publisher, and Actions reports the failure.
+validates the complete append-only safe-output stream after Agent exit, so a
+later valid call cannot erase an earlier malformed event or incomplete signal;
+findings-only transport does not mechanically prove per-target coverage. The
+compiler runs the gate only after the detection job succeeds and reports
+`detection_success: true`; a failed detection job skips the gate and publisher,
+and Actions reports the failure.
 
 The [trusted finding publisher](../scripts/verification-issue-publisher/finding-publication.ts)
 runs only after Agent success, the canonical gate, and threat detection. It
@@ -491,11 +467,10 @@ The pinned gh-aw runtime uploads the same Agent output in a dedicated fallback
 artifact and its broader Agent artifact. The
 [artifact loader](../scripts/verification-finding-reducer/artifacts.ts) keeps
 those artifacts separate and requires every discovered copy to be byte-identical
-before reduction. Each task accepts gh-aw's `noop` completion signal for the
-whole run, with a maximum of one call and issue reporting disabled. Task-contract
-instructions prohibit delegated subagents from invoking safe outputs or
-declaring `noop` for the complete run; because native subagents share the
-sandbox runtime, post-Agent reduction and threat detection remain the mechanical
+before reduction. Each task configures gh-aw's `noop` completion signal with
+issue reporting disabled. Because native subagents share the sandbox runtime,
+task-contract instructions keep the main Agent as the sole safe-output
+producer, while post-Agent reduction and threat detection remain the mechanical
 validation boundary.
 
 Both workflow contracts define all three finding tools as job-based recording

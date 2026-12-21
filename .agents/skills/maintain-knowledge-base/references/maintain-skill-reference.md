@@ -1,8 +1,10 @@
 # Maintain a Skill reference
 
 1. Work only from the Skill-reference parts identified during classification.
-   Return independently retrievable understanding, required-reading routing, or
-   task execution to the parent as Knowledge, Handbook, or Workflow content.
+   Return independently retrievable understanding, Plugin-entrypoint routing
+   (including packaged domain Handbooks and script-synced Workflow
+   directories), Handbook reading routes, or task execution to the parent as
+   Knowledge or Skill content.
 2. Identify the complete repository consumer set, the exact Skill step that
    selects the material for each consumer, its maintenance lifecycle, and the
    package boundary shared by those consumers. Read the entire reference and
@@ -15,8 +17,8 @@
    selection-timing, progressive-disclosure, and split-or-merge decisions to
    those authorities without restating them here. Apply
    [Assign Knowledge, references, and bundle ownership](maintain-skill.md#assign-knowledge-references-and-bundle-ownership)
-   for Knowledge-plugin Knowledge, Workflow Skill, Handbook Skill, and reference
-   boundary separation.
+   for Knowledge-plugin Knowledge, Plugin entrypoint, Workflow Skill, Handbook
+   Skill, and reference boundary separation.
 4. Apply the dependency-boundary, domain-model-neutrality,
    product-interface-isolation, and package-placement rules in
    [`AGENTS.md`](../../../../AGENTS.md#repository-architecture):
@@ -34,23 +36,27 @@
    - Record the complete consumer set and chosen boundary; reconsider package
      ownership instead of creating cross-package or repository-global routing.
 5. Apply the parent-selected disposition to each affected responsibility unit.
-   For references under `knowledge-base/plugins/*/`, verify
-   package isolation
-   ([knowledge-base/AGENTS.md](../../../../knowledge-base/AGENTS.md)) and
-   Knowledge Catalog reachability (`pnpm knowledge:check`), noting that only
+   For references under `knowledge-base/plugins/*/`, verify package isolation
+   ([knowledge-base/AGENTS.md](../../../../knowledge-base/AGENTS.md)).
+6. After adding, rewriting, splitting, merging, moving, or removing a
+   reference, reconcile every affected repository consumer—Skills, manifests,
+   `.github/` prompts and workflows, and documentation—and delete obsolete
+   routes, files, and unreferenced copies. For references under
+   `knowledge-base/plugins/*/`, verify Knowledge Catalog reachability and
+   Skill-local reference hygiene (`pnpm knowledge:check`), noting that only
    step-selected or Handbook-directory-routed eligible packaged references
    participate in reachability and that `pnpm knowledge:check` rejects unlinked
    eligible Markdown files and nested `SKILL.md` entrypoints inside
    `skills/*/references/`.
-6. After adding, rewriting, splitting, merging, moving, or removing a
-   reference, reconcile every affected repository consumer—Skills, manifests,
-   `.github/` prompts and workflows, and documentation—and delete obsolete
-   routes, files, and unreferenced copies.
-7. Run `pnpm check` and `git diff --check`, and handle any risk-based probe
-   checks per
-   [Verify reader understanding](../../../../knowledge-base/plugins/knowledge-base/references/agents/reader-understanding.md)
-   through the parent workflow.
+7. Return to [maintain-knowledge-base](../SKILL.md) with the chosen package
+   boundary, reconciled consumer set, and any probe-risk inputs so the parent
+   workflow owns the single final composed-bundle suitability review, global
+   validation stage, risk-based probes, and PR or handoff summary after all
+   dependent branches complete.
 
-Finish only when the reference has one authoritative home at the smallest valid
-package boundary, a complete and reconciled repository consumer set, resolved
-links, passing repository checks, and any warranted probe findings resolved.
+Complete this branch only when the reference has one authoritative home at the
+smallest valid package boundary, satisfies branch-specific package-isolation
+and Catalog-reachability contracts, has a complete and reconciled repository
+consumer set with obsolete routes and copies removed, and returns to
+[maintain-knowledge-base](../SKILL.md) for parent-owned final validation and
+delivery.

@@ -8,8 +8,9 @@ except commands explicitly run from the repository root.
 1. Read the owning plugin's `knowledge/index.md` (such as the base plugin's
    [`knowledge/index.md`](../../../../knowledge-base/plugins/knowledge-base/knowledge/index.md)),
    [Design selection triggers](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md),
-   and the installed Workflow and Handbook entrypoints (including any packaged
-   domain Handbooks under `skills/<entrypoint>/references/`) in
+   and the installed Plugin entrypoints, Workflow Skills, and Handbook Skills
+   (including any packaged domain Handbooks under
+   `skills/<entrypoint>/references/`) in
    [`knowledge-base/plugins/knowledge-base/skills/`](../../../../knowledge-base/plugins/knowledge-base/skills/)
    (or the owning plugin's `skills/`) that can route the affected user work. When assessing or maintaining Knowledge
    about user interfaces, also read [Maintain UI Knowledge](ui-knowledge.md).
@@ -23,9 +24,9 @@ except commands explicitly run from the repository root.
    [Classifying Knowledge and Skill material](../../../../knowledge-base/plugins/knowledge-base/references/agents/knowledge-and-skills.md)
    and the downstream-project-independence gate in
    [`AGENTS.md`](../../../../AGENTS.md#repository-architecture) before editing
-   `knowledge/`. Return material that belongs in a Workflow, Handbook, or
-   Skill reference, or whose meaning depends on a source project, to the parent
-   workflow.
+   `knowledge/`. Return material that belongs in a Plugin entrypoint, Workflow,
+   Handbook, or Skill reference, or whose meaning depends on a source project,
+   to the parent workflow.
 4. Apply
    [Assess contribution scope](../../../../knowledge-base/plugins/knowledge-base/references/agents/contribution-scope-assessment.md)
    and complete the
@@ -61,15 +62,18 @@ except commands explicitly run from the repository root.
    merge, split, rename, or removal.
 9. Verify repository Knowledge and Catalog invariants—every remaining leaf is
    listed once with a valid Knowledge Type, is reachable from an installed
-   Workflow or Handbook through the same plugin's package-local graph via direct
-   complete-file or context-sufficient-section links without hidden Handbook
-   dependencies, passes
+   Plugin entrypoint, Workflow, or Handbook through the same plugin's
+   package-local graph via direct complete-file or context-sufficient-section
+   links without hidden Handbook dependencies, passes
    [Admit inline Knowledge dependencies](#admit-inline-knowledge-dependencies)
    for leaf-to-leaf
    links, resolves all relative links, and leaves no removed leaves or obsolete
    routes—while applying
    [Validate the result](../../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#validate-the-result).
-10. Run `pnpm knowledge:check` from the repository root.
+10. Run `pnpm knowledge:check` from the repository root (once any dependent
+    Skill or reference routes in the same operation are in place), then return
+    to [maintain-knowledge-base](../SKILL.md) for parent-owned final
+    composed-bundle validation, risk-based probes, and delivery.
 
 ## Admit inline Knowledge dependencies
 
@@ -237,7 +241,7 @@ separately from subject ownership by applying
 and
 [Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references)
 for Handbook modeling, package structure, sparse-domain admission, and direct
-canonical links. Keep every leaf reachable from an installed Workflow or
-Handbook through the package-local graph
+canonical links. Keep every leaf reachable from an installed Plugin entrypoint,
+Workflow, or Handbook through the package-local graph
 ([Knowledge](../../../../knowledge-base/AGENTS.md#knowledge)), and return any
 proposed new Handbook entry to [Maintain Skills](maintain-skill.md).

@@ -3,9 +3,11 @@
 1. Apply the dependency-boundary rule in
    [`AGENTS.md`](../../../../AGENTS.md#repository-architecture) before choosing
    a path:
-   - Keep generalizable Workflow and Handbook Skills in the owning plugin's
-     flat `skills/` directory under `knowledge-base/plugins/<plugin-name>/skills/`
-     (the base package is
+   - Keep generalizable installed plugin Skills—Plugin entrypoints (including
+     their universal working-foundation, Handbook-directory, and
+     Workflow-directory responsibilities), Workflow Skills, and Handbook
+     Skills—in the owning plugin's flat `skills/` directory under
+     `knowledge-base/plugins/<plugin-name>/skills/` (the base package is
      [`knowledge-base/plugins/knowledge-base/skills/`](../../../../knowledge-base/plugins/knowledge-base/skills/)).
    - Keep only repository-coupled
      [repository-maintenance workflows](../../../../GLOSSARY.md#repository-maintenance-workflow)
@@ -26,9 +28,12 @@
    [Knowledge Catalog](../../../../knowledge-base/plugins/knowledge-base/knowledge/index.md) and
    [Knowledge tree](../../../../knowledge-base/plugins/knowledge-base/knowledge/)) alongside existing Skills in the target scope.
    Return missing independently retrievable subject understanding to the parent
-   workflow's Knowledge branch first, and return step-selected support to its
-   Skill-reference branch. Confirm downstream-project independence for
-   installed Skills per
+   workflow's Knowledge branch first, and return ordinary step-selected support
+   and shared foundation references to its Skill-reference branch (keeping
+   packaged domain Handbooks and script-synced Workflow directories in this
+   Skill branch per
+   [Classifying Knowledge and Skill material](../../../../knowledge-base/plugins/knowledge-base/references/agents/knowledge-and-skills.md#roles)).
+   Confirm downstream-project independence for installed Skills per
    [`AGENTS.md`](../../../../AGENTS.md#repository-architecture), returning
    non-generalizable content to the parent as neither.
 4. Apply the parent-selected operation to each complete affected responsibility
@@ -64,10 +69,12 @@
    ([`.claude-plugin/marketplace.json`](../../../../.claude-plugin/marketplace.json),
    `plugin.json`), `.github/` prompts and verification workflows, and repository
    docs—then remove obsolete routes and wrappers.
-6. Verify Knowledge Catalog reachability and Skill-local reference hygiene
+6. Verify branch-specific plugin invariants when plugin Skills or routes
+   change—Knowledge Catalog reachability and Skill-local reference hygiene
    (`pnpm knowledge:check`) alongside Workflow directory synchronization
-   (`pnpm workflow-directory:check`) when plugin Skills or routes change so
-   every leaf in each plugin's `knowledge/index.md` (such as the base plugin's
+   (`pnpm workflow-directory:check`), once any dependent Knowledge or
+   Skill-reference updates in the same operation are in place—so every leaf in
+   each plugin's `knowledge/index.md` (such as the base plugin's
    [knowledge/index.md](../../../../knowledge-base/plugins/knowledge-base/knowledge/index.md))
    remains reachable through that plugin's package-local graph, every eligible
    Markdown file under `skills/*/references/` is linked from its owning
@@ -75,17 +82,22 @@
    every Plugin entrypoint's `references/workflow-directory.md` matches its
    sibling Workflow Skills' YAML frontmatter with zero drift
    ([Knowledge](../../../../knowledge-base/AGENTS.md#knowledge)).
-7. Run `pnpm check` and `git diff --check`. Apply risk-based trigger and
-   behavior checks per
+7. Return to [maintain-knowledge-base](../SKILL.md) with the Skill
+   responsibility kind, boundary, owner comparison, reconciled consumers, and
+   any trigger or behavior probe inputs (for
    [Prove the behavior](../../../../knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md#prove-the-behavior)
    and
-   [Prove Handbook and Workflow behavior](#prove-handbook-and-workflow-behavior),
-   and return the summary to the parent workflow for pull-request assembly.
+   [Prove Handbook and Workflow behavior](#prove-handbook-and-workflow-behavior))
+   so the parent workflow owns the single final composed-bundle suitability
+   review, global validation stage, risk-based probes, and PR or handoff
+   summary after all dependent branches complete.
 
-Finish only when the Skill lives at the boundary required by its dependencies,
-satisfies repository layout, package-isolation, and Catalog-reachability
-contracts, has all repository consumers reconciled, and returns a concise
-summary for parent delivery.
+Complete this branch only when the Skill lives at the boundary required by its
+dependencies, satisfies repository layout, package-isolation,
+Catalog-reachability, and Workflow-directory synchronization contracts, has all
+repository consumers reconciled, and hands off its summary to
+[maintain-knowledge-base](../SKILL.md) for parent-owned final validation and
+delivery.
 
 ## Choose the Skill responsibility
 
@@ -95,8 +107,8 @@ and
 [Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references).
 Do not package a reading route as a Workflow Skill or copy canonical Knowledge
 into a Skill. When proposed material mixes responsibilities, stabilize its
-Knowledge owners before finalizing Workflow or Handbook routes. Delegate
-generic Skill-responsibility and boundary craft one-way to
+Knowledge owners before finalizing Plugin entrypoint, Workflow, or Handbook
+routes. Delegate generic Skill-responsibility and boundary craft one-way to
 [Model the Skill and its boundaries](../../../../knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md#model-the-skill-and-its-boundaries).
 
 ## Model a Workflow Skill
@@ -110,6 +122,29 @@ splitting across domains or completion directions, professional research,
 ordered imperative instructions, observable postconditions, progressive
 disclosure, and completion gates one-way to
 [Agent Skill authoring](../../../../knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md).
+
+## Model a Plugin entrypoint
+
+Apply the consolidated Plugin entrypoint contract in
+[Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references)
+and the
+[plugin glossary](../../../../knowledge-base/GLOSSARY.md#language). A Plugin
+entrypoint (such as the base plugin's `ask-kb`) combines a **Handbook
+directory** (and, for the base plugin, its universal working foundation) with a
+script-synced **Workflow directory**
+(`skills/<entrypoint>/references/workflow-directory.md`) routing sibling
+Workflow Skills—distinct from a Handbook Skill, which does not route Workflows,
+and without owning any Workflow's task execution. Model its Handbook-directory
+and packaged domain Handbook halves per
+[Model a Handbook Skill](#model-a-handbook-skill) and
+[Write a Handbook body](#write-a-handbook-body), derive its Workflow directory
+solely from sibling Workflow frontmatter via `pnpm workflow-directory:sync`,
+and preserve native-first Workflow activation with direct-read fallback.
+
+Delegate generic guidance-Skill and selection-trigger craft one-way to
+[Model the Skill and its boundaries](../../../../knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md#model-the-skill-and-its-boundaries)
+and
+[Design selection triggers](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md).
 
 ## Model a Handbook Skill
 
@@ -135,7 +170,8 @@ Complete missing independently retrievable understanding as canonical Knowledge
 and register it in the owning plugin's `knowledge/index.md` (such as the base
 plugin's
 [knowledge/index.md](../../../../knowledge-base/plugins/knowledge-base/knowledge/index.md))
-before finalizing a dependent Workflow or Handbook Skill. Enforce direct
+before finalizing a dependent Plugin entrypoint, Workflow Skill, or Handbook
+Skill. Enforce direct
 package-local canonical routes, absence of Handbook-to-Handbook dependencies,
 and supplemental status per
 [Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references),
@@ -232,8 +268,10 @@ and
 Apply these Knowledge-plugin deltas when tracing bundles or running warranted
 probes:
 
-- **Product routing and reading separation:** Keep Workflow native
-  selection, Handbook native selection, Handbook conditional package choices
+- **Product routing and reading separation:** Keep Plugin-entrypoint
+  Workflow-directory routing (native-first with direct-read fallback), Workflow
+  native selection, Handbook native and Handbook-directory selection, Handbook
+  conditional package choices
   ([Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references)),
   direct canonical Knowledge reading, and Knowledge application distinct across
   composed-bundle traces and any warranted probes. Trace later-stage
@@ -246,7 +284,7 @@ probes:
   connections—such as a newly applicable foundation after focused learning or an
   ongoing Workflow gaining a conditional Knowledge route—when those boundaries
   create real blind-spot risk.
-- **Pull-request summary:** Include Workflow or Handbook responsibility kind
-  and boundary, owner comparison, and authoritative Knowledge and reference
-  placement alongside the concise summary in
+- **Pull-request summary:** Include Plugin entrypoint, Workflow, or Handbook
+  responsibility kind and boundary, owner comparison, and authoritative
+  Knowledge and reference placement alongside the concise summary in
   [Prepare pull-request and handoff evidence](../../../../knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md#prepare-pull-request-and-handoff-evidence).

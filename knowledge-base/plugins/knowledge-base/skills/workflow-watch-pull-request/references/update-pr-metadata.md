@@ -22,21 +22,26 @@ or PR state.
 
 ## Write safely and verify
 
-- **Ordinary factual updates:** Require a provider-enforced conditional write
-  so concurrent human edits cannot be silently overwritten. When the provider
-  does not support conditional writes for PR title/description, keep ordinary
-  metadata updates human-only.
-- **Automated-review remediation exception:** When completing an admitted
-  automated-review remediation requires updating a factually stale title or
-  description and the provider lacks conditional writes, use a single
-  refresh-write-verify pass (accepting only the narrow window between refresh
-  and write):
-  1. Immediately before writing, re-read the complete PR identity (base and
-     source repository, ref, and SHA), title, and description. If identity or
-     head drifted from the classified baseline, stop and return to observation;
-     if a human already rewrote the same section, keep the update human-only.
-  2. Build the update from the freshly read title/description and apply it once.
-  3. Re-read the title and description to verify the intended text landed. On a
-     conflict, failure, or unexpected post-write change, leave the metadata
-     update for the human and report it at handoff rather than retrying blindly
-     or freezing unrelated PR fixes.
+Use a provider-enforced conditional write when available. When the provider
+lacks conditional writes for PR title or description, use a single
+refresh-write-verify pass (accepting the narrow race between refresh and write)
+for eligible updates driven by completed watch work, settled verification, or
+explicit watch or workflow authorization; keep unsolicited rewrites of
+human-authored descriptions human-only:
+
+1. Immediately before writing, re-read the complete PR identity (base and
+   source repository, ref, and SHA), title, and description. If identity or
+   head drifted from the classified baseline, stop and return to observation;
+   if a human already rewrote the affected title or section, keep the update
+   human-only.
+2. Build the update from the freshly read title and description, preserving all
+   unrelated human-authored text, and apply it once.
+3. Re-read the title and description to verify the intended text landed.
+
+Whenever a metadata update is kept human-only or encounters a conflict,
+failure, or unexpected post-write change, do not retry blindly, freeze unrelated
+PR work, convert a ready PR back to draft, or interrupt an otherwise settled
+watch—report the unapplied update at handoff (reconciling any unknown result
+via [Reconcile an unknown effect](reconcile-unknown-effect.md), and still
+honoring [Ready for review](ready-for-review.md) or explicit local workflow
+gates when they require updated metadata).

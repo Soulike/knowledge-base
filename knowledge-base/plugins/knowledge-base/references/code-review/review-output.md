@@ -108,11 +108,14 @@ or anchor.
   foundational **macro findings first** within each tier.
 - **Local report:** Present every finding under those headings with
   location/anchor, evidence, and concrete fix.
-- **Authorized remote PR publication:** Post newly adopted diff-anchorable
-  findings (including single-hunk macro findings) as inline comments pinned to
-  the reviewed head commit without duplicating full write-ups in the body. Put
-  cross-file, macro-design, out-of-hunk, and overflow findings in the
-  consolidated review body (or PR-level threads).
+- **Authorized remote PR publication:** Choose each newly adopted finding's
+  destination by single-hunk diff anchorability—never duplicating its full
+  write-up in both places:
+  - **Inline comment (pinned to the reviewed head commit):** findings wholly
+    evidenced within one diff hunk, including single-hunk macro-design findings.
+  - **Consolidated review body (or PR-level threads):** findings that cannot be
+    anchored to one diff hunk—cross-file or multi-hunk macro-design findings,
+    out-of-hunk findings, and inline batch overflow.
 
 ### 5. Compact metadata footer
 

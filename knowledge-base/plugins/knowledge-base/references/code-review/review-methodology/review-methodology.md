@@ -99,16 +99,23 @@ Follow this order on every full review (incremental reviews follow
      verdict lock:** Verify and grade candidates per
      [Verification, severity, and blocking bar](#verification-severity-and-blocking-bar).
      Before locking the verdict, inspect confirmed defects alongside
-     prior-round churn on the same unit (when available) to check whether a
-     defect cluster or recurring edge-case churn exposes a shared foundational
-     Pass 2 flaw whose structural fix supersedes local patches. When it does,
-     re-enter Pass 2 **at most once per affected unit per run** (keeping
-     independent verified findings without re-running Pass 3a): if confirmed,
-     elevate the shared root cause as a blocking macro finding citing the local
-     defects briefly as evidence, drop superseded local patch findings inside
-     that area, and apply
-     [Scoped Early-Exit](../macro-design-review.md#scoped-early-exit) (keeping
-     independent findings and all three red lines intact).
+     prior-round churn on the same unit (when available) to check whether one
+     or more defects—especially a defect cluster or recurring edge-case
+     churn—expose a shared foundational Pass 2 flaw (across any macro lens,
+     without a fixed defect count) whose structural fix supersedes local
+     patches. When they do, re-enter Pass 2 **at most once per affected unit
+     per run** without re-running Pass 3a (keeping the existing verified
+     finding set if re-entry does not confirm a superseding flaw). When
+     confirmed, apply the late-entry path of
+     [Scoped Early-Exit](../macro-design-review.md#scoped-early-exit): elevate
+     the shared root cause as a blocking macro finding citing the discovered
+     non-red-line local defects concisely as cost evidence, withhold those
+     superseded non-red-line local findings as standalone items, preserve
+     already-verified independent findings and all three cross-cutting red
+     lines immediately, record the superseded area in deferred micro scope
+     under `early-exit (micro deferred)` (marking completed-but-withheld micro
+     work for full Pass 3 reassessment on backfill rather than unperformed
+     checks), and disclose that accurately in the summary.
 
 ## Evaluate applicable Handbooks, Workflows, and Skills
 

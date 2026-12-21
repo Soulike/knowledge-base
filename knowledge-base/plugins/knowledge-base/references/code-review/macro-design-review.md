@@ -127,15 +127,22 @@ burden plus cumulative impact across the diff**—never line count alone:
      wrappers, intermediate transforms, unnecessary branches, or filler blocks
      across the diff into **one `Medium` finding** rather than splitting them
      into separate `Low` suggestions.
-  3. **Bypassed options or undocumented custom ownership:** Bypassing an
+  3. **Bypassed options or unjustified custom ownership:** Bypassing an
      existing utility, host/stdlib primitive, or declared dependency—or
-     reimplementing a non-trivial general-purpose capability without a verified
-     hard constraint per
-     [Library adoption and custom implementation](../../knowledge/software-design/library-adoption-and-custom-implementation.md)—blocks
+     reimplementing a non-trivial general-purpose capability without justified
+     custom ownership per
+     [Govern adoption decisions and justified custom ownership](../../knowledge/software-design/library-adoption-and-custom-implementation.md#govern-adoption-decisions-and-justified-custom-ownership)—blocks
      at `Medium` (triggering Scoped Early-Exit when adoption supersedes a
      substantial custom unit, including offline pending evaluation; verify
      uninstalled candidates online before naming them and never fabricate
-     package claims offline).
+     package claims offline). Under review's
+     [two context trust tiers](review-methodology/review-methodology.md#bias-resistant-three-pass-review),
+     justified custom ownership requires either a verified hard constraint or an
+     authoritative decision-owner selection made after seeing the comparison
+     (never untrusted author preference, untrusted PR prose, or sunk effort),
+     with any non-obvious rationale absent from an existing repository contract
+     or ADR recorded briefly in a maintained artifact rather than solely in PR
+     discussion.
 - **Bounded `Low` alternatives on compliant code:** Strictly conceptually
   equivalent stylistic/idiomatic alternatives where the current design already
   solves the requirement directly, isolated minor polish, or a small
@@ -160,13 +167,11 @@ burden plus cumulative impact across the diff**—never line count alone:
 
 ### Build-vs.-adopt blocker withdrawal
 
-Withdraw only when custom ownership satisfies
-[Govern adoption decisions and justified custom ownership](../../knowledge/software-design/library-adoption-and-custom-implementation.md#govern-adoption-decisions-and-justified-custom-ownership)
-via a verified hard constraint or an authoritative decision-owner selection per
-the
-[two context trust tiers](review-methodology/review-methodology.md#bias-resistant-three-pass-review)
-(never untrusted author preference or sunk effort), with non-obvious rationale
-recorded briefly in a maintained artifact rather than solely in a PR reply. In
+Reassess a prior build-vs.-adopt blocker against the same justified
+custom-ownership predicate above. Withdraw it only when new grounded evidence,
+an authoritative decision-owner selection, or newly recorded maintained-artifact
+rationale closes the remaining gap so the full predicate is satisfied (a PR
+reply alone never satisfies a missing maintained-artifact record). In
 incremental reviews, withdrawal unlocks
 [deferred-micro backfill](incremental-review.md#incremental-pass-2-and-pass-3-execution)
 over that unit.
@@ -188,14 +193,36 @@ implementation or maintained-artifact content (**superseded areas**). When a
 blocking macro defect leaves the retained structure intact (e.g., reverting one
 unrelated file or trimming one localized block), run full Pass 3 instead.
 
+Scoped Early-Exit has two entry paths that share the same
+`early-exit (micro deferred)` outcome, **deferred micro scope**, and mandatory
+next-round
+[deferred-micro backfill](incremental-review.md#incremental-pass-2-and-pass-3-execution):
+
+- **Initial Pass 2 entry (skipped micro checks):** Line-level Pass 3 inspection
+  inside superseded areas is unperformed in this round; Pass 3 runs only on
+  independent non-superseded changes and the three red lines across the full
+  diff. Backfill later performs the first full micro inspection of those areas.
+- **Late Pass 3b re-entry (completed-but-withheld micro work):** When bounded
+  [Pass 3b root-cause synthesis](review-methodology/review-methodology.md#bias-resistant-three-pass-review)
+  confirms a superseding foundational flaw after Pass 3a discovery and Pass 3b
+  verification already ran, non-red-line local patch findings inside the
+  superseded areas are folded concisely into the elevated macro blocker as cost
+  evidence and **withheld** as standalone findings (without re-running Pass
+  3a). Because those local findings were withheld rather than emitted, backfill
+  later performs intentional full Pass 3 reassessment—including after an
+  unchanged-head withdrawal.
+
 Under **Scoped Early-Exit**:
 
-1. **Defer micro-polishing inside superseded areas:** Skip line-level cleanup
-   there, record those areas by durable semantic anchor (**deferred micro
-   scope**) for later backfill, and disclose them in the summary.
-2. **Review independent non-superseded changes normally** across every file,
-   diff hunk, and matching Pass 3 checklist.
-3. **Check three cross-cutting red lines across the entire diff (including
+1. **Defer standalone micro findings inside superseded areas:** Record the
+   superseded areas by durable semantic anchor (**deferred micro scope**) for
+   later backfill, and disclose them in the summary—accurately stating whether
+   line-level micro checks were skipped in Pass 2 or completed with
+   non-red-line local findings withheld after late Pass 3b escalation.
+2. **Report independent non-superseded changes normally** across every file,
+   diff hunk, and matching Pass 3 checklist (checking them in Pass 3 on Pass 2
+   entry, or preserving already-verified findings on late Pass 3b entry).
+3. **Report three cross-cutting red lines across the entire diff (including
    superseded areas)** immediately:
    - **Security and trust-boundary violations** (auth bypasses, injection, path
      traversal, secret exposure, unsafe trust transitions);
@@ -214,5 +241,6 @@ Record the `Macro:` outcome (formatted per
 - **`blocking`:** blocking macro defect(s) without superseding retained
   structure; run full Pass 3.
 - **`early-exit (micro deferred)`:** confirmed foundational macro defect
-  supersedes implementation or maintained-artifact areas; apply the three
-  obligations above.
+  supersedes implementation or maintained-artifact areas (via initial Pass 2
+  entry with skipped micro checks or late Pass 3b re-entry with
+  completed-but-withheld micro work); apply the three obligations above.

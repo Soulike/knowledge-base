@@ -18,10 +18,10 @@ application, Scoped Early-Exit subsets, or the zero-match fallback.
 
 ## Pass 3 selection paths
 
-Complete Checkpoint 3 of
-[Evaluate applicable Handbooks, Workflows, and Skills](review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
-over all selected built-in and additive checklists before walking diff hunks,
-and track `Macro:` and `Checklists:` (formatted at output time per
+Re-evaluate
+[applicable Handbooks, Workflows, and Skills](review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
+if selected built-in or additive checklists reveal an unread domain before
+walking diff hunks, and track `Macro:` and `Checklists:` (formatted per
 [Code review output](../review-output.md#5-compact-metadata-footer)):
 
 1. **Semantic progressive selection:** Match checklists below by semantic

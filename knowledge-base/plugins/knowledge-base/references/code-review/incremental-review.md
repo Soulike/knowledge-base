@@ -67,63 +67,50 @@ authoritative requirements against untrusted author narrative per
 
 ### Incremental Pass 2 and Pass 3 execution
 
-Complete Checkpoints 1–2 of
-[Evaluate applicable Handbooks, Workflows, and Skills](review-methodology/review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
+Re-evaluate
+[applicable Handbooks, Workflows, and Skills](review-methodology/review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
 over the delta, its blast radius, and all open prior blockers (including on
-same-head reruns and fresh sessions), then apply the unified Pass 2 and Pass 3
-rules for the active incremental scope:
+same-head reruns and fresh sessions), then apply Pass 2 and Pass 3 for the
+active incremental scope:
 
-- **Delta incremental (`prior_reviewed_head != current_head`) — unified Pass 2
-  and Pass 3:** Run [Macro design review](macro-design-review.md) and Pass 3
-  ([Pass 3 checklist selection](review-methodology/checklist-selection.md),
-  Checkpoint 3, and every changed hunk) over the active incremental scope
-  (delta, blast radius, non-superseded open blockers, and red-line surfaces),
-  scaling cross-file exploration proportionately to change complexity and
-  recording the resulting footer tokens per
+- **Delta incremental (`prior_reviewed_head != current_head`):** Run Pass 2
+  ([Macro design review](macro-design-review.md)) and Pass 3
+  ([Pass 3 checklist selection](review-methodology/checklist-selection.md) and
+  every changed hunk) over the delta, its blast radius, non-superseded open
+  blockers, and red-line surfaces, scaling cross-file exploration
+  proportionately and recording footer tokens per
   [Code review output](review-output.md#5-compact-metadata-footer).
-- **Multi-round macro-erosion escalation:** Expand Pass 2
-  [Macro design review](macro-design-review.md) from the delta to the
-  **complete resulting affected unit** (`comparison base..current_head`)—
-  followed by Pass 3 or
+- **Multi-round macro-erosion escalation:** Expand Pass 2 from the delta to the
+  **complete resulting affected unit** (`comparison base..current_head`)—then
+  run Pass 3 or
   [Scoped Early-Exit](macro-design-review.md#scoped-early-exit)—whenever:
-  - the delta adds new or cross-cutting behavior, abstractions, or
+  - the delta introduces new or cross-cutting behavior, abstractions, or
     dependencies;
-  - the delta introduces a new large file or pushes an authored file past
+  - the delta introduces a large file or pushes an authored file past
     comparison-base size limits (or ~500 lines) with suspected mixed
-    responsibilities (apply
-    [File cohesion and splitting review](file-cohesion-review.md)); or
-  - accumulated patch rounds show structural decay or creeping complexity
-    across code, tests, documentation, or Agent guidance (layered conditionals,
-    duplicated logic, growing defensive machinery, eroded boundaries, scope
-    drift, trial-and-error residue, roundabout patch accumulation, bolted-on
-    contrastive negations or review-thread disavowals, or late caveats
-    contradicting earlier prose), warranting whole-unit necessity and
-    design-simplicity reassessment; or
+    responsibilities ([File cohesion and splitting review](file-cohesion-review.md));
+  - accumulated patch rounds show structural decay across code, tests, docs, or
+    Agent guidance (layered conditionals, duplication, boundary erosion,
+    trial-and-error residue, roundabout patches, bolted-on contrastive
+    negations, or contradictory late caveats); or
   - successive rounds uncover new edge-case defects in the same custom
-    technical capability, even when each patch looks locally clean. Include
-    recurring defect churn as evidence when reassessing its build-vs.-adopt
-    premise; prior resolved fixes do not validate that premise.
+    technical capability (treat recurring churn as evidence when reassessing
+    its build-vs.-adopt premise).
 - **Deferred micro backfill (after prior Scoped Early-Exit):** Evaluate each
   deferred area independently:
-  - When its blocking macro defect resolves, is withdrawn, or is reclassified
-    (including on a same-head rerun), run
-    [Macro design review](macro-design-review.md) on the resulting design and
-    **backfill full Pass 3** (checklists, Checkpoint 3, and every changed hunk)
-    across **`comparison base..current_head`** for that area—or stay in Scoped
-    Early-Exit if a new foundational macro defect appears. A build-vs.-adopt
-    blocker withdrawn on
-    [verified, documented justification](macro-design-review.md#build-vs-adopt-blocker-withdrawal)
-    unlocks that same backfill over the now-justified custom unit.
-  - When its foundational macro defect remains `still open` and affected areas
-    remain superseded, keep that area in deferred micro scope while reviewing
-    new independent changes, any newly resolved deferred areas, and all three
-    red lines across the full diff.
+  - Once its blocking macro defect resolves, is withdrawn (including per
+    [Build-vs.-adopt blocker withdrawal](macro-design-review.md#build-vs-adopt-blocker-withdrawal)),
+    or is reclassified—even on a same-head rerun—run Pass 2 on the resulting
+    design and **backfill full Pass 3** across `comparison base..current_head`
+    for that area (staying in Scoped Early-Exit if a new foundational macro
+    defect appears).
+  - While its foundational macro defect stays `still open`, keep that area
+    deferred and review new independent changes, newly unlocked areas, and the
+    three red lines across the full diff.
 - **Same-head rerun (`prior_reviewed_head == current_head`) without backfill:**
-  When no new code or documentation delta exists and no deferred micro area
-  unlocks, inspect discussion updates, author evidence, authoritative contract
-  updates, checks, and open blockers directly and record the code-free
-  same-head tokens per
-  [Code review output](review-output.md#5-compact-metadata-footer).
+  Inspect discussion updates, author evidence, authoritative contract updates,
+  checks, and open blockers directly and record the code-free same-head tokens
+  per [Code review output](review-output.md#5-compact-metadata-footer).
 
 ### Bidirectional verification of prior blockers
 

@@ -186,13 +186,6 @@ selected review subset for this run. Every finding's primary `target_id` must
 name one of the selected review targets, and any `related_target_ids` must name
 other targets from the manifest's target catalog.
 
-### Output ownership and delegation
-
-Follow
-[coordinator and subagent delegation](.github/workflows/shared/agentic-runtime.md#coordinator-and-subagent-delegation);
-these workflows' sole main-Agent safe outputs are `add_finding`,
-`update_finding`, `delete_finding`, `noop`, and `report_*`.
-
 ### Review phase
 
 Review every selected target completely without sampling. Allocate

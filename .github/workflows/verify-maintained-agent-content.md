@@ -72,8 +72,8 @@ in all notes and safe outputs.
 
 1. Read the root [repository instructions](AGENTS.md),
    [plugin authoring rules](knowledge-base/AGENTS.md), and the target manifest,
-   then plan target inspection under
-   [coordinator and subagent delegation](.github/workflows/shared/agentic-runtime.md#coordinator-and-subagent-delegation)
+   then plan target inspection under the shared coordinator and subagent
+   delegation rules
    so every file in every selected target is read completely (either directly
    for small workloads or across assigned read-only subagent clusters for larger
    workloads). Invoke `ask-kb` and applicable repository-maintenance and

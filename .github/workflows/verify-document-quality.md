@@ -263,18 +263,11 @@ immediately without reading repository targets or querying GitHub issue history,
 and call `noop` once as the sole safe output explaining why no review was
 needed.
 
-## Output ownership and delegation
-
-Follow
-[coordinator and subagent delegation](.github/workflows/shared/agentic-runtime.md#coordinator-and-subagent-delegation);
-this workflow's sole main-Agent safe outputs are `add_finding`,
-`update_finding`, `delete_finding`, `noop`, and `report_*`.
-
 ## Review phase
 
 1. Read the root [repository instructions](AGENTS.md) and invoke the installed
-   `ask-kb` Plugin entrypoint in **read-only assessment mode** under
-   [shared runtime boundaries](.github/workflows/shared/agentic-runtime.md#shared-runtime-boundaries).
+   `ask-kb` Plugin entrypoint in **read-only assessment mode** under the shared
+   runtime boundaries.
    Let `ask-kb` and active repository instructions (which take precedence over
    supplemental Skills) dynamically select every matching Workflow Skill,
    Handbook, and

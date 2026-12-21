@@ -74,8 +74,8 @@ independently and preserving exact target IDs in all notes and safe outputs.
    [plugin Knowledge rules](knowledge-base/AGENTS.md#knowledge), each owning
    plugin's Knowledge Catalog (including the base
    [Knowledge Catalog](knowledge-base/plugins/knowledge-base/knowledge/index.md)),
-   and the target manifest, then plan target inspection under
-   [coordinator and subagent delegation](.github/workflows/shared/agentic-runtime.md#coordinator-and-subagent-delegation)
+   and the target manifest, then plan target inspection under the shared
+   coordinator and subagent delegation rules
    so every selected target file is read completely (either directly for small
    workloads or across assigned read-only subagent clusters for larger
    workloads). Apply the

@@ -113,3 +113,50 @@ integrity guard can identify trusted automation-authored issues. If an issue
 search or list response still withholds a matching issue number under integrity
 filtering, read that issue directly by number before concluding it is
 inaccessible under policy.
+
+## Coordinator and subagent delegation
+
+The main Agent solely owns all safe-output calls declared by the active task
+contract, run-local finding IDs, cross-target consolidation, issue-history
+comparison, and workflow completion.
+
+Before reading target bodies in bulk, inspect the manifest's selected target
+count together with the live workspace file sizes and coupling structure:
+
+- **Direct review for small workloads:** When the selected targets and their
+  linked context fit cleanly in a single focused review pass without attention
+  degradation, the main Agent may review them directly.
+- **Autonomous coordinator batching for larger workloads:** Deep whole-document,
+  cross-file, and cross-consumer analysis degrades well before hard
+  context-window limits. When the selected workload is too large for thorough
+  inspection in one context, act as a lightweight coordinator rather than
+  reading dozens of targets in the main context or splitting into one or two
+  oversized catch-all buckets. Partition the selected targets into small,
+  cohesive read-only subagent clusters and run them in bounded parallel waves.
+- **Coupling-aware clustering and linked-context reading:** Assign every
+  selected primary target to exactly one review unit so primary ownership is
+  complete and disjoint. Keep tightly coupled shared-reference subsystems and
+  related domain groups together. Instruct each assigned reviewer to inspect the
+  directly linked canonical authorities, shared references, or direct consumers
+  needed by the active task contract alongside its assigned targets—even when
+  those surrounding documents are not selected as primary targets in this run.
+- **Subagent boundaries and compact returns:** Pass each delegated subagent the
+  exact verified revision, its assigned primary target IDs and files, and the
+  active task contract's review scope. Delegated subagents keep the checkout and
+  remote state unchanged, never perform this repository's issue-history
+  comparison, never invoke safe-output tools or the `safeoutputs` CLI, and never
+  treat a subagent report as workflow completion. Require compact,
+  decision-ready returns comfortably within single tool-output budgets matching
+  the active task contract's finding shape: classification, exact repository
+  file and line evidence (plus external source URLs, observed retrieval
+  failures, and attempted retrieval methods where external research applies),
+  concrete reader or maintenance impact, and either the smallest coherent
+  remediation (`modification-required`) or what would resolve the uncertainty
+  (`verification-inconclusive`, when permitted by the task contract), plus only
+  a brief coverage confirmation and any observed blockers or limitations
+  (omitting per-target no-finding prose tables and long verbatim file dumps).
+- **Evidence-grounded consolidation:** Collect all delegated reports before
+  finishing the review phase and starting issue-history comparison. When vetting
+  borderline or structural candidates, verify them directly against the cited
+  repository passages or external evidence (or request a targeted factual check)
+  rather than pressing subagents to rationalize away supported findings.

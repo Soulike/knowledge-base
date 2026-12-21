@@ -71,9 +71,13 @@ in all notes and safe outputs.
 ## Analysis phase
 
 1. Read the root [repository instructions](AGENTS.md),
-   [plugin authoring rules](knowledge-base/AGENTS.md), the target manifest, and
-   every file in every selected target. Invoke `ask-kb` and applicable
-   repository-maintenance and base-plugin Skills—including
+   [plugin authoring rules](knowledge-base/AGENTS.md), and the target manifest,
+   then plan target inspection under the shared coordinator and subagent
+   delegation rules
+   so every file in every selected target is read completely (either directly
+   for small workloads or across assigned read-only subagent clusters for larger
+   workloads). Invoke `ask-kb` and applicable repository-maintenance and
+   base-plugin Skills—including
    [maintain-knowledge-base](.agents/skills/maintain-knowledge-base/SKILL.md)
    and `workflow-maintain-agent-guidance`—in read-only assessment mode under
    this task contract, scrutinizing any Skill or standard independently when it
@@ -84,17 +88,19 @@ in all notes and safe outputs.
 2. For installed plugin Skills (Plugin entrypoints, Workflow Skills, Handbook
    Skills, and packaged domain Handbooks), verify responsibility modeling,
    selection triggers, directory and package routing, reading-lifecycle
-   ownership, progressive disclosure, intra-package isolation, and behavioral
-   proof directly against
+   ownership, procedural executability and risk-proportioned recovery,
+   progressive disclosure, intra-package isolation, and behavioral proof
+   directly against
    [plugin Skills and references](knowledge-base/AGENTS.md#skills-and-references),
    [Maintain a Skill](.agents/skills/maintain-knowledge-base/references/maintain-skill.md),
    [Agent Skill authoring](knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md),
    [Design selection triggers](knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md),
    and [repository architecture gates](AGENTS.md#repository-architecture).
    Challenge realistic invocation, routing, execution, failure, stopping, and
-   output scenarios—including likely shortcuts or omitted responsibilities—and
-   recheck current external tool, client, or API assumptions with external
-   evidence when needed.
+   output scenarios—including likely shortcuts, omitted responsibilities,
+   unenforced prose-only state complexity, or Skills restating canonical
+   Knowledge—and recheck current external tool, client, or API assumptions with
+   external evidence when needed.
 3. For
    [repository-maintenance workflows](GLOSSARY.md#repository-maintenance-workflow),
    verify each workflow against its declared task, dependency boundary, and
@@ -107,12 +113,18 @@ in all notes and safe outputs.
    reconstruct the intended decisions and outcomes and verify authority
    hierarchy, audience, triggers, routing, inputs, outputs, tools, runtime and
    security contracts, side effects, and complete file or import graphs.
-5. Assess continued necessity, functional and routing correctness, and
+5. Across all target kinds in steps 2–4, assess continued necessity, functional
+   and routing correctness, procedural executability, cross-file duplication
+   (including Skills or references restating canonical Knowledge), and
    structural cohesion under the shared rules, keeping scenario reasoning
-   distinct from observed execution. Record each current `modification-required`
-   or `verification-inconclusive` finding with supporting evidence, the smallest
-   coherent remediation, and acceptance criteria—leaving mechanical formatting
-   and static link or schema errors to deterministic checks unless they expose a
-   semantic defect. Retain repository paths and source URLs needed to evaluate
-   every finding, including cited sources whose validity or accessibility is
-   itself at issue.
+   distinct from observed execution. Treat any Agent-consumed document
+   approaching its applicable UTF-8 ceiling under
+   [Agent document size limits](AGENTS.md#agent-document-size-limits) with
+   narrow remaining headroom as an automatic signal to inspect for duplication,
+   prose bloat, or missing progressive disclosure. Record each current
+   `modification-required` or `verification-inconclusive` finding with
+   supporting evidence, the smallest coherent remediation, and acceptance
+   criteria—leaving mechanical formatting and static link or schema errors to
+   deterministic checks unless they expose a semantic defect. Retain repository
+   paths and source URLs needed to evaluate every finding, including cited
+   sources whose validity or accessibility is itself at issue.

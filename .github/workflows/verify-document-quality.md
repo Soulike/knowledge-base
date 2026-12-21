@@ -263,26 +263,11 @@ immediately without reading repository targets or querying GitHub issue history,
 and call `noop` once as the sole safe output explaining why no review was
 needed.
 
-## Output ownership and delegation
-
-The main Agent solely owns all safe-output calls (`add_finding`,
-`update_finding`, `delete_finding`, `noop`, and `report_*`), run-local finding
-IDs, cross-target consolidation, issue-history comparison, and workflow
-completion.
-
-The main Agent may delegate read-only evidence collection to available native
-subagents, passing the exact verified revision, assigned target IDs and files,
-and analysis scope. Delegated subagents return evidence
-and observed limitations only; they must keep the checkout and remote state
-unchanged, never invoke safe-output tools or the `safeoutputs` CLI, and never
-treat a subagent report as workflow completion. Collect all delegated reports
-before finishing the review phase and starting issue-history comparison.
-
 ## Review phase
 
 1. Read the root [repository instructions](AGENTS.md) and invoke the installed
-   `ask-kb` Plugin entrypoint in **read-only assessment mode** under
-   [shared runtime boundaries](.github/workflows/shared/agentic-runtime.md#shared-runtime-boundaries).
+   `ask-kb` Plugin entrypoint in **read-only assessment mode** under the shared
+   runtime boundaries.
    Let `ask-kb` and active repository instructions (which take precedence over
    supplemental Skills) dynamically select every matching Workflow Skill,
    Handbook, and
@@ -300,18 +285,30 @@ before finishing the review phase and starting issue-history comparison.
    responsibility.
 3. Review every selected target completely without sampling. Read every file in
    each selected target bundle together with the surrounding consumers, routes,
-   or sibling documents needed to judge present-state clarity, conciseness,
-   organization, authority ownership, and redundancy or duplication.
-   Independently reconstruct
-   each target's readers, real tasks, intended outcomes, and required context
-   before judging the existing content, and allocate depth by risk, churn, and
-   consequence without finding quotas. Preserve user-owned goals and policy
-   choices; report unresolved policy decisions rather than making them for
-   maintainers. Require a concrete reader or maintenance cost and a coherent
-   correction for any structural finding, keeping static reachability and
-   scenario reasoning distinct from observed Agent behavior. Leave mechanical
-   formatting, link syntax, and static schema checks to deterministic validation
-   unless they expose a semantic or structural defect.
+   sibling documents, and directly linked canonical Knowledge or shared
+   references needed to judge present-state clarity, conciseness,
+   organization, authority ownership, procedural executability, and cross-file
+   redundancy or duplication. Independently reconstruct each target's readers,
+   real tasks, intended outcomes, and required context before judging the
+   existing content, and allocate depth by risk, churn, and consequence without
+   finding quotas. Preserve user-owned goals, authority boundaries, and policy
+   choices—reporting unresolved policy decisions rather than making them for
+   maintainers—while actively challenging unnecessary procedural or structural
+   complexity used to express them (such as unenforced prose-only state
+   taxonomies, nested multi-variable branch matrices, disproportionate recovery
+   protocols on optional or low-stakes paths, and Skills or references restating
+   canonical Knowledge) under
+   [Agent Skill authoring](knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md#write-skill-instructions)
+   and the installed `workflow-maintain-agent-guidance` Skill.
+   Treat Agent-consumed documents approaching their applicable UTF-8 ceilings
+   under [Agent document size limits](AGENTS.md#agent-document-size-limits) with
+   narrow remaining headroom as an automatic signal to inspect for duplication,
+   prose bloat, or missing progressive disclosure. Require a concrete reader or
+   maintenance cost and a coherent correction for any structural finding,
+   keeping static reachability and scenario reasoning distinct from observed
+   Agent behavior. Leave mechanical formatting, link syntax, and static schema
+   checks to deterministic validation unless they expose a semantic or
+   structural defect.
 4. Use local Git history (`git log`, `git diff`) alongside any change context
    included in the manifest as diagnostic context for iterative document decay
    across revisions—such as accumulated revision-contrast residue, bolted-on
@@ -322,8 +319,11 @@ before finishing the review phase and starting issue-history comparison.
 5. Classify every actionable
    [verification finding](GLOSSARY.md#verification-finding) strictly as
    `modification-required`, with supporting evidence or reasoning, the smallest
-   coherent remediation, and observable acceptance criteria. Report internal
-   contradictions within a document or across related targets as
+   coherent remediation, and observable acceptance criteria. Treat the smallest
+   coherent remediation as the design bar for keeping each proposed fix clean
+   and proportionate, not as a reason to suppress an established cross-file
+   duplication, fragmented-ownership, or macro simplification finding. Report
+   internal contradictions within a document or across related targets as
    `modification-required`, stating the conflicting passages, why they conflict,
    and the maintainer choice or smallest coherent resolution required.
 

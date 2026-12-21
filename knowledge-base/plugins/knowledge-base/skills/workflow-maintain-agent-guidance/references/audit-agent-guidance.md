@@ -60,6 +60,15 @@ triggers and behavioral reliability, then size and disclosure:
      fuzzy completion gates that tempt premature skipping, bare prohibitions or
      named deprecated behaviors that prime unwanted patterns, and
      revision-contrast residue carried over from prior edits or reviews.
+   - Audit procedural executability against
+     [Write Skill instructions](../../../references/agents/skill-authoring.md#write-skill-instructions)
+     for over-specified prose workflows that exceed reliable cross-turn LLM
+     execution—unenforced internal state taxonomies, cross-file prose-label
+     coupling, nested multi-variable branch matrices, or elaborate recovery and
+     salvage protocols on optional or low-stakes paths—and plan simplification
+     to coarse phases, observable external state, hard invariants, and uniform
+     fail-closed fallbacks (or executable tooling when deterministic state
+     enforcement is genuinely required).
 4. **Resolve size pressure and split by responsibility.**
    - Flag any Skill entrypoint, reference, or cumulative `AGENTS.md` chain
      approaching or exceeding the thresholds in

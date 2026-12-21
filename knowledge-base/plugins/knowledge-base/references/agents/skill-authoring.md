@@ -143,16 +143,33 @@ decision, make a low-risk choice, or stop. Do not describe required professional
 dimensions as optional examples, and do not turn conditional attention into a
 fixed checklist.
 
-Bind each consequential action whose omission or incorrect execution could
-still leave a plausible result to an observable postcondition before dependent
-work advances. Identify the acted-on object and revision when relevant, the
-postcondition, the observation that establishes it, and reconciliation or
-stopping behavior for missing, partial, contradictory, or unknown results.
-Re-observe after the action and compare the result with the postcondition. A
-plan or instruction to act, the Agent's memory or assertion, and the mere
-existence of an artifact are not evidence that the action completed. After
-interruption or resume, re-observe current state from the last confirmed
-boundary before continuing.
+Match procedural granularity to an Agent's execution medium: natural-language
+instructions guide a language model reasoning with finite attention across
+turns, not a deterministic state-machine interpreter. Express workflows through
+coarse phases, clear decision ownership, hard safety and authority invariants,
+and decisions grounded in observable external reality (files, version control,
+APIs, or tool outputs) rather than unenforced prose-only state taxonomies,
+multi-variable nested branch matrices, mental bookkeeping, or invented label
+protocols coupled across files. Whenever correctness genuinely requires strict
+multi-state persistence, exact transition gating, or deterministic enforcement
+across restarts, place that enforcement in executable code, scripts, or
+structured tool contracts rather than Markdown prose.
+
+Bind consequential, irreversible, or external-effect actions whose silent
+omission or incorrect execution could still leave a plausible result to an
+observable postcondition before dependent work advances. Identify the acted-on
+object and revision when relevant, the postcondition, the observation that
+establishes it, and reconciliation or stopping behavior for missing, partial,
+contradictory, or unknown results. Re-observe after the action and compare the
+result with the postcondition. A plan or instruction to act, the Agent's memory
+or assertion, and the mere existence of an artifact are not evidence that the
+action completed. After interruption or resume, re-observe current state from
+the last confirmed boundary before continuing. Keep failure and recovery
+complexity proportionate to consequence and reversibility: for optional
+optimizations, cheap reversible steps, or low-stakes sub-flows, use one simple
+fail-closed fallback (such as skipping, leaving uncertain resources untouched,
+not retrying, or restarting cleanly) instead of bespoke partial-salvage or
+multi-branch crash-recovery protocols.
 
 Define completion as the promised user result with material constraints
 satisfied, not merely creation of an artifact. Include the quality or feasibility
@@ -172,9 +189,14 @@ hidden until after the decision that would need to select it.
 
 Trace description selection, conditional reading or reference choices, actual
 reading and application, actions, stopping behavior, outputs, and completion as
-distinct events as applicable to the Skill's design. Remove obsolete routes,
-superseded Skill behavior, and references no current step selects. Intentional
-semantic change and reader suitability require separate judgments.
+distinct events as applicable to the Skill's design. Verify runtime
+executability across turns and resumption: confirm that realistic paths rely on
+observable external state and hard invariants rather than asking the Agent to
+simulate fragile internal state tables or nested edge-case matrices, and that
+recovery complexity stays proportionate to each step's stakes and
+reversibility. Remove obsolete routes, superseded Skill behavior, and
+references no current step selects. Intentional semantic change and reader
+suitability require separate judgments.
 
 ## Prove the behavior
 

@@ -83,7 +83,11 @@ authoritative text before deciding how to act:
   the affected passage or scenario in a fresh context. Repair the missing
   premise, principle, or responsibility boundary directly—without patching
   probe questions by hardcoding runtime-discoverable schemas, concrete tool or
-  subagent names, internal constants, or unrelated peer lists.
+  subagent names, internal constants, or unrelated peer lists. When a probe
+  surfaces an edge case in an optional, reversible, or low-stakes path, prefer
+  tightening a simple fail-closed boundary over accreting new prose states,
+  special-case flags, or partial-salvage branches per
+  [Write Skill instructions](skill-authoring.md#write-skill-instructions).
 - **Model capability boundary (stop):** When inspection confirms that the
   needed prerequisite, distinction, or instruction is already explicitly and
   unambiguously stated in the document, treat a weaker model's missed

@@ -115,6 +115,28 @@ clarity, trigger precision, and sustainable maintenance boundaries.
   Skills/plugins, live-catalog host/engine tool or subagent names, and
   secondary prose restating self-describing inputs, internal limits, or private
   paths outside the owning contract definition.
+- **Unexecutable procedural over-specification in Agent workflows (two-step
+  check):**
+  1. **Triggers:** Agent Skills, workflow references, or runtime prompts
+     introducing multi-label prose-only state taxonomies, cross-file coupling
+     to invented prose status names, deeply nested multi-variable branch
+     matrices, prose-only bookkeeping across turns, or multi-step partial
+     salvage and crash-recovery protocols on optional or low-stakes paths.
+  2. **Executability and proportionality check** per
+     [Write Skill instructions](../../agents/skill-authoring.md#write-skill-instructions)
+     and
+     [Establish necessity and choose the simplest sound design first](../../foundation/maintained-artifact-coherence.md#establish-necessity-and-choose-the-simplest-sound-design-first):
+     - **Defect** when reliable execution depends on the Agent mentally
+       simulating unenforced internal state tables or nested edge-case matrices
+       across turns, or when an optional or cheap reversible path carries
+       elaborate recovery/salvage choreography where coarse phases, observable
+       external state, hard invariants, and a uniform fail-closed fallback (or
+       executable code/tooling if deterministic enforcement is genuinely
+       required) satisfy the contract.
+     - **Pass with zero comments** when explicit postcondition checks,
+       reconciliation, or stop rules protect a genuinely consequential,
+       irreversible, or external-effect boundary and stay grounded in
+       observable state.
 - **Low-value commentary:** Comments merely restating syntax instead of
   non-obvious invariants.
 
@@ -149,10 +171,14 @@ clarity, trigger precision, and sustainable maintenance boundaries.
     principle-first decoupled rewrite; a design spec or issue describing peer
     division of labor, runtime setup, or payload layout for human reviewers
     does not authorize hardcoding those details into runtime instructions).
+  - Confirmed unexecutable procedural over-specification in Agent workflows
+    (cite the over-specified prose states, nested matrix, or disproportionate
+    low-stakes recovery path, and outline the simpler phase, invariant,
+    observable-state, fail-closed, or tool-backed structure).
 - **`Low` (optional):** Strictly reserved for a single isolated minor wording,
   formatting, or readability polish on already accurate, coherent, concise,
   decoupled, within-budget prose, or non-misleading syntax-restating comments.
   Confirmed factual inaccuracies, revision-contrast residue, priming negations,
   unjustified docs, stale caches, snapshot-prescribing specs, duplicated rules,
-  verifiable no-ops, substantive filler, and guidance coupling or drift traps
-  remain at least `Medium`.
+  verifiable no-ops, substantive filler, guidance coupling or drift traps, and
+  unexecutable procedural over-specification remain at least `Medium`.

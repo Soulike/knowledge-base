@@ -6,12 +6,17 @@ when a teammate needs to take the next step.
 
 ## Verify the final state
 
-Before reporting, reconcile any unknown remote effects and capture one final
-complete PR snapshot. Re-apply the main workflow's cycle decision to that live
-snapshot—if new executable work or active automation appeared, return to the
-watch loop instead of finishing. If the interruption prevents a complete final
-snapshot, report the last confirmed state, missing evidence, and unknown
-effects honestly; never report an interrupted watch as normally complete.
+Before reporting, reconcile any unknown remote effects via
+[Reconcile an unknown effect](reconcile-unknown-effect.md), capture and
+classify one final complete PR snapshot per
+[Observe and classify](../SKILL.md#observe-and-classify), and recompute
+[Choose the cycle action](../SKILL.md#choose-the-cycle-action) from that live
+snapshot. Return to the watch loop to run that selected branch only when the
+recomputed cycle action selects executing autonomous work or waiting; otherwise
+report the recomputed handoff outcome below. If an interruption prevents effect
+reconciliation or a complete final snapshot, report the last confirmed state,
+missing evidence, and unknown effects honestly; never report an interrupted
+watch as normally complete.
 
 ## Report the outcome
 

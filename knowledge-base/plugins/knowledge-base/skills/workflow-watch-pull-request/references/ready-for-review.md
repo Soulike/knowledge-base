@@ -35,14 +35,18 @@ Transition from draft to ready only when all of the following hold:
 ## Transition once and verify
 
 1. Immediately before invoking the provider's ready-for-review operation,
-   re-check the PR's draft state and base/source SHAs. If anything drifted from
-   the classified snapshot, do not transition—return to observation.
+   re-check the PR's draft state and **complete identity** (base and source
+   repository, ref, and SHA). If the base repository or target ref changed, do
+   not transition—freeze mutations and require a human decision per
+   [Observe and classify the PR state](observe-and-classify.md); if any other
+   field drifted from the classified snapshot, do not transition and return to
+   observation.
 2. Record the attempt and invoke the ready-for-review operation once.
-3. Re-read the PR state and identity afterward:
-   - **Verified ready at expected base/source SHAs:** return to a new complete
-     observation before dependent mutations.
-   - **Rejection, timeout, unknown result, or unexpected state/SHA:** do not
-     retry and do not flip back to draft. Reconcile an unknown result via
+3. Re-read the PR state and complete identity afterward:
+   - **Verified ready at the expected base and source repository, ref, and
+     SHA:** return to a new complete observation before dependent mutations.
+   - **Rejection, timeout, unknown result, or unexpected state/identity:** do
+     not retry and do not flip back to draft. Reconcile an unknown result via
      [Reconcile an unknown effect](reconcile-unknown-effect.md) if needed;
      otherwise leave readiness to the human and report the observed state at
      handoff without freezing unrelated safe observation (freeze further

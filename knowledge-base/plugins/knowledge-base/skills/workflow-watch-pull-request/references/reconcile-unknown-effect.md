@@ -20,10 +20,10 @@ and hand the unresolved state to the human.
 - **Title or description update:** Re-read the PR title and description. If the
   intended text is present, treat it as complete; if another edit appeared or
   state is unclear, leave it for the human rather than overwriting.
-- **Ready-for-review transition:** Re-read the PR draft state and identity per
-  [Ready for review](ready-for-review.md): verified ready at expected SHAs
-  confirms completion; any other state (including unchanged draft) stays
-  human-owned without retrying.
+- **Ready-for-review transition:** Re-read the PR draft state and complete
+  identity per [Ready for review](ready-for-review.md): verified ready at the
+  expected base and source repository, ref, and SHA confirms completion; any
+  other state (including unchanged draft) stays human-owned without retrying.
 - **Authorized follow-up issue:** Query the target repository for an issue by
   the expected actor matching the approved finding. One exact match confirms
   completion; retry only if absence is confirmed, and treat multiple matches or

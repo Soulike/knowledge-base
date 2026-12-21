@@ -21,15 +21,16 @@ description: Use when creating, updating, auditing, or refactoring Agent Skills,
    configuration or the user's request), and the authoritative workspace sources
    for any factual claims the guidance states.
 4. Resolve linked paths relative to this `SKILL.md` and read the applicable
-   packaged guidance before designing or editing:
+   packaged guidance before designing, auditing, or editing:
    - Always read
      [Client document size limits for AI agents](../../knowledge/agents/client-document-size-limits.md)
      and
      [Maintained document quality](../../knowledge/documentation/maintained-document-quality.md).
    - Read [Agent Skill authoring](../../references/agents/skill-authoring.md)
-     whenever creating, updating, reviewing, or refactoring a Skill, or
-     deciding whether instructions belong in a Skill versus project
-     instructions or disclosed references.
+     in full for Skills or placement between Skills, project instructions, and
+     disclosed references; otherwise read its
+     [Write Skill instructions](../../references/agents/skill-authoring.md#write-skill-instructions)
+     section (including for project instructions and Agent prompts).
    - Read
      [Design selection triggers](../../references/agents/selection-triggers.md)
      whenever writing, reviewing, or refactoring a Skill `description`,

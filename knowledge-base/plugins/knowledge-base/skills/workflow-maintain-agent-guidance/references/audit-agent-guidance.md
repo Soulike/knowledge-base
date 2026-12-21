@@ -51,7 +51,8 @@ triggers and behavioral reliability, then size and disclosure:
      for vague `"when relevant"` phrasing, late-discovered conditions,
      false-positive overlap with adjacent Skills, and missed triggers on
      natural user requests.
-   - Audit execution instructions against
+   - Audit execution instructions—including project instructions and Agent
+     prompts—by reading (if not already loaded) and applying
      [Write Skill instructions](../../../references/agents/skill-authoring.md#write-skill-instructions)
      and
      [Keep revisions coherent](../../../knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent)
@@ -60,15 +61,14 @@ triggers and behavioral reliability, then size and disclosure:
      fuzzy completion gates that tempt premature skipping, bare prohibitions or
      named deprecated behaviors that prime unwanted patterns, and
      revision-contrast residue carried over from prior edits or reviews.
-   - Audit procedural executability against
+   - Explicitly audit procedural executability and failure/recovery
+     proportionality across Skills, project instructions, and Agent prompts
+     using that canonical
      [Write Skill instructions](../../../references/agents/skill-authoring.md#write-skill-instructions)
-     for over-specified prose workflows that exceed reliable cross-turn LLM
-     execution—unenforced internal state taxonomies, cross-file prose-label
-     coupling, nested multi-variable branch matrices, or elaborate recovery and
-     salvage protocols on optional or low-stakes paths—and plan simplification
-     to coarse phases, observable external state, hard invariants, and uniform
-     fail-closed fallbacks (or executable tooling when deterministic state
-     enforcement is genuinely required).
+     rubric: flag over-specified prose workflows or disproportionate recovery
+     complexity that exceed reliable cross-turn Agent execution or step stakes,
+     and plan simplification or executable enforcement while preserving
+     required invariants.
 4. **Resolve size pressure and split by responsibility.**
    - Flag any Skill entrypoint, reference, or cumulative `AGENTS.md` chain
      approaching or exceeding the thresholds in

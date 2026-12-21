@@ -20,14 +20,17 @@ existing one for a settled requirement.
      every existing file in the chain from repository root to deepest working
      directory so new rules do not duplicate, override unexpectedly, or push the
      combined chain past its client budget.
-2. Write from the consuming Agent's runtime perspective, emphasizing goals,
-   principles, and hard contract invariants so the Agent can adapt to its live
-   workspace, inputs, and tools—rather than copying system-wide design
-   specifications into one artifact's instructions. Treat concrete hardcoding
-   as a last resort: name a specific peer, external Skill or plugin, host or
-   engine built-in tool or subagent, path, schema field, or constant only when
-   omitting it leaves the Agent without enough information to do the work or
-   satisfy a hard contract.
+2. Write from the consuming Agent's runtime perspective per
+   [Write Skill instructions](../../../references/agents/skill-authoring.md#write-skill-instructions):
+   guide through coarse phases, goals, hard contract invariants, observable
+   external state, and risk-proportioned fail-closed boundaries so the Agent
+   can adapt to its live workspace, inputs, and tools—keeping strict
+   multi-state or deterministic enforcement in code or tool contracts rather
+   than unenforced prose choreography, and avoiding copies of system-wide
+   design specifications. Treat concrete hardcoding as a last resort: name a
+   specific peer, external Skill or plugin, host or engine built-in tool or
+   subagent, path, schema field, or constant only when omitting it leaves the
+   Agent without enough information to do the work or satisfy a hard contract.
 3. Verify any workspace commands, paths, schemas, or contracts that pass that
    necessity test directly against the workspace. Keep non-obvious invariants,
    required entrypoints, ordering constraints, and recurring failure pitfalls
@@ -77,11 +80,12 @@ existing one for a settled requirement.
    [Keep revisions coherent](../../../knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent)—avoiding
    bare prohibitions, named deprecated behaviors that prime unwanted patterns,
    and revision-contrast patches carried over from prior drafts.
-2. Bind every consequential action whose silent omission or partial failure
-   could still appear plausible to an observable postcondition (acted-on object,
-   expected state, verification step, and recovery/stop rule). Keep completion
-   criteria checkable, exhaustive, and close to the end of `SKILL.md` so later
-   branches cannot bypass them.
+2. Bind consequential, irreversible, or external-effect actions whose silent
+   omission or partial failure could still appear plausible to an observable
+   postcondition (acted-on object, expected state, verification step, and
+   recovery/stop rule), while keeping optional or cheap reversible sub-flows on
+   simple fail-closed fallbacks. Keep completion criteria checkable, exhaustive,
+   and close to the end of `SKILL.md` so later branches cannot bypass them.
 3. Reconcile affected manifests, invocation pointers, navigation links, and
    sibling descriptions, then return to
    [Verify and complete](../SKILL.md#verify-and-complete) to verify sizes,

@@ -66,10 +66,12 @@ finding is blocking versus non-blocking severity:
     `Active` threads; or
   - an incremental follow-up status summary when all prior blockers are
     resolved or any still-open blockers already have active threads.
-- **Unanchored or overflow actionable findings:** Never mark a thread `Closed`
-  if it is the sole thread carrying new actionable findings (such as
-  cross-file, macro-design, out-of-hunk, or overflow findings). Choose one of
-  two patterns without duplicating findings:
+- **Unanchored or overflow actionable findings:** Follow
+  [Code review output](../../../references/code-review/review-output.md#4-findings)
+  for which findings go inline versus unanchored; never mark a thread `Closed`
+  if it is the sole thread carrying new actionable findings (cross-file or
+  multi-hunk macro-design, out-of-hunk, or overflow). Choose one of two
+  patterns without duplicating findings:
   1. **Preferred:** Publish each unanchored or overflow actionable finding as
      its own **`Active`** PR-level thread (`threadContext: null`) so the author
      can resolve each item individually, and publish the top-level summary

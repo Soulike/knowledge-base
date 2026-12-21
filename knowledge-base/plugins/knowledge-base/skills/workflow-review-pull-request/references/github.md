@@ -68,12 +68,14 @@ When the user explicitly authorizes publishing the review to GitHub:
 - **Pin `commit_id` explicitly** to the exact reviewed `headRefOid` so GitHub
   cannot anchor comments onto a newer commit.
 - **Anchor inline comments strictly to lines present in the PR diff hunk:**
-  use `side: "RIGHT"` for added or context lines in `head` (`side: "LEFT"` for
-  removed lines, and `start_line` + `start_side` with `line` + `side` for
-  multi-line ranges contained within one hunk). Place findings outside diff
-  hunks, cross-file or macro-design findings, or any batch overflow in the
-  consolidated review body rather than dropping them or failing inline
-  anchoring.
+  follow
+  [Code review output](../../../references/code-review/review-output.md#4-findings)
+  to decide which findings go inline versus in the review body. For inline
+  comments, use `side: "RIGHT"` for added or context lines in `head`
+  (`side: "LEFT"` for removed lines, and `start_line` + `start_side` with
+  `line` + `side` for multi-line ranges contained within one hunk); route any
+  finding that GitHub cannot anchor to a single hunk (or any batch overflow) to
+  the consolidated review body rather than dropping it or failing submission.
 - **Use `suggestion` code fences only for exact single-hunk `RIGHT`-side
   edits** whose replacement lines you verified directly against `head`.
 

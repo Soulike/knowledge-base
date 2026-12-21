@@ -39,15 +39,20 @@ managers:
 
 ## Run non-root with deterministic ownership and read-only compatibility
 
-Default every production runtime stage to an explicit non-root `USER`:
+Default every production runtime stage to a non-root `USER`—declaring an
+explicit non-root `USER` unless the stage inherits a verified non-root `USER`
+from its base image (such as a hardened or `:nonroot` base image) without
+switching back to root, or startup genuinely requires temporary root
+initialization before dropping privileges below:
 
-- **Use deterministic numeric UID/GID:** Assigning explicit numeric IDs avoids
-  non-deterministic ID allocation across rebuilds and satisfies strict cluster
-  policies such as the Kubernetes Restricted Pod Security Standard
-  (`runAsNonRoot: true`, `allowPrivilegeEscalation: false`, dropping all Linux
-  capabilities except explicitly required ones such as `NET_BIND_SERVICE`). When
-  creating users with large UIDs via `useradd`, pass `--no-log-init` to avoid
-  sparse `/var/log/faillog` file expansion inflating the image layer.
+- **Use deterministic numeric UID/GID:** Using explicit numeric IDs (declared in
+  the stage or verified on the inherited base image) avoids non-deterministic ID
+  allocation across rebuilds and satisfies strict cluster policies such as the
+  Kubernetes Restricted Pod Security Standard (`runAsNonRoot: true`,
+  `allowPrivilegeEscalation: false`, dropping all Linux capabilities except
+  explicitly required ones such as `NET_BIND_SERVICE`). When creating users with
+  large UIDs via `useradd`, pass `--no-log-init` to avoid sparse
+  `/var/log/faillog` file expansion inflating the image layer.
 - **Set ownership during `COPY` rather than `RUN chown -R`:** Running
   `RUN chown -R` in a separate layer after `COPY` triggers OverlayFS `copy_up`
   for every touched file, doubling those files' footprint in the image. Apply

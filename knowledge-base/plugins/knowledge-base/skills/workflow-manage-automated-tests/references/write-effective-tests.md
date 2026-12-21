@@ -101,6 +101,8 @@ For every required test:
 
 ## Prove execution and protection
 
+For authorized implementations, verify every reliance on automated protection:
+
 1. Run the narrowest project-declared entrypoint and confirm the runner reports
    every relied-upon test—including reorganized or refactored existing tests—as
    collected.
@@ -116,7 +118,11 @@ For every required test:
    [Trustworthy test execution](../../../knowledge/software-testing/trustworthy-test-execution.md),
    then run broader static and behavioral checks required for the changed scope.
 
-Finish only when every target behavior has a supported disposition, every
-production-responsibility gap is reported without a cementing test, every
-automated protection claim is collected and effective, temporary perturbations
-are gone, and performed/skipped checks and outcomes are reported.
+For an implementation, finish only when every target behavior has a supported
+disposition, every production-responsibility gap is reported without a
+cementing test, every automated protection claim is collected and effective,
+every no-test disposition has its applicable validation, and every temporary
+perturbation is gone. For a plan or assessment, finish without executing or
+editing tests when each disposition, proposed protection (with placement or
+helper-reuse plan), and missing evidence item is explicit. In both modes,
+report performed and skipped checks with their outcomes.

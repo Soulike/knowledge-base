@@ -39,10 +39,11 @@ managers:
 
 ## Run non-root with deterministic ownership and read-only compatibility
 
-Ensure every production runtime stage runs as a non-root `USER`—declaring an
+Default every production runtime stage to a non-root `USER`—declaring an
 explicit non-root `USER` unless the stage inherits a verified non-root `USER`
 from its base image (such as a hardened or `:nonroot` base image) without
-switching back to root:
+switching back to root, or startup genuinely requires temporary root
+initialization before dropping privileges below:
 
 - **Use deterministic numeric UID/GID:** Using explicit numeric IDs (declared in
   the stage or verified on the inherited base image) avoids non-deterministic ID

@@ -19,6 +19,7 @@ evaluating placement or selection conditions:
    [Agent Skill authoring](../../../../knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md)
    for generic Skill craft alongside
    [Choose the Skill responsibility](maintain-skill.md#choose-the-skill-responsibility),
+   [Model a Plugin entrypoint](maintain-skill.md#model-a-plugin-entrypoint),
    [Model a Handbook Skill](maintain-skill.md#model-a-handbook-skill), and
    [Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references);
    prefer an existing owner when it already owns the responsibility and report
@@ -27,18 +28,20 @@ evaluating placement or selection conditions:
    [Establish coverage before drafting](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md#establish-coverage-before-drafting)
    before proposing wording or rewriting the target, applying
    [Handbook and Workflow selection triggers](maintain-skill.md#handbook-and-workflow-selection-triggers)
-   for Knowledge-plugin Workflow descriptions, Handbook Skill descriptions,
-   Handbook directory triggers, and Handbook package conditions. Carry its
-   coverage boundaries and request cases into the artifact-specific workflows.
+   for Knowledge-plugin Plugin entrypoint, Workflow, and Handbook Skill
+   descriptions, Handbook directory triggers, and Handbook package conditions.
+   Carry its coverage boundaries and request cases into the artifact-specific
+   workflows.
 
 ## Design and select operations
 
 Use this checklist during step 8 after completing step 7's artifact-specific
 analysis:
 
-1. Design the complete proposed result and artifact set by subject
-   responsibility, user task, reading bundle, retrieval or invocation timing,
-   consumers, and maintenance lifecycle.
+1. Assemble the complete proposed artifact set across the classified
+   repository responsibilities from steps 4–7 (Knowledge owners, Plugin
+   entrypoints, Workflow and Handbook Skills, Skill references, and other
+   affected repository artifacts).
 2. When proposing a substantive revision, establish the structural judgment
    using
    [Keep revisions coherent](../../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent)
@@ -46,18 +49,23 @@ analysis:
    assessment-only work, surface it per [Assessment report](#assessment-report)).
    For purely mechanical edits, confirm that meaning and structure are
    unchanged without a full structural assessment.
-3. For each substantive proposal, compare making no change, deleting, rewriting,
-   adding, merging, splitting, and moving before editing:
-   - Prefer replacement or consolidation when material corrects, duplicates, or
-     supersedes existing content.
-   - Do not fit an independently needed responsibility into an existing owner
-     when its assessed retrieval or invocation timing, consumers, or maintenance
-     lifecycle requires separate ownership.
-   - Use progressive disclosure for branch-only detail when it improves the
-     reader's path.
-   - Select for the clarity and coherence of the final content; diff size does
-     not constrain the necessary rewrite within the authorized responsibility
-     boundary.
+3. For each substantive proposal, compare the repository maintenance
+   operations—making no change, deleting, rewriting, adding, merging,
+   splitting, and moving—before editing, delegating general design craft
+   one-way to its authoritative owners:
+   - [Judge changes by the resulting unit, not diff size](../../../../knowledge-base/plugins/knowledge-base/references/foundation/maintained-artifact-coherence.md#judge-changes-by-the-resulting-unit-not-diff-size),
+     [Assign single authoritative ownership by shared reason to change](../../../../knowledge-base/plugins/knowledge-base/references/foundation/maintained-artifact-coherence.md#assign-single-authoritative-ownership-by-shared-reason-to-change),
+     [Organize by independently changing semantic owners](../../../../knowledge-base/plugins/knowledge-base/references/foundation/maintained-artifact-coherence.md#organize-by-independently-changing-semantic-owners),
+     and
+     [Bound restructuring to authorized scope](../../../../knowledge-base/plugins/knowledge-base/references/foundation/maintained-artifact-coherence.md#bound-restructuring-to-authorized-scope)
+     in Maintained artifact coherence;
+   - [Organize the bundle and ownership](../../../../knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md#organize-the-bundle-and-ownership)
+     and
+     [Write Skill instructions](../../../../knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md#write-skill-instructions)
+     for Skill bundle organization and step-selected progressive disclosure;
+     and
+   - [Keep revisions coherent](../../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent)
+     for in-place document revision and restructuring.
 
 ## Assessment report
 

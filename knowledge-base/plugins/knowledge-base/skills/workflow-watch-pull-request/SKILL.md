@@ -5,137 +5,108 @@ description: Use when watching or resuming a pull request through ongoing review
 
 # Watch a pull request
 
-Own PR observation, the watch contract, external operations, and the continuing
-watch lifecycle. Keep each item's disposition separate from deciding whether
-to execute, wait, or finish. A human-owned item or mutation freeze does not by
-itself end observation.
+Own PR observation, authority boundaries, external operations, and the
+continuing watch loop. Keep item decisions separate from whether to execute,
+wait, or finish: a human-owned blocker or mutation freeze never stops safe
+observation.
 
-## Establish or resume a stopped watch
+## Establish or resume the watch
 
 Read [Establish the watch contract](references/establish-watch-contract.md) and
-[Security boundaries and trust transitions](../../references/security/security-boundaries.md).
-Establish the complete contract and checkpoint-resume safeguards before
-observation or mutation. If a checkpoint has an unknown-result operation, read
+[Security boundaries and trust transitions](../../references/security/security-boundaries.md)
+before observing or mutating. On resume after execution stopped, re-observe
+current Git/PR reality and reconcile any unfinished unknown-effect operation via
 [Reconcile an unknown effect](references/reconcile-unknown-effect.md) before
 dependent work.
 
-When the PR is draft or accepted intent may include entering review, also read
-[Pull request review readiness](../../references/github/pull-request-review-readiness.md)
-and record its one-shot authority and transition-history baseline in the
-contract. Restart contract establishment whenever observation invalidates the
-watched subject, trusted control revision, accepted intent, access, safe
-workspace, or mutation boundary (keeping non-autonomous renewals human-only).
+If the PR is a draft and accepted intent may include entering review, also read
+[Ready for review](references/ready-for-review.md). Re-establish the contract
+whenever observation invalidates the watched PR identity, trusted control
+revision, accepted intent, access, safe workspace, or mutation boundary.
 
 ## Observe and classify
 
-Start a new watch, or resume one after execution stopped, with an immediate
-complete observation, then repeat. A runtime yield, tool return, or unrelated
-background subagent completion during an active waiting round is not a resumed
-watch: stay in the selected wait until that round ends.
+Begin every new watch, resumed watch, and post-wait cycle with one complete
+observation before mutating:
 
-1. Read [Capture the PR state](references/capture-pr-state.md) for one complete
-   current snapshot (source identity, thread baselines, and relevant automation
-   through expected result publication).
-2. For each new or materially changed feedback batch (and after resumed work or
-   changed evidence; an earlier batch never decides a new one), ensure
+1. Read [Observe and classify the PR state](references/observe-and-classify.md)
+   to capture the complete current PR snapshot (identity, aggregate diff,
+   reviews/threads, CI, and automated-review publication state).
+2. For each new or materially changed feedback batch (an earlier batch never
+   decides a new one), ensure
    [Independent collaboration](../../references/foundation/independent-collaboration.md)
-   is in context (read in full when missing or changed), then read
+   is in context, then read and apply
    [Code review feedback handling](../../references/code-review/feedback-handling.md)
-   and apply it using the contract and captured work.
-3. When factual title or description maintenance may be needed, read
-   [Update PR metadata](references/update-pr-metadata.md) to assess eligibility
-   before selecting a write.
-4. Read [Classify the PR state](references/classify-pr-state.md). Record
-   dispositions, dependencies, any PR-wide freeze, currently executable admitted
-   operations, and settled, progressing, or blocked automation. If verified
-   observation shows the PR closed unmerged or reversed direction invalidating
-   a recorded stacked draft, follow
+   using the contract's trusted scope basis.
+3. Classify what can execute autonomously, what is still progressing, any local
+   pauses or PR-wide freeze, and whether factual metadata or draft readiness
+   applies. If verified observation shows the PR closed unmerged or reversed
+   direction invalidating a stacked speculative draft, follow
    [Speculate on a confirmed next subtask](references/speculate-next-task.md) to
-   invalidate it (cleaning up only when safe) before choosing handoff or the
-   next action. Classify the complete snapshot before any mutation.
+   invalidate it before choosing the next action.
 
 ## Choose the cycle action
 
-Use the first applicable branch. Classification owns action admission and freeze
-scope; this order owns watch scheduling and completion:
+Take the first matching branch:
 
 1. **PR merged or closed:** verify and report the terminal state via
    [Hand off](references/hand-off.md).
-2. **Safe observation cannot continue** (identity, required visibility, or
-   runtime is unusable and not autonomously restorable): checkpoint and report
-   an interrupted watch via [Hand off](references/hand-off.md).
-3. **Executable autonomous work remains** after applying dependencies and freeze
-   scope: execute the selected operations below.
-4. **Relevant automation can still produce an expected result autonomously:** if
-   an explicitly confirmed next subtask has no prior speculative draft attempt,
-   check
+2. **Safe observation cannot continue** (unusable identity, visibility, or
+   runtime that cannot be restored autonomously): report an interrupted watch
+   via [Hand off](references/hand-off.md).
+3. **Executable autonomous work remains** (not blocked by a dependency, local
+   pause, or PR-wide freeze): run the selected operations below.
+4. **Relevant automation can still produce an expected result autonomously:**
+   if an explicitly confirmed next subtask has no prior speculative draft
+   attempt, check
    [Speculate on a confirmed next subtask](references/speculate-next-task.md)
-   first; then read [Wait for results](references/wait-for-results.md) to run
-   one waiting round until its retained deadline or a relevant PR event,
-   retaining human-owned and deferred items.
-5. **All relevant automation ended with definite retrieved results, those
-   results are classified, no autonomous work remains executable, and no unknown
-   outcome blocks final verification:** verify and report normal completion via
+   first; then run one waiting round via
+   [Wait for results](references/wait-for-results.md).
+5. **All relevant automation settled with definite retrieved results, results
+   are classified, no autonomous work remains executable, and no unknown effect
+   blocks verification:** verify and report normal completion via
    [Hand off](references/hand-off.md).
-6. **A relevant automatic result or outcome needed for final verification is
-   unsettled, needs human intervention, and no independent work or expected
-   result can advance:** checkpoint and report an interrupted watch via
+6. **A required automatic result is unsettled, needs human intervention, and no
+   independent work or automation can advance:** report an interrupted watch via
    [Hand off](references/hand-off.md).
 
-Normal completion requires settled current-head automation and no executable
-autonomous work under current dependencies and freeze scope. Failed,
-cancelled, or timed-out runs are definite results to classify first. Human
-remediation or work deferred by a human-owned freeze still allows normal
-completion. Required human approvals and decisions do not bypass waiting.
-Missing evidence never establishes completion: investigate it or identify the
-interruption.
+Failed, cancelled, or timed-out runs are definite results to classify first.
+Human-owned blockers or deferred work under a freeze still permit normal
+completion once relevant automation settles, whereas required human approvals
+do not skip waiting for running automation. Missing evidence never establishes
+completion.
 
-Never retrieve PR state or send a status update merely because the runtime
-yields, a waiting tool returns early, or a speculative draft subagent completes
-mid-round. After a waiting round ends and complete observation and
-classification finish, a status update may report that round's result and next
-interval even when no autonomous work was found.
+## Execute admitted operations
 
-## Execute the selected operations
+Run only operations admitted by the current classification:
 
-Apply only operations classified as currently executable:
-
-- **Source remediation:** use the active project's implementation and validation
-  workflows, applying shared feedback verification and accounting for
-  review-driven changes before publication or replies. Read
-  [Publish fixes](references/publish-fixes.md) for focused commits, aggregate
-  validation, and ordinary non-force push.
-- **Review replies and thread resolution:** read
+- **Source fixes:** implement and validate using the active project's workflows
+  and shared feedback verification, then publish via
+  [Publish fixes](references/publish-fixes.md).
+- **Review replies and thread resolution:** apply
   [Reply and resolve](references/reply-and-resolve.md) after selected work
   completes and any source fix is published.
-- **Factual title or description updates:** run the assessed procedure in
+- **Factual title or description maintenance:** apply
   [Update PR metadata](references/update-pr-metadata.md).
-- **Transient CI replay:** invoke the exact classification-admitted
-  validation-only replay unit once and record the attempt.
-- **Post-remediation automated review trigger:** confirm from the captured
-  snapshot that satisfying remediation is published and visible on the PR and
-  no automatic review started for it; invoke the exact classification-admitted
-  full-evaluation trigger or full workflow rerun once, record the run or
-  attempt identity, and return to observation.
-- **Entering review:** apply the shared readiness procedure loaded at contract
-  establishment. After a verified transition, start a new complete observation
-  before dependent mutation; return a frozen or failed outcome to classification
-  without retrying.
+- **Transient CI replay:** invoke the admitted validation-only replay unit once.
+- **Post-remediation automated review trigger:** invoke the admitted
+  full-evaluation trigger or full workflow rerun once after confirming the
+  remediation is visible and no review already started, then return to
+  observation.
+- **Entering review:** apply [Ready for review](references/ready-for-review.md)
+  and start a fresh observation afterward before dependent mutations.
 
-When an operation's result is unknown, read
+On any timeout or unknown mutation result, read
 [Reconcile an unknown effect](references/reconcile-unknown-effect.md) before
-dependent work or replay. When new evidence changes a remedy, dependency, or
-admission, withhold affected operations and return to classification (re-capturing
-if PR identity or baseline changed). Operation references do not independently
-finish the watch.
-
-After an ordinary successful operation, take the next dependent step without an
-extra complete PR retrieval solely for a small race. Once admitted work and
-accounting complete, return to observation; a new published head requires its
-own automation results before normal completion.
+dependent work or retry. If new evidence changes a remedy or admission,
+withhold affected operations and return to observation/classification. After an
+ordinary successful step, proceed to the next dependent step directly; once the
+cycle's admitted work completes, return to observation (a newly pushed head
+requires its own automation results before normal completion).
 
 ## Completion criteria
 
-Complete only after reporting the verified normal or terminal outcome. If
-execution ends without those conditions, report an interruption and preserve the
-resume checkpoint; never claim monitoring continues after execution stops.
+Complete only after reporting a verified normal or terminal outcome. If
+execution stops earlier, report an interruption honestly and preserve any
+unrecoverable resume facts (accepted intent, unknown effects, speculative draft
+attempt); never claim monitoring continues after execution ends.

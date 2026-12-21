@@ -8,8 +8,10 @@ facilities that change with their Knowledge model.
 - `plugins/<plugin-name>/` holds the self-contained Agent Plugins packages
   selected by the marketplace, anchored by the always-installed base
   [knowledge-base plugin](plugins/knowledge-base/). Each plugin contains its
-  own manifest, user guide, Knowledge Catalog, Knowledge leaves, installed
-  Skills, optional shared Skill references, and packaged license.
+  own manifest, user guide, installed Skills, optional shared Skill references,
+  and packaged license; plugins that ship Knowledge also include their own
+  Knowledge leaves and Knowledge Catalog, while optional Skill-only plugins may
+  omit both.
 - [lib/](lib/) contains source-only libraries consumed through imports by
   product tools and repository automation.
 - [tools/](tools/) contains source-only executable checks and release tools.

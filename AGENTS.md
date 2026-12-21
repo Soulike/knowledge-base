@@ -22,10 +22,11 @@ or reviewing Knowledge plugins, read the
 [authoring rules](knowledge-base/AGENTS.md).
 
 - Keep each marketplace-selected plugin package self-contained, with its own
-  manifest, user documentation, Knowledge Catalog, Skills, references, and
-  runtime implementation. Installed content must not depend on its source
-  module's development tooling, repository-root files, or static links into
-  sibling plugins.
+  manifest, user documentation, Skills, and any packaged references or runtime
+  implementation; plugins that ship Knowledge also include their own Knowledge
+  leaves and Knowledge Catalog, while optional Skill-only plugins may omit both.
+  Installed content must not depend on its source module's development tooling,
+  repository-root files, or static links into sibling plugins.
 - Designate `knowledge-base` (`knowledge-base/plugins/knowledge-base/`) as the
   always-installed base plugin owning the `ask-kb` base Plugin entrypoint, its
   universal working-charter references (`references/foundation/`, including

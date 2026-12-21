@@ -38,6 +38,22 @@ function stepByName(steps: unknown[], name: string): JsonObject {
   return object(step, `workflow step '${name}'`);
 }
 
+function promptContentChunks(
+  activation: JsonObject,
+  description: string,
+): string[] {
+  const promptEnvironment = object(
+    stepByName(
+      array(activation.steps, `${description} activation steps`),
+      "Create prompt with built-in context",
+    ).env,
+    `${description} prompt environment`,
+  );
+  return Object.entries(promptEnvironment)
+    .filter(([key]) => key.startsWith("GH_AW_PROMPT_CONTENT_"))
+    .map(([, value]) => String(value));
+}
+
 function stepIndex(steps: unknown[], name: string): number {
   const index = steps.findIndex(
     (candidate) => object(candidate, "workflow step").name === name,
@@ -294,6 +310,16 @@ function assertLocalOnlyRuntimeIsolation(workflow: CompiledWorkflow): void {
       object(step, "activation step").name === "Enforce strict mode policy",
   );
   assert.equal(nonStrictPolicyStep, undefined);
+
+  const promptChunks = promptContentChunks(workflow.activation, "local-only");
+  assert.equal(
+    promptChunks.some(
+      (chunk) =>
+        chunk.includes("shared/external-research-runtime.md") ||
+        chunk.includes("Shared content-verification contract"),
+    ),
+    false,
+  );
 }
 
 type VerificationWorkflowContract = {
@@ -436,10 +462,21 @@ function assertPublicationContract(
   file: string,
   contract: VerificationWorkflowContract,
 ): void {
-  const { agentSteps, jobs } = loadCompiledWorkflow(file);
+  const { activation, agentSteps, jobs } = loadCompiledWorkflow(file);
   for (const forbiddenJob of contract.forbiddenJobNames) {
     assert.equal(forbiddenJob in jobs, false);
   }
+
+  const promptChunks = promptContentChunks(activation, file);
+  assert.equal(
+    promptChunks.some((chunk) =>
+      chunk.includes(
+        "{{#runtime-import .github/workflows/shared/verification-history-and-emission.md}}",
+      ),
+    ),
+    true,
+    `${file} must import shared/verification-history-and-emission.md`,
+  );
 
   const gate = object(jobs[contract.gateJobName], `${file} findings gate`);
   const gateSteps = array(gate.steps, `${file} findings gate steps`);

@@ -51,8 +51,8 @@ watch: stay in the selected wait until that round ends.
    observation shows the PR closed unmerged or reversed direction invalidating
    a recorded stacked draft, follow
    [Speculate on a confirmed next subtask](references/speculate-next-task.md) to
-   mark it `obsolete` (cleaning up only when safe) before choosing handoff or
-   the next action. Classify the complete snapshot before any mutation.
+   invalidate it (cleaning up only when safe) before choosing handoff or the
+   next action. Classify the complete snapshot before any mutation.
 
 ## Choose the cycle action
 
@@ -67,8 +67,8 @@ scope; this order owns watch scheduling and completion:
 3. **Executable autonomous work remains** after applying dependencies and freeze
    scope: execute the selected operations below.
 4. **Relevant automation can still produce an expected result autonomously:** if
-   an explicitly confirmed next subtask has no recorded speculative draft state
-   yet, check
+   an explicitly confirmed next subtask has no prior speculative draft attempt,
+   check
    [Speculate on a confirmed next subtask](references/speculate-next-task.md)
    first; then read [Wait for results](references/wait-for-results.md) to run
    one waiting round until its retained deadline or a relevant PR event,

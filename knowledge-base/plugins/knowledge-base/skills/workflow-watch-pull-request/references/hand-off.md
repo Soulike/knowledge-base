@@ -27,12 +27,12 @@ Begin the handoff with the PR identity, current head, and selected outcome.
 Summarize relevant automatic results and
 published review evidence, remaining merge requirements, published fixes,
 validation, replies, resolved threads, triggered automated review reruns,
-deferred work, and any speculative draft dispatched for a confirmed next
-subtask. Before ending the turn when a speculative draft is `running`, `unknown`, or
-`obsolete` with a potentially still-live worker, apply
-[Handle watch completion and post-watch updates](speculate-next-task.md#handle-watch-completion-and-post-watch-updates)
+deferred work, and any speculative draft attempted for a confirmed next subtask.
+Before ending the turn when a speculative draft may still have a live worker,
+apply
+[Coordinate during the watch and at handoff](speculate-next-task.md#coordinate-during-the-watch-and-at-handoff)
 for turn-scoped runtimes, then report the draft's current status, branch,
-worktree path, starting base commit, any unconfirmed worker-shutdown note, and
+worktree path, starting base commit, any unconfirmed worker-shutdown caveat, and
 that takeover waits for the user's explicit continuation instruction. Distinguish:
 
 - **Normal completion:** the main completion gate passes. Report the concrete

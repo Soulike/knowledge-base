@@ -114,13 +114,13 @@ and local work, published commits and replies, handled item identities,
 validation evidence, remaining item dispositions and dependencies, PR-wide
 freeze, awaited automatic results, triggered automated review attempts and the
 completed remediation they evaluate, readiness transition history and consumed
-one-shot authority, every operation with an unknown result, and any dispatched
-speculative draft state (subagent identity, confirmed subtask, isolated worktree
-path, local branch, base commit, and status).
+one-shot authority, every operation with an unknown result, and any speculative
+draft attempt (subtask, subagent identity when launched, isolated worktree path,
+local branch, starting base commit, and outcome).
 
 On resume from this checkpoint after the earlier execution stopped, verify
-workspace ownership and reconcile unknown effects—including any
-`pending-dispatch` or `unknown` speculative draft record via
+workspace ownership and reconcile unknown effects—including any unfinished or
+uncertain speculative draft attempt via
 [Speculate on a confirmed next subtask](speculate-next-task.md)—before dependent
 work, then enter a complete observation immediately. A runtime yield, tool return, or
 execution continuation during an active waiting round is not checkpoint resume

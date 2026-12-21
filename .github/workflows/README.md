@@ -326,9 +326,13 @@ and documentation):
 The four tasks retain distinct, non-overlapping responsibilities:
 
 - **Document quality (`document-quality`):** audits present-state document
-  quality, conciseness, reader clarity, authority ownership, redundancy or
-  duplication, and cross-revision iterative decay across all live targets
-  selected from Git history (or a manual full sweep). The Agent reads root
+  quality, conciseness, reader clarity, authority ownership, procedural
+  executability, cross-file redundancy or duplication (including Skills or
+  references restating directly linked canonical Knowledge), near-ceiling UTF-8
+  byte headroom under
+  [Agent document size limits](../../AGENTS.md#agent-document-size-limits), and
+  cross-revision iterative decay across all live targets selected from Git
+  history (or a manual full sweep). The Agent reads root
   [repository instructions](../../AGENTS.md) and invokes `ask-kb` in read-only
   assessment mode so active instructions and Skills dynamically select
   applicable documentation, Agent-guidance, repository-maintenance, and
@@ -348,19 +352,24 @@ The four tasks retain distinct, non-overlapping responsibilities:
   routing.
 - **Maintained Agent content (`maintained-agent-content`):** verifies Skill
   responsibility modeling, selection triggers, directory and package routing,
-  reading-lifecycle ownership, progressive disclosure, intra-package isolation,
-  repository-maintenance dependency boundaries, and Agent instruction, workflow,
-  and prompt contracts—delegating one-way to checked-out
+  reading-lifecycle ownership, procedural executability and risk-proportioned
+  recovery, progressive disclosure, intra-package isolation, near-ceiling UTF-8
+  byte headroom, repository-maintenance dependency boundaries, and Agent
+  instruction, workflow, and prompt contracts—delegating one-way to checked-out
   [plugin authoring rules](../../knowledge-base/AGENTS.md) and matching Skills
   in read-only assessment mode.
 
 Across all four tasks, the Agent reads every selected target completely,
 reconstructs the reader's task independently, and scales investigation depth by
-risk, uncertainty, volatility, and consequence without finding quotas. The three
-factual and functional scopes leave routine prose polish and iterative-decay
-auditing to `document-quality` unless wording directly obscures or contradicts a
-technical fact or contract. Structural findings require a concrete reader or
-maintenance cost and a coherent correction.
+risk, uncertainty, volatility, and consequence without finding quotas. Every
+workflow preserves user-owned goals, authority boundaries, and policy choices
+while challenging unnecessary structural or procedural complexity and duplicated
+authority. The three factual and functional scopes leave routine prose polish
+and iterative-decay auditing to `document-quality` unless wording directly
+obscures or contradicts a technical fact or contract. Structural findings
+require a concrete reader or maintenance cost and a coherent correction;
+requiring the smallest coherent remediation shapes each proposed fix without
+suppressing established duplication or structural defects.
 
 Knowledge route review starts from an installed same-plugin consumer. A
 Workflow may read Knowledge directly or through a reference selected by one of
@@ -409,12 +418,19 @@ or invented evidence.
 
 The main Agent is the sole safe-output producer, owning all finding events,
 run-local finding IDs, cross-target consolidation, issue-history comparison, and
-workflow completion. Both workflow contracts delegate read-only evidence
-collection through available native subagents: delegated
-subagents receive the verified revision, assigned target IDs and files, and
-analysis scope, return evidence and observed limitations only, and must never
-edit the checkout, invoke safe-output tools or the `safeoutputs` CLI, or treat
-a subagent report as workflow completion.
+workflow completion. All four scheduled workflows inherit the shared
+[coordinator and subagent delegation contract](shared/agentic-runtime.md#coordinator-and-subagent-delegation):
+before reading target bodies in bulk, the main Agent inspects the manifest's
+selected target count and live workspace sizes, reviewing small workloads
+directly while acting as a lightweight coordinator for larger workloads—splitting
+targets autonomously into small, cohesive read-only subagent clusters run in
+bounded parallel waves with disjoint primary ownership, coupled-subsystem and
+linked-authority inspection, compact findings-only returns, and
+evidence-grounded consolidation. Delegated subagents receive the verified
+revision, assigned primary target IDs and files, and active task scope, and must
+never edit the checkout, perform this repository's issue-history comparison,
+invoke safe-output tools or the `safeoutputs` CLI, or treat a subagent report as
+workflow completion.
 
 History comparison uses finding-scoped issue search across open and
 closed issues, followed by reads of plausible matches and relevant comments.

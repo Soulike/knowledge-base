@@ -84,17 +84,21 @@ in all notes and safe outputs.
 2. For installed plugin Skills (Plugin entrypoints, Workflow Skills, Handbook
    Skills, and packaged domain Handbooks), verify responsibility modeling,
    selection triggers, directory and package routing, reading-lifecycle
-   ownership, progressive disclosure, intra-package isolation, and behavioral
-   proof directly against
+   ownership, procedural executability and risk-proportioned recovery,
+   progressive disclosure, intra-package isolation, and behavioral proof
+   directly against
    [plugin Skills and references](knowledge-base/AGENTS.md#skills-and-references),
    [Maintain a Skill](.agents/skills/maintain-knowledge-base/references/maintain-skill.md),
    [Agent Skill authoring](knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md),
    [Design selection triggers](knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md),
    and [repository architecture gates](AGENTS.md#repository-architecture).
    Challenge realistic invocation, routing, execution, failure, stopping, and
-   output scenarios—including likely shortcuts or omitted responsibilities—and
-   recheck current external tool, client, or API assumptions with external
-   evidence when needed.
+   output scenarios—including likely shortcuts, omitted responsibilities,
+   unenforced prose-only state complexity, or Skills restating canonical
+   Knowledge—treat targets approaching their UTF-8 ceilings under
+   [Agent document size limits](AGENTS.md#agent-document-size-limits) with narrow
+   remaining headroom as structural-inspection triggers, and recheck current
+   external tool, client, or API assumptions with external evidence when needed.
 3. For
    [repository-maintenance workflows](GLOSSARY.md#repository-maintenance-workflow),
    verify each workflow against its declared task, dependency boundary, and

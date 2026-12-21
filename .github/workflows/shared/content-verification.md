@@ -189,10 +189,9 @@ other targets from the manifest's target catalog.
 ### Output ownership and delegation
 
 Follow
-[coordinator and subagent delegation](.github/workflows/shared/agentic-runtime.md#coordinator-and-subagent-delegation).
-In these workflows, the main Agent solely owns `add_finding`, `update_finding`,
-`delete_finding`, `noop`, and `report_*`, cross-target consolidation,
-issue-history comparison, and workflow completion.
+[coordinator and subagent delegation](.github/workflows/shared/agentic-runtime.md#coordinator-and-subagent-delegation);
+these workflows' sole main-Agent safe outputs are `add_finding`,
+`update_finding`, `delete_finding`, `noop`, and `report_*`.
 
 ### Review phase
 

@@ -323,7 +323,12 @@ and documentation):
 
 ### Scope responsibilities and review rules
 
-The four tasks retain distinct, non-overlapping responsibilities:
+The four tasks retain distinct primary scopes, cadences, and runtime boundaries
+(weekly local-only Git-change document-quality sweeps complement the three
+monthly/quarterly full-catalog external-research workflows; structural
+executability, Knowledge-duplication, and UTF-8 headroom checks run in both
+weekly `document-quality` and quarterly `maintained-agent-content` and
+deduplicate through issue history):
 
 - **Document quality (`document-quality`):** audits present-state document
   quality, conciseness, reader clarity, authority ownership, procedural

@@ -266,10 +266,9 @@ needed.
 ## Output ownership and delegation
 
 Follow
-[coordinator and subagent delegation](.github/workflows/shared/agentic-runtime.md#coordinator-and-subagent-delegation).
-In this workflow, the main Agent solely owns `add_finding`, `update_finding`,
-`delete_finding`, `noop`, and `report_*`, cross-target consolidation,
-issue-history comparison, and workflow completion.
+[coordinator and subagent delegation](.github/workflows/shared/agentic-runtime.md#coordinator-and-subagent-delegation);
+this workflow's sole main-Agent safe outputs are `add_finding`,
+`update_finding`, `delete_finding`, `noop`, and `report_*`.
 
 ## Review phase
 
@@ -307,8 +306,7 @@ issue-history comparison, and workflow completion.
    protocols on optional or low-stakes paths, and Skills or references restating
    canonical Knowledge) under
    [Agent Skill authoring](knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md#write-skill-instructions)
-   and
-   [Audit and refactor Agent guidance](knowledge-base/plugins/knowledge-base/skills/workflow-maintain-agent-guidance/references/audit-agent-guidance.md#diagnose-defects-in-priority-order).
+   and the installed `workflow-maintain-agent-guidance` Skill.
    Treat Agent-consumed documents approaching their applicable UTF-8 ceilings
    under [Agent document size limits](AGENTS.md#agent-document-size-limits) with
    narrow remaining headroom as an automatic signal to inspect for duplication,

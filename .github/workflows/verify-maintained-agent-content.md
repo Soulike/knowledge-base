@@ -71,9 +71,13 @@ in all notes and safe outputs.
 ## Analysis phase
 
 1. Read the root [repository instructions](AGENTS.md),
-   [plugin authoring rules](knowledge-base/AGENTS.md), the target manifest, and
-   every file in every selected target. Invoke `ask-kb` and applicable
-   repository-maintenance and base-plugin Skills—including
+   [plugin authoring rules](knowledge-base/AGENTS.md), and the target manifest,
+   then plan target inspection under
+   [coordinator and subagent delegation](.github/workflows/shared/agentic-runtime.md#coordinator-and-subagent-delegation)
+   so every file in every selected target is read completely (either directly
+   for small workloads or across assigned read-only subagent clusters for larger
+   workloads). Invoke `ask-kb` and applicable repository-maintenance and
+   base-plugin Skills—including
    [maintain-knowledge-base](.agents/skills/maintain-knowledge-base/SKILL.md)
    and `workflow-maintain-agent-guidance`—in read-only assessment mode under
    this task contract, scrutinizing any Skill or standard independently when it
@@ -95,10 +99,8 @@ in all notes and safe outputs.
    Challenge realistic invocation, routing, execution, failure, stopping, and
    output scenarios—including likely shortcuts, omitted responsibilities,
    unenforced prose-only state complexity, or Skills restating canonical
-   Knowledge—treat targets approaching their UTF-8 ceilings under
-   [Agent document size limits](AGENTS.md#agent-document-size-limits) with narrow
-   remaining headroom as structural-inspection triggers, and recheck current
-   external tool, client, or API assumptions with external evidence when needed.
+   Knowledge—and recheck current external tool, client, or API assumptions with
+   external evidence when needed.
 3. For
    [repository-maintenance workflows](GLOSSARY.md#repository-maintenance-workflow),
    verify each workflow against its declared task, dependency boundary, and
@@ -111,12 +113,18 @@ in all notes and safe outputs.
    reconstruct the intended decisions and outcomes and verify authority
    hierarchy, audience, triggers, routing, inputs, outputs, tools, runtime and
    security contracts, side effects, and complete file or import graphs.
-5. Assess continued necessity, functional and routing correctness, and
+5. Across all target kinds in steps 2–4, assess continued necessity, functional
+   and routing correctness, procedural executability, cross-file duplication
+   (including Skills or references restating canonical Knowledge), and
    structural cohesion under the shared rules, keeping scenario reasoning
-   distinct from observed execution. Record each current `modification-required`
-   or `verification-inconclusive` finding with supporting evidence, the smallest
-   coherent remediation, and acceptance criteria—leaving mechanical formatting
-   and static link or schema errors to deterministic checks unless they expose a
-   semantic defect. Retain repository paths and source URLs needed to evaluate
-   every finding, including cited sources whose validity or accessibility is
-   itself at issue.
+   distinct from observed execution. Treat any Agent-consumed document
+   approaching its applicable UTF-8 ceiling under
+   [Agent document size limits](AGENTS.md#agent-document-size-limits) with
+   narrow remaining headroom as an automatic signal to inspect for duplication,
+   prose bloat, or missing progressive disclosure. Record each current
+   `modification-required` or `verification-inconclusive` finding with
+   supporting evidence, the smallest coherent remediation, and acceptance
+   criteria—leaving mechanical formatting and static link or schema errors to
+   deterministic checks unless they expose a semantic defect. Retain repository
+   paths and source URLs needed to evaluate every finding, including cited
+   sources whose validity or accessibility is itself at issue.

@@ -115,4 +115,4 @@ result cannot progress without human action, record the concrete blocker.
   intent includes entering review, check
   [Ready for review](ready-for-review.md) once prerequisites are satisfied
   (keep draft when the user asked to stay in draft). For factual title or
-  description fixes, check [Update PR metadata](update-pr-metadata.md).
+  description updates, check [Update PR metadata](update-pr-metadata.md).

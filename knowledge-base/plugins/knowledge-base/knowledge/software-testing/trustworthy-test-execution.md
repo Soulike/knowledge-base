@@ -50,8 +50,16 @@ query, authenticate, or health-check) into a skip.
 
 A selector mapping changed inputs to tests, shards, platforms, or gates must
 broaden to conservative validation when its comparison base is incomplete or an
-input is unknown, and keep classifier failures distinct from intentional empty
-selections without collapsing either into a successful skip.
+input is unknown. Classifier failures and missing applicability evidence must
+fail explicitly; neither a selector nor an aggregator may convert them into an
+empty selection or a successful skip. An intentional empty selection may skip
+execution only when a reliable applicability decision provides evidence that no
+mapped validation applies and an explicit, reviewable exception permits an
+empty result; without both, an empty selection must fail closed. A permitted
+intentional empty selection must report a declared non-applicable
+(no-work-required) outcome backed by that applicability evidence, preserving
+the distinction between no work required and validation actually executed;
+neither the selector nor an aggregator may report it as validation passed.
 
 Retries can mask transient disruption without fixing nondeterminism; diagnose
 with retries disabled when supported, or retain every attempt's outcome so an

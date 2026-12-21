@@ -382,10 +382,26 @@ describe("compiled Agent security and isolation boundaries", () => {
         false,
         "Git credentials must not be reconfigured between verified cleanup and inference.",
       );
-      assert.equal(
-        "continue-on-error" in
-          record(workflow.agentSteps[cleanupIndex], `${file} cleanup step`),
-        false,
+      const cleanupStep = record(
+        workflow.agentSteps[cleanupIndex],
+        `${file} cleanup step`,
+      );
+      assert.equal("continue-on-error" in cleanupStep, false);
+      const cleanupCommands = text(cleanupStep.run, `${file} cleanup run`)
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
+      const cleanCommandIndex = cleanupCommands.indexOf(
+        'bash "${RUNNER_TEMP}/gh-aw/actions/clean_git_credentials.sh"',
+      );
+      const verifyCommandIndex = cleanupCommands.indexOf(
+        'bash .github/scripts/agentic-workflows/verify-git-credentials-removed.sh "$GITHUB_WORKSPACE" /tmp/gh-aw',
+      );
+      assert.ok(
+        cleanCommandIndex !== -1 &&
+          verifyCommandIndex !== -1 &&
+          cleanCommandIndex < verifyCommandIndex,
+        `Expected ${file} cleanup step to run clean_git_credentials.sh before verify-git-credentials-removed.sh for "$GITHUB_WORKSPACE" and /tmp/gh-aw.`,
       );
 
       const execution = stepByName(

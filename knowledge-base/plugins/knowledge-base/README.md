@@ -6,9 +6,7 @@ understanding those tasks require.
 
 Install the `knowledge-base` base plugin and work normally (keep it installed
 alongside any optional sibling plugins from the `knowledge-base` marketplace).
-Workflow Skills own complete user tasks, while Handbook Skills select required
-reading for a universal working foundation, task family, technical domain, or
-platform context. The base [`ask-kb`](skills/ask-kb/SKILL.md) Plugin entrypoint
+The base [`ask-kb`](skills/ask-kb/SKILL.md) Plugin entrypoint
 combines the universal working foundation—independent judgment, shared reading
 lifecycle, informed cooperation, and conditional maintained-artifact
 coherence—with a Handbook directory routing the plugin's curated domain
@@ -29,10 +27,8 @@ conflict.
   directory (invoking them natively when available or reading them directly as
   a fallback if omitted from a bounded client Skill list).
 - **Workflow Skills** tell an Agent when and how to perform a task.
-- **Handbook Skills** expose a single Handbook directly or provide a Handbook
-  directory routing Skill-local packaged domain Handbooks for coherent task
-  families, technical domains, or platform contexts without taking over the
-  task procedure.
+- **Handbooks** select required reading for a task family, technical domain,
+  or platform without taking over the task procedure.
 - **Skill references** support particular workflow steps. Shared references live in a package-level `references/` directory and are routed directly by their consuming Skills rather than by the Knowledge catalog.
 
 User-facing Knowledge and Skills are independent of any particular downstream project. They may target a general product, platform, protocol, or engineering domain, while discovering project-specific structure and requirements from the Agent's active working directory.
@@ -97,7 +93,11 @@ You can also ask explicitly when you want to inspect or control that process:
 
 ## Browse the contents
 
-Browse the [Knowledge catalog](knowledge/index.md) or the complete [Skills directory](skills/).
+Browse the [Knowledge catalog](knowledge/index.md), the complete
+[Skills directory](skills/), or the [Handbook directory](skills/ask-kb/SKILL.md#handbook-directory).
+Packaged domain Handbooks include
+[Chromium iOS UI development](skills/ask-kb/references/handbook-chromium.md)
+and [Azure DevOps pull request diagrams](skills/ask-kb/references/handbook-azure-devops.md).
 
 ## Contribute
 

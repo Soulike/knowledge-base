@@ -67,6 +67,11 @@ linked `SKILL.md` directly and follow it.
   development, excluding client-host configuration.
 - **[Automation Handbook](references/handbook-automation.md):** CI/CD, GitHub
   Actions, gh-aw, scheduled jobs, or multi-step automated workflows.
+- **[Azure DevOps Handbook](references/handbook-azure-devops.md):**
+  Azure DevOps behavior, workflows, or artifacts.
+- **[Chromium Handbook](references/handbook-chromium.md):**
+  Chromium or Chromium-derived browser source code and architecture, excluding
+  web apps, local servers, and browsing in Chrome.
 - **[Containers Handbook](references/handbook-containers.md):** Container image
   builds, `Dockerfile`s, BuildKit or Docker Buildx Bake configs,
   `.dockerignore`, Compose build definitions, or container image hardening and

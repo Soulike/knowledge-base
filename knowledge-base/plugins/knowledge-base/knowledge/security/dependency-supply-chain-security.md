@@ -2,7 +2,7 @@
 
 ## Scope
 
-This reference supports workflow steps that evaluate third-party dependency introduction, resolution, installation, update, removal, and vulnerability findings across package ecosystems.
+This document explains how to make and verify third-party dependency decisions across package ecosystems, from adoption and installation to updates, removal, and vulnerability remediation. It focuses on the trust and compatibility of the artifacts selected by the resolved dependency graph and the privileges they receive.
 
 ## When to update
 

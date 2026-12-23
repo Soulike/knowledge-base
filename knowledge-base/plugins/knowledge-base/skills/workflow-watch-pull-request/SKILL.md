@@ -13,7 +13,7 @@ observation.
 ## Establish or resume the watch
 
 Read [Establish the watch contract](references/establish-watch-contract.md) and
-[Security boundaries and trust transitions](../../references/security/security-boundaries.md)
+[Security boundaries and trust transitions](../../knowledge/security/security-boundaries.md)
 before observing or mutating. On resume after execution stopped, re-observe
 current Git/PR reality and reconcile any unfinished unknown-effect operation via
 [Reconcile an unknown effect](references/reconcile-unknown-effect.md) before

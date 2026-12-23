@@ -39,6 +39,20 @@ zero-dependency packaging choices, or repeated edge-case patches in a
 general-purpose technical helper or capability:
 [Library adoption and custom implementation](../../../knowledge/software-design/library-adoption-and-custom-implementation.md).
 
+### Security boundaries and secrets
+
+API endpoints or other entry points for untrusted requests or data, privileged
+effects across a trust boundary, or handling credentials, secrets, or sensitive
+data:
+[Security boundaries and trust transitions](../../../knowledge/security/security-boundaries.md).
+
+### Third-party dependencies and supply chain
+
+Third-party dependency choices (adoption, upgrades, overrides, or removal),
+package provenance or integrity, dependency resolution or installation, or
+dependency vulnerability findings:
+[Dependency and supply-chain security](../../../knowledge/security/dependency-supply-chain-security.md).
+
 ### Application composition
 
 Application composition, startup assembly, dependency wiring, component

@@ -70,13 +70,14 @@ the same action is useful only when the condition has changed or the
 [operation's effect contract makes repetition safe](user-facing-failure-communication.md#treat-retry-advice-as-a-behavioral-promise).
 
 If the current product cannot expose an uncertain result or provide a needed
-repair, resume, rollback, or safe retry, identify the missing capability as a
-design gap. An accurate explanation can serve as an interim response, but it
-does not establish that the consumer can recover. When self-service is not
-feasible, a real escalation path with the information needed to act can be the
-supported continuation. Decisions that may lose data, duplicate effects,
-change permissions, or create an irreversible outcome require the responsible
-product or contract owner.
+repair, resume, rollback, or safe retry, record the missing capability as a
+design gap along with feasible alternatives and who owns the decision. An
+accurate explanation can serve as an interim response, but it does not
+establish that the consumer can recover. When self-service is not feasible, a
+real escalation path with the information needed to act can be the supported
+continuation. Decisions that may lose data, duplicate effects, change
+permissions, or create an irreversible outcome require the responsible product
+or contract owner.
 
 Recovery should preserve valid input and completed work when the contract
 permits it. If a product must discard either, make the loss and the necessary
@@ -95,11 +96,17 @@ operation contract remain distinct in what the consumer receives.
 Where the consumer implementation is outside the project, define and verify
 the published contract and state what remains unobserved in downstream use.
 
-Give each material outcome a verification disposition: existing protection,
-new protection, another applicable observation, or an explicit gap. Place
-detailed branch tests at the seam that owns the decision; add a representative
-composed case when a plausible defect would lose or distort meaning between
-seams. [Test effectiveness](../software-testing/test-effectiveness.md#select-fault-revealing-scenarios)
+Keep a concise outcome map: for each material outcome, record its known and
+unconfirmed effects, what each consumer observes, the safe continuation if
+one exists, and any open design gap. At design time, specify a testable
+contract and planned checks for each path. For an implementation or review,
+record what was actually verified through existing or new checks or direct
+observation, and flag unrun checks and unresolved states as gaps.
+
+Place detailed branch tests at the seam that owns the decision; add a
+representative composed case when a plausible defect would lose or distort
+meaning between seams.
+[Test effectiveness](../software-testing/test-effectiveness.md#select-fault-revealing-scenarios)
 provides the criteria for selecting fault-revealing states and boundaries.
 For a consequential interactive recovery path, an operable prototype or
 implementation can also be checked through an uncoached task. Observe whether

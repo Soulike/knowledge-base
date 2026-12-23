@@ -83,7 +83,7 @@ For every required test:
    requires mounting, interaction simulation, global shims, or DOM/lifecycle
    cleanup and the project lacks a mature framework testing library, evaluate
    established libraries per
-   [Dependency and supply-chain security](../../../references/security/dependency-supply-chain-security.md)
+   [Dependency and supply-chain security](../../../knowledge/security/dependency-supply-chain-security.md)
    and stop to request user approval under project policy rather than
    hand-rolling custom harness plumbing.
 5. Check placement and append-bloat before writing—especially during

@@ -55,6 +55,8 @@ Update this catalog when a leaf Knowledge document is added, removed, renamed, m
 | [knowledge/powershell/native-process-arguments.md](powershell/native-process-arguments.md)                                               | time-sensitive |
 | [knowledge/react/avoiding-unnecessary-effects.md](react/avoiding-unnecessary-effects.md)                                                 | time-sensitive |
 | [knowledge/react/effect-callback-isolation.md](react/effect-callback-isolation.md)                                                       | time-sensitive |
+| [knowledge/security/dependency-supply-chain-security.md](security/dependency-supply-chain-security.md)                                   | evergreen      |
+| [knowledge/security/security-boundaries.md](security/security-boundaries.md)                                                             | evergreen      |
 | [knowledge/software-design/application-composition.md](software-design/application-composition.md)                                       | evergreen      |
 | [knowledge/software-design/asynchronous-operation-cancellation.md](software-design/asynchronous-operation-cancellation.md)               | evergreen      |
 | [knowledge/software-design/defensive-scope-and-boundary-ownership.md](software-design/defensive-scope-and-boundary-ownership.md)         | evergreen      |

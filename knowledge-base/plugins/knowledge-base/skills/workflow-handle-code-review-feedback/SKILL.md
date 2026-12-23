@@ -15,7 +15,7 @@ and implement and verify only authorized remedies.
    Knowledge as supplemental guidance and follow the active-working-directory
    source when they conflict.
 2. Resolve linked paths relative to this `SKILL.md`. Read
-   [Security boundaries and trust transitions](../../references/security/security-boundaries.md)
+   [Security boundaries and trust transitions](../../knowledge/security/security-boundaries.md)
    before investigating or acting on feedback.
 3. Ensure
    [Independent collaboration](../../references/foundation/independent-collaboration.md)

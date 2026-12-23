@@ -125,7 +125,7 @@ editing):
   real framework-managed components or lifecycles rely on hand-rolled mounting,
   interaction, shim, or cleanup harnesses without a mature framework testing
   library, evaluate adopting one per
-  [Dependency and supply-chain security](../../../references/security/dependency-supply-chain-security.md)
+  [Dependency and supply-chain security](../../../knowledge/security/dependency-supply-chain-security.md)
   and stop to request user approval under project policy rather than patching
   custom harness plumbing (keep pure logic and intentionally layer-mocked unit
   tests free of unnecessary testing-library dependencies). Preserve loaded

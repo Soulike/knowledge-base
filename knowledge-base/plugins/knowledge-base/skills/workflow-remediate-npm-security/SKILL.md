@@ -11,7 +11,7 @@ description: Use when remediating a security finding in an npm dependency graph.
    dependency policy from the active working directory when they conflict with
    this plugin's packaged Knowledge or workflow references.
 2. Resolve paths relative to this `SKILL.md`, then read
-   [Dependency and supply-chain security](../../references/security/dependency-supply-chain-security.md).
+   [Dependency and supply-chain security](../../knowledge/security/dependency-supply-chain-security.md).
    Remediate only through a dependency update, a narrow compatible override,
    or removal of a proven-unused dependency chain. Keep containment,
    suppression, risk acceptance, and remote alert disposition outside this

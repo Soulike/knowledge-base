@@ -70,11 +70,11 @@ description: Use when deciding whether automated tests are owed, planning or des
      [Testing web user interfaces through accessible semantics](../../knowledge/software-testing/accessible-web-ui-testing.md)
      when the target behavior or reviewed tests render or drive a web UI.
    - Read
-     [Security boundaries and trust transitions](../../references/security/security-boundaries.md)
+     [Security boundaries and trust transitions](../../knowledge/security/security-boundaries.md)
      when a test harness creates, stores, or transports credentials or
      authenticates local peers.
    - Read
-     [Dependency and supply-chain security](../../references/security/dependency-supply-chain-security.md)
+     [Dependency and supply-chain security](../../knowledge/security/dependency-supply-chain-security.md)
      when tests driving real framework-managed components or lifecycles lack an
      established framework testing library and adopting one is evaluated.
    - Read

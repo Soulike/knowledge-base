@@ -61,8 +61,9 @@ lifetimes, or shared wrappers/middleware:
 
 ### Features and externally observable operations
 
-User features, APIs, externally observable operations, or background tasks
-(failure and recovery, failure communication, and diagnostic evidence):
+User features, APIs, and other externally observable operations. Multi-state,
+failure-prone, or background operations match even when only the happy path is
+described:
 
 - [Failure and recovery in externally observable operations](../../../knowledge/software-design/operation-failure-and-recovery.md)
 - [Communicating failures to users and API consumers](../../../knowledge/software-design/user-facing-failure-communication.md)

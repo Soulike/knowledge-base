@@ -11,6 +11,14 @@ further amended to `ask-kb` with a script-synced Workflow directory by
 Plugin version allocation timing amended by
 [ADR 0009](0009-automate-plugin-version-bumps-on-main.md).
 
+**In-place amendment: optional sibling plugin boundary.** The original decision
+allowed self-contained domains to ship separately; Chromium and Azure DevOps
+were originally optional sibling plugins. After the base entrypoint became
+`ask-kb`, their Handbooks and Knowledge moved into the base plugin. Its
+[Handbook directory](../../knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md#handbook-directory)
+lets small Handbook-only domains share the base Skill slot and reading
+protocol. The amended boundary is recorded in [Decision](#decision).
+
 ## Context
 
 [ADR 0005](0005-organize-the-primary-product-as-a-top-level-source-module.md)
@@ -34,13 +42,6 @@ lacking a co-packaged foundation Handbook to duplicate reading-lifecycle
 rules locally. Because `knowledge-base` itself is the always-installed base
 plugin that owns the foundation Handbook, duplicating lifecycle prose in
 optional sibling plugins would create unnecessary drift.
-
-With the inline Handbook directory in
-[`ask-kb`](../../knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md#handbook-directory),
-small Handbook-only domains such as Chromium and Azure DevOps can share the
-base entrypoint. Packaging them separately would cost an extra native Skill
-slot and repeat standalone reading rules for each domain without adding an
-independently useful Workflow.
 
 ## Decision
 
@@ -75,12 +76,13 @@ static package isolation:
    [ADR 0010](0010-route-base-plugin-handbooks-and-workflows-through-ask-kb.md))
    and the shared reading-lifecycle rules in
    [Keep guidance current](../../knowledge-base/plugins/knowledge-base/references/foundation/independent-collaboration.md#keep-guidance-current).
-3. **Optional sibling plugins.** Keep a small domain with only a Handbook and
-   its Knowledge under the base `ask-kb` entrypoint. Reserve separate packages
-   for client-specific Workflows, large distinct multi-Skill suites, or
-   optional operational Workflows that users install when needed. Optional plugins
-   assume the base plugin is installed at runtime for shared foundation
-   guidance and reading-lifecycle behavior and do not duplicate those rules.
+3. **Optional sibling plugins (as amended).** Keep a small domain with only a
+   Handbook and its Knowledge under the base `ask-kb` entrypoint. Reserve
+   separate packages for client-specific Workflows, large distinct multi-Skill
+   suites, or optional operational Workflows that users install when needed.
+   Optional plugins assume the base plugin is installed at runtime for shared
+   foundation guidance and reading-lifecycle behavior and do not duplicate
+   those rules.
 4. **Strict static intra-package isolation.** Every plugin under
    `knowledge-base/plugins/<name>/` must remain strictly self-contained on disk:
    no Markdown link or runtime reading route inside any plugin may cross into a

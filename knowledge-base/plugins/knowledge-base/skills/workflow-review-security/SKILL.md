@@ -23,9 +23,9 @@ description: Use when conducting a security review, investigating a suspected vu
    attacker capabilities, trusted operators, and external systems relevant to
    the scope. Do not borrow trust assumptions from another project.
 4. Resolve paths relative to this `SKILL.md`, then read
-   [Security boundaries and trust transitions](../../references/security/security-boundaries.md).
+   [Security boundaries and trust transitions](../../knowledge/security/security-boundaries.md).
 5. Read the applicable specialized Knowledge:
-   - [Dependency and supply-chain security](../../references/security/dependency-supply-chain-security.md)
+   - [Dependency and supply-chain security](../../knowledge/security/dependency-supply-chain-security.md)
      for dependency introduction, updates, installation, audit, or scanner
      findings.
    - [Pathnames and filesystem resource identity](../../knowledge/filesystems/pathnames-and-resource-identity.md)

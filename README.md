@@ -10,8 +10,6 @@ installed plugin remains self-contained.
 | --------------------------------------------------------------------- | --------------- | --------------------------------- | --------------------------------------------------------------------------------------------------- |
 | [knowledge-base](knowledge-base/plugins/knowledge-base/README.md)     | Base plugin     | `knowledge-base@knowledge-base`   | Curated Knowledge, universal foundation principles, and reusable Agent workflows for general tasks. |
 | [generative-media](knowledge-base/plugins/generative-media/README.md) | Optional plugin | `generative-media@knowledge-base` | People-focused still-image and continuous-shot design Knowledge, prompting guidance, and workflows. |
-| [chromium](knowledge-base/plugins/chromium/README.md)                 | Optional plugin | `chromium@knowledge-base`         | Curated Chromium architecture Knowledge and Handbook guidance.                                      |
-| [azure-devops](knowledge-base/plugins/azure-devops/README.md)         | Optional plugin | `azure-devops@knowledge-base`     | Curated Azure DevOps Knowledge and Handbook guidance.                                               |
 | [codex](knowledge-base/plugins/codex/README.md)                       | Optional plugin | `codex@knowledge-base`            | Curated Codex platform Knowledge, Handbook guidance, and Codex-specific workflows.                  |
 | [utilities](knowledge-base/plugins/utilities/README.md)               | Optional plugin | `utilities@knowledge-base`        | Optional Skill-only utility Agent workflows, including local proxy fallback.                        |
 

@@ -39,6 +39,20 @@ zero-dependency packaging choices, or repeated edge-case patches in a
 general-purpose technical helper or capability:
 [Library adoption and custom implementation](../../../knowledge/software-design/library-adoption-and-custom-implementation.md).
 
+### Security boundaries and secrets
+
+API endpoints or other entry points for untrusted requests or data, privileged
+effects across a trust boundary, or handling credentials, secrets, or sensitive
+data:
+[Security boundaries and trust transitions](../../../knowledge/security/security-boundaries.md).
+
+### Third-party dependencies and supply chain
+
+Third-party dependency choices (adoption, upgrades, overrides, or removal),
+package provenance or integrity, dependency resolution or installation, or
+dependency vulnerability findings:
+[Dependency and supply-chain security](../../../knowledge/security/dependency-supply-chain-security.md).
+
 ### Application composition
 
 Application composition, startup assembly, dependency wiring, component
@@ -47,8 +61,9 @@ lifetimes, or shared wrappers/middleware:
 
 ### Features and externally observable operations
 
-User features, APIs, externally observable operations, or background tasks
-(failure and recovery, failure communication, and diagnostic evidence):
+User features, APIs, and other externally observable operations. Multi-state,
+failure-prone, or background operations match even when only the happy path is
+described:
 
 - [Failure and recovery in externally observable operations](../../../knowledge/software-design/operation-failure-and-recovery.md)
 - [Communicating failures to users and API consumers](../../../knowledge/software-design/user-facing-failure-communication.md)

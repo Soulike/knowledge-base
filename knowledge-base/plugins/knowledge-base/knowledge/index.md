@@ -15,6 +15,10 @@ Update this catalog when a leaf Knowledge document is added, removed, renamed, m
 | [knowledge/agents/client-document-size-limits.md](agents/client-document-size-limits.md)                                                 | time-sensitive |
 | [knowledge/agents/tool-interface-design.md](agents/tool-interface-design.md)                                                             | time-sensitive |
 | [knowledge/automation/workflow-outcome-integrity.md](automation/workflow-outcome-integrity.md)                                           | evergreen      |
+| [knowledge/azure-devops/pull-request-diagrams.md](azure-devops/pull-request-diagrams.md)                                                 | time-sensitive |
+| [knowledge/chromium/ios-feature-layout.md](chromium/ios-feature-layout.md)                                                               | time-sensitive |
+| [knowledge/chromium/ios-ui-architecture.md](chromium/ios-ui-architecture.md)                                                             | time-sensitive |
+| [knowledge/chromium/ios-ui-frameworks-and-sync.md](chromium/ios-ui-frameworks-and-sync.md)                                               | time-sensitive |
 | [knowledge/code-foundation/exhaustive-branching.md](code-foundation/exhaustive-branching.md)                                             | evergreen      |
 | [knowledge/code-foundation/failure-signals-and-handling.md](code-foundation/failure-signals-and-handling.md)                             | evergreen      |
 | [knowledge/code-foundation/function-design.md](code-foundation/function-design.md)                                                       | evergreen      |

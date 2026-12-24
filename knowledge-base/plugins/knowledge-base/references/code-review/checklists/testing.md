@@ -45,8 +45,12 @@ missing coverage.
   static gate, or downstream owner beyond local seam checks; costly journeys or
   matrix loops across dimensions production/wiring show cannot alter the branch
   or outcome; broad/end-to-end tests where a narrower owning seam catches the
-  fault without cross-boundary risk; or retained green tests after an ownership
-  shift that only re-verify the new owner's internals.
+  fault without cross-boundary risk; retained green tests after an ownership
+  shift that only re-verify the new owner's internals; isolated obsolete tests
+  kept solely for deleted or retired internal production code; or standalone
+  absence-only tests merely asserting a removed symbol is gone outside an active
+  migration or standing reintroduction risk (while protecting self-guaranteed
+  owning-seam tests on extracted reusable modules).
 - **Coupled seams, unvalidated doubles, and execution hazards:** Tests coupled
   to private internals breaking on permitted refactors; mocks above behavior
   under test; unvalidated doubles accepting arbitrary inputs; brittle custom
@@ -65,11 +69,12 @@ missing coverage.
     producer–test upstream snapshots, or weak oracles bypassable by a simple
     realistic production mutation or upstream contract drift with no other
     covering protection (demonstrate the specific mutation or drift path).
-  - Substantial redundant, duplicate, mislayered, ineffective, or
-    post-ownership-shift obsolete tests within authorized scope (cite inspected
-    production path and existing coverage, narrower seam, or non-divergent
-    dimension; confirm no local seam check is lost; drop only when existing
-    protection covers the fault, else relocate).
+  - Substantial redundant, duplicate, mislayered, ineffective, or obsolete
+    tests (including post-ownership-shift and deleted-code leftovers) within
+    authorized scope (cite inspected production path and existing coverage,
+    narrower seam, or non-divergent dimension; confirm no local seam check is
+    lost; drop only when existing protection covers the fault or the retired
+    internal subject has no live obligation, else relocate).
   - Over-coupled tests, mocks bypassing tested behavior, unvalidated doubles
     hiding contract mismatches, or execution-trustworthiness defects.
 - **`Low` (optional):** An isolated redundant assertion inside an otherwise

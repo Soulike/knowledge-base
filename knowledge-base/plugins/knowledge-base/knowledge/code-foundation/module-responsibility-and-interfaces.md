@@ -2,11 +2,11 @@
 
 ## Scope
 
-This document defines a responsibility-based model for deciding which behavior belongs in a software module, how its interfaces, seams, and cohesion keep changes local, behavior testable, and implementations replaceable, and how to evaluate module depth through caller leverage and hidden complexity. It covers semantic ownership, objects versus data records, internal navigation, and interface extension pressures without prescribing module size or requiring every adapter to be deep.
+This document defines a responsibility-based model for deciding which behavior belongs in a software module, how its interfaces, seams, and cohesion keep changes local, behavior testable, and implementations replaceable, how to evaluate module depth through caller leverage and hidden complexity, and how to retire obsolete symbols and paths safely across callers. It covers semantic ownership, objects versus data records, internal navigation, and interface extension pressures without prescribing module size or requiring every adapter to be deep.
 
 ## When to update
 
-Update this document when evidence from real module decompositions, interface designs, cohesion reviews, or component replacements changes the relationship among semantic ownership, reasons to change, interface exposure, seam placement, change locality, testability, replaceability, and caller leverage.
+Update this document when evidence from real module decompositions, interface designs, cohesion reviews, symbol retirement, or component replacements changes the relationship among semantic ownership, reasons to change, interface exposure, seam placement, change locality, testability, replaceability, and caller leverage.
 
 ## Organize a module around owned meaning
 
@@ -160,9 +160,20 @@ Good boundaries do not make internal quality optional. Code that is hard to unde
 
 A useful module gives callers leverage: callers obtain meaningful capability while learning fewer concepts and carrying less coordination, policy, and failure handling themselves. Its implementation hides complexity that would otherwise be repeated or exposed across callers. Depth is therefore a relationship between caller value and interface burden, not a ratio of implementation lines to interface lines.
 
-Implementation complexity creates no depth when it adds states, configuration, exports, or policy that callers must also understand without supplying a current capability. That is fake depth: the implementation grew, but the interface became at least as complicated and no required complexity was removed from callers.
+Implementation complexity creates no depth when it adds states, configuration, exports, or policy that callers must also understand without supplying a current capability. That is fake depth: the implementation grew, but the interface became at least as complicated and no required complexity was removed from callers. Evaluate extractions and splits across all affected modules, types, exports, wiring, and call sites together—shrinking one original class or file does not reduce system complexity when it shifts equal or greater burden onto new modules and callers.
 
 As a diagnostic, imagine removing the module. If required knowledge and coordination would spread across callers, the module is concentrating useful complexity. If the behavior would disappear without any caller losing a current capability, it may be pass-through or speculative work. This deletion question is evidence rather than a universal gate. A deliberately thin adapter can still earn its place by isolating an external contract, translating representations and failures, or keeping technology volatility out of a deeper domain module.
+
+## Retire obsolete symbols and paths safely
+
+When replacing, consolidating, or removing code within authorized scope, migrate all in-scope callers and delete the superseded symbol, module, or branch cleanly rather than leaving unrequested compatibility shims, pass-through re-exports, or live fallback wrappers to avoid updating callers.
+
+Establish reachability before deleting a symbol, file, or branch through two layers:
+
+1. **Semantic and static analysis:** inspect compiler, typechecker, LSP reference queries, and deterministic unused-symbol or dead-code tools when available, preferring those tools over manual scanning for unused locals, imports, files, and exports.
+2. **Repository-wide text search:** check for dynamic lookups, reflection, string keys, configuration files, build scripts, templates, and documentation referencing the target outside static call graphs.
+
+Verify contract equivalence directly across reachable paths and test-coverage blind spots rather than treating a green test suite alone as proof that deleted code was unreachable. When a public contract, exported package surface, discovered dynamic reference, or documented compatibility commitment indicates a plausible external or runtime consumer outside local verification, preserve the uncertain path and report the unresolved obligation instead of deleting by guesswork.
 
 ## References
 

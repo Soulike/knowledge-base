@@ -21,13 +21,18 @@ maintained artifacts.
 
 ## Establish necessity and choose the simplest sound design first
 
-Before writing code, tests, documentation, instructions, or configuration, start
-from the authorized requirement and existing contracts to select the smallest,
-most direct design that satisfies them. Favor a cleaner data or type model, a
-better-fitting semantic owner, an existing repository utility, or a
-host-runtime or standard-library primitive over layering custom glue,
-pass-through wrappers, speculative configuration flags, or new standalone
-artifacts.
+Treat every newly added line, branch, section, rule, abstraction, file, or test
+as ongoing maintenance and reader-attention liability. Before writing or
+expanding code, tests, documentation, instructions, or configuration, start from
+the authorized requirement and existing contracts to select the smallest, most
+direct design whose ongoing carrying cost is proportionate to the problem—asking
+whether the goal genuinely requires adding this much new content at all. Favor a
+cleaner data or type model, a better-fitting semantic owner, an existing
+repository utility, or a host-runtime or standard-library primitive over
+layering custom glue, pass-through wrappers, speculative configuration flags, or
+new standalone artifacts. When investigation shows the target requirement is
+already satisfied or a proposed restructuring yields negative net value,
+completing with zero edits and reporting that finding is a valid outcome.
 
 Separate domain-owned decisions from general-purpose technical capabilities:
 keep domain rules at their semantic owner, and prefer existing utilities,
@@ -45,7 +50,14 @@ requirement, concrete consumer, or explicitly approved delivery stage. Retain
 reachable external trust-boundary validation, legitimate thin adapters isolating
 volatile external contracts, and `why`-explaining rationale while omitting
 speculative future hooks and cached copies of facts already cheap to read
-directly from source files, manifests, or directory layouts.
+directly from source files, manifests, or directory layouts. When replacing,
+consolidating, or removing behavior, rules, or prose within authorized scope,
+delete or rewrite the superseded path cleanly instead of keeping obsolete
+content alive behind workaround branches, stacked caveats, or unrequested
+compatibility layers; when evidence indicates a plausible external consumer,
+dynamic reference, or unresolved compatibility obligation outside local
+verification, preserve the uncertain path and report it instead of deleting by
+guesswork.
 
 Keep ambiguity and incidental discoveries inside task discipline: surface an
 ambiguity to the decision owner whenever it blocks correctness, security, or an
@@ -55,13 +67,17 @@ assumption explicitly rather than encoding parallel hedging branches. Report
 unrelated pre-existing defects or cleanup opportunities separately instead of
 folding opportunistic edits into the task.
 
-Before delivering a change, inspect the full resulting diff against the task
-goal to remove semantic exploration residue—abandoned trial branches, flags or
-helpers left wired into call paths, leftover debug scaffolding, unrequested
-side edits, and unnecessary intermediate layers—and replace any roundabout
-passage with a concrete, contract-preserving simpler structure rather than
-running directionless rewrite passes. Verify contract equivalence and reachable
-edge cases directly, since a passing test suite alone can miss uncovered paths.
+Before delivering a change, inspect the full resulting diff—including its net
+additions versus deletions relative to the task goal—to verify that every added
+block earns its ongoing maintenance cost, especially when a change meant to
+simplify, consolidate, replace, or remove content still grows net size. Remove
+semantic exploration residue—abandoned trial branches, flags or helpers left
+wired into call paths, leftover debug scaffolding, unrequested side edits,
+redundant prose restatements, and unnecessary intermediate layers—and replace
+any roundabout passage with a concrete, contract-preserving simpler structure
+rather than running directionless rewrite passes. Verify contract equivalence,
+reachability, and test-coverage blind spots directly, since a passing check
+suite alone can miss uncovered paths.
 
 ## Judge changes by the resulting unit, not diff size
 

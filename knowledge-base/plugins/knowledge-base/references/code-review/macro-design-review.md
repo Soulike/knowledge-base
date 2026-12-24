@@ -25,22 +25,39 @@ below are **on-demand conditional reads**: reuse already-loaded units and open
 an unread link (for read-only criteria only) only when its subject or a
 candidate defect appears in the diff.
 
-1. **Problem fit, necessity, and design simplicity:** Evaluate whether the
-   change's artifacts and overall approach should exist and be structured this
-   way at all before checking line-level correctness, consulting
+1. **Problem fit, necessity, and design simplicity:** Treat every newly added
+   line, section, branch, abstraction, file, or test as ongoing maintenance and
+   reader-attention liability, and evaluate whether the change's artifacts,
+   overall approach, and net footprint genuinely earn that cost before checking
+   line-level correctness, consulting
    [Establish necessity and choose the simplest sound design first](../foundation/maintained-artifact-coherence.md#establish-necessity-and-choose-the-simplest-sound-design-first),
    [Defensive scope and boundary ownership](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#decide-where-proposed-behavior-belongs),
    [Bound restructuring to authorized scope](../foundation/maintained-artifact-coherence.md#bound-restructuring-to-authorized-scope),
    and (for docs)
    [Justify the maintained document](../../knowledge/documentation/maintained-document-quality.md#justify-the-maintained-document):
+   - **Carrying-cost proportionality and net-growth check:** Compare the
+     diff's net additions, deletions, and structural weight against the
+     reconciled goal. Whenever the change adds more content than the problem
+     appears to warrant—including when a change meant to simplify,
+     consolidate, replace, remove, or make a narrow fix still grows net
+     content (`+ >= -` or barely shrinks)—actively audit where the added
+     content went (abstraction boilerplate, retained legacy paths or shims,
+     workaround wrappers, duplicated/obsolete tests, padded prose, or tangled
+     edits) and challenge whether the goal genuinely justifies carrying that
+     extra content. Raise a concrete finding whenever inspection exposes
+     unnecessary weight or a materially simpler contract-equivalent approach;
+     when the added content holds up under scrutiny, move on without forcing a
+     finding from size alone.
    - **Existence and deletion/collapse check:** Against Pass 2's de-anchored
      minimum-change baseline, challenge every newly introduced entity (file,
      module, abstraction, export, flag/parameter, dependency, standalone doc,
      or substantial test block): confirm what current authorized requirement or
      consumer justifies it and what contract guarantee would be lost if removed
      or collapsed inline. Flag speculative responsibilities, spent migration
-     scaffolding, multi-interpretation hedging branches, and semantic
-     exploration residue.
+     scaffolding, unrequested compatibility shims or incomplete in-scope caller
+     migrations, live-old-path workarounds (wrapping or routing around obsolete
+     logic instead of replacing or deleting it), multi-interpretation hedging
+     branches, and semantic exploration residue.
    - **Whole-change simplification:** Test whether a materially smaller,
      lower-complexity, contract-equivalent design meets the same contract
      (cleaner data/type model eliminating scattered guards, higher-leverage
@@ -68,10 +85,14 @@ candidate defect appears in the diff.
 4. **Architectural fit — over-engineering vs. under-engineering:** Judge the
    **complete resulting affected unit**, not diff size:
    - **Over-engineering:** Fake depth, pass-through wrappers lacking an
-     external contract or volatility seam, speculative hooks, abstractions
+     external contract or volatility seam, speculative hooks, net-negative
+     deduplication (extractions whose new interface, flag/option bags, wiring,
+     and call-site indirection outweigh the duplication removed, or wrong
+     abstractions patched with extra flags instead of inlined), abstractions
      increasing caller burden, and mechanical splits scattering one coupled
      invariant—per
-     [Measure depth by caller leverage](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#measure-depth-by-caller-leverage)
+     [Consolidate repeated meaning at its owner](../../knowledge/code-foundation/function-design.md#consolidate-repeated-meaning-at-its-owner),
+     [Measure depth by caller leverage](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#measure-depth-by-caller-leverage),
      and
      [Diagnose cohesion before splitting](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#diagnose-cohesion-before-splitting).
    - **Under-engineering:** Band-aid patches eroding boundaries or semantic
@@ -119,9 +140,13 @@ burden plus cumulative impact across the diff**—never line count alone:
   gate-breaking harm) regardless of small diff size:**
   1. **Single-spot confirmed macro defect or roundabout design:** Ground every
      blocker in concrete repo, diff, or contract evidence. For a materially
-     simpler design, outline the replacement model/mechanism and the exact
-     states, layers, branches, or sync points it eliminates (never a vague
-     "rewrite shorter"). Grade file-splitting findings per
+     simpler design or deletion, supply exact removal anchors or outline the
+     replacement model/mechanism and the exact states, layers, branches, or sync
+     points it eliminates (never a vague `"rewrite shorter"` or `"simplify"`
+     prompt); keep optional polish labeled `Low`/`Nit` per the symmetric
+     additive/subtractive evidence bar in
+     [Verification, severity, and blocking bar](review-methodology/review-methodology.md#verification-severity-and-blocking-bar).
+     Grade file-splitting findings per
      [File cohesion and splitting review](file-cohesion-review.md#triage-split-responsibility-and-severity).
   2. **Cumulative small redundancy:** Aggregate repeating minor redundant
      wrappers, intermediate transforms, unnecessary branches, or filler blocks
@@ -149,9 +174,13 @@ burden plus cumulative impact across the diff**—never line count alone:
   defect-free borderline helper where a package is merely a plausible
   alternative.
 - **Contract verification and protected exemptions (zero findings):** Before
-  recommending deletion or simplification, verify contract equivalence,
-  reachable callers, and **test-coverage blind spots** so weak tests never mask
-  a live edge case. Emit zero redundancy/over-engineering findings for:
+  recommending deletion or simplification, verify contract equivalence, static
+  and dynamic/text-referenced reachable callers, and **test-coverage blind
+  spots** so weak tests never mask a live edge case; when repository evidence
+  points to a plausible external consumer, dynamic entry point, or unresolved
+  compatibility obligation outside local verification, note the uncertainty
+  instead of demanding deletion. Emit zero redundancy/over-engineering findings
+  for:
   1. reachable external, untrusted, or effect-owning trust-boundary validation
      and decoding (duplicate checks already enforced constraint by constraint
      upstream remain removable);

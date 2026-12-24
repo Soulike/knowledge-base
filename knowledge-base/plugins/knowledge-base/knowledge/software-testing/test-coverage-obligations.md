@@ -202,6 +202,19 @@ owned rules, keeping focused seam tests for wiring, schema or option
 registration, forwarding, local transforms and error mapping, un-delegated
 guards, and reliance on configured upstream behavior.
 
+## Retire tests bound solely to deleted code
+
+Tests whose sole subject is deleted or retired internal production code do not
+justify keeping dead production paths alive; retire those isolated tests
+together with the removed implementation once reachability confirms no live
+consumer or compatibility obligation remains. Outside an active migration
+cutover or a standing reintroduction risk (such as a security boundary or
+shared default that could silently restore removed behavior), do not add
+standalone tests that merely assert a deleted symbol or code path is absent
+without protecting a live contract. Keep direct seam protection for every
+surviving contract—including self-guaranteed unit coverage on extracted
+reusable modules independently of outer integration suites.
+
 ## Remove spent migration scaffolding
 
 Migration comparison tests, fixtures, and test-only adapters verify a cutover

@@ -52,7 +52,9 @@ boundaries.
      directory trees, package scripts, config defaults, file-path/step lists,
      or symbol inventories owned in source/manifests, or prescribing temporary
      snapshots as fixed requirements without naming the authority or discovery
-     mechanism; restated rules owned elsewhere; or low-density padding
+     mechanism; restated rules owned elsewhere; intra-document additive
+     restatements, stacked qualifications, or padded rewrites that lengthen an
+     existing passage without distinct reader value; or low-density padding
      (generic overviews/wrap-ups, boilerplate caveats, examples of self-evident
      declarations).
   2. **Context-value check** per
@@ -63,8 +65,9 @@ boundaries.
      - **Defect** when a standalone doc lacks independent reader value, caches
        cheaply inspectable source facts or unchecked secondary copies without a
        justified unwritten pitfall, prescribes temporary snapshots as fixed
-       requirements, duplicates an existing owner, or degrades discoverability/
-       context budget with substantive or repeating filler.
+       requirements, duplicates an existing owner, repeats or pads existing
+       prose without distinct reader value, or degrades discoverability/context
+       budget with substantive or repeating filler.
      - **Pass with zero comments** for authoritative contract definitions,
        authority pointers, mechanically synchronized views, required contract
        entrypoints, non-obvious `why`/ordering/gotchas, or boundary-clarifying

@@ -27,9 +27,11 @@ reader outcome it supports.
 
 Prefer no new document when a current authoritative source already satisfies
 the need. Otherwise choose the lightest maintained form that makes the needed
-information reliable and usable. More coverage is not automatically better;
-include material because it supports the reader's use, not merely because it is
-available.
+information reliable and usable. Every added section, paragraph, caveat, or
+restatement inside an existing document carries the same ongoing cost—taxing
+reader attention and creating another surface that must stay accurate as
+reality evolves—so include material only when it earns that cost for a concrete
+reader decision, not merely because it is available.
 
 Document form follows purpose. A tutorial supports learning through a guided
 experience, a how-to guide supports completion of a known goal, reference
@@ -127,11 +129,13 @@ requirement, or turn one incident into universal guidance.
 
 Revise documentation by superseding obsolete prose in place so the document
 reads as one coherent current account at both section and sentence level.
-Rewrite affected statements directly into the current rule or behavior: omit
-revision notes, addenda, temporal framing anchored to prior edits,
-contrastive negations of superseded wording, and defensive disavowals or
-justifications carried over from conversation or review threads. Keep only
-contrasts or prohibitions justified for a fresh reader without edit history per
+Rewrite affected statements directly into the current rule or behavior: tighten
+or replace the existing passage when clarifying, updating, or simplifying
+rather than appending parallel restatements, stacked qualifications, or recap
+summaries alongside old prose, and omit revision notes, addenda, temporal
+framing anchored to prior edits, contrastive negations of superseded wording,
+and defensive disavowals or justifications carried over from conversation or
+review threads. Keep only contrasts or prohibitions justified for a fresh reader without edit history per
 [Design for reader use](#design-for-reader-use). Preserve an existing document
 organization when it still serves the revised reader task; reshape the affected
 documentation unit when that produces a clearer path for the reader, while

@@ -48,12 +48,14 @@ Follow this order on every full review (incremental reviews follow
 1. **Pass 1 — Code-first structural sensing:** Before reading PR titles,
    descriptions, commit prose, comments, or prior reviews, inspect
    comparison-base instructions/contracts, additive criteria, a compact diff
-   summary with rename/move detection (skipping wholesale lockfile/generated
-   dumps), and targeted diffs. Read complete affected files, callers,
-   contracts, ADRs, and sibling utilities across the **full affected
-   responsibility**, flagging authored large files with non-mechanical edits
-   for Pass 2 cohesion scrutiny. Form a provisional account of changes,
-   structure, plausible goal, risks, and hypotheses.
+   summary with rename/move detection and net additions versus deletions
+   (skipping wholesale lockfile/generated dumps), and targeted diffs. Read
+   complete affected files, callers, contracts, ADRs, and sibling utilities
+   across the **full affected responsibility**, flagging authored large files
+   with non-mechanical edits and diffs whose net additions appear
+   disproportionate to the observed change for Pass 2 scrutiny. Form a
+   provisional account of changes, structure, plausible goal, risks, and
+   hypotheses.
 2. **Pass 2 — Context reconciliation and Macro Design & Approach Gate:**
    - **Two context trust tiers:** Reconcile Pass 1 against **authoritative
      requirements** (explicit trusted user/maintainer goals, trusted/accepted
@@ -70,8 +72,11 @@ Follow this order on every full review (incremental reviews follow
      chosen structure and author narrative—derive the smallest coherent set of
      semantic owners, interfaces, artifacts, and behavioral changes needed to
      satisfy the goal (scaling depth proportionately without bypassing small
-     diffs), separating domain-owned logic from general-purpose technical
-     capabilities before accepting custom ownership or packaging/CI boundaries.
+     diffs), treating every newly added line, section, branch, abstraction,
+     file, or test as ongoing maintenance liability and testing whether the
+     candidate diff's net footprint is proportionate to that goal, while
+     separating domain-owned logic from general-purpose technical capabilities
+     before accepting custom ownership or packaging/CI boundaries.
    - **Re-evaluate guidance & run Macro Gate:** Re-evaluate applicable domain
      guidance per
      [Evaluate applicable Handbooks, Workflows, and Skills](#evaluate-applicable-handbooks-workflows-and-skills),
@@ -181,8 +186,10 @@ saturation (falling back to single-context review if unavailable):
    prior-review, or helper candidate. Ground technical, API, platform, and
    contract checks in repository code, comparison-base contracts/ADRs, or
    authoritative external primary sources—never ungrounded self-reflection or
-   surface plausibility. For candidate unchecked literals or copied
-   inventories, verify across the repository per
+   surface plausibility. For candidate unused symbols, imports, files, or dead
+   exports, prefer deterministic repository static analysis or compiler
+   diagnostics over manual scanning alone. For candidate unchecked literals or
+   copied inventories, verify across the repository per
    [Statically unchecked hardcoding](../../../knowledge/code-foundation/statically-unchecked-hardcoding.md)
    whether an authoritative owner was bypassed, an active static/CI gate locks
    it, upstream drift passes or falls back silently, or tests mirror the same
@@ -191,9 +198,16 @@ saturation (falling back to single-context review if unavailable):
    - **Confirming blocking candidates (`High` or `Medium`):** Trace trigger and
      impact end to end from reachable callers, inputs, or reader journeys—or,
      for a blocking simplification/redundancy finding, verify contract
-     equivalence, test-coverage blind spots, and concrete complexity
-     reduction—check comparison-base contracts/ADRs, and search for
-     counterexamples proportionate to impact to reject false positives.
+     equivalence, static and dynamic/text-referenced reachability,
+     test-coverage blind spots, and concrete complexity reduction—check
+     comparison-base contracts/ADRs, and search for counterexamples
+     proportionate to impact to reject false positives. Apply the same
+     grounded evidence bar to both additive and subtractive review requests:
+     asking an author to add an abstraction, guard, or fallback requires a
+     verified shared reason to change or reachable failure path, while asking
+     to remove or simplify requires concrete removal anchors or a simpler
+     contract-equivalent replacement (never a vague request to shorten or
+     rewrite).
    - **Testing proposed `Low` downgrades (anti-downgrade invariant):** Before
      grading any confirmed finding as `Low` or `Nit`, check the universal
      `High`/`Medium` criteria below plus active domain blocking floors in

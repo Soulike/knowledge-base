@@ -23,6 +23,13 @@ boundaries.
 
 ## Defect signals
 
+- **Guardrail-over-principle inversion:** Guidance defines quality mainly by
+  prohibitions or closed exemption lists, or a sweeping negative carve-out
+  encourages silence or inaction over the primary duty. Check the positive
+  standard and guardrail conditions against
+  [Design for reader use](../../../knowledge/documentation/maintained-document-quality.md#design-for-reader-use)
+  and [Write Skill instructions](../../agents/skill-authoring.md#write-skill-instructions);
+  retain necessary hard safety boundaries and concise diagnostic cues.
 - **Factual, platform, link, and domain-record drift:** Contradictions with
   code/config/glossaries/ADRs; outdated or over-generalized external API,
   runtime, protocol, OS, or platform semantics; behavioral/interface changes
@@ -119,7 +126,8 @@ boundaries.
   above (except non-misleading syntax-restating comments)—including factual/
   platform/route drift, trigger blind spots or overlaps (name the misrouting
   scenario), missing/contradictory completion or stopping rules, measured byte-
-  budget violations, scattered prerequisites, revision-contrast residue or
+  budget violations, scattered prerequisites, guardrail-over-principle inversion,
+  revision-contrast residue or
   priming negations (cite echoed `-` lines and current-state rewrite),
   unjustified docs/stale caches/snapshot specs/duplication/no-ops/substantive
   or repeating filler (aggregate minor filler into one `Medium` finding with

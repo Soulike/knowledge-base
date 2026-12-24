@@ -130,12 +130,22 @@ define each selection condition cleanly from the observable situation or subject
 boundary (without repeating verb lists or `"or learning/explaining"` on every
 entry), and link directly to complete files or self-contained sections.
 
-State rules and target actions positively in the present state. Naming
-deprecated behaviors or relying on bare prohibitions activates the unwanted
-pattern in model attention and adds avoidable ambiguity; use an explicit
-prohibition only for a hard boundary or recurring failure mode that positive
-wording alone cannot protect, pairing it with the required alternative action
-and its reason.
+Give authoring and principle guidance a positive mental model and actionable
+judgment criteria. State rules and target actions in the present state. Loud,
+sweeping negatives, directives to produce zero findings, closed menus of
+excuses, and escape hatches based on what cannot be ruled out can draw an
+Agent's attention toward avoiding action or findings, encouraging leniency,
+silence, and inaction. Keep necessary guardrails in service of the primary
+duty: specify the protected boundary, observable trigger or evidence of risk,
+and appropriate response so their application can be assessed. A credible
+risk can justify a preventive hard safety boundary or a fail-closed response to
+unknown state; evidence of actual harm is not required.
+
+Use explicit prohibitions for hard boundaries or recurring failure modes that
+positive wording alone cannot protect, paired with the required alternative
+and its reason. Review and diagnostic checklists may use concise, concrete
+failure-mode cues to aid recall, while judging them against the positive
+standard rather than making the cues an exhaustive definition of quality.
 
 Make each consequential decision owned and observable. Tell the Agent when to
 investigate facts, inspect evidence, ask the user, follow an existing project

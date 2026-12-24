@@ -75,6 +75,12 @@ early. Group related information, give headings and sections distinct jobs,
 order prerequisites before dependent explanations or actions, and make needed
 answers discoverable without requiring a complete linear read.
 
+Build instructional guidance around the desired outcome, the direction that
+achieves it, and criteria readers can apply to new cases. Use examples and
+necessary boundaries to clarify that positive model; a list of prohibitions
+or a closed menu of exemptions alone leaves readers without a general basis for
+judgment.
+
 Explain the main idea through concrete subjects, actions, and causal
 relationships. State current facts, rules, and behaviors positively in the
 present tense so a fresh reader without edit history can apply the document

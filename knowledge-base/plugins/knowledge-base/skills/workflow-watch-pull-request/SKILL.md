@@ -20,9 +20,12 @@ current Git/PR reality and reconcile any unfinished unknown-effect operation via
 dependent work.
 
 If the PR is a draft and accepted intent may include entering review, also read
-[Ready for review](references/ready-for-review.md). Re-establish the contract
-whenever observation invalidates the watched PR identity, trusted control
-revision, accepted intent, access, safe workspace, or mutation boundary.
+[Ready for review](references/ready-for-review.md). Defer
+[Hand off](references/hand-off.md) until entering a handoff branch; if it was
+read earlier and any waiting round, fix cycle, resumption, or compaction
+occurred since, re-read it immediately before reporting. Re-establish the
+contract whenever observation invalidates the watched PR identity, trusted
+control revision, accepted intent, access, safe workspace, or mutation boundary.
 
 ## Observe and classify
 
@@ -106,7 +109,16 @@ requires its own automation results before normal completion).
 
 ## Completion criteria
 
-Complete only after reporting a verified normal or terminal outcome. If
-execution stops earlier, report an interruption honestly and preserve any
-unrecoverable resume facts (accepted intent, unknown effects, speculative draft
-attempt); never claim monitoring continues after execution ends.
+Before emitting any handoff report, ensure
+[Hand off](references/hand-off.md) was read freshly in the exit step
+(re-reading it immediately after any waiting round, fix cycle, resumption, or
+compaction), re-ground the summary in the live PR description, linked issue or
+accepted intent, and complete `base..head` aggregate diff (or the last
+confirmed state when an interruption blocks live observation), and include the
+self-contained IM review-request draft whenever a colleague action remains (or
+a brief PR purpose and aggregate-change anchor in the outcome report when no
+colleague draft applies). Complete only after reporting a verified normal or
+terminal outcome. If execution stops earlier, report an interruption honestly
+and preserve any unrecoverable resume facts (accepted intent, unknown effects,
+speculative draft attempt); never claim monitoring continues after execution
+ends.

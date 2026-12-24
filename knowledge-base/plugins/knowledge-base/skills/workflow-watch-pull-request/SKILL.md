@@ -113,8 +113,9 @@ Before emitting any handoff report, ensure
 [Hand off](references/hand-off.md) was read freshly in the exit step
 (re-reading it immediately after any waiting round, fix cycle, resumption, or
 compaction), re-ground the summary in the live PR description, linked issue or
-accepted intent, and complete `base..head` aggregate diff (or the last
-confirmed state when an interruption blocks live observation), and include the
+accepted intent, and complete PR contribution diff (`base...head` /
+`merge-base(base, head)..head`) (or the last confirmed state when an
+interruption blocks live observation), and include the
 self-contained IM review-request draft whenever a colleague action remains (or
 a brief PR purpose and aggregate-change anchor in the outcome report when no
 colleague draft applies). Complete only after reporting a verified normal or

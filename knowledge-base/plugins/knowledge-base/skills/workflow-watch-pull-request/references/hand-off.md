@@ -39,7 +39,8 @@ already-approved PR awaiting author merge, a local/author interruption, or a
 terminal PR), add 1–2 plain-language sentences right after the outcome
 anchoring why the PR exists and what its current aggregate change
 does—grounded in available live PR sources (the PR description, linked issue or
-accepted intent, and `base..head` aggregate diff) or the last confirmed state
+accepted intent, and PR contribution diff, i.e., `base...head` /
+`merge-base(base, head)..head`) or the last confirmed state
 when an interruption blocks live observation—so a returning author can orient
 immediately after a long watch.
 
@@ -89,8 +90,9 @@ or issue context.
 Never draft from watch memory, the PR title alone, or only the latest fix
 cycle. Whenever waiting rounds, fix cycles, resumption, or compaction occurred,
 re-read the accepted PR intent (including any linked issue's problem statement
-for context), the current PR title and description, and the complete
-`base..head` aggregate diff before writing (falling back to the last confirmed
+for context), the current PR title and description, and the complete PR
+contribution diff (`base...head` / `merge-base(base, head)..head`) before
+writing (falling back to the last confirmed
 state only when an interruption blocks live observation). State only
 background, behavior, and design rationale supported by those verified sources
 or settled session decisions—never invent motives or tradeoffs.

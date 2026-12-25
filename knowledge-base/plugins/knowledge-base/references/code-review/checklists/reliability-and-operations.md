@@ -6,6 +6,11 @@ recoverable.
 
 ## What to inspect
 
+- For concurrent or asynchronous work touching shared or persisted state, first
+  check whether overlapping executions can contend and whether that contention
+  is handled; whenever contention handling is present, scrutinize whether the
+  chosen mechanism is actually sound and proportionate rather than assuming any
+  guard or retry suffices.
 - Trace shared/persisted state mutations, lock/lease/transaction scopes,
   timeouts/cancellation/retries, consumer recovery for failure-prone,
   multi-state, or background operations, resource bounds against realistic
@@ -14,14 +19,22 @@ recoverable.
 
 ## Defect signals
 
-- **Concurrency and ordering:** TOCTOU windows, stale reads/writes, non-atomic
-  multi-step updates, lost updates, deadlock/livelock, or missing idempotency
-  keys under retried, duplicate, or reordered delivery.
-- **Recovery and retry hazards:** Missing timeout budgets or cancellation
-  propagation; unbounded retries lacking backoff/jitter or causing retry
-  storms; retryability decided by matching human-readable error strings;
-  missing consumer recovery after partial failure or restart; or fallbacks
-  silently returning stale, corrupted, or misleading success outcomes.
+- **Concurrency and ordering:** Uncoordinated concurrent access to shared or
+  persisted state, TOCTOU windows, stale reads/writes, non-atomic multi-step
+  updates, lost updates, deadlock/livelock, coordination scope mismatch across
+  competing actors, or missing idempotency keys under retried, duplicate, or
+  reordered delivery.
+- **Recovery and retry hazards:** Retry, backoff, or sleep loops around
+  contention or conflicting state access—even when neatly bounded with
+  exponential backoff and jitter—warranting close inspection of conflict origin
+  and state freshness to verify whether they address a genuinely uncontrollable
+  external fault or state-revalidating optimistic conflict rather than masking
+  an uncoordinated race, replaying stale state, or hiding an unresolved
+  concurrency tradeoff; missing timeout budgets or cancellation propagation;
+  unbounded retries lacking backoff/jitter or causing retry storms; retryability
+  decided by matching human-readable error strings; missing consumer recovery
+  after partial failure or restart; or fallbacks silently returning stale,
+  corrupted, or misleading success outcomes.
 - **Scaling and resource leaks:** Superlinear loops, ReDoS, N+1 queries or
   unbounded RPC fan-out, unbounded queues/caches/buffers/concurrency, shared
   event-loop blocking, or memory/timer/FD leaks on error or abort paths.
@@ -34,14 +47,16 @@ recoverable.
 ## Severity calibration
 
 - **`High` (blocking):** Verified concurrency, ordering, recovery, or
-  resource-bound defects causing data/state corruption, permanent stuck or
-  deadlocked workflows, unrecoverable consumer outcomes, realistic-load
-  exhaustion crashes, or irreversible rollout/rollback failures.
+  resource-bound defects—including symptom-masking retries over uncoordinated
+  races—causing silent data/state loss or corruption, permanent stuck,
+  deadlocked, or livelocked workflows, unrecoverable consumer outcomes,
+  realistic-load exhaustion crashes, or irreversible rollout/rollback failures.
 - **`Medium` (blocking):** Verified missing timeout/cancellation/retry bounds,
-  string-matched retryability, broken recovery/fallback paths, reachable races
-  or idempotency gaps, resource leaks, event-loop blocking, realistic
-  scalability/ReDoS regressions, reversible mixed-version faults, or diagnostic
-  blind spots.
+  retries masking controllable contention or replaying stale state without
+  re-validation, string-matched retryability, broken recovery/fallback paths,
+  reachable races or idempotency gaps, resource leaks, event-loop blocking,
+  realistic scalability/ReDoS regressions, reversible mixed-version faults, or
+  diagnostic blind spots.
 - **`Low` (optional):** Optional observability enrichments when operational
   bounds, recovery, and diagnostic attribution are already sound. Reject
   speculative micro-optimizations lacking a concrete operational growth driver

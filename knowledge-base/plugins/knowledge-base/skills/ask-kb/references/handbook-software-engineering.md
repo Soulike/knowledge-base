@@ -71,8 +71,8 @@ described:
 
 ### Asynchronous and concurrent behavior
 
-Asynchronous or concurrent behavior (lifecycle, coordination, cancellation,
-shared-state invariants, or overlapping mutations):
+Asynchronous or concurrent behavior (lifecycle, coordination, contention,
+retries, cancellation, shared-state invariants, or overlapping mutations):
 
 - [Cancellation of asynchronous operations](../../../knowledge/software-design/asynchronous-operation-cancellation.md)
 - [Shared-state concurrency](../../../knowledge/software-design/shared-state-concurrency.md)

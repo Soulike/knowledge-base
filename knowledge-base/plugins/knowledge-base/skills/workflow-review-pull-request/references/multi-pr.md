@@ -4,8 +4,7 @@ Read this reference when `workflow-review-pull-request` reviews **two or more
 independent pull or merge requests** in one request. It owns batch
 orchestration, concurrent Git object prefetching, fault isolation, and per-PR
 publication boundaries, while each individual PR follows
-[Review a pull request](../SKILL.md) and
-[Code review methodology](../../../references/code-review/review-methodology/review-methodology.md).
+[Review a pull request](../SKILL.md).
 
 ## Roles: orchestrator vs. autonomous per-PR reviewer
 
@@ -21,8 +20,7 @@ intra-PR
   findings.
 - **Per-PR reviewer subagent:** Acts as the **autonomous single primary
   reviewer** for its assigned PR, executing the complete read-only workflow per
-  [Review a pull request](../SKILL.md),
-  [Code review methodology](../../../references/code-review/review-methodology/review-methodology.md)
+  [Review a pull request](../SKILL.md)
   (Pass 1–3, including Pass 3a/3b grounded symmetric verification and the
   pre-output verdict lock), and
   [Code review output](../../../references/code-review/review-output.md). Each
@@ -40,10 +38,13 @@ intra-PR
    `git fetch --no-write-fetch-head --no-tags --no-auto-maintenance <remote> <ref1> <ref2> ...`
    in the orchestrator and passing immutable commit SHAs (never `FETCH_HEAD`)
    to subagents; otherwise inspect read-only via platform CLI/MCP tools.
-3. Explicitly pass each subagent paths to `SKILL.md`, `review-methodology.md`,
-   the matching platform reference, its immutable target metadata, and additive
-   user criteria without assuming inherited repo instructions or preloaded
-   Skills.
+3. Explicitly pass each subagent paths to
+   [the PR Skill](../SKILL.md),
+   [Change review](../../../references/code-review/review-methodology/change-review.md),
+   [Code review methodology](../../../references/code-review/review-methodology/review-methodology.md),
+   and the matching platform reference, along with its immutable target
+   metadata and additive user criteria. Do not assume inherited repo
+   instructions or preloaded Skills.
 
 ## Parallel dispatch, nesting, and sequential fallback
 

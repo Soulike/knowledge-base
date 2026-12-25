@@ -11,18 +11,14 @@ evidence-backed workflow, and deliver a clear local review recommendation.
 ## Workflow
 
 1. **Load core references and establish safety boundaries:**
-   - Resolve packaged links relative to this `SKILL.md`, read
-     [Selecting Git change comparison endpoints](../../knowledge/git/change-comparison-semantics.md)
-     and [Code review methodology](../../references/code-review/review-methodology/review-methodology.md)
-     in full, and evaluate always-applicable or request-indicated installed
-     Handbooks, Workflows, and environment Skills at start.
-   - Keep the repository strictly read-only and non-executing by default: never
-     edit files, switch branches, create commits, or disturb working-tree
-     state, and never execute candidate tests, builds, scripts, hooks, or
-     package installs unless the user explicitly requested read-only local
-     verification, the code is trusted, and no active policy forbids execution.
+   - Resolve packaged links relative to this `SKILL.md`. Read
+     [Change review](../../references/code-review/review-methodology/change-review.md)
+     and
+     [Code review methodology](../../references/code-review/review-methodology/review-methodology.md)
+     in full. Apply the shared safety, reliability, and guidance-selection
+     rules starting now.
 2. **Resolve and verify comparison endpoints:**
-   - Apply [Selecting Git change comparison endpoints](../../knowledge/git/change-comparison-semantics.md)
+   - Read and apply [Selecting Git change comparison endpoints](../../knowledge/git/change-comparison-semantics.md)
      to pin exact comparison endpoints (immutable commit SHAs or working-tree
      state against an immutable base SHA), keeping three-dot merge-base
      comparisons (`A...B`) distinct from two-dot direct tree comparisons
@@ -43,29 +39,19 @@ evidence-backed workflow, and deliver a clear local review recommendation.
      revision is unreachable or the diff is empty, stop and report the exact
      state.
 3. **Check incremental eligibility (conditional):**
-   - Only when a verifiable prior review baseline exists (user-supplied prior
+   - [Establish comparison-base authority](../../references/code-review/review-methodology/change-review.md#establish-comparison-base-authority),
+     then follow
+     [Select full or incremental review](../../references/code-review/review-methodology/change-review.md#select-full-or-incremental-review).
+     A verifiable prior review baseline may be a user-supplied prior
      commit or round, an earlier review turn in this session, or a
-     caller-supplied review-state snapshot), read
-     [Incremental code review](../../references/code-review/incremental-review.md)
-     and establish **Full** vs. **Incremental** mode before reading framing
-     prose or checklists.
+     caller-supplied review-state snapshot.
 4. **Execute the review and lock the verdict:**
-   - Execute the comparison-base-governed review in
+   - Run Passes 1 and 2 via [Change review](../../references/code-review/review-methodology/change-review.md)
+     or follow [Incremental code review](../../references/code-review/incremental-review.md)
+     if selected. For either path, use
      [Code review methodology](../../references/code-review/review-methodology/review-methodology.md)
-     (or [Incremental code review](../../references/code-review/incremental-review.md)
-     when Step 3 selects Incremental mode), loading
-     [Macro design review](../../references/code-review/macro-design-review.md)
-     for Pass 2 and
-     [Pass 3 checklist selection](../../references/code-review/review-methodology/checklist-selection.md)
-     for Pass 3 on every reviewed diff (code-free same-head reruns without
-     deferred backfill follow Step 3's incremental protocol). Complete Pass 3a
-     discovery before Pass 3b grounded symmetric verification, and lock all
-     findings, severities, and the recommended verdict before Step 5. On large
-     or cross-cutting diffs, consider
-     [Optional read-only helper subagents](../../references/code-review/review-methodology/review-methodology.md#optional-read-only-helper-subagents).
-   - If missing context, unreachable revisions, or access limits prevent a
-     reliable review, stop immediately, explain the limitation, and ask how to
-     proceed (or fail closed non-interactively).
+     for shared verification and lock the recommended verdict, findings, and
+     severities before advancing to output.
 5. **Format and deliver the local review:**
    - Only after Step 4 locks findings, severities, and the recommended verdict,
      read [Code review output](../../references/code-review/review-output.md)
@@ -82,9 +68,10 @@ Complete only when all applicable conditions hold:
 - Repository files, branches, and working-tree state stayed untouched, and no
   unauthorized candidate code or commands executed.
 - The review satisfied every applicable rule in
+  [Change review](../../references/code-review/review-methodology/change-review.md),
   [Code review methodology](../../references/code-review/review-methodology/review-methodology.md),
   [Incremental code review](../../references/code-review/incremental-review.md)
   (when incremental), and
   [Code review output](../../references/code-review/review-output.md)—including
-  Pass 3a/3b grounded symmetric verification, the Step 5 verdict lock, and the
+  Pass 3a/3b grounded symmetric verification, the pre-output verdict lock, and the
   metadata footer—or stopped cleanly on a reliability limit.

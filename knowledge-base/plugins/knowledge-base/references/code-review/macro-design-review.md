@@ -5,7 +5,7 @@
 This reference owns the Pass 2 Macro Design & Approach Gate (and incremental
 macro reassessment) shared by diff-review and pull-request-review workflows.
 Read it on every reviewed diff in
-[Code review methodology](review-methodology/review-methodology.md) and
+[Change review](review-methodology/change-review.md#pass-2-context-reconciliation-and-macro-gate) and
 [Incremental code review](incremental-review.md), judging all maintained
 artifacts (code, tests, CI, docs, Agent Skills, config) strictly from
 observable evidence—never by author—and scaling cross-file exploration
@@ -161,7 +161,7 @@ burden plus cumulative impact across the diff**—never line count alone:
      substantial custom unit, including offline pending evaluation; verify
      uninstalled candidates online before naming them and never fabricate
      package claims offline). Under review's
-     [two context trust tiers](review-methodology/review-methodology.md#bias-resistant-three-pass-review),
+     [two context trust tiers](review-methodology/change-review.md#two-context-trust-tiers),
      justified custom ownership requires either a verified hard constraint or an
      authoritative decision-owner selection made after seeing the comparison
      (never untrusted author preference, untrusted PR prose, or sunk effort),
@@ -232,7 +232,7 @@ next-round
   independent non-superseded changes and the three red lines across the full
   diff. Backfill later performs the first full micro inspection of those areas.
 - **Late Pass 3b re-entry (completed-but-withheld micro work):** When bounded
-  [Pass 3b root-cause synthesis](review-methodology/review-methodology.md#bias-resistant-three-pass-review)
+  [Pass 3b root-cause synthesis](review-methodology/review-methodology.md#pass-3b-root-cause-synthesis)
   confirms a superseding foundational flaw after Pass 3a discovery and Pass 3b
   verification already ran, non-red-line local patch findings inside the
   superseded areas are folded concisely into the elevated macro blocker as cost

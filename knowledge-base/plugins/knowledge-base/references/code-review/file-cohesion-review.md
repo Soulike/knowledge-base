@@ -31,15 +31,6 @@ triage, anti-over-fragmentation checks, or severity calibration.
   byte budgets belong to Pass 3's
   [`docs-and-agent-guidance`](checklists/docs-and-agent-guidance.md).
 
-## Verify file origin before assigning responsibility
-
-Never equate Git `added` status with newly authored responsibility. Check
-rename/move detection (`git diff -M` or platform metadata) and compare large
-added files against deleted files (`D` + `A` moves with edits). Classify each
-suspect file as **genuinely newly authored** or **existing / relocated**
-(evaluating relocated legacy files under existing-file rules and attributing
-only new or reshaped behavior to this change).
-
 ## Diagnose cohesion and guard against over-fragmentation
 
 Inspect the complete resulting file using
@@ -66,9 +57,10 @@ for maintained docs).
 
 ## Triage split responsibility and severity
 
-Ground responsibility judgments in **authoritative requirements** and
+Before grading, [verify file origin](review-methodology/change-review.md#verify-file-origin-before-assigning-responsibility)
+and ground responsibility judgments in **authoritative requirements** and
 **observable diff causal impact** per the
-[two context trust tiers](review-methodology/review-methodology.md#bias-resistant-three-pass-review).
+[two context trust tiers](review-methodology/change-review.md#two-context-trust-tiers).
 Untrusted PR prose and small diff size never waive a confirmed cohesion
 blocker; verified maintainer-accepted deferrals or linked tracking issues
 remain respected.

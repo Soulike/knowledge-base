@@ -63,7 +63,7 @@ targeted diffs with rename/move detection, full affected files, blast radius,
 comparison-base contracts, and previously verified invariants) **before**
 reading author replies or checking off prior blockers. Then reconcile
 authoritative requirements against untrusted author narrative per
-[Code review methodology](review-methodology/review-methodology.md#bias-resistant-three-pass-review).
+[Two context trust tiers](review-methodology/change-review.md#two-context-trust-tiers).
 
 ### Incremental Pass 2 and Pass 3 execution
 
@@ -73,11 +73,11 @@ over the delta, its blast radius, and all open prior blockers (including on
 same-head reruns and fresh sessions), then apply Pass 2 and Pass 3 for the
 active incremental scope:
 
-- **Delta incremental (`prior_reviewed_head != current_head`):** Run Pass 2
-  ([Macro design review](macro-design-review.md)) and Pass 3
-  ([Pass 3 checklist selection](review-methodology/checklist-selection.md) and
-  every changed hunk) over the delta, its blast radius, non-superseded open
-  blockers, and red-line surfaces, scaling cross-file exploration
+- **Delta incremental (`prior_reviewed_head != current_head`):** Use
+  the [change-review Pass 2 framing and Macro Gate](review-methodology/change-review.md#pass-2-context-reconciliation-and-macro-gate)
+  and [shared Pass 3](review-methodology/review-methodology.md#bias-resistant-three-pass-review)
+  over the delta (including every changed hunk), its blast radius,
+  non-superseded open blockers, and red-line surfaces, scaling cross-file exploration
   proportionately and recording footer tokens per
   [Code review output](review-output.md#5-compact-metadata-footer).
 - **Multi-round macro-erosion escalation:** Expand Pass 2 from the delta to the
@@ -115,7 +115,9 @@ active incremental scope:
     three red lines across the full diff.
 - **Same-head rerun (`prior_reviewed_head == current_head`) without backfill:**
   Inspect discussion updates, author evidence, authoritative contract updates,
-  checks, and open blockers directly and record the code-free same-head tokens
+  checks, and open blockers directly. Apply the
+  [pre-output verdict lock](review-methodology/review-methodology.md#lock-the-verdict-before-output)
+  to the resulting findings and record the code-free same-head tokens
   per [Code review output](review-output.md#5-compact-metadata-footer).
 
 ### Bidirectional verification of prior blockers

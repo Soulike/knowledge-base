@@ -6,7 +6,7 @@ recoverable.
 
 ## What to inspect
 
-- For concurrent or asynchronous work touching shared or persisted state, first
+- For in-scope concurrent or asynchronous work using shared or persisted state, first
   check whether overlapping executions can contend and whether that contention
   is handled; whenever contention handling is present, scrutinize whether the
   chosen mechanism is actually sound and proportionate rather than assuming any

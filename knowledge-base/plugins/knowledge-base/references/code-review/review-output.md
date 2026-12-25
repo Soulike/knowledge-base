@@ -3,11 +3,18 @@
 ## Scope
 
 This reference defines the shared voice, language selection, deduplication,
-structure, and metadata footer for local diff-review reports and locally or
-remotely delivered pull-request reviews. Output formatting presents the locked
+structure, and metadata footer for local present-state and diff reports and
+locally or remotely delivered pull-request reviews. Output formatting presents the locked
 Pass 1–3 findings, severities, and recommended verdict as-is without
 re-grading, softening, dropping, or reinterpreting them. Calling workflows own
 publication authorization, platform API mechanics, and completion verification.
+
+An automated caller with its own task output contract controls final
+serialization instead of the Markdown layouts below. Emit every locked
+Pass 3b finding with its locked severity in the caller's format; a different
+delivery format does not justify filtering or re-grading. If the contract
+cannot represent the locked findings and severities, stop and report the
+contract conflict rather than emit a partial result.
 
 ## When to update
 
@@ -22,8 +29,8 @@ between local prompts and remote PR publications, or missing coverage metadata.
   and concrete evidence in plain, natural, human-readable prose. Keep mode/SHA
   work-log openers, file-count recaps, checklist attribution tags (such as
   `[security]`), and routine read-only disclaimers out of prose; mention an
-  unverified surface only when a specific unrun environment or post-merge
-  dependency genuinely affects the merge decision.
+  unverified surface only when a specific unrun environment or dependency
+  materially affects the conclusion.
 - **Preserve locked Pass 1–3 conclusions:** Format the exact findings, severity
   tiers, and verdict locked at the end of Pass 3b—never softening blocking
   severity, folding blocking defects into optional prose, or downgrading the
@@ -49,7 +56,7 @@ between local prompts and remote PR publications, or missing coverage metadata.
 
 Select output language strictly by delivery destination:
 
-- **Local conversation output** (diff reviews and local read-only PR reviews):
+- **Local conversation output** (present-state, diff, and local PR reviews):
   match the user's conversation language unless another language is requested.
 - **Authorized remote PR publication:** match the PR description and repository
   discussion's primary language (English fallback when unclear) unless a target
@@ -63,6 +70,8 @@ Select output language strictly by delivery destination:
 Derive the verdict heading directly from the locked Pass 1–3 finding set,
 framing every review strictly as a recommendation:
 
+**Change reviews** (local diff and PR):
+
 - **Looks good (0 findings):** `### 🎉 Looks good — no issues found`
 - **Looks good (`Low`/`Nit` only):**
   `### ✨ Looks good overall — N small suggestion(s)` (`N` = count of `Low` and
@@ -71,9 +80,17 @@ framing every review strictly as a recommendation:
   `### 🛠️ N thing(s) to fix before merging` (`N` = count of open `High` and
   `Medium` findings, including still-open carried-over blockers)
 
+**Local present-state reviews:** Use the same counts, framed as current health:
+
+- **Looks good (0 findings):** `### 🎉 Healthy — no issues found`
+- **Looks good (`Low`/`Nit` only):**
+  `### ✨ Healthy overall — N small suggestion(s)`
+- **Needs changes (any open `High`/`Medium`):**
+  `### 🛠️ Needs attention — N issue(s) to fix`
+
 ### 2. Summary
 
-Write plain, natural prose scaled to the change's size and complexity:
+Write plain, natural prose scaled to the scope's size and complexity:
 
 - **Lead with blockers when blockers exist:** Open directly with what must
   change and why, putting core blocking issues first ahead of secondary
@@ -93,7 +110,7 @@ Write plain, natural prose scaled to the change's size and complexity:
   when triggered:** State which superseded areas are in deferred micro scope—
   accurately noting whether line-level micro checks were skipped in Pass 2 or
   non-red-line local findings were withheld after late Pass 3b escalation—and
-  confirm that independent changes and the three red lines were checked.
+  confirm that independent areas and the three red lines were checked.
 
 ### 3. Prior blocking findings (incremental reviews with prior blockers)
 
@@ -130,17 +147,21 @@ exist):
 
 ### 5. Compact metadata footer
 
-End with `---` and format coverage metadata strictly with **7-character short
-SHAs** and exact field values without extra commentary suffixes (such as
+End with `---` and format coverage metadata with exact field values without
+extra commentary suffixes (such as
 parenthetical annotations or notes about unconfigured custom checklists).
 
 Required fields and values:
 
-- **Mode and scope:** ``Full (`<base_short>..<head_short>`)`` (merge-base short
+- **Mode and scope (change reviews; 7-character short SHAs):** ``Full (`<base_short>..<head_short>`)`` (merge-base short
   SHA for three-dot PR/branch diffs; exact base short SHA for two-dot direct
   diffs), ``Full (`<base_short>..working-tree`)`` (uncommitted local working
   tree against `HEAD`), ``Incremental (`<prev_short>..<head_short>`)``, or
   ``Incremental (`same-head rerun`, `<head_short>`)``.
+- **Subject and scope (present-state):** Identify the inspected subject
+  (workspace and `working tree`, or a single pinned revision) and the
+  resolved paths, module, repository, or manifest target set. Use no
+  comparison range.
 - **Findings:** severity counts combining newly adopted findings and
   still-open carried-over blockers (e.g., `1 high, 1 medium, 2 low`), or
   `none`.
@@ -158,12 +179,21 @@ Required fields and values:
 
 Destination layouts:
 
-- **Local report (plain Markdown):** Two concise lines after `---`:
+- **Local change report (plain Markdown):** Two concise lines after `---`:
 
   ```markdown
   ---
 
   **Review:** <Mode and scope> · **Findings:** <counts or none>
+  **Macro:** `<macro_token>` · **Checklists:** <checklists>
+  ```
+
+- **Local present-state report (plain Markdown):** Two concise lines after `---`:
+
+  ```markdown
+  ---
+
+  **Subject:** <workspace or revision> · **Scope:** <resolved targets> · **Findings:** <counts or none>
   **Macro:** `<macro_token>` · **Checklists:** <checklists>
   ```
 

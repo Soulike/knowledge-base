@@ -26,7 +26,8 @@ missing coverage.
 - **Test tampering or reward hacking:** Skipped, deleted, weakened, or
   rewritten assertions masking production defects; production code hardcoding
   visible test inputs; or discovery/harness changes silently disabling suites.
-- **Missing automated protection:** Changed observable contracts, edge cases,
+- **Missing automated protection:** Changed observable contracts, concurrent or
+  overlapping state transitions lacking overlap coverage, edge cases,
   rejection/security boundaries, or reachable degraded/partial/stale/
   contradictory states lacking tests and static-gate enforcement.
 - **Assertion blind spots and weak oracles:** Narrow inputs (e.g., testing only
@@ -37,7 +38,9 @@ missing coverage.
   producer–test mirrored hardcoding where both independently copy the same
   volatile upstream path, step, or field snapshot (detecting local producer
   mutations while drifting silently together when the upstream authority
-  changes); shape-only checks missing semantic faults; negative assertions
+  changes); shape-only checks missing semantic faults; concurrency checks
+  asserting only that overlapping executions completed without throwing while
+  omitting preserved final-state or snapshot invariants; negative assertions
   without a positive control; or fragile prose/inventory snapshots replacing
   behavioral invariants.
 - **Redundant, duplicate, mislayered, or obsolete tests:** Substantial added or

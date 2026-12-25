@@ -32,6 +32,31 @@ scope where conflicting effects occur. A lock shared only within one process can
 resource that other processes also mutate unless the resource supplies the
 required shared coordination or conditional mutation.
 
+## Coordinate contention structurally before reaching for retries
+
+When concurrent or overlapping executions can contend over shared or persisted
+state—whether across threads, processes, coroutines, callbacks, or event-loop
+tasks—treat contention as a coordination design problem first rather than
+defaulting to retry, backoff, or sleep loops. Retrying around an uncoordinated
+conflict does not provide mutual exclusion, atomicity, or ordering: it can
+amplify contention, risk livelock or out-of-order writes, and mask only the
+conflicts that happen to surface as errors while leaving silent lost updates or
+inconsistent state behind.
+
+Choose a sound coordination structure or protocol proportionate to the actual
+conflict domain, competing actors, and consistency contract—avoiding both
+symptom-masking retries and over-engineering for hypothetical scale. Reserve
+bounded retries for conflicts that the owning design genuinely cannot coordinate
+away (such as uncontrollable external transient faults or an explicit optimistic
+protocol that re-reads and re-validates fresh state), rather than using them as
+a substitute for missing coordination.
+
+When selecting a sound coordination approach depends on an unresolved
+requirement or system boundary—such as which competing actors or processes share
+the resource, how conflicting updates should resolve, or whether the current
+storage boundary fits the contention—surface that tradeoff to the decision owner
+early instead of hiding the race behind defensive retry logic.
+
 ## Reduce shared mutable state where the contract permits
 
 Give each mutable value a clear owner and identify every actor that can read or
@@ -173,8 +198,11 @@ alone is not evidence that a worker stopped.
 
 First exercise the underlying sequential rule, then the coordination that must
 preserve it under the allowed overlap. Choose a realistic competing schedule
-that would violate the invariant if coordination were wrong, and observe the
-result or effect at its owner. [Test effectiveness](../software-testing/test-effectiveness.md#test-at-the-owning-seam)
+that would violate the invariant if coordination were wrong, and assert the
+preserved state invariant (such as exact final state, consistent snapshots, or
+absence of lost updates) at its owner; merely verifying that concurrent calls
+completed without throwing can let silent corruption and symptom-masking retries
+pass undetected. [Test effectiveness](../software-testing/test-effectiveness.md#test-at-the-owning-seam)
 owns the choice of protected fault and evidence; this schedule must represent
 production-permitted interference rather than an impossible fixture state.
 
@@ -183,8 +211,10 @@ Use barriers or acknowledgements to establish the required phases, following
 Place a test barrier where the competing execution can actually reach it;
 holding an exclusive lock while waiting for another actor to acquire that lock
 can manufacture a test deadlock. A diagnostic timeout on a test wait can expose lack of progress in a
-represented scenario. Varying load and scheduling can discover additional races,
-but stress passes or added sleeps do not prove every allowed execution is safe.
+represented scenario. Bounded real-concurrency runs against the real seam—still
+asserting state invariants—can help surface unanticipated runtime, storage, or
+scheduling races, but stress passes or added sleeps do not replace deterministic
+interleavings or prove every allowed execution is safe.
 Retain an intermittent failure as evidence to investigate even when a later run
 passes.
 
@@ -194,3 +224,4 @@ passes.
 - Brett L. Schuchert, “Concurrency II,” appendix A in the same editions: bounded resource demand, compound operations, resource deadlock conditions, and acquisition strategies, with their correctness and progress limits.
 - [Java Language Specification, chapter 17: Threads and Locks](https://docs.oracle.com/javase/specs/jls/se26/html/jls-17.html): a concrete language model distinguishing synchronization and visibility; other runtimes require their own supported contracts.
 - [Java `Executors` documentation](https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Executors.html): a concrete counterexample to assuming a fixed worker count also bounds queued work.
+- [Marc Brooker, “Timeouts, retries, and backoff with jitter” (Amazon Builders' Library)](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/): retry amplification and the boundary where bounded backoff and jitter apply.

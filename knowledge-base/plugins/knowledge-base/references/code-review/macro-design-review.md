@@ -3,13 +3,12 @@
 ## Scope
 
 This reference owns the Pass 2 Macro Design & Approach Gate (and incremental
-macro reassessment) shared by diff-review and pull-request-review workflows.
-Read it on every reviewed diff in
+macro reassessment). Read it on every scoped review in
 [Change review](review-methodology/change-review.md#pass-2-context-reconciliation-and-macro-gate) and
-[Incremental code review](incremental-review.md), judging all maintained
-artifacts (code, tests, CI, docs, Agent Skills, config) strictly from
-observable evidence—never by author—and scaling cross-file exploration
-proportionately without bypassing small diffs.
+[Incremental code review](incremental-review.md), or when reviewing
+present-state artifacts.
+Judge maintained artifacts from observable evidence—never by author—and
+scale cross-file exploration without bypassing small scopes.
 
 ## When to update
 
@@ -19,23 +18,24 @@ exploration, or Scoped Early-Exit rules.
 
 ## Six macro review lenses
 
-Evaluate the whole change against comparison-base contracts, authoritative
-requirements, and loaded domain guidance. Linked canonical Knowledge sections
-below are **on-demand conditional reads**: reuse already-loaded units and open
-an unread link (for read-only criteria only) only when its subject or a
-candidate defect appears in the diff.
+Evaluate the scoped subject against the entry flow's authoritative contracts,
+requirements, and loaded domain guidance. In present-state review, apply
+Lenses 1, 3, 4, 5, and 6 to the complete scope with full ownership and live
+compatibility awareness. Linked canonical Knowledge sections are **on-demand
+conditional reads**: reuse loaded units and open unread links for read-only
+criteria when their subject or a candidate defect appears in scope.
 
-1. **Problem fit, necessity, and design simplicity:** Treat every newly added
-   line, section, branch, abstraction, file, or test as ongoing maintenance and
-   reader-attention liability, and evaluate whether the change's artifacts,
-   overall approach, and net footprint genuinely earn that cost before checking
-   line-level correctness, consulting
+1. **Problem fit, necessity, and design simplicity:** Treat every in-scope
+   line, section, branch, abstraction, file, or test as ongoing maintenance
+   and reader-attention liability. Evaluate whether the approach and footprint
+   earn that cost before checking line-level correctness, consulting
    [Establish necessity and choose the simplest sound design first](../foundation/maintained-artifact-coherence.md#establish-necessity-and-choose-the-simplest-sound-design-first),
    [Defensive scope and boundary ownership](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#decide-where-proposed-behavior-belongs),
    [Bound restructuring to authorized scope](../foundation/maintained-artifact-coherence.md#bound-restructuring-to-authorized-scope),
    and (for docs)
    [Justify the maintained document](../../knowledge/documentation/maintained-document-quality.md#justify-the-maintained-document):
-   - **Carrying-cost proportionality and net-growth check:** Compare the
+   - **Carrying-cost proportionality:** Compare the structural weight to the
+     verified obligations. In change review, also check net growth: compare the
      diff's net additions, deletions, and structural weight against the
      reconciled goal. Whenever the change adds more content than the problem
      appears to warrant—including when a change meant to simplify,
@@ -48,22 +48,23 @@ candidate defect appears in the diff.
      unnecessary weight or a materially simpler contract-equivalent approach;
      when the added content holds up under scrutiny, move on without forcing a
      finding from size alone.
-   - **Existence and deletion/collapse check:** Against Pass 2's de-anchored
-     minimum-change baseline, challenge every newly introduced entity (file,
-     module, abstraction, export, flag/parameter, dependency, standalone doc,
-     or substantial test block): confirm what current authorized requirement or
+   - **Existence and deletion/collapse check:** Against the simplest design
+     derived in Pass 2, challenge each scoped file, module, abstraction,
+     export, flag/parameter, dependency, standalone doc, or substantial test
+     block (newly introduced entities in change review; every owned entity
+     in present-state review). Confirm what current authorized requirement or
      consumer justifies it and what contract guarantee would be lost if removed
      or collapsed inline. Flag speculative responsibilities, spent migration
      scaffolding, unrequested compatibility shims or incomplete in-scope caller
      migrations, live-old-path workarounds (wrapping or routing around obsolete
      logic instead of replacing or deleting it), multi-interpretation hedging
      branches, and semantic exploration residue.
-   - **Whole-change simplification:** Test whether a materially smaller,
+   - **Whole-unit simplification:** Test whether a materially smaller,
      lower-complexity, contract-equivalent design meets the same contract
      (cleaner data/type model eliminating scattered guards, higher-leverage
      semantic owner, declarative/runtime primitive over custom orchestration,
      or clearer doc organization).
-2. **Scope discipline and untangled changes:** Flag scope creep, opportunistic
+2. **Scope discipline and untangled changes (change reviews only):** Flag scope creep, opportunistic
    refactoring, unrelated churn, unrequested test/doc bloat, and multi-task
    bundling. Keep edits with independently changing semantic owners per
    [Organize by independently changing semantic owners](../foundation/maintained-artifact-coherence.md#organize-by-independently-changing-semantic-owners),
@@ -105,11 +106,9 @@ candidate defect appears in the diff.
      [Application composition](../../knowledge/software-design/application-composition.md#make-assembly-decisions-explicit),
      and
      [Keep revisions coherent](../../knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent).
-   - **File cohesion scrutiny:** Whenever an authored file has non-mechanical
-     changes exceeding comparison-base size limits (or ~500 lines) or suspected
-     mixed responsibilities at any size, read
-     [File cohesion and splitting review](file-cohesion-review.md) in full
-     before clearing it or grading a split.
+   - **File cohesion scrutiny:** Apply the scope and large-file triggers in
+     [File cohesion and splitting review](file-cohesion-review.md); read it in
+     full before clearing a triggered file or grading a split.
 5. **Defensive proportionality and boundary ownership:** Flag redundant guards
    for unreachable or upstream-enforced states, unauthorized silent fallbacks
    or swallowed failures, and duplicated validation outside the owning
@@ -134,10 +133,11 @@ candidate defect appears in the diff.
 Apply
 [Verification, severity, and blocking bar](review-methodology/review-methodology.md#verification-severity-and-blocking-bar)
 by grading macro defects on **net conceptual, structural, and maintenance
-burden plus cumulative impact across the diff**—never line count alone:
+burden plus cumulative impact across the authorized scope**—never line count
+alone:
 
 - **Blocking (`Medium` default; `High` for severe systemic, irreversible, or
-  gate-breaking harm) regardless of small diff size:**
+  gate-breaking harm) regardless of scope size:**
   1. **Single-spot confirmed macro defect or roundabout design:** Ground every
      blocker in concrete repo, diff, or contract evidence. For a materially
      simpler design or deletion, supply exact removal anchors or outline the
@@ -150,7 +150,7 @@ burden plus cumulative impact across the diff**—never line count alone:
      [File cohesion and splitting review](file-cohesion-review.md#triage-split-responsibility-and-severity).
   2. **Cumulative small redundancy:** Aggregate repeating minor redundant
      wrappers, intermediate transforms, unnecessary branches, or filler blocks
-     across the diff into **one `Medium` finding** rather than splitting them
+     across the scoped subject into **one `Medium` finding** rather than splitting them
      into separate `Low` suggestions.
   3. **Bypassed options or unjustified custom ownership:** Bypassing an
      existing utility, host/stdlib primitive, or declared dependency—or
@@ -160,8 +160,7 @@ burden plus cumulative impact across the diff**—never line count alone:
      at `Medium` (triggering Scoped Early-Exit when adoption supersedes a
      substantial custom unit, including offline pending evaluation; verify
      uninstalled candidates online before naming them and never fabricate
-     package claims offline). Under review's
-     [two context trust tiers](review-methodology/change-review.md#two-context-trust-tiers),
+     package claims offline). Under the entry flow's authority boundary,
      justified custom ownership requires either a verified hard constraint or an
      authoritative decision-owner selection made after seeing the comparison
      (never untrusted author preference, untrusted PR prose, or sunk effort),
@@ -190,7 +189,7 @@ burden plus cumulative impact across the diff**—never line count alone:
   3. explicitly approved staged interfaces or live legacy/persistence/rollback
      compatibility obligations; and
   4. concise comments explaining non-obvious `why`, invariants, or constraints.
-- **Untouched pre-existing debt stays non-blocking** (see
+- **Untouched pre-existing debt stays non-blocking in change reviews** (see
   [File cohesion and splitting review](file-cohesion-review.md#triage-split-responsibility-and-severity)
   for the bounded `Low` advisory on touched legacy files).
 
@@ -210,8 +209,8 @@ over that unit.
 Keep Pass 2 lookups targeted (sibling utilities, callers, manifests, upstream
 contracts), using
 [Optional read-only helper subagents](review-methodology/review-methodology.md#optional-read-only-helper-subagents)
-on large diffs and verifying leads. Pass 3a still walks every non-superseded
-file and diff hunk.
+on large scopes and verifying leads. Maintain the full
+[Pass 3a inspection scope](review-methodology/review-methodology.md#progressive-review-checklist-selection).
 
 ## Scoped Early-Exit
 
@@ -223,35 +222,37 @@ blocking macro defect leaves the retained structure intact (e.g., reverting one
 unrelated file or trimming one localized block), run full Pass 3 instead.
 
 Scoped Early-Exit has two entry paths that share the same
-`early-exit (micro deferred)` outcome, **deferred micro scope**, and mandatory
-next-round
-[deferred-micro backfill](incremental-review.md#incremental-pass-2-and-pass-3-execution):
+`early-exit (micro deferred)` outcome and **deferred micro scope**:
 
 - **Initial Pass 2 entry (skipped micro checks):** Line-level Pass 3 inspection
   inside superseded areas is unperformed in this round; Pass 3 runs only on
-  independent non-superseded changes and the three red lines across the full
-  diff. Backfill later performs the first full micro inspection of those areas.
+  independent non-superseded areas and the three red lines across the full
+  scope.
 - **Late Pass 3b re-entry (completed-but-withheld micro work):** When bounded
   [Pass 3b root-cause synthesis](review-methodology/review-methodology.md#pass-3b-root-cause-synthesis)
   confirms a superseding foundational flaw after Pass 3a discovery and Pass 3b
   verification already ran, non-red-line local patch findings inside the
   superseded areas are folded concisely into the elevated macro blocker as cost
   evidence and **withheld** as standalone findings (without re-running Pass
-  3a). Because those local findings were withheld rather than emitted, backfill
-  later performs intentional full Pass 3 reassessment—including after an
-  unchanged-head withdrawal.
+  3a).
+
+In subsequent incremental change review, apply mandatory
+[deferred-micro backfill](incremental-review.md#incremental-pass-2-and-pass-3-execution)
+to perform the first full micro inspection or reassess withheld work, including
+after an unchanged-head withdrawal. A present-state review reports its deferred
+scope without requiring an incremental review round.
 
 Under **Scoped Early-Exit**:
 
 1. **Defer standalone micro findings inside superseded areas:** Record the
-   superseded areas by durable semantic anchor (**deferred micro scope**) for
-   later backfill, and disclose them in the summary—accurately stating whether
+   superseded areas by durable semantic anchor (**deferred micro scope**)
+   and disclose them in the summary—accurately stating whether
    line-level micro checks were skipped in Pass 2 or completed with
    non-red-line local findings withheld after late Pass 3b escalation.
-2. **Report independent non-superseded changes normally** across every file,
-   diff hunk, and matching Pass 3 checklist (checking them in Pass 3 on Pass 2
+2. **Report independent non-superseded areas normally** across the active
+   Pass 3 scope and matching checklists (checking them in Pass 3 on Pass 2
    entry, or preserving already-verified findings on late Pass 3b entry).
-3. **Report three cross-cutting red lines across the entire diff (including
+3. **Report three cross-cutting red lines across the entire scope (including
    superseded areas)** immediately:
    - **Security and trust-boundary violations** (auth bypasses, injection, path
      traversal, secret exposure, unsafe trust transitions);

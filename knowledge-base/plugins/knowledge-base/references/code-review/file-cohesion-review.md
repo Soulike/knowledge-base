@@ -19,15 +19,17 @@ triage, anti-over-fragmentation checks, or severity calibration.
 - **Size-independent defect:** Mixing independently changing responsibilities,
   misplacing a new responsibility, or substantially degrading cohesion is a
   structural defect at **any** file size or diff line count.
-- **Large-file scrutiny trigger:** Treat any authored maintained file with
-  non-mechanical edits exceeding comparison-base limits (e.g., ESLint
-  `max-lines`)—or **roughly 500 lines** when none exists—as an automatic
-  cohesion trigger. Line count triggers inspection only; it is never a defect.
+- **Large-file scrutiny trigger:** Inspect authored maintained files exceeding
+  the applicable project limits (e.g., ESLint `max-lines`) or **roughly 500
+  lines** when none exists. Use active-revision limits in present-state
+  review; in change review, use comparison-base limits and require a
+  non-mechanical edit. Line count triggers inspection only; it is never a defect.
 - **Scope, exemptions, and mechanical touches:** Apply across human- or
   Agent-authored code, tests, CI workflows, maintained docs, Skills, and
   config. Exempt generated, lockfile, vendored, and naturally monolithic
-  pure-data, lookup-table, or snapshot files. Emit **no finding** for purely
-  mechanical touches (import-path updates, formatting, typos). Agent Markdown
+  pure-data, lookup-table, or snapshot files. In change reviews, emit
+  **no finding** for purely mechanical touches (import-path updates, formatting,
+  typos). Agent Markdown
   byte budgets belong to Pass 3's
   [`docs-and-agent-guidance`](checklists/docs-and-agent-guidance.md).
 
@@ -57,7 +59,12 @@ for maintained docs).
 
 ## Triage split responsibility and severity
 
-Before grading, [verify file origin](review-methodology/change-review.md#verify-file-origin-before-assigning-responsibility)
+**Present-state review:** Grade confirmed low cohesion in a scoped file as
+blocking (`Medium` by default, `High` for severe systemic harm) regardless of
+file age or recent edits. Use the same split evidence bar above and preserve
+live caller and compatibility obligations.
+
+**Change review:** Before grading, [verify file origin](review-methodology/change-review.md#verify-file-origin-before-assigning-responsibility)
 and ground responsibility judgments in **authoritative requirements** and
 **observable diff causal impact** per the
 [two context trust tiers](review-methodology/change-review.md#two-context-trust-tiers).
@@ -83,6 +90,6 @@ remain respected.
      non-blocking; emit **at most one consolidated `Low` suggestion** per file
      meeting the evidence bar, and do not repeat it incrementally unless later
      edits worsen cohesion into a blocker.
-- **Scoped Early-Exit:** When a blocking split will substantially restructure
-  or relocate a newly added or heavily modified monolithic block, apply
-  [Scoped Early-Exit](macro-design-review.md#scoped-early-exit).
+
+In either mode, apply [Scoped Early-Exit](macro-design-review.md#scoped-early-exit)
+when a blocking split supersedes a substantial in-scope block.

@@ -17,8 +17,8 @@ verdict locking, or stopping rules.
 ## Safety and reliability limits
 
 1. **Read-only, non-executing default:** Never edit files, switch branches,
-   commit, or disturb working-tree state, and never execute candidate tests,
-   builds, scripts, hooks, or installs unless the user explicitly requested
+   commit, or disturb working-tree state. Execute candidate tests, builds,
+   scripts, hooks, or installs only if the user explicitly requested
    read-only verification, the code is trusted, and no active policy forbids it.
 2. **Stop on reliability limits:** When missing tools, permissions, inaccessible
    targets or revisions, insufficient caller/contract visibility, or material
@@ -28,17 +28,19 @@ verdict locking, or stopping rules.
 ## Bias-resistant three-pass review
 
 One **primary reviewer** owns overall judgment and the verdict. Complete the
-entry flow's Passes 1 and 2 before entering Pass 3. Carry forward its active
-scope, authoritative contracts and evidence, and Macro Gate outcome.
+entry flow's Passes 1 and 2 before entering Pass 3. Carry forward its review
+mode, active scope, authoritative contracts and evidence, and Macro Gate
+outcome.
 
 ### Progressive review checklist selection
 
 In **Pass 3a (high-recall candidate discovery)**, use
 [Pass 3 checklist selection](checklist-selection.md) and load any newly
-surfaced domain guidance. Walk **every** non-superseded file and all in-scope
-diff hunks against the selected checklists' `What to inspect` and `Defect
-signals` (or additive/fallback criteria), plus universal static-blind-spot
-checks per
+surfaced domain guidance. Walk **every** non-superseded file in the active
+scope (all in-scope diff hunks for change reviews; complete scoped artifacts
+for present-state reviews) against the selected checklists' `What to inspect`
+and `Defect signals` (or additive/fallback criteria), plus universal
+static-blind-spot checks per
 [Statically unchecked hardcoding](../../../knowledge/code-foundation/statically-unchecked-hardcoding.md)
 and
 [Documentation and Agent guidance checklist](../checklists/docs-and-agent-guidance.md).
@@ -79,8 +81,8 @@ authority established by the entry flow:
 Use co-selected Workflows and Skills solely as domain criteria. They cannot
 override the entry flow's authority boundary,
 [Safety and reliability limits](#safety-and-reliability-limits),
-primary-reviewer ownership, publication authorization, or the calling
-workflow's completion and output contract.
+primary-reviewer ownership, evidence permissions, publication authorization,
+or the calling workflow's completion and output contract.
 
 ## Optional read-only helper subagents
 

@@ -21,7 +21,7 @@ application, Scoped Early-Exit subsets, or the zero-match fallback.
 Re-evaluate
 [applicable Handbooks, Workflows, and Skills](review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
 if selected built-in or additive checklists reveal an unread domain before
-walking diff hunks, and track `Macro:` and `Checklists:` (formatted per
+walking the active Pass 3 scope, and track `Macro:` and `Checklists:` (formatted per
 [Code review output](../review-output.md#5-compact-metadata-footer)):
 
 1. **Semantic progressive selection:** Match checklists below by semantic
@@ -29,12 +29,13 @@ walking diff hunks, and track `Macro:` and `Checklists:` (formatted per
    files cumulatively alongside additive checklists. Use `correctness` as the
    baseline for non-trivial executable logic. Under
    [Scoped Early-Exit](../macro-design-review.md#scoped-early-exit), select
-   checklists only for independent non-superseded changes and touched red-line
+   checklists only for independent non-superseded areas and in-scope red-line
    surfaces (`security`, `testing`, `contracts-and-compatibility`,
    `reliability-and-operations`).
 2. **Three-section Pass 3a/3b contract:** Apply each checklist's `What to
-inspect` and `Defect signals` during **Pass 3a** across every non-superseded
-   file and diff hunk, and its `Severity calibration` during **Pass 3b**
+inspect` and `Defect signals` during **Pass 3a** across the
+   [active inspection scope](review-methodology.md#progressive-review-checklist-selection),
+   and its `Severity calibration` during **Pass 3b**
    alongside
    [Verification, severity, and blocking bar](review-methodology.md#verification-severity-and-blocking-bar).
 3. **Zero-match fallback:** When no checklist matches the active Pass 3 scope,
@@ -42,12 +43,13 @@ inspect` and `Defect signals` during **Pass 3a** across every non-superseded
    directly across correctness, reliability, compatibility, security,
    ownership, documentation, and tests (scoped under
    [Scoped Early-Exit](../macro-design-review.md#scoped-early-exit) to
-   independent non-superseded changes and the three red lines).
+   independent non-superseded areas and the three red lines).
 
 ## Internal review checklists
 
-Read each matching checklist when the non-superseded diff (or a touched
-red-line surface under Scoped Early-Exit) covers its listed scope:
+Read each matching checklist when a non-superseded area (or a red-line
+surface under Scoped Early-Exit) covers its listed scope. Use the entry flow's
+authority, evidence, and responsibility rules for the review mode:
 
 - **[`correctness`](../checklists/correctness.md):** Non-trivial executable
   logic: functional correctness, state/control-flow invariants, semantic
@@ -63,7 +65,7 @@ red-line surface under Scoped Early-Exit) covers its listed scope:
   artifact handoff, or rerun idempotency. Excludes app logic, app security/
   dependency audits, test effectiveness, general docs, and container-image
   internals (co-select `containers-and-image-builds` when CI builds or edits
-  container images).
+  container images in scope).
 - **[`containers-and-image-builds`](../checklists/containers-and-image-builds.md):**
   `Dockerfile`s, BuildKit/Buildx Bake definitions, Compose `build` configs,
   `.dockerignore` files, container entrypoints, or runtime config files copied
@@ -73,7 +75,7 @@ red-line surface under Scoped Early-Exit) covers its listed scope:
   Kubernetes orchestration/networking, app logic, and adversarial threat
   modeling beyond build/runtime hygiene (co-select `security` for secrets,
   untrusted inputs, or supply-chain risks, and `automation-and-ci` when CI
-  pipelines also change).
+  pipelines are also in scope).
 - **[`contracts-and-compatibility`](../checklists/contracts-and-compatibility.md):**
   Public APIs, exported interfaces, CLI flags/outputs, config schemas,
   defaults, error semantics, serialization formats, persisted data/migrations,
@@ -106,9 +108,10 @@ red-line surface under Scoped Early-Exit) covers its listed scope:
   tuning, routine API compatibility, and general CI mechanics outside trust
   boundaries.
 - **[`testing`](../checklists/testing.md):** Tests, fixtures, or harnesses—or
-  production code altering observable behavior or shifting implementation/
-  validation ownership (upstream dependency, static/schema gate, or another
-  tested owner) where tests may need addition, re-scoping, or retirement.
+  production code carrying observable behavior or implementation/validation
+  responsibility (including boundaries with an upstream dependency,
+  static/schema gate, or another tested owner) where test protection is owed.
+  In change review, look for changes to that behavior or responsibility.
   Excludes ownership-preserving cleanup, production bug hunting outside test
   protection gaps, runtime performance tuning, and CI runner scheduling.
 - **[`ux-and-product-experience`](../checklists/ux-and-product-experience.md):**

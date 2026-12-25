@@ -7,7 +7,8 @@ correctness.
 ## What to inspect
 
 - Verify target browser support, framework versions, and styling/theming
-  conventions from the repository before assessing web APIs, Hooks, or CSS;
+  conventions from the review mode's authoritative sources before assessing
+  web APIs, Hooks, or CSS;
   inspect component lifecycles, DOM/CSS rendering, client fetches/routing/
   storage, and Manifest V3 extension surfaces.
 

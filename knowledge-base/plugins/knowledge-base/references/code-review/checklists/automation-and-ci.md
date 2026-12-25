@@ -11,7 +11,7 @@ least-privilege configuration, determinism, and safe reruns.
   workflow- vs. job-level (`jobs.<job_id>.concurrency`) settings against
   side-effect-free versus mutating jobs, compiled lockfiles/shared imports,
   caches/artifacts, pre-install steps, PR diff-base scripts, and rerun state.
-- **Repository tooling baselines:** Check comparison-base compiler/tooling
+- **Repository tooling baselines:** Check the review mode's authoritative compiler/tooling
   contracts and accepted ADRs before judging intentional version pins or
   compiled workflow lockfile conventions.
 

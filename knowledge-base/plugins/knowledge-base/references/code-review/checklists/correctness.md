@@ -2,7 +2,7 @@
 
 Evaluate functional correctness and directness across the complete affected
 responsibility without regressions, edge-case gaps, semantic exploration
-residue, roundabout local logic, or runtime and matching defects. (Whole-change
+residue, roundabout local logic, or runtime and matching defects. (Macro
 architecture, module boundaries, cross-module reuse, and defensive scope belong
 to Pass 2's
 [Macro design review](../macro-design-review.md).)
@@ -11,9 +11,9 @@ to Pass 2's
 
 - **Full affected responsibility:** Trace control flow, state transitions,
   mutation visibility, and error propagation across callers, sibling paths, and
-  comparison-base contracts to separate upstream-enforced from locally owned
+  authoritative contracts to separate upstream-enforced from locally owned
   preconditions.
-- **Directness and semantic residue:** Inspect whether newly wired branches,
+- **Directness and semantic residue:** Inspect whether in-scope branches,
   toggles, helpers, and local control flow serve a live requirement directly or
   carry trial-and-error residue, live-old-path workarounds, or unnecessary local
   indirection; prefer deterministic static or compiler diagnostics over manual
@@ -73,7 +73,7 @@ to Pass 2's
   indirection, materially roundabout local implementations (with a concrete
   removal anchor or contract-equivalent simpler local replacement and verified
   contract/test blind spots), or repeating patterns of minor local bloat
-  aggregated across the diff.
+  aggregated across the authorized scope.
 - **`Low` (optional):** Strictly reserved for conceptually equivalent stylistic
   alternatives, a single isolated minor expression polish on already-direct
   correct logic, or bounded, justified lexical checks.

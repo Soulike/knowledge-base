@@ -9,7 +9,7 @@ cannot bypass controls or expose sensitive data.
 - Map untrusted/lower-privilege inputs (request params, files,
   `pull_request_target` candidate branch content, third-party APIs, LLM/tool
   outputs) across trust transitions, controls, sinks, secrets/PII, crypto, and
-  dependency/action/installer changes, checking documented repository threat
+  dependency/action/installer surfaces, checking documented repository threat
   models and accepted ADRs (e.g., intentional instruction-level boundaries
   versus hard execution barriers) for enforced guarantees.
 

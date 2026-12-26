@@ -55,19 +55,23 @@ async function commitRepoFiles(
 async function runPrepare(
   workspace: string,
   scope: string,
-  outputOverride?: string,
+  options: { batch?: string; now?: string; outputPath?: string } = {},
 ): Promise<unknown> {
   const outputDirectory = await mkdtemp(
     join(tmpdir(), "content-verification-prepare-out-"),
   );
-  const outputPath = outputOverride ?? join(outputDirectory, "manifest.json");
+  const outputPath =
+    options.outputPath ?? join(outputDirectory, "manifest.json");
   try {
     await executeFile(process.execPath, [script], {
       env: {
         ...process.env,
+        CONTENT_VERIFICATION_BATCH: options.batch,
+        CONTENT_VERIFICATION_NOW: options.now,
         CONTENT_VERIFICATION_SCOPE: scope,
         CONTENT_VERIFICATION_TARGET_MANIFEST: outputPath,
         GITHUB_WORKSPACE: workspace,
+        TZ: "America/Los_Angeles",
       },
     });
     return JSON.parse(await readFile(outputPath, "utf8")) as unknown;
@@ -91,6 +95,132 @@ ${lines.join("\n")}
 }
 
 describe("content-verification prepare-cli", { concurrency: 3 }, () => {
+  it("defaults to UTC calendar buckets across a year boundary and monthly schedule delays", async (t) => {
+    const { directory, revision } = await commitRepoFiles({
+      "AGENTS.md": "# Instructions\n",
+      "knowledge-base/plugins/knowledge-base/knowledge/index.md":
+        catalogMarkdown([["base.md", "evergreen"]]),
+      "knowledge-base/plugins/knowledge-base/knowledge/base.md": "# Base\n",
+    });
+    t.after(() => rm(directory, { force: true, recursive: true }));
+    const scope = "maintained-agent-content";
+
+    for (const [batch, now, bucketIndex] of [
+      [undefined, "2026-12-31T23:59:59.999Z", 3],
+      ["", "2027-01-01T00:00:00.000Z", 1],
+      ["auto", "2027-02-17T00:30:00.000Z", 2],
+    ] as const) {
+      const manifest = parseContentVerificationManifest(
+        await runPrepare(directory, scope, {
+          ...(batch === undefined ? {} : { batch }),
+          now,
+        }),
+        revision,
+        scope,
+      );
+      assert.deepEqual(manifest.batch, {
+        mode: "bucket",
+        bucketCount: 3,
+        bucketIndex,
+        resolvedAt: now,
+        selectedBy: "auto",
+      });
+    }
+  });
+
+  it("switches twice-monthly buckets at UTC midnight on the 15th, not at the cron hour", async (t) => {
+    const { directory, revision } = await commitRepoFiles({
+      "knowledge-base/plugins/knowledge-base/knowledge/index.md":
+        catalogMarkdown([["base.md", "time-sensitive"]]),
+      "knowledge-base/plugins/knowledge-base/knowledge/base.md": "# Base\n",
+    });
+    t.after(() => rm(directory, { force: true, recursive: true }));
+    const scope = "time-sensitive-knowledge";
+
+    for (const [now, bucketIndex] of [
+      ["2026-12-14T23:59:59.999Z", 1],
+      ["2026-12-15T00:00:00.000Z", 2],
+      ["2026-12-29T23:00:00.000Z", 2],
+      ["2027-01-02T00:00:00.000Z", 1],
+    ] as const) {
+      const manifest = parseContentVerificationManifest(
+        await runPrepare(directory, scope, { now }),
+        revision,
+        scope,
+      );
+      assert.deepEqual(manifest.batch, {
+        mode: "bucket",
+        bucketCount: 2,
+        bucketIndex,
+        resolvedAt: now,
+        selectedBy: "auto",
+      });
+      assert.deepEqual(
+        manifest.reviewTargetIds,
+        bucketIndex === 2
+          ? ["knowledge-base/plugins/knowledge-base/knowledge/base.md"]
+          : [],
+      );
+    }
+  });
+
+  it("manually selects a complete, disjoint hash partition that survives catalog churn", async (t) => {
+    const scope = "evergreen-knowledge";
+    const knowledgeDirectory =
+      "knowledge-base/plugins/knowledge-base/knowledge";
+
+    for (const buckets of [
+      [["a.md"], ["b.md"], ["d.md"]],
+      [["c.md"], ["b.md", "e.md"], ["d.md"]],
+    ]) {
+      const leaves = buckets.flat();
+      const { directory, revision } = await commitRepoFiles({
+        [`${knowledgeDirectory}/index.md`]: catalogMarkdown(
+          leaves.map((leaf) => [leaf, "evergreen"]),
+        ),
+        ...Object.fromEntries(
+          leaves.map((leaf) => [`${knowledgeDirectory}/${leaf}`, "# Leaf\n"]),
+        ),
+      });
+      t.after(() => rm(directory, { force: true, recursive: true }));
+
+      for (const [offset, expectedLeaves] of buckets.entries()) {
+        const bucketIndex = offset + 1;
+        const manifest = parseContentVerificationManifest(
+          await runPrepare(directory, scope, { batch: String(bucketIndex) }),
+          revision,
+          scope,
+        );
+        assert.deepEqual(manifest.batch, {
+          mode: "bucket",
+          bucketCount: 3,
+          bucketIndex,
+          selectedBy: "manual",
+        });
+        assert.deepEqual(
+          manifest.reviewTargetIds,
+          expectedLeaves.map((leaf) => `${knowledgeDirectory}/${leaf}`),
+        );
+      }
+    }
+  });
+
+  it("rejects malformed batches and integers outside the category's bucket range", async (t) => {
+    const { directory } = await commitRepoFiles({
+      "knowledge-base/plugins/knowledge-base/knowledge/index.md":
+        catalogMarkdown([["base.md", "time-sensitive"]]),
+      "knowledge-base/plugins/knowledge-base/knowledge/base.md": "# Base\n",
+    });
+    t.after(() => rm(directory, { force: true, recursive: true }));
+
+    for (const batch of ["0", "3", "2.0", "1e0", "garbage"]) {
+      await assert.rejects(
+        () => runPrepare(directory, "time-sensitive-knowledge", { batch }),
+        /CONTENT_VERIFICATION_BATCH must be "auto", "all", or an integer from 1 to 2/u,
+      );
+    }
+  });
+
   it("builds a validated category manifest across isomorphic plugins", async () => {
     const { directory, revision } = await commitRepoFiles({
       "README.md": "# Root\n",
@@ -108,7 +238,7 @@ describe("content-verification prepare-cli", { concurrency: 3 }, () => {
 
     try {
       const manifest = parseContentVerificationManifest(
-        await runPrepare(directory, "evergreen-knowledge"),
+        await runPrepare(directory, "evergreen-knowledge", { batch: "all" }),
         revision,
         "evergreen-knowledge",
       );
@@ -148,7 +278,10 @@ describe("content-verification prepare-cli", { concurrency: 3 }, () => {
         /Content verification scope must be one of/u,
       );
       await assert.rejects(
-        () => runPrepare(directory, "evergreen-knowledge", "relative.json"),
+        () =>
+          runPrepare(directory, "evergreen-knowledge", {
+            outputPath: "relative.json",
+          }),
         /CONTENT_VERIFICATION_TARGET_MANIFEST must be absolute/u,
       );
     } finally {

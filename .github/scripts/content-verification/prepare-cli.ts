@@ -5,7 +5,15 @@ import { promisify } from "node:util";
 
 import { readKnowledgeBaseCatalogs } from "../verification-target-catalog/catalog.ts";
 import { createContentVerificationManifest } from "./manifest.ts";
-import { parseContentVerificationScope } from "./scope.ts";
+import {
+  getContentVerificationBatchPolicy,
+  isContentVerificationBucketIndex,
+  parseContentVerificationScope,
+  parseContentVerificationUtcInstant,
+  resolveContentVerificationAutoBatch,
+  type ContentVerificationBatch,
+  type ContentVerificationScope,
+} from "./scope.ts";
 
 const executeFile = promisify(execFile);
 
@@ -17,6 +25,40 @@ function required(name: string): string {
   return value;
 }
 
+function resolveBatch(
+  scope: ContentVerificationScope,
+  env: NodeJS.ProcessEnv,
+): ContentVerificationBatch {
+  const batch = env.CONTENT_VERIFICATION_BATCH ?? "";
+  switch (batch) {
+    case "all":
+      return { mode: "all" };
+    case "":
+    case "auto": {
+      const now = env.CONTENT_VERIFICATION_NOW;
+      return resolveContentVerificationAutoBatch(
+        scope,
+        now === undefined
+          ? new Date()
+          : parseContentVerificationUtcInstant(now, "CONTENT_VERIFICATION_NOW"),
+      );
+    }
+    default: {
+      const { bucketCount } = getContentVerificationBatchPolicy(scope);
+      const bucketIndex = Number(batch);
+      if (
+        !isContentVerificationBucketIndex(bucketIndex, bucketCount) ||
+        String(bucketIndex) !== batch
+      ) {
+        throw new Error(
+          `CONTENT_VERIFICATION_BATCH must be "auto", "all", or an integer from 1 to ${String(bucketCount)}.`,
+        );
+      }
+      return { mode: "bucket", bucketCount, bucketIndex, selectedBy: "manual" };
+    }
+  }
+}
+
 const workspace = resolve(required("GITHUB_WORKSPACE"));
 const outputPath = required("CONTENT_VERIFICATION_TARGET_MANIFEST");
 const scope = parseContentVerificationScope(
@@ -25,6 +67,7 @@ const scope = parseContentVerificationScope(
 if (!isAbsolute(outputPath)) {
   throw new Error("CONTENT_VERIFICATION_TARGET_MANIFEST must be absolute.");
 }
+const batch = resolveBatch(scope, process.env);
 
 const [{ stdout: revisionOutput }, { stdout: trackedOutput }] =
   await Promise.all([
@@ -44,6 +87,7 @@ const trackedPaths = trackedOutput
 const catalogs = await readKnowledgeBaseCatalogs(workspace, trackedPaths);
 
 const manifest = createContentVerificationManifest({
+  batch,
   catalogs,
   revision,
   scope,

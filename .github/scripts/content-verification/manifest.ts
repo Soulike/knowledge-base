@@ -3,33 +3,25 @@ import {
   type KnowledgeCatalogInputs,
 } from "../verification-target-catalog/catalog.ts";
 import { parseRevision } from "../verification-target-catalog/target-validation.ts";
-import type { VerificationTarget } from "../verification-target-catalog/types.ts";
 import {
-  filterContentVerificationTargets,
   parseContentVerificationManifest,
+  selectContentVerificationTargets,
   type ContentVerificationManifest,
 } from "./manifest-validation.ts";
-import type { ContentVerificationScope } from "./scope.ts";
+import type {
+  ContentVerificationBatch,
+  ContentVerificationScope,
+} from "./scope.ts";
+
+export { selectContentVerificationTargets } from "./manifest-validation.ts";
 
 export type CreateContentVerificationManifestInput = {
+  batch: ContentVerificationBatch;
   catalogs: KnowledgeCatalogInputs;
   revision: string;
   scope: ContentVerificationScope;
   trackedPaths: readonly string[];
 };
-
-export function selectContentVerificationTargets(
-  scope: ContentVerificationScope,
-  targetCatalog: readonly VerificationTarget[],
-): VerificationTarget[] {
-  const targets = filterContentVerificationTargets(scope, targetCatalog);
-  if (targets.length === 0) {
-    throw new Error(
-      `Content verification scope '${scope}' did not discover any targets.`,
-    );
-  }
-  return targets;
-}
 
 export function createContentVerificationManifest(
   input: CreateContentVerificationManifestInput,
@@ -42,9 +34,11 @@ export function createContentVerificationManifest(
   const reviewTargetIds = selectContentVerificationTargets(
     input.scope,
     targetCatalog,
+    input.batch,
   ).map((target) => target.id);
   return parseContentVerificationManifest(
     {
+      batch: input.batch,
       revision,
       reviewTargetIds,
       scope: input.scope,

@@ -43,18 +43,21 @@ const targetCatalog = [
 
 const manifests = {
   "evergreen-knowledge": {
+    batch: { mode: "all" },
     revision,
     reviewTargetIds: ["knowledge/b.md"],
     scope: "evergreen-knowledge",
     targetCatalog,
   },
   "maintained-agent-content": {
+    batch: { mode: "all" },
     revision,
     reviewTargetIds: ["skills/a/SKILL.md", "references/agents/shared.md"],
     scope: "maintained-agent-content",
     targetCatalog,
   },
   "time-sensitive-knowledge": {
+    batch: { mode: "all" },
     revision,
     reviewTargetIds: ["knowledge/a.md"],
     scope: "time-sensitive-knowledge",
@@ -204,7 +207,7 @@ describe("content-verification scope and manifest validation", () => {
             revision,
             scope,
           ),
-        /manifest review target ids must be a non-empty array/u,
+        /manifest review target ids do not match the selected scope batch/u,
       );
       assert.throws(
         () =>
@@ -214,6 +217,59 @@ describe("content-verification scope and manifest validation", () => {
             scope,
           ),
         /unsupported fields: selection/u,
+      );
+    }
+  });
+
+  it("authenticates each batch variant and rejects contradictory or malformed metadata", () => {
+    const timeSensitive = manifests["time-sensitive-knowledge"];
+    const autoBatch = {
+      mode: "bucket",
+      bucketCount: 2,
+      bucketIndex: 1,
+      selectedBy: "auto",
+      resolvedAt: "2028-02-03T00:00:00.000Z",
+    };
+    const candidate = { ...timeSensitive, batch: autoBatch };
+    assert.deepEqual(
+      parseContentVerificationManifest(candidate, revision, candidate.scope),
+      candidate,
+    );
+
+    for (const [batch, diagnostic] of [
+      [{ mode: "all", bucketIndex: 1 }, /unsupported fields: bucketIndex/u],
+      [{ ...autoBatch, bucketCount: 3 }, /batch bucketCount must be 2/u],
+      [
+        { ...autoBatch, bucketIndex: "1" },
+        /batch bucketIndex must be an integer/u,
+      ],
+      [{ ...autoBatch, bucketIndex: 2 }, /does not match its UTC resolvedAt/u],
+      [
+        { ...autoBatch, selectedBy: "manual" },
+        /unsupported fields: resolvedAt/u,
+      ],
+      [{ ...autoBatch, selectedBy: "schedule" }, /batch selectedBy must be/u],
+      [
+        { ...autoBatch, resolvedAt: undefined },
+        /valid ISO-8601 UTC timestamp/u,
+      ],
+      [
+        { ...autoBatch, resolvedAt: "2027-02-29T00:00:00Z" },
+        /valid ISO-8601 UTC timestamp/u,
+      ],
+      [
+        { ...autoBatch, resolvedAt: "2028-02-03T00:00:00" },
+        /valid ISO-8601 UTC timestamp/u,
+      ],
+    ] as const) {
+      assert.throws(
+        () =>
+          parseContentVerificationManifest(
+            { ...candidate, batch },
+            revision,
+            candidate.scope,
+          ),
+        diagnostic,
       );
     }
   });

@@ -10,6 +10,7 @@ import { promisify } from "node:util";
 const executeFile = promisify(execFile);
 const revision = "a".repeat(40);
 const manifest = {
+  batch: { mode: "all" },
   revision,
   reviewTargetIds: ["knowledge/a.md"],
   scope: "time-sensitive-knowledge",
@@ -156,13 +157,58 @@ describe("content-verification gate-cli", () => {
     );
   });
 
+  it("accepts an empty bucket with noop but rejects an injected target or missing category", async () => {
+    const emptyBucket = {
+      ...manifest,
+      batch: {
+        mode: "bucket",
+        bucketCount: 2,
+        bucketIndex: 2,
+        selectedBy: "manual",
+      },
+      reviewTargetIds: [],
+    };
+    const noop = [{ type: "noop", message: "The selected bucket is empty." }];
+
+    assert.match(
+      await runIsolatedGate(noop, { manifestOverride: emptyBucket }),
+      /0 finding\(s\)/u,
+    );
+    await assert.rejects(
+      () => runGate([], { manifestOverride: emptyBucket }),
+      /empty finding result requires a terminal noop/u,
+    );
+    await assert.rejects(
+      () =>
+        runGate(noop, {
+          manifestOverride: {
+            ...emptyBucket,
+            reviewTargetIds: manifest.reviewTargetIds,
+          },
+        }),
+      /manifest review target ids do not match the selected scope batch/u,
+    );
+    await assert.rejects(
+      () =>
+        runGate(noop, {
+          manifestOverride: {
+            ...emptyBucket,
+            targetCatalog: [
+              { files: ["README.md"], id: "README.md", kind: "documentation" },
+            ],
+          },
+        }),
+      /did not discover any targets/u,
+    );
+  });
+
   it("rejects empty review subsets, wrong scopes, wrong manifest filenames, failed agent runs, incomplete reports, and missing noop", async () => {
     await assert.rejects(
       () =>
         runIsolatedGate([{ type: "noop", message: "No findings." }], {
           manifestOverride: { ...manifest, reviewTargetIds: [] },
         }),
-      /manifest review target ids must be a non-empty array/u,
+      /manifest review target ids do not match the selected scope batch/u,
     );
     await assert.rejects(
       () =>

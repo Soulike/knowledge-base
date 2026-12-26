@@ -211,16 +211,16 @@ tracing), consider read-only helper subagents to prevent context saturation
      external callers happen not to trigger it or downstream fallbacks (such as
      fail-closed degradation) or intact outer controls currently contain blast
      radius. Apply the same grounded evidence bar to additive and subtractive
-     requests: asking to add an abstraction, guard, or fallback requires a verified shared reason to
-     change or reachable failure path; asking to remove or simplify requires
-     verified contract equivalence, static and dynamic/text-referenced caller
-     reachability, **test-coverage blind spots** checked so weak tests never
-     mask a live edge case, and concrete removal anchors or a simpler
-     contract-equivalent replacement (never a vague `"rewrite shorter"` or
-     `"simplify"` prompt). When repository evidence points to a plausible
-     external consumer, dynamic entry point, or unresolved compatibility
-     obligation outside local verification, note the uncertainty instead of
-     demanding deletion.
+     requests: asking to add an abstraction, guard, or fallback requires a
+     verified shared reason to change or a failure path admitted by the owning
+     contract; asking to remove or simplify requires verified contract
+     equivalence, static and dynamic/text-referenced caller reachability,
+     **test-coverage blind spots** checked so weak tests never mask a live edge
+     case, and concrete removal anchors or a simpler contract-equivalent
+     replacement (never a vague `"rewrite shorter"` or `"simplify"` prompt).
+     When repository evidence points to a plausible external consumer, dynamic
+     entry point, or unresolved compatibility obligation outside local
+     verification, note the uncertainty instead of demanding deletion.
    - **Testing proposed `Low` downgrades (anti-downgrade invariant):** Before
      grading any confirmed finding as `Low` or `Nit`, check the universal
      `High`/`Medium` rubric and active domain blocking floors in item 4 below.
@@ -231,10 +231,11 @@ tracing), consider read-only helper subagents to prevent context saturation
    - **Falsifying proposed `Looks good` clean passes:** Before concluding no
      blocking defects exist, actively challenge the subject with at least one
      concrete falsification check against in-scope behavior, contract
-     boundaries, or technical claims (constructing a reachable failure
-     counterexample and testing it against actual code/contracts, or verifying
-     key technical claims against authoritative primary sources). Emit a clean
-     pass only when the subject **withstands** that check.
+     boundaries, or technical claims (constructing a failure counterexample
+     admitted by the owning contract and testing it against actual
+     code/contracts, or verifying key technical claims against authoritative
+     primary sources). Emit a clean pass only when the subject **withstands**
+     that check.
 3. **Filter and deduplicate:** Reject disproved false positives, ungrounded
    speculation, and settled or explicitly deferred items; merge overlapping
    findings once at the highest confirmed severity and omit rejected false

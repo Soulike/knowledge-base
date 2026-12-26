@@ -149,7 +149,8 @@ subject or a candidate defect appears in scope.
    fallbacks or swallowed failures, and duplicated validation outside the
    owning boundary—while **protecting genuine external, untrusted, or
    effect-owning trust boundaries**—per
-   [Defensive scope and boundary ownership](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md)
+   [Make each module self-contained across its interface](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#make-each-module-self-contained-across-its-interface),
+   [Defensive scope and boundary ownership](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md),
    and
    [Failure signals and handling](../../knowledge/code-foundation/failure-signals-and-handling.md).
 6. **Verification and test honesty:** Look past green checks for visible-test
@@ -185,8 +186,10 @@ cumulative impact across the authorized scope**—never line count alone:
      Lens 3—bypassing an established option, structured format, or available
      parser, inventing custom internal string-encoding protocols on
      code-consumed seams, or reimplementing a non-trivial general-purpose
-     capability without justified custom ownership per
-     [Govern adoption decisions and justified custom ownership](../../knowledge/software-design/library-adoption-and-custom-implementation.md#govern-adoption-decisions-and-justified-custom-ownership)—block
+     capability without meeting
+     [Govern adoption decisions and justified custom ownership](../../knowledge/software-design/library-adoption-and-custom-implementation.md#govern-adoption-decisions-and-justified-custom-ownership)
+     and, for ad-hoc parsing or string codecs,
+     [Default to structured data and established parsers for code-consumed text](../../knowledge/code-foundation/regular-expressions-and-string-matching.md#default-to-structured-data-and-established-parsers-for-code-consumed-text)—block
      at `Medium`, aggregating coupled producer-consumer stringly-typed seams
      into **one cohesive `Medium` finding** and triggering Scoped Early-Exit
      when adopting the established option or upgrading to a structured
@@ -198,7 +201,9 @@ cumulative impact across the authorized scope**—never line count alone:
      selection made after seeing the comparison (never untrusted author
      preference, untrusted PR prose, or sunk effort), with any non-obvious
      rationale absent from an existing repository contract or ADR recorded
-     briefly in a maintained artifact rather than solely in PR discussion.
+     briefly in a maintained artifact rather than solely in PR discussion—and
+     for ad-hoc parsing or custom string codecs, narrow boundary/adapter
+     quarantine with immediate structured decoding and adapter tests.
 - **Bounded `Low` alternatives on compliant code:** Strictly conceptually
   equivalent stylistic/idiomatic alternatives where the current design already
   solves the requirement directly, isolated minor polish, or a small
@@ -213,14 +218,13 @@ cumulative impact across the authorized scope**—never line count alone:
      representation, failure mapping, or volatility isolation (excluding
      reimplementing the underlying protocol/client machinery);
   3. explicitly approved staged interfaces or verified external/published
-     legacy, persistence, or rollback compatibility obligations (an internally
-     owned artifact previously read only as human-readable prose is not
-     automatically a protected compatibility constraint when owned code begins
-     extracting structured fields from it—unless an authoritative external
-     consumer or unresolved unknown-caller obligation in present-state review
-     requires the legacy layout, challenge the representation itself and prefer
-     upgrading new writes to a structured contract, isolating any required
-     lossless legacy read in a narrow migration shim); and
+     legacy, persistence, or rollback compatibility obligations (internally
+     owned human-readable prose gaining a programmatic consumer is not
+     automatically exempt unless an authoritative external consumer or
+     unresolved unknown-caller obligation in present-state review requires that
+     layout; challenge the representation per
+     [Prefer structured data and established parsers over four traps](../../knowledge/code-foundation/regular-expressions-and-string-matching.md#prefer-structured-data-and-established-parsers-over-four-traps));
+     and
   4. concise comments explaining non-obvious `why`, invariants, or constraints.
 
 ## Pass 2 outcomes

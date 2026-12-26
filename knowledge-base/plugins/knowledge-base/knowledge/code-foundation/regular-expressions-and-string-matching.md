@@ -52,21 +52,22 @@ custom internal string-encoding protocol only under two narrow exits:
 1. **Verified uncontrollable external constraint:** An external source outside
    the repository's control is verified (across documentation, APIs, flags,
    schemas, and established parsers) to expose no structured representation or
-   parser. Before committing to scraping that source during authoring, stop,
-   report the checked alternatives and fragility risks, and obtain explicit
-   decision-owner authorization (unless an authoritative repository contract or
-   ADR already records the constraint)—the decision owner may know a structured
-   alternative or prefer a different boundary contract; or
+   parser. During authoring, stop, report the checked alternatives and fragility
+   risks, and obtain explicit decision-owner authorization before committing to
+   scraping unless an authoritative repository contract or ADR already records
+   the constraint—the decision owner may know a structured alternative or prefer
+   a different boundary contract; or
 2. **Explicit decision-owner authorization:** When a structured option exists
    yet a concrete tradeoff warrants ad-hoc handling, the maintainer or decision
    owner explicitly selects that tradeoff after reviewing the structured
-   alternatives and fragility cost, recording any non-obvious rationale briefly
-   in a maintained artifact.
+   alternatives and fragility cost.
 
-When either exit applies, quarantine the scraping or codec inside the single
-narrowest boundary or adapter seam, decode immediately into validated structured
-values so no downstream caller or test inspects raw text, and pin valid,
-malformed, and boundary cases with adapter tests.
+Under either exit, record any non-obvious constraint or rationale absent from an
+existing repository contract or ADR briefly in a maintained artifact, quarantine
+the scraping or codec inside the single narrowest boundary or adapter seam,
+decode immediately into validated structured values so no downstream caller or
+test inspects raw text, and pin valid, malformed, and boundary cases with
+adapter tests.
 
 ## Prefer structured data and established parsers over four traps
 

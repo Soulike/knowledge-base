@@ -73,7 +73,7 @@ Defensive behavior is justified when a realistic value admitted by the actual in
 
 Keep the behavior when that trace reaches the module's current contract. Unchecked network, file, database, deserialized, or human-authored values can require runtime decoding even when a type declaration describes their expected shape. A module that interprets a pathname and performs a privileged filesystem effect, for example, owns the validation needed to keep that effect within its contract.
 
-Defer the behavior when the producer is hypothetical, the interface cannot admit the value, the supported execution path excludes it, an upstream contract already owns the decision, or another domain module would have to choose the policy. A test that can construct an impossible value does not make the value part of the production interface.
+Defer the behavior when the producer is hypothetical, a self-contained boundary genuinely excludes the value (the module's own interface or type system cannot admit it, module-internal encapsulation gates every entry through the module's own validating boundary, or an invoked dependency's supported contract already enforces it before any unsafe effect per [Make each module self-contained across its interface](../code-foundation/module-responsibility-and-interfaces.md#make-each-module-self-contained-across-its-interface)), or another domain module owns the product policy—never merely because current external callers happen not to pass the value. A test that can construct an impossible value does not make the value part of the production interface.
 
 ## Justify responsibilities throughout staged changes
 
@@ -109,11 +109,11 @@ For each proposed branch, type, export, validation, fallback, compatibility rule
 2. What semantic decision does it make visible to callers?
 3. Which module owns that decision and the contract that expresses it?
 4. What independent event or policy change would require this behavior to change?
-5. Does an upstream dependency or another domain module already own the behavior?
+5. Does an invoked dependency's supported contract or another domain module already own the behavior?
 6. Can the state occur through the real interface and supported execution path?
 7. If this module disappeared, would required complexity spread to callers, remain with another owner, or disappear because no current capability needs it? Evaluating [caller leverage](../code-foundation/module-responsibility-and-interfaces.md#measure-depth-by-caller-leverage)—whether the module concentrates real complexity rather than passing calls through or adding caller burden—still permits a deliberately thin adapter when it isolates an external contract, translates representations and failures, or keeps technology volatility out of a domain module.
 
-Keep the behavior in the proposed module only when the answers identify one coherent current responsibility there. Otherwise move it to its semantic owner, rely on the authoritative upstream contract, include it in a defined staged responsibility, or defer it until a real requirement establishes the missing decision.
+Keep the behavior in the proposed module only when the answers identify one coherent current responsibility there. Otherwise move it to its semantic owner, rely on the invoked dependency's authoritative contract, include it in a defined staged responsibility, or defer it until a real requirement establishes the missing decision.
 
 ## Compare boundary cases
 

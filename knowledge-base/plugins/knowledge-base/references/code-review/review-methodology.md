@@ -198,34 +198,44 @@ tracing), consider read-only helper subagents to prevent context saturation
    it, upstream drift passes or falls back silently, or tests mirror the same
    copy.
 2. **Apply symmetric verification to blockers, downgrades, and clean passes:**
-   - **Confirming blocking candidates (`High` or `Medium`):** Trace trigger and
-     impact end to end from reachable callers, inputs, or reader journeys,
-     check authoritative contracts/ADRs, and search for counterexamples
-     proportionate to impact to reject false positives. Apply the same grounded
-     evidence bar to additive and subtractive requests: asking to add an
-     abstraction, guard, or fallback requires a verified shared reason to
-     change or reachable failure path; asking to remove or simplify requires
-     verified contract equivalence, static and dynamic/text-referenced caller
-     reachability, **test-coverage blind spots** checked so weak tests never
-     mask a live edge case, and concrete removal anchors or a simpler
-     contract-equivalent replacement (never a vague `"rewrite shorter"` or
-     `"simplify"` prompt). When repository evidence points to a plausible
-     external consumer, dynamic entry point, or unresolved compatibility
-     obligation outside local verification, note the uncertainty instead of
-     demanding deletion.
+   - **Confirming blocking candidates (`High` or `Medium`):** Judge whether a
+     defect holds against the **owning unit's own admitted interface, contract,
+     and applicable domain invariants** per
+     [Make each module self-contained across its interface](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#make-each-module-self-contained-across-its-interface),
+     checking authoritative contracts/ADRs and searching for counterexamples
+     proportionate to impact. Trace callers, inputs, reader journeys, and
+     downstream effects to establish scope and calibrate severity (`High` vs.
+     `Medium`)—rejecting a candidate as a false positive only when the unit's
+     own self-contained boundary genuinely excludes the state or the observed
+     behavior is the intended authoritative contract, never because current
+     external callers happen not to trigger it or downstream fallbacks (such as
+     fail-closed degradation) or intact outer controls currently contain blast
+     radius. Apply the same grounded evidence bar to additive and subtractive
+     requests: asking to add an abstraction, guard, or fallback requires a
+     verified shared reason to change or a failure path admitted by the owning
+     contract; asking to remove or simplify requires verified contract
+     equivalence, static and dynamic/text-referenced caller reachability,
+     **test-coverage blind spots** checked so weak tests never mask a live edge
+     case, and concrete removal anchors or a simpler contract-equivalent
+     replacement (never a vague `"rewrite shorter"` or `"simplify"` prompt).
+     When repository evidence points to a plausible external consumer, dynamic
+     entry point, or unresolved compatibility obligation outside local
+     verification, note the uncertainty instead of demanding deletion.
    - **Testing proposed `Low` downgrades (anti-downgrade invariant):** Before
      grading any confirmed finding as `Low` or `Nit`, check the universal
      `High`/`Medium` rubric and active domain blocking floors in item 4 below.
      Never downgrade a confirmed blocking defect because a workaround exists,
-     only a non-default path is affected, the scope is small, the artifact is
-     docs/config/tests, or out of reluctance to block.
+     current callers do not trigger it, a fallback or outer control limits
+     blast radius, only a non-default path is affected, the scope is small, the
+     artifact is docs/config/tests, or out of reluctance to block.
    - **Falsifying proposed `Looks good` clean passes:** Before concluding no
      blocking defects exist, actively challenge the subject with at least one
      concrete falsification check against in-scope behavior, contract
-     boundaries, or technical claims (constructing a reachable failure
-     counterexample and testing it against actual code/contracts, or verifying
-     key technical claims against authoritative primary sources). Emit a clean
-     pass only when the subject **withstands** that check.
+     boundaries, or technical claims (constructing a failure counterexample
+     admitted by the owning contract and testing it against actual
+     code/contracts, or verifying key technical claims against authoritative
+     primary sources). Emit a clean pass only when the subject **withstands**
+     that check.
 3. **Filter and deduplicate:** Reject disproved false positives, ungrounded
    speculation, and settled or explicitly deferred items; merge overlapping
    findings once at the highest confirmed severity and omit rejected false
@@ -244,9 +254,9 @@ tracing), consider read-only helper subagents to prevent context saturation
      semantic inaccuracy, contract violation, missing required protection, or
      non-authoritative silent-drift hardcoding (per
      [Statically unchecked hardcoding](../../knowledge/code-foundation/statically-unchecked-hardcoding.md),
-     excluding its valid literal boundaries) causing reachable failure,
-     misleading callers/readers, or introducing material maintenance
-     regression.
+     excluding its valid literal boundaries) causing failure under inputs or
+     states admitted by the owning contract, misleading callers/readers, or
+     introducing material maintenance regression.
    - **`Low` (optional):** Strictly reserved for optional improvements to an
      already-correct, contract-compliant subject with no defect, inaccuracy, or
      required-protection gap.

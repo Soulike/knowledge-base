@@ -24,7 +24,7 @@ be established within a consuming workflow.
    [Defensive scope and boundary ownership](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#justify-responsibilities-throughout-staged-changes)
    to judge whether affected code and its arrangement remain justified.
    Apply
-   [Test coverage obligations](../../knowledge/software-testing/test-coverage-obligations.md#remove-spent-migration-scaffolding)
+   [Test coverage obligations](../../knowledge/software-testing/test-coverage-obligations.md#keep-change-verification-tests-temporary)
    when test protection or scaffolding is affected.
 3. Trace related callers, dependencies, and support artifacts beyond the changed
    files. Inspect the tests, adapters, configuration, scripts, dependencies, or

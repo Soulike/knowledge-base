@@ -29,10 +29,12 @@ protects locally owned behavior.
    for reusable modules,
    [marginal protection](../../../knowledge/software-testing/test-coverage-obligations.md#find-marginal-protection)
    when downshifting so retired higher-layer assertions are not translated 1:1,
-   and
    [reassessing tests after ownership shifts](../../../knowledge/software-testing/test-coverage-obligations.md#reassess-tests-after-ownership-shifts)
    when behavior-preserving changes move enforcement to a dependency, static/
-   schema gate, or another tested owner) and
+   schema gate, or another tested owner, and
+   [keeping change-verification tests temporary](../../../knowledge/software-testing/test-coverage-obligations.md#keep-change-verification-tests-temporary)
+   so checks anchored to a retired pre-change state do not remain in the suite
+   without a live obligation or reachable reintroduction path) and
    [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md).
    Record both unowned tests and unprotected live behaviors.
 2. **Check fault-revealing state and scale dimensions** for stateful,

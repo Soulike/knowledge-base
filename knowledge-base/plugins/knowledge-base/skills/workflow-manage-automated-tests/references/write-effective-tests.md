@@ -47,8 +47,10 @@ and any conditionally required guidance are loaded.
    - **Existing protection sufficient:** current local, downstream, or static
      evidence already catches the named fault.
    - **New or modified test required:** a live behavior has an uncovered fault.
-6. Separate migration-only scaffolding from permanent protection, carrying
-   dispositions from
+6. Separate temporary change-verification checks and transition scaffolding
+   anchored to pre-change state from permanent live-contract protection per
+   [Keep change-verification tests temporary](../../../knowledge/software-testing/test-coverage-obligations.md#keep-change-verification-tests-temporary),
+   carrying dispositions from
    [Migration retirement assessment](../../../references/software-design/migration-retirement-assessment.md)
    when migration obligations apply.
 
@@ -108,7 +110,12 @@ For authorized implementations, verify every reliance on automated protection:
    collected.
 2. Use a safe, reversible temporary mutation when required by the project or
    needed to prove the new/refactored test catches its named fault. Restore
-   every temporary change and inspect the working tree afterward.
+   every temporary perturbation and remove any temporary change-verification
+   tests, fixtures, or pre-change-state assertions written only to drive or
+   confirm the transition once no live obligation or reachable reintroduction
+   path remains
+   ([Keep change-verification tests temporary](../../../knowledge/software-testing/test-coverage-obligations.md#keep-change-verification-tests-temporary)),
+   then inspect the working tree afterward.
 3. For **No automated test owed**, run the applicable static, schema, or
    non-test validation instead. For **Production responsibility not
    established**, report the missing requirement, supported path, or owner
@@ -122,7 +129,8 @@ For an implementation, finish only when every target behavior has a supported
 disposition, every production-responsibility gap is reported without a
 cementing test, every automated protection claim is collected and effective,
 every no-test disposition has its applicable validation, and every temporary
-perturbation is gone. For a plan or assessment, finish without executing or
-editing tests when each disposition, proposed protection (with placement or
-helper-reuse plan), and missing evidence item is explicit. In both modes,
-report performed and skipped checks with their outcomes.
+perturbation and spent change-verification test or assertion is gone. For a
+plan or assessment, finish without executing or editing tests when each
+disposition, proposed protection (with placement or helper-reuse plan), and
+missing evidence item is explicit. In both modes, report performed and skipped
+checks with their outcomes.

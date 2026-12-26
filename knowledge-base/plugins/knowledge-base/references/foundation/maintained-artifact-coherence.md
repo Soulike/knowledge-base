@@ -72,10 +72,11 @@ additions versus deletions relative to the task goal—to verify that every adde
 block earns its ongoing maintenance cost, especially when a change meant to
 simplify, consolidate, replace, or remove content still grows net size. Remove
 semantic exploration residue—abandoned trial branches, flags or helpers left
-wired into call paths, leftover debug scaffolding, unrequested side edits,
-redundant prose restatements, and unnecessary intermediate layers—and replace
-any roundabout passage with a concrete, contract-preserving simpler structure
-rather than running directionless rewrite passes. Verify contract equivalence,
+wired into call paths, leftover debug scaffolding, temporary change-verification
+tests anchored only to pre-change state, unrequested side edits, redundant prose
+restatements, and unnecessary intermediate layers—and replace any roundabout
+passage with a concrete, contract-preserving simpler structure rather than
+running directionless rewrite passes. Verify contract equivalence,
 reachability, and test-coverage blind spots directly, since a passing check
 suite alone can miss uncovered paths.
 
@@ -136,7 +137,7 @@ records that own those events (such as commits, pull requests, issues, or
 decision records). Express live maintained artifacts directly in their current
 state, including during in-place edits, without embedding old-versus-new
 contrasts, negated superseded wording, or review-thread defenses into live
-code, commentary, documentation, or instructions.
+code, tests, commentary, documentation, or instructions.
 
 Genuinely shared cross-cutting mechanisms or representative end-to-end
 integration boundaries have their own semantic ownership and legitimately stay

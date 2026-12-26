@@ -143,7 +143,9 @@ unknown state; evidence of actual harm is not required.
 
 Use explicit prohibitions for hard boundaries or recurring failure modes that
 positive wording alone cannot protect, paired with the required alternative
-and its reason.
+and its reason. Review and diagnostic checklists may use concise, concrete
+failure-mode cues to aid recall, while judging them against the positive
+standard rather than making the cues an exhaustive definition of quality.
 
 Make each consequential decision owned and observable. Tell the Agent when to
 investigate facts, inspect evidence, ask the user, follow an existing project

@@ -97,17 +97,12 @@ known documentation need or for change impact.
    beyond its desired outcome, and examples preserve choices the underlying
    authority permits.
 
-   When documenting executable, versioned, or operated software or source
-   commentary, also apply
-   [Assign authority by claim facet](../../../knowledge/documentation/software-development-documentation.md#assign-authority-by-claim-facet):
-   distinguish caller-visible contracts from observed single-version runtime
-   behavior, do not infer undeclared intent from names or observed value
-   propagation alone, treat declarations and passing examples as establishing
-   only the facets they actually define or exercise, and verify that
-   specifications, READMEs, and architectural explanations point to
-   authoritative sources, discovery mechanisms, and contract invariants instead
-   of hand-copying unchecked volatile paths, directory trees, or step
-   inventories that drift or induce hardcoded implementations.
+   When the software-development guidance applies, use
+   [Assign authority by claim facet](../../../knowledge/documentation/software-development-documentation.md#assign-authority-by-claim-facet)
+   and
+   [Point to authorities instead of hand-copying volatile snapshots](../../../knowledge/documentation/software-development-documentation.md#point-to-authorities-instead-of-hand-copying-volatile-snapshots)
+   to verify claims and record why any snapshot retained in the changed
+   material is justified.
 
 3. Perform a thorough self-check of the final content and required routes
    against

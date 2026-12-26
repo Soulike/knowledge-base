@@ -2,24 +2,22 @@
 
 Use this procedure when selected by
 [Model the artifact and select the path](../SKILL.md#model-the-artifact-and-select-the-path)
-to design a new Skill, Agent instruction file, or Agent prompt, or to update an
-existing one for a settled requirement.
+to design or update Agent guidance for a settled requirement.
 
 ## Model the task, audience, and boundaries
 
 1. Establish the starting inputs, decisions, tool and authority boundaries,
    failure/stopping states, and observable completion conditions from real work
    rather than from a file template.
-   - For **Skills**, apply
-     [Model the Skill and its boundaries](../../../references/agents/skill-authoring.md#model-the-skill-and-its-boundaries):
-     separate tasks or scopes with different inputs, results, completion states,
-     privileged side effects, or maintenance lifecycles, and keep reading-only
-     guidance free of invented execution gates.
+   - For **Skills**, decide what the Skill owns using
+     [Model the Skill and its boundaries](../../../references/agents/skill-authoring.md#model-the-skill-and-its-boundaries).
    - For **project or system Agent instructions (`AGENTS.md`, `CLAUDE.md`,
      prompts)**, identify target clients, instruction hierarchy precedence, and
      every existing file in the chain from repository root to deepest working
      directory so new rules do not duplicate, override unexpectedly, or push the
      combined chain past its client budget.
+   - For **disclosed Agent references**, establish which decision the reference
+     supports and which prerequisites its readers need at that point.
 2. Write from the consuming Agent's runtime perspective so the Agent can adapt
    to its live workspace, inputs, and tools rather than copying system-wide
    design specifications. Read (if not already loaded) and apply

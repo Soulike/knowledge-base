@@ -10,8 +10,8 @@ triggers—and how to run and interpret that probe.
 
 Low-risk edits need no probe. Probes test whether the text supplies enough
 context for an unfamiliar or weaker reader; they do not turn every edit into an
-end-to-end compliance exam or demand that weaker models overcome genuine
-capability limits on already explicit instructions.
+end-to-end compliance exam or require weaker models to overcome genuine
+capability limits.
 
 ## When to update
 
@@ -74,25 +74,26 @@ selection), or author conclusions.
 ## Attribute findings and repair
 
 Inspect any probe confusion, misstated boundary, or skipped step against the
-authoritative text before deciding how to act:
+authoritative guidance and the reader's actual path before deciding how to act.
+For Skills, use
+[Review the composed bundle](skill-authoring.md#review-the-composed-bundle)
+to check disclosure timing and procedural executability.
 
-- **Document blind spot (repair the text):** When the probe fails or guesses
-  because the document omitted a prerequisite, compressed a causal step, left a
-  term undefined, or left a trigger or boundary ambiguous, write the missing
-  premise or distinction directly into the authoritative document and re-probe
-  the affected passage or scenario in a fresh context. Repair the missing
-  premise, principle, or responsibility boundary directly—without patching
-  probe questions by hardcoding runtime-discoverable schemas, concrete tool or
-  subagent names, internal constants, or unrelated peer lists. When a probe
-  surfaces an edge case in an optional, reversible, or low-stakes path, prefer
-  tightening a simple fail-closed boundary over accreting new prose states,
-  special-case flags, or partial-salvage branches per
+- **Document blind spot (repair the guidance):** If the probe failed or
+  guessed because guidance was missing, ambiguous, disclosed too late, or
+  depended on an unreliable procedure such as prose-only state tracking, fix
+  the premise, route, or procedure at its authoritative owner. Re-probe the
+  affected passage or scenario in a fresh context. Repair the guidance
+  directly rather than hardcoding runtime-discoverable schemas, tool or
+  subagent names, internal constants, or unrelated peer lists to pass a
+  particular probe. For an optional, reversible, or low-stakes path, prefer
+  tightening a simple fail-closed boundary per
   [Write Skill instructions](skill-authoring.md#write-skill-instructions).
-- **Model capability boundary (stop):** When inspection confirms that the
-  needed prerequisite, distinction, or instruction is already explicitly and
-  unambiguously stated in the document, treat a weaker model's missed
-  secondary link in a deep multi-hop chain or general reasoning failure as a
-  model capability limit rather than a documentation defect.
+- **Model capability boundary (stop):** Attribute a reasoning miss to model
+  capability only if the needed guidance was explicit, unambiguous, available
+  before the decision it governed, and reliably executable with complexity
+  proportionate to the task. Stop without repeating probes on unchanged
+  guidance to chase a pass.
 
 ## Summarize probe decisions
 

@@ -116,14 +116,10 @@ Bind each probe to the exact current document content or revision being
 evaluated. Re-probe after repairing a document blind spot rather than reusing an
 older result.
 
-Separate probe outcomes into three dispositions per
-[Attribute findings and repair](reader-understanding.md#attribute-findings-and-repair):
-
-- **Clear:** the probe understood boundaries/triggers and surfaced no missing
-  document premises.
-- **Document blind spot:** the probe misread a boundary, guessed a premise, or
-  hit trigger ambiguity traceable to missing or unclear text — repair the
-  document and re-probe the affected passage.
-- **Model capability limit / incomplete:** the needed rule is explicit in the
-  text and confirmed clear, or a required tool/context boundary was unavailable.
-  Do not retry repeatedly on unchanged text to chase a passing run.
+Record **clear** when the probe understood the applicable guidance and surfaced
+no missing premises. Record **incomplete** when the evaluation environment
+could not provide a required tool or context the task normally has. For an
+observed miss, apply
+[Attribute findings and repair](reader-understanding.md#attribute-findings-and-repair)
+to distinguish a document blind spot from a model capability limit and decide
+whether to repair and re-probe or stop.

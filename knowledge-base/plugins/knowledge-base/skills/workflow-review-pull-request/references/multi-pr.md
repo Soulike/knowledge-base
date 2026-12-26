@@ -10,7 +10,7 @@ publication boundaries, while each individual PR follows
 
 Keep orchestrator duties separate from each per-PR reviewer subagent (and from
 intra-PR
-[Optional read-only helper subagents](../../../references/code-review/review-methodology/review-methodology.md#optional-read-only-helper-subagents)):
+[Optional read-only helper subagents](../../../references/code-review/review-methodology.md#optional-read-only-helper-subagents)):
 
 - **Main orchestrator:** Resolves each PR target, prefetches shared-checkout
   Git objects safely when applicable, dispatches one independent subagent per
@@ -40,8 +40,7 @@ intra-PR
    to subagents; otherwise inspect read-only via platform CLI/MCP tools.
 3. Explicitly pass each subagent paths to
    [the PR Skill](../SKILL.md),
-   [Change review](../../../references/code-review/review-methodology/change-review.md),
-   [Code review methodology](../../../references/code-review/review-methodology/review-methodology.md),
+   [Code review methodology](../../../references/code-review/review-methodology.md),
    and the matching platform reference, along with its immutable target
    metadata and additive user criteria. Do not assume inherited repo
    instructions or preloaded Skills.
@@ -51,7 +50,7 @@ intra-PR
 - Dispatch one subagent per valid PR in parallel, respecting active concurrency
   limits (batching in waves when needed).
 - Allow nested
-  [Optional read-only helper subagents](../../../references/code-review/review-methodology/review-methodology.md#optional-read-only-helper-subagents)
+  [Optional read-only helper subagents](../../../references/code-review/review-methodology.md#optional-read-only-helper-subagents)
   for large/cross-cutting PRs when nesting is supported, degrading smoothly to
   single-context review under depth or concurrency limits.
 - **No-subagent fallback:** When subagent delegation is unavailable, review

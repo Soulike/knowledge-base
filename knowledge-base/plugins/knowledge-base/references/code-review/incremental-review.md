@@ -63,27 +63,27 @@ targeted diffs with rename/move detection, full affected files, blast radius,
 comparison-base contracts, and previously verified invariants) **before**
 reading author replies or checking off prior blockers. Then reconcile
 authoritative requirements against untrusted author narrative per
-[Two context trust tiers](review-methodology/change-review.md#two-context-trust-tiers).
+[Change review context reconciliation](pass-2-macro.md#change-review).
 
 ### Incremental Pass 2 and Pass 3 execution
 
 Re-evaluate
-[applicable Handbooks, Workflows, and Skills](review-methodology/review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
+[applicable Handbooks, Workflows, and Skills](review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
 over the delta, its blast radius, and all open prior blockers (including on
 same-head reruns and fresh sessions), then apply Pass 2 and Pass 3 for the
 active incremental scope:
 
 - **Delta incremental (`prior_reviewed_head != current_head`):** Use
-  the [change-review Pass 2 framing and Macro Gate](review-methodology/change-review.md#pass-2-context-reconciliation-and-macro-gate)
-  and [shared Pass 3](review-methodology/review-methodology.md#bias-resistant-three-pass-review)
-  over the delta (including every changed hunk), its blast radius,
-  non-superseded open blockers, and red-line surfaces, scaling cross-file exploration
+  [Pass 2: Macro design review](pass-2-macro.md) and
+  [Pass 3](review-methodology.md#three-pass-review-pipeline) over the delta
+  (including every changed hunk), its blast radius, non-superseded open
+  blockers, and red-line surfaces, scaling cross-file exploration
   proportionately and recording footer tokens per
   [Code review output](review-output.md#5-compact-metadata-footer).
 - **Multi-round macro-erosion escalation:** Expand Pass 2 from the delta to the
   **complete resulting affected unit** (`comparison base..current_head`)—then
   run Pass 3 or
-  [Scoped Early-Exit](macro-design-review.md#scoped-early-exit)—whenever:
+  [Scoped Early-Exit](review-methodology.md#scoped-early-exit)—whenever:
   - the delta introduces new or cross-cutting behavior, abstractions, or
     dependencies;
   - the delta introduces a large file or pushes an authored file past
@@ -96,16 +96,23 @@ active incremental scope:
   - successive rounds uncover new edge-case defects in the same custom
     technical capability (treat recurring churn as evidence when reassessing
     its build-vs.-adopt premise).
+- **Build-vs.-adopt blocker withdrawal:** Reassess a prior build-vs.-adopt
+  blocker against the justified custom-ownership predicate in
+  [Pass 2: Macro design review](pass-2-macro.md#concrete-evidence-and-authorized-scope-blocking-bar).
+  Withdraw it only when new grounded evidence, an authoritative decision-owner
+  selection, or newly recorded maintained-artifact rationale closes the
+  remaining gap so the full predicate is satisfied (a PR reply alone never
+  satisfies a missing maintained-artifact record). Withdrawal unlocks
+  deferred-micro backfill below over that unit.
 - **Deferred micro backfill (after prior Scoped Early-Exit):** Evaluate each
   deferred area independently:
-  - Once its blocking macro defect resolves, is withdrawn (including per
-    [Build-vs.-adopt blocker withdrawal](macro-design-review.md#build-vs-adopt-blocker-withdrawal)),
-    or is reclassified—even on a same-head rerun—run Pass 2 on the resulting
-    design and **backfill full Pass 3** across `comparison base..current_head`
-    for that area (staying in Scoped Early-Exit if a new foundational macro
-    defect appears). Full Pass 3 backfill applies uniformly regardless of how
-    the prior round entered
-    [Scoped Early-Exit](macro-design-review.md#scoped-early-exit): it performs
+  - Once its blocking macro defect resolves, is withdrawn (including under
+    **Build-vs.-adopt blocker withdrawal** above), or is reclassified—even on a
+    same-head rerun—run Pass 2 on the resulting design and **backfill full Pass
+    3** across `comparison base..current_head` for that area (staying in Scoped
+    Early-Exit if a new foundational macro defect appears). Full Pass 3
+    backfill applies uniformly regardless of how the prior round entered
+    [Scoped Early-Exit](review-methodology.md#scoped-early-exit): it performs
     the first micro inspection when Pass 3 was skipped in Pass 2, and performs
     intentional full reassessment—including on an unchanged-head withdrawal—when
     late Pass 3b escalation previously withheld non-red-line local findings
@@ -116,9 +123,9 @@ active incremental scope:
 - **Same-head rerun (`prior_reviewed_head == current_head`) without backfill:**
   Inspect discussion updates, author evidence, authoritative contract updates,
   checks, and open blockers directly. Apply the
-  [pre-output verdict lock](review-methodology/review-methodology.md#lock-the-verdict-before-output)
-  to the resulting findings and record the code-free same-head tokens
-  per [Code review output](review-output.md#5-compact-metadata-footer).
+  [pre-output verdict lock](review-methodology.md#lock-the-verdict-before-output)
+  to the resulting findings and record the code-free same-head tokens per
+  [Code review output](review-output.md#5-compact-metadata-footer).
 
 ### Bidirectional verification of prior blockers
 

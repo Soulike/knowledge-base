@@ -13,11 +13,10 @@ recommendations by default; publish remotely only when explicitly authorized.
 
 1. **Load core references, discover platform tools, and bound authority:**
    - Resolve links relative to this `SKILL.md`, read
-     [Selecting Git change comparison endpoints](../../knowledge/git/change-comparison-semantics.md),
-     [Change review](../../references/code-review/review-methodology/change-review.md),
+     [Selecting Git change comparison endpoints](../../knowledge/git/change-comparison-semantics.md)
      and
-     [Code review methodology](../../references/code-review/review-methodology/review-methodology.md)
-     in full. Apply the shared safety, reliability, and guidance-selection
+     [Code review methodology](../../references/code-review/review-methodology.md)
+     in full, and apply the shared safety, reliability, and guidance-selection
      rules starting now.
    - Identify target repo(s), PR/MR ID(s), and platform; discover CLI/MCP tools
      (`gh`, `glab`, `az`, or hosting MCP). Read
@@ -53,19 +52,24 @@ recommendations by default; publish remotely only when explicitly authorized.
        CLI/MCP; stop and ask (or fail closed non-interactively) if visibility
        blocks reliable cross-file tracing or requires a read-only clone.
 3. **Check incremental eligibility (conditional):**
-   - [Establish comparison-base authority](../../references/code-review/review-methodology/change-review.md#establish-comparison-base-authority),
-     then follow
-     [Select full or incremental review](../../references/code-review/review-methodology/change-review.md#select-full-or-incremental-review).
-     A verifiable prior review baseline may be a user-supplied prior
-     commit or round, an earlier turn, the active reviewer's prior
-     commit-pinned review, or a caller-supplied snapshot.
+   - When a verifiable prior baseline exists (user-supplied commit/round,
+     earlier turn, active reviewer's prior commit-pinned review, or caller
+     snapshot), read
+     [Incremental code review](../../references/code-review/incremental-review.md)
+     and select **Full** vs. **Incremental** mode before reading PR/commit
+     prose, author replies, or checklists.
 4. **Execute the review and lock the verdict:**
-   - Run Passes 1 and 2 via [Change review](../../references/code-review/review-methodology/change-review.md)
-     or follow [Incremental code review](../../references/code-review/incremental-review.md)
-     if selected. For either path, use
-     [Code review methodology](../../references/code-review/review-methodology/review-methodology.md)
-     for shared verification and lock the recommended verdict, findings, and
-     severities before advancing to output.
+   - Run the three-pass pipeline in
+     [Code review methodology](../../references/code-review/review-methodology.md#three-pass-review-pipeline)
+     in **Change review** mode (or follow
+     [Incremental code review](../../references/code-review/incremental-review.md)
+     when Step 3 selects Incremental mode), loading
+     [Pass 1: Structural sensing](../../references/code-review/pass-1-sensing.md),
+     [Pass 2: Macro design review](../../references/code-review/pass-2-macro.md),
+     and
+     [Pass 3: Checklist selection](../../references/code-review/pass-3-checklists.md)
+     as each stage begins. Lock the recommended verdict, findings, and
+     severities at the end of Pass 3b before advancing to Step 5.
 5. **Format output and execute explicitly authorized publication:**
    - Only after Step 4 locks findings, severities, and the verdict, read
      [Code review output](../../references/code-review/review-output.md) and
@@ -97,15 +101,14 @@ Complete only when all applicable conditions hold:
 - Immutable endpoints were verified, local branches and working trees stayed
   untouched, and no unauthorized candidate code executed.
 - The review satisfied every applicable rule in
-  [Change review](../../references/code-review/review-methodology/change-review.md),
-  [Code review methodology](../../references/code-review/review-methodology/review-methodology.md),
+  [Code review methodology](../../references/code-review/review-methodology.md),
   [Incremental code review](../../references/code-review/incremental-review.md)
   (when incremental),
   [Multi-PR parallel orchestration](references/multi-pr.md) (when reviewing
   multiple PRs), and
   [Code review output](../../references/code-review/review-output.md)—including
-  Pass 3a/3b grounded symmetric verification, the pre-output verdict lock, and the
-  metadata footer.
+  Pass 3a/3b grounded symmetric verification, the pre-output verdict lock, and
+  the metadata footer.
 - Zero remote writes or PR mutations occurred without explicit authorization;
   authorized publication re-verified `head` SHA freshness immediately before
   submitting, ran only the authorized action (independently per PR), and

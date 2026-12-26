@@ -12,11 +12,9 @@ evidence-backed workflow, and deliver a clear local review recommendation.
 
 1. **Load core references and establish safety boundaries:**
    - Resolve packaged links relative to this `SKILL.md`. Read
-     [Change review](../../references/code-review/review-methodology/change-review.md)
-     and
-     [Code review methodology](../../references/code-review/review-methodology/review-methodology.md)
-     in full. Apply the shared safety, reliability, and guidance-selection
-     rules starting now.
+     [Code review methodology](../../references/code-review/review-methodology.md)
+     in full and apply its safety, reliability, and guidance-selection rules
+     starting now.
 2. **Resolve and verify comparison endpoints:**
    - Read and apply [Selecting Git change comparison endpoints](../../knowledge/git/change-comparison-semantics.md)
      to pin exact comparison endpoints (immutable commit SHAs or working-tree
@@ -39,19 +37,24 @@ evidence-backed workflow, and deliver a clear local review recommendation.
      revision is unreachable or the diff is empty, stop and report the exact
      state.
 3. **Check incremental eligibility (conditional):**
-   - [Establish comparison-base authority](../../references/code-review/review-methodology/change-review.md#establish-comparison-base-authority),
-     then follow
-     [Select full or incremental review](../../references/code-review/review-methodology/change-review.md#select-full-or-incremental-review).
-     A verifiable prior review baseline may be a user-supplied prior
-     commit or round, an earlier review turn in this session, or a
-     caller-supplied review-state snapshot.
+   - When a verifiable prior review baseline exists (user-supplied prior commit
+     or round, an earlier review turn in this session, or a caller-supplied
+     review-state snapshot), read
+     [Incremental code review](../../references/code-review/incremental-review.md)
+     and select **Full** vs. **Incremental** mode before reading framing prose
+     or checklists.
 4. **Execute the review and lock the verdict:**
-   - Run Passes 1 and 2 via [Change review](../../references/code-review/review-methodology/change-review.md)
-     or follow [Incremental code review](../../references/code-review/incremental-review.md)
-     if selected. For either path, use
-     [Code review methodology](../../references/code-review/review-methodology/review-methodology.md)
-     for shared verification and lock the recommended verdict, findings, and
-     severities before advancing to output.
+   - Run the three-pass pipeline in
+     [Code review methodology](../../references/code-review/review-methodology.md#three-pass-review-pipeline)
+     in **Change review** mode (or follow
+     [Incremental code review](../../references/code-review/incremental-review.md)
+     when Step 3 selects Incremental mode), loading
+     [Pass 1: Structural sensing](../../references/code-review/pass-1-sensing.md),
+     [Pass 2: Macro design review](../../references/code-review/pass-2-macro.md),
+     and
+     [Pass 3: Checklist selection](../../references/code-review/pass-3-checklists.md)
+     as each stage begins. Lock the recommended verdict, findings, and
+     severities at the end of Pass 3b before advancing to Step 5.
 5. **Format and deliver the local review:**
    - Only after Step 4 locks findings, severities, and the recommended verdict,
      read [Code review output](../../references/code-review/review-output.md)
@@ -68,10 +71,9 @@ Complete only when all applicable conditions hold:
 - Repository files, branches, and working-tree state stayed untouched, and no
   unauthorized candidate code or commands executed.
 - The review satisfied every applicable rule in
-  [Change review](../../references/code-review/review-methodology/change-review.md),
-  [Code review methodology](../../references/code-review/review-methodology/review-methodology.md),
+  [Code review methodology](../../references/code-review/review-methodology.md),
   [Incremental code review](../../references/code-review/incremental-review.md)
   (when incremental), and
   [Code review output](../../references/code-review/review-output.md)—including
-  Pass 3a/3b grounded symmetric verification, the pre-output verdict lock, and the
-  metadata footer—or stopped cleanly on a reliability limit.
+  Pass 3a/3b grounded symmetric verification, the pre-output verdict lock, and
+  the metadata footer—or stopped cleanly on a reliability limit.

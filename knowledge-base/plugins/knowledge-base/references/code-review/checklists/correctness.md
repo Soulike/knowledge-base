@@ -4,8 +4,7 @@ Evaluate functional correctness and directness across the complete affected
 responsibility without regressions, edge-case gaps, semantic exploration
 residue, roundabout local logic, or runtime and matching defects. (Macro
 architecture, module boundaries, cross-module reuse, and defensive scope belong
-to Pass 2's
-[Macro design review](../macro-design-review.md).)
+to [Pass 2: Macro design review](../pass-2-macro.md).)
 
 ## What to inspect
 

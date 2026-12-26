@@ -64,13 +64,12 @@ blocking (`Medium` by default, `High` for severe systemic harm) regardless of
 file age or recent edits. Use the same split evidence bar above and preserve
 live caller and compatibility obligations.
 
-**Change review:** Before grading, [verify file origin](review-methodology/change-review.md#verify-file-origin-before-assigning-responsibility)
+**Change review:** Before grading,
+[verify file origin](pass-1-sensing.md#verify-file-origin-before-assigning-responsibility)
 and ground responsibility judgments in **authoritative requirements** and
-**observable diff causal impact** per the
-[two context trust tiers](review-methodology/change-review.md#two-context-trust-tiers).
-Untrusted PR prose and small diff size never waive a confirmed cohesion
-blocker; verified maintainer-accepted deferrals or linked tracking issues
-remain respected.
+**observable diff causal impact** rather than untrusted PR prose or small diff
+size. Verified maintainer-accepted deferrals or linked tracking issues remain
+respected.
 
 - **Genuinely newly authored file with low cohesion -> Blocking (`Medium`
   default):** The change owns the structure (escalate to `High` for severe
@@ -91,5 +90,5 @@ remain respected.
      meeting the evidence bar, and do not repeat it incrementally unless later
      edits worsen cohesion into a blocker.
 
-In either mode, apply [Scoped Early-Exit](macro-design-review.md#scoped-early-exit)
-when a blocking split supersedes a substantial in-scope block.
+In either mode, trigger **Scoped Early-Exit** when a blocking split supersedes
+a substantial in-scope block.

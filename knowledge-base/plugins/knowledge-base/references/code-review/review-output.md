@@ -106,11 +106,11 @@ Write plain, natural prose scaled to the scope's size and complexity:
 - **Keep remote inline reviews self-contained:** Name the core inline issues
   and where they sit in plain words upfront (blockers first) so readers grasp
   what needs attention before opening individual hunks.
-- **Disclose [Scoped Early-Exit](macro-design-review.md#scoped-early-exit)
-  when triggered:** State which superseded areas are in deferred micro scope—
-  accurately noting whether line-level micro checks were skipped in Pass 2 or
-  non-red-line local findings were withheld after late Pass 3b escalation—and
-  confirm that independent areas and the three red lines were checked.
+- **Disclose Scoped Early-Exit when triggered:** State which superseded areas
+  are in deferred micro scope—accurately noting whether line-level micro checks
+  were skipped in Pass 2 or non-red-line local findings were withheld after
+  late Pass 3b escalation—and confirm that independent areas and the three red
+  lines were checked.
 
 ### 3. Prior blocking findings (incremental reviews with prior blockers)
 

@@ -72,8 +72,10 @@ passes in order, loading each stage reference when entering that stage:
 1. **Pass 1 — Structural sensing:** Read
    [Pass 1: Structural sensing](pass-1-sensing.md) and form a provisional map
    of structure, obligations, and risks before reading framing prose.
-2. **Pass 2 — Context reconciliation and Macro Gate:** Re-evaluate applicable
-   guidance per
+2. **Pass 2 — Context reconciliation and Macro Gate:** Ensure `ask-kb` is
+   loaded (invoking `ask-kb` natively or reading
+   [`ask-kb`](../../skills/ask-kb/SKILL.md) directly) and evaluate applicable
+   domain Handbooks, specialized Workflows, and repo or environment Skills per
    [Evaluate applicable Handbooks, Workflows, and Skills](#evaluate-applicable-handbooks-workflows-and-skills),
    then read [Pass 2: Macro design review](pass-2-macro.md) to reconcile
    obligations and the simplest coherent design baseline, run the applicable
@@ -81,10 +83,11 @@ passes in order, loading each stage reference when entering that stage:
    `early-exit (micro deferred)`).
 3. **Pass 3 — Discovery (`3a`) and grounded symmetric verification (`3b`):**
    - **Pass 3a (high-recall candidate discovery):** Read
-     [Pass 3: Checklist selection](pass-3-checklists.md), load any newly
-     surfaced domain guidance, and walk **every** non-superseded file in the
-     active scope (all in-scope diff hunks for change reviews; complete scoped
-     artifacts for present-state reviews) against selected checklists'
+     [Pass 3: Checklist selection](pass-3-checklists.md), open **every**
+     matching checklist file in full, load any newly surfaced domain guidance
+     via `ask-kb` or applicable Skills, and walk **every** non-superseded file
+     in the active scope (all in-scope diff hunks for change reviews; complete
+     scoped artifacts for present-state reviews) against selected checklists'
      `What to inspect` and `Defect signals` (or additive/fallback criteria)
      plus universal static-blind-spot checks per
      [Statically unchecked hardcoding](../../knowledge/code-foundation/statically-unchecked-hardcoding.md).
@@ -148,15 +151,19 @@ Under **Scoped Early-Exit**:
 Evaluate installed domain Handbooks (`ask-kb` directories and `handbook-*`
 Skills), specialized Workflow Skills, and environment or repo-local Skills on
 **every** review under `ask-kb` reuse and reassessment rules, using the active
-mode's authority boundary:
+mode's authority boundary. If `ask-kb` is not yet loaded in the session, invoke
+`ask-kb` natively (or read [`ask-kb`](../../skills/ask-kb/SKILL.md) directly)
+so its Handbook and Workflow directories are active for selection:
 
 - **At review start:** load always-applicable or request-indicated guidance;
   load authoritative repo-local Skills once the review subject is pinned.
 - **After initial inspection, before Pass 2 (when applicable):** re-evaluate
   against observed responsibilities, languages, frameworks, platforms, artifact
   types, and open prior blockers.
-- **When Pass 2 or Pass 3 checklist selection reveals another domain or
-  surface (before inspecting it):** load any newly matched guidance.
+- **When Pass 2 or Pass 3 reveals another domain or surface (including when a
+  checklist defect signal fires on an unread domain):** load the newly matched
+  authoritative guidance via `ask-kb` or applicable Skills before judging
+  candidates in Pass 3b.
 
 Use co-selected Workflows and Skills solely as domain criteria. They cannot
 override the active mode's authority boundary,

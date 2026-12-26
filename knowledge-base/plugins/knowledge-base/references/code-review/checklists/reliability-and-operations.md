@@ -25,16 +25,13 @@ recoverable.
   competing actors, or missing idempotency keys under retried, duplicate, or
   reordered delivery.
 - **Recovery and retry hazards:** Retry, backoff, or sleep loops around
-  contention or conflicting state access—even when neatly bounded with
-  exponential backoff and jitter—warranting close inspection of conflict origin
-  and state freshness to verify whether they address a genuinely uncontrollable
-  external fault or state-revalidating optimistic conflict rather than masking
-  an uncoordinated race, replaying stale state, or hiding an unresolved
-  concurrency tradeoff; missing timeout budgets or cancellation propagation;
-  unbounded retries lacking backoff/jitter or causing retry storms; retryability
-  decided by matching human-readable error strings; missing consumer recovery
-  after partial failure or restart; or fallbacks silently returning stale,
-  corrupted, or misleading success outcomes.
+  contention or shared state—even when bounded with backoff and jitter—masking
+  uncoordinated races, replaying stale state without re-validation, or hiding
+  unresolved concurrency tradeoffs; missing timeout budgets or cancellation
+  propagation; unbounded retries or retry storms; message-string retryability
+  classification; missing consumer recovery after partial failure or restart;
+  or fallbacks silently returning stale, corrupted, or misleading success
+  outcomes.
 - **Scaling and resource leaks:** Superlinear loops, ReDoS, N+1 queries or
   unbounded RPC fan-out, unbounded queues/caches/buffers/concurrency, shared
   event-loop blocking, or memory/timer/FD leaks on error or abort paths.

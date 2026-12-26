@@ -64,67 +64,34 @@ post-steps:
 
 # Verify maintained Agent content
 
-Read the read-only target manifest at `/content-verification-targets.json` and
-verify every selected target at its pinned revision, preserving exact target IDs
-in all notes and safe outputs.
-
 ## Analysis phase
 
-1. Read the root [repository instructions](AGENTS.md),
-   [plugin authoring rules](knowledge-base/AGENTS.md), and the target manifest,
-   then plan target inspection under the shared coordinator and subagent
-   delegation rules
-   so every file in every selected target is read completely (either directly
-   for small workloads or across assigned read-only subagent clusters for larger
-   workloads). Invoke `ask-kb` and applicable repository-maintenance and
-   base-plugin Skills—including
-   [maintain-knowledge-base](.agents/skills/maintain-knowledge-base/SKILL.md)
-   and `workflow-maintain-agent-guidance`—in read-only assessment mode under
-   this task contract, scrutinizing any Skill or standard independently when it
-   is itself a selected target. Apply the
-   [shared review criteria](.github/workflows/shared/content-verification.md#review-phase)
-   and
-   [evidence and completion rules](.github/workflows/shared/content-verification.md#evidence-access-and-completion).
-2. For installed plugin Skills (Plugin entrypoints, Workflow Skills, Handbook
-   Skills, and packaged domain Handbooks), verify responsibility modeling,
-   selection triggers, directory and package routing, reading-lifecycle
-   ownership, procedural executability and risk-proportioned recovery,
-   progressive disclosure, intra-package isolation, and behavioral proof
-   directly against
-   [plugin Skills and references](knowledge-base/AGENTS.md#skills-and-references),
-   [Maintain a Skill](.agents/skills/maintain-knowledge-base/references/maintain-skill.md),
-   [Agent Skill authoring](knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md),
-   [Design selection triggers](knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md),
-   and [repository architecture gates](AGENTS.md#repository-architecture).
-   Challenge realistic invocation, routing, execution, failure, stopping, and
-   output scenarios—including likely shortcuts, omitted responsibilities,
-   unenforced prose-only state complexity, or Skills restating canonical
-   Knowledge—and recheck current external tool, client, or API assumptions with
-   external evidence when needed.
-3. For
-   [repository-maintenance workflows](GLOSSARY.md#repository-maintenance-workflow),
-   verify each workflow against its declared task, dependency boundary, and
-   one-way delegation contract in
-   [repository architecture](AGENTS.md#repository-architecture). Inspect shared
-   references (plugin-level references, `.agents/references/`, and shared
-   Agentic workflow components) alongside their consuming Skills or workflows
-   while attributing findings to the owning reference target.
-4. For Agent instructions, Agentic workflow sources, and prompt bundles,
-   reconstruct the intended decisions and outcomes and verify authority
-   hierarchy, audience, triggers, routing, inputs, outputs, tools, runtime and
-   security contracts, side effects, and complete file or import graphs.
-5. Across all target kinds in steps 2–4, assess continued necessity, functional
-   and routing correctness, procedural executability, cross-file duplication
-   (including Skills or references restating canonical Knowledge), and
-   structural cohesion under the shared rules, keeping scenario reasoning
-   distinct from observed execution. Treat any Agent-consumed document
-   approaching its applicable UTF-8 ceiling under
-   [Agent document size limits](AGENTS.md#agent-document-size-limits) with
-   narrow remaining headroom as an automatic signal to inspect for duplication,
-   prose bloat, or missing progressive disclosure. Record each current
-   `modification-required` or `verification-inconclusive` finding with
-   supporting evidence, the smallest coherent remediation, and acceptance
-   criteria—leaving mechanical formatting and static link or schema errors to
-   deterministic checks unless they expose a semantic defect. Retain repository
-   paths and source URLs needed to evaluate every finding, including cited
-   sources whose validity or accessibility is itself at issue.
+Read the target manifest at `/content-verification-targets.json`, the root
+[repository instructions](AGENTS.md), and
+[plugin authoring rules](knowledge-base/AGENTS.md). Follow the
+[shared present-state review phase](.github/workflows/shared/content-verification.md#review-phase);
+use [maintain-knowledge-base](.agents/skills/maintain-knowledge-base/SKILL.md)
+and `workflow-maintain-agent-guidance` as read-only domain criteria. Apply
+the [repository architecture gates](AGENTS.md#repository-architecture) and
+these category checks within that review:
+
+- **Installed plugin Skills and references:** Verify responsibility and
+  selection, directory and package routing, reading-lifecycle ownership,
+  intra-package isolation, and behavioral proof under
+  [plugin Skills and references](knowledge-base/AGENTS.md#skills-and-references)
+  and [Maintain a Skill](.agents/skills/maintain-knowledge-base/references/maintain-skill.md).
+  Check for duplicated Knowledge authority and recheck external tool, client,
+  or API assumptions needed to execute the guidance.
+- **Repository-maintenance workflows and shared references:** Verify the
+  declared task, dependency boundary, and one-way delegation. Inspect shared
+  references with their consuming Skills or workflows and attribute defects to
+  the owning reference target.
+- **Agent instructions, Agentic workflow sources, and prompt bundles:**
+  Verify instruction hierarchy and complete file or import graphs against
+  their trigger, tool, runtime, security, and output contracts.
+
+Across target kinds, use narrow headroom under the applicable
+[Agent document size limits](AGENTS.md#agent-document-size-limits) as a cue to
+check whether client truncation or missing progressive disclosure threatens
+required behavior. Leave mechanical formatting and static link or schema
+errors to deterministic checks unless they expose a semantic defect.

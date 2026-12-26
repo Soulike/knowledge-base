@@ -72,33 +72,34 @@ behavior.
    [assessment report](references/assess-and-design.md#assessment-report) and
    stop without editing or claiming remediation; for authorized edits, continue
    to step 10.
-10. Resume step 7's branch workflows to apply operations and consumer repairs
-    (mixed order: Knowledge, then Skills—syncing affected Workflow directories
-    after sibling Workflow edits—then references), and maintain other
-    repository artifacts under step 6 and project standards. Separate authoring
-    evidence from reader-facing content per
+10. Apply step 7's operations and consumer repairs (mixed order: Knowledge,
+    Skills, then references). After changing a Workflow Skill, sync its
+    plugin's Workflow directory if present. Run each semantic check in its
+    branch when its inputs are ready. Hand back checks that need later repairs,
+    naming those repairs. Run `pnpm knowledge:check` and
+    `pnpm workflow-directory:check` only as part of step 13's `pnpm check`.
+    Maintain other artifacts under step 6. Separate authoring evidence from
+    reader-facing content per
     [Establish authority and evidence](../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#establish-authority-and-evidence),
-    and follow
+    and use
     [`workflow-manage-automated-tests`](../../../knowledge-base/plugins/knowledge-base/skills/workflow-manage-automated-tests/SKILL.md)
-    before editing automated tests.
-11. Self-check the composed result across modified branches using
+    before editing tests.
+11. After all repairs, complete deferred checks and apply
     [suitability review](../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#validate-the-result)
-    (and
+    and, for Skill changes,
     [composed-bundle review](references/maintain-skill.md#prove-handbook-and-workflow-behavior)
-    when Skills changed) for hidden prerequisites, scattered conditions, or
-    broken routes; return to steps 7–9 if invalidated.
+    to the composed result. Return to steps 7–9 if invalidated.
 12. Leave existing plugins' `plugin.json` `version` unchanged in PRs
     (post-merge automation on `main` bumps versions); set `"0.0.0"` only for a
     newly added plugin in
     [marketplace.json](../../../.claude-plugin/marketplace.json).
-13. After all branch operations and consumer repairs finish, run the single
-    final global validation stage: `pnpm check` and `git diff --check`, then
-    assess probe risk per
-    [Verify reader understanding](../../../knowledge-base/plugins/knowledge-base/references/agents/reader-understanding.md#assess-probe-risk)
-    (and
-    [Prove Handbook and Workflow behavior](references/maintain-skill.md#prove-handbook-and-workflow-behavior)
-    when Skills changed); run warranted probes, repair exposed blind spots in
-    authoritative content, re-probe, and re-run validation after any repair.
+13. **Final validation:** Run `pnpm check` and `git diff --check`. Assess probe
+    risk per
+    [Verify reader understanding](../../../knowledge-base/plugins/knowledge-base/references/agents/reader-understanding.md#assess-probe-risk);
+    for Skill changes, also apply
+    [Prove Handbook and Workflow behavior](references/maintain-skill.md#prove-handbook-and-workflow-behavior).
+    Run warranted probes, fix blind spots in the authoritative text, and repeat
+    probes and checks after repairs.
 14. Assemble a concise PR or handoff summary per
     [`AGENTS.md`](../../../AGENTS.md#behavioral-and-documentation-change-summary)
     and step 13 (classification, affected units, structural rationale,

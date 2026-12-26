@@ -52,28 +52,26 @@ except commands explicitly run from the repository root.
    or retaining an inline link between Knowledge leaves, pass the
    [inline-dependency test](#admit-inline-knowledge-dependencies).
 8. Apply [Catalog fields](#catalog-fields) and
-   [Handbook routes](#handbook-routes). Check Skill descriptions and package
+   [Handbook routes](#handbook-routes). Evaluate Skill descriptions and package
    selections against natural requests using
    [Design selection triggers](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md#check-selection-from-requests)
    and
-   [Handbook and Workflow selection triggers](maintain-skill.md#handbook-and-workflow-selection-triggers),
-   returning a justified new Handbook responsibility to the Skill branch when
-   needed, and repair every route and inline dependency affected by a move,
-   merge, split, rename, or removal.
-9. Verify repository Knowledge and Catalog invariants—every remaining leaf is
-   listed once with a valid Knowledge Type, is reachable from an installed
-   Plugin entrypoint, Workflow, or Handbook through the same plugin's
-   package-local graph via direct complete-file or context-sufficient-section
-   links without hidden Handbook dependencies, passes
-   [Admit inline Knowledge dependencies](#admit-inline-knowledge-dependencies)
-   for leaf-to-leaf
-   links, resolves all relative links, and leaves no removed leaves or obsolete
-   routes—while applying
-   [Validate the result](../../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#validate-the-result).
-10. Run `pnpm knowledge:check` from the repository root (once any dependent
-    Skill or reference routes in the same operation are in place), then return
-    to [maintain-knowledge-base](../SKILL.md) for parent-owned final
-    composed-bundle validation, risk-based probes, and delivery.
+   [Handbook and Workflow selection triggers](maintain-skill.md#handbook-and-workflow-selection-triggers).
+   Repair affected Catalog links, inline dependencies, and routes that do not
+   need another branch. Pass repairs that do, such as a justified new Handbook,
+   to the owning branch.
+9. Check that the owning plugin's Catalog lists each remaining leaf once with
+   a valid Knowledge Type, removed leaves and their Catalog entries are gone,
+   and affected inline links pass
+   [Admit inline Knowledge dependencies](#admit-inline-knowledge-dependencies).
+10. If a later branch still needs to create or repair a route (such as a new
+    leaf's first Handbook route), hand back the deferred checks and the
+    required repair to [maintain-knowledge-base](../SKILL.md) for step 11.
+    For routes that are ready, check installed reachability through
+    complete-file or context-sufficient-section routes, relative-link
+    resolution, and removal of obsolete routes under the
+    [Knowledge contract](../../../../knowledge-base/AGENTS.md#knowledge).
+    Return the branch results to the parent.
 
 ## Admit inline Knowledge dependencies
 
@@ -241,7 +239,4 @@ separately from subject ownership by applying
 and
 [Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references)
 for Handbook modeling, package structure, sparse-domain admission, and direct
-canonical links. Keep every leaf reachable from an installed Plugin entrypoint,
-Workflow, or Handbook through the package-local graph
-([Knowledge](../../../../knowledge-base/AGENTS.md#knowledge)), and return any
-proposed new Handbook entry to [Maintain Skills](maintain-skill.md).
+canonical links.

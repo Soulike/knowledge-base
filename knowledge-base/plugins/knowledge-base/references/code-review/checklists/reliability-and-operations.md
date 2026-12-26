@@ -24,17 +24,17 @@ recoverable.
   updates, lost updates, deadlock/livelock, coordination scope mismatch across
   competing actors, or missing idempotency keys under retried, duplicate, or
   reordered delivery.
-- **Recovery and retry hazards:** Retry, backoff, or sleep loops around
-  contention or conflicting state access—even when neatly bounded with
-  exponential backoff and jitter—warranting close inspection of conflict origin
-  and state freshness to verify whether they address a genuinely uncontrollable
-  external fault or state-revalidating optimistic conflict rather than masking
-  an uncoordinated race, replaying stale state, or hiding an unresolved
-  concurrency tradeoff; missing timeout budgets or cancellation propagation;
-  unbounded retries lacking backoff/jitter or causing retry storms; retryability
-  decided by matching human-readable error strings; missing consumer recovery
-  after partial failure or restart; or fallbacks silently returning stale,
-  corrupted, or misleading success outcomes.
+- **Recovery and retry hazards:** Retry, backoff, or sleep loops that mask
+  uncoordinated races, replay stale state, or hide unresolved coordination
+  decisions, even with bounds and jitter. Check whether a retry addresses a
+  transient external fault or is part of a
+  [coordination protocol](../../../knowledge/software-design/shared-state-concurrency.md#coordinate-contention-structurally-before-reaching-for-retries).
+  For protocol restarts, such as releasing a partial acquisition before
+  retrying, verify resource ownership and progress. Also flag unsafe repetition,
+  missing timeout or retry budgets, missing cancellation propagation, retry
+  storms, retryability decided by matching human-readable error strings, missing
+  consumer recovery after partial failure or restart, and fallbacks silently
+  returning stale, corrupted, or misleading success outcomes.
 - **Scaling and resource leaks:** Superlinear loops, ReDoS, N+1 queries or
   unbounded RPC fan-out, unbounded queues/caches/buffers/concurrency, shared
   event-loop blocking, or memory/timer/FD leaks on error or abort paths.
@@ -52,7 +52,7 @@ recoverable.
   deadlocked, or livelocked workflows, unrecoverable consumer outcomes,
   realistic-load exhaustion crashes, or irreversible rollout/rollback failures.
 - **`Medium` (blocking):** Verified missing timeout/cancellation/retry bounds,
-  retries masking controllable contention or replaying stale state without
+  retries substituting for coordination or replaying stale state without
   re-validation, string-matched retryability, broken recovery/fallback paths,
   reachable races or idempotency gaps, resource leaks, event-loop blocking,
   realistic scalability/ReDoS regressions, reversible mixed-version faults, or

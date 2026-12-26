@@ -43,13 +43,15 @@ amplify contention, risk livelock or out-of-order writes, and mask only the
 conflicts that happen to surface as errors while leaving silent lost updates or
 inconsistent state behind.
 
-Choose a sound coordination structure or protocol proportionate to the actual
-conflict domain, competing actors, and consistency contract—avoiding both
-symptom-masking retries and over-engineering for hypothetical scale. Reserve
-bounded retries for conflicts that the owning design genuinely cannot coordinate
-away (such as uncontrollable external transient faults or an explicit optimistic
-protocol that re-reads and re-validates fresh state), rather than using them as
-a substitute for missing coordination.
+Choose a sound coordination protocol proportionate to the actual conflict
+domain, competing actors, and consistency contract. Use bounded retries when
+another attempt can help and is safe to repeat. A retry can recover from a
+transient external fault or be part of the coordination protocol itself. For
+contention, verify how the protocol preserves the invariant and makes the
+required progress: an optimistic restart re-reads and re-validates current
+state before attempting a conditional update, while a
+[resource-acquisition restart](#make-resource-acquisition-support-progress)
+releases the partial set before waiting or trying again.
 
 When selecting a sound coordination approach depends on an unresolved
 requirement or system boundary—such as which competing actors or processes share
@@ -168,20 +170,21 @@ resources acquired; adding a few more connections or checking availability befor
 a separate acquisition does not establish this guarantee.
 
 Another choice is a supported acquisition operation that grants the required set
-together without holding a partial set while waiting. Alternatively, release a
-partial set before retrying instead of retaining it while waiting. Establish that
-acquisition and release really have those semantics.
-Retries can still cause starvation or livelock, and more concurrency can increase
-contention. Removing one resource cycle is not a proof of fairness, capacity, or
-all other progress properties.
+together without holding a partial set while waiting. A restart protocol can
+also break hold and wait: if the full set cannot be acquired without waiting,
+release every resource acquired for that attempt before waiting or trying again.
+Verify those acquisition and release guarantees, bound the waits and retries,
+and check that competing attempts meet the required progress contract. Breaking
+hold and wait does not prove fairness or sufficient capacity; retries can still
+cause starvation or livelock and increase contention.
 
 Releasing resources does not undo an earlier external effect. Before restarting an
 attempt that may have written data, use the
 [operation's outcome and recovery contract](operation-failure-and-recovery.md#make-recovery-a-supported-path)
-to establish what happened and whether repetition is safe. The component controlling the resource
-must also support any proposed cancellation or reclamation; taking a resource
-away while its previous owner can still use it can replace a progress problem
-with a safety violation.
+to check whether repetition is safe and reconcile uncertain effects when
+needed. The component controlling the resource must also support any proposed
+cancellation or reclamation; taking a resource away while its previous owner
+can still use it can replace a progress problem with a safety violation.
 
 ## Complete blocked participants during shutdown
 

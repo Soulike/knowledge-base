@@ -192,9 +192,10 @@ each primary `target_id` must name a selected review target, and
 
 ### Review phase
 
-The review covers factual accuracy, external freshness, and functional or
-routing contracts. Include wording defects only when they directly obscure or
-contradict a technical fact or contract. Leave general prose polish and
+Review factual accuracy, external freshness, and functional or routing
+contracts, including optional technical improvements within those dimensions.
+Include wording defects only when they directly obscure or contradict a
+technical fact or contract. Leave general prose polish and
 cross-revision iterative-decay auditing to
 [Verify document quality](.github/workflows/verify-document-quality.md).
 

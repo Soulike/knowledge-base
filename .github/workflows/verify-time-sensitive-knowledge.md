@@ -75,13 +75,12 @@ post-steps:
 
 ## Analysis phase
 
-Read the target manifest at `/content-verification-targets.json`, the root
-[repository instructions](AGENTS.md), the
-[plugin Knowledge rules](knowledge-base/AGENTS.md#knowledge), and each owning
-plugin's Knowledge Catalog (including the base
-[Knowledge Catalog](knowledge-base/plugins/knowledge-base/knowledge/index.md)).
-Follow the
-[shared present-state review phase](.github/workflows/shared/content-verification.md#review-phase)
+Start with the read-only manifest at `/content-verification-targets.json` as
+directed by the
+[shared review phase](.github/workflows/shared/content-verification.md#review-phase).
+For selected targets, read each owning plugin's Knowledge Catalog (for example,
+the base [Knowledge Catalog](knowledge-base/plugins/knowledge-base/knowledge/index.md))
+and apply the [plugin Knowledge rules](knowledge-base/AGENTS.md#knowledge)
 with these category checks:
 
 - Recheck evolving platform behavior, upstream versions and guarantees, and

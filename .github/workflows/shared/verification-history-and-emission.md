@@ -30,25 +30,24 @@ subagent reports) and the history phase are complete, because recording a
 finding arms the runtime's post-result inactivity watchdog.
 
 Once review and history comparison are complete, emit the final verified batch
-immediately before exiting (delivering results only through safe outputs,
-without a separate local review report or merge verdict):
+through safe outputs immediately before exiting:
 
-- Emit every confirmed in-scope review finding that survives history comparison
-  as `modification-required` regardless of severity (`High`, `Medium`, `Low`,
-  or `Nit`); emit unresolved claims or citations as `verification-inconclusive`
-  only when permitted by the active task contract.
+- Emit every confirmed in-scope finding that survives history comparison as
+  `modification-required`. Emit surviving unresolved claims or citations as
+  `verification-inconclusive` only when permitted by the active task contract.
 - Call `add_finding` once per surviving finding with a concise, unique run-local
-  `finding_id`, writing `finding` as clear free-form Markdown covering the
-  active task contract's required substance—for `modification-required`, its
-  locked review severity (`High`, `Medium`, `Low`, or `Nit`), the confirmed
-  finding with supporting evidence or reasoning, smallest coherent remediation,
-  and observable acceptance criteria (or, when the active task contract permits
-  `verification-inconclusive`, the unresolved claim or citation, reader impact,
-  supporting evidence or observed access failures, and what would resolve the
-  uncertainty)—under each tool schema's declared formats and limits. Reuse that
-  exact `finding_id` with `update_finding` (complete replacement, preserving
-  the locked severity label) or `delete_finding` if an emitted finding still
-  requires a post-emission correction.
+  `finding_id`. Under
+  [ADR 0003](docs/adr/0003-use-mutable-finding-events-for-content-verification.md),
+  write `finding` as concise, free-form Markdown within the tool schema:
+  - `modification-required`: the confirmed defect and its impact, grounded
+    evidence or reasoning, the smallest coherent remediation, and observable
+    acceptance criteria.
+  - `verification-inconclusive`: the unresolved claim or citation, reader
+    impact, available evidence and any observed access failures or retrieval
+    attempts, and what would resolve the uncertainty.
+- If a finding needs correction after emission, reuse the exact `finding_id`
+  with `update_finding` for a complete replacement or `delete_finding` to
+  withdraw it.
 - Add each `finding_id` once, mutate only active findings, never reuse a deleted
   ID, and keep `related_target_ids` distinct from `target_id` (omitting the
   field when none apply). Because post-Agent validation checks the complete

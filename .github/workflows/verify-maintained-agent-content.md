@@ -75,14 +75,12 @@ post-steps:
 
 ## Analysis phase
 
-Read the target manifest at `/content-verification-targets.json`, the root
-[repository instructions](AGENTS.md), and
-[plugin authoring rules](knowledge-base/AGENTS.md). Follow the
-[shared present-state review phase](.github/workflows/shared/content-verification.md#review-phase);
-use [maintain-knowledge-base](.agents/skills/maintain-knowledge-base/SKILL.md)
-and `workflow-maintain-agent-guidance` as read-only domain criteria. Apply
-the [repository architecture gates](AGENTS.md#repository-architecture) and
-these category checks within that review:
+Start with the read-only manifest at `/content-verification-targets.json` as
+directed by the
+[shared review phase](.github/workflows/shared/content-verification.md#review-phase).
+For selected targets, apply the
+[repository architecture gates](AGENTS.md#repository-architecture) and
+these category checks within that assessment:
 
 - **Installed plugin Skills and references:** Verify responsibility and
   selection, directory and package routing, reading-lifecycle ownership,

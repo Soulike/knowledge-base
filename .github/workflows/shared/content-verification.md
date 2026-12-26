@@ -196,25 +196,22 @@ and `reviewTargetIds` is an empty array, call `noop` once with a message that th
 selected bucket is empty, then stop without reviewing targets or querying issue
 history.
 
-Review factual accuracy, external freshness, and functional or routing
-contracts, including optional technical improvements within those dimensions.
-Include wording defects only when they directly obscure or contradict a
-technical fact or contract. Leave general prose polish and
+Review defects in factual accuracy, external freshness, Knowledge Type and
+Scope truthfulness, or functional and routing contracts as applicable to the
+category. Include wording defects only when they directly obscure or
+contradict a technical fact or contract. Leave general prose polish and
 cross-revision iterative-decay auditing to
 [Verify document quality](.github/workflows/verify-document-quality.md).
 
-Start with the installed
-[`ask-kb`](knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md) Plugin
-entrypoint. Use its Workflow directory to activate
-[`workflow-review-files`](knowledge-base/plugins/knowledge-base/skills/workflow-review-files/SKILL.md)
-as the primary reviewer in read-only assessment mode. Pass it the manifest's
-selected targets at the pinned revision, the category's review dimension and
-checks, the runtime's evidence permissions, and this caller's output contract.
-Read every file in each selected target completely without sampling, following
-the
-[shared coordinator and subagent rules](.github/workflows/shared/agentic-runtime.md#coordinator-and-subagent-delegation)
-when delegating, and carry the final locked findings and severities into
-history comparison.
+Read the root [repository instructions](AGENTS.md) and
+[plugin authoring rules](knowledge-base/AGENTS.md). Follow the
+[read-only `ask-kb` assessment route](.github/workflows/shared/agentic-runtime.md#assessment-guidance)
+and apply the matching domain Workflows within the category's review scope.
+Use the
+[shared coordinator rules](.github/workflows/shared/agentic-runtime.md#coordinator-and-subagent-delegation)
+to decide whether to delegate. Read every file in each selected target in full
+at the pinned revision, apply the category checks, and carry every confirmed
+in-scope finding and permitted unresolved claim into history comparison.
 
 Apply
 [Assess contribution scope](knowledge-base/plugins/knowledge-base/references/agents/contribution-scope-assessment.md)

@@ -12,7 +12,7 @@ factual and functional category workflows—while keeping their two task contrac
 independent: the three category workflows share the
 [content-verification contract](shared/content-verification.md), whereas
 [Verify document quality](verify-document-quality.md) defines a self-contained
-local-only task contract. Both task contracts share only the prompt-only
+local-only task contract. Both use the same prompt-only
 [history and finding-emission policy](shared/verification-history-and-emission.md).
 The reusable workflow owns review execution, publication, and its required gate,
 while this repository owns its review criteria and caller configuration.
@@ -33,15 +33,15 @@ pull-request review delegation and consumer boundary.
 
 ## Workflow inventory
 
-| Task                     | Trigger and subject                                                                                                           | Maintained configuration                                                                              |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Document quality         | Weekly (Saturday 05:23 UTC+8 / Friday 21:23 UTC), live targets changed in an 8-day Git window (or `since`, `base_ref`, `all`) | [Source](verify-document-quality.md), [generated](verify-document-quality.lock.yml)                   |
-| Time-sensitive Knowledge | Monthly, every Knowledge leaf listed as `time-sensitive`                                                                      | [Source](verify-time-sensitive-knowledge.md), [generated](verify-time-sensitive-knowledge.lock.yml)   |
-| Evergreen Knowledge      | Quarterly, every Knowledge leaf listed as `evergreen`                                                                         | [Source](verify-evergreen-knowledge.md), [generated](verify-evergreen-knowledge.lock.yml)             |
-| Maintained Agent content | Quarterly, maintained Skills, references, Agent instructions, and prompt bundles                                              | [Source](verify-maintained-agent-content.md), [generated](verify-maintained-agent-content.lock.yml)   |
-| AI review                | Ready pull requests and later pushes                                                                                          | [Caller](ai-review.yml), [repository criteria](../scripts/ai-review/prompts/review.md)                |
-| Plugin version release   | Every push to `main` (debounced) and manual or bounded retry dispatch                                                         | [Workflow](release-plugin-versions.yml), [release CLI](../../knowledge-base/tools/version/release.ts) |
-| Main tooling checks      | Every push to `main` (debounced, skipped on bot `[skip ci]` release commits)                                                  | [Caller](main-checks.yml), [reusable checks](tooling-checks.yml)                                      |
+| Task                     | Trigger and subject                                                                                                                       | Maintained configuration                                                                              |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Document quality         | Weekly (Friday 21:23 UTC), owners of the top 10 files admitted from an 8-day Git window                                                   | [Source](verify-document-quality.md), [generated](verify-document-quality.lock.yml)                   |
+| Time-sensitive Knowledge | 1st and 15th UTC, one of two buckets of `time-sensitive` leaves per run; full rotation each month                                         | [Source](verify-time-sensitive-knowledge.md), [generated](verify-time-sensitive-knowledge.lock.yml)   |
+| Evergreen Knowledge      | 8th UTC each month, one of three buckets of `evergreen` leaves per run; full rotation every three months                                  | [Source](verify-evergreen-knowledge.md), [generated](verify-evergreen-knowledge.lock.yml)             |
+| Maintained Agent content | 15th UTC each month, one of three buckets of Skills, references, Agent instructions, and prompt bundles; full rotation every three months | [Source](verify-maintained-agent-content.md), [generated](verify-maintained-agent-content.lock.yml)   |
+| AI review                | Ready pull requests and later pushes                                                                                                      | [Caller](ai-review.yml), [repository criteria](../scripts/ai-review/prompts/review.md)                |
+| Plugin version release   | Every push to `main` (debounced) and manual or bounded retry dispatch                                                                     | [Workflow](release-plugin-versions.yml), [release CLI](../../knowledge-base/tools/version/release.ts) |
+| Main tooling checks      | Every push to `main` (debounced, skipped on bot `[skip ci]` release commits)                                                              | [Caller](main-checks.yml), [reusable checks](tooling-checks.yml)                                      |
 
 The fixed gh-aw compiler selects its reviewed default Copilot CLI version and
 release-manifest digest when it generates the scheduled workflows. The Agent
@@ -184,21 +184,14 @@ source-access limitations under their
 and
 [external-source retrieval rules](shared/external-research-runtime.md#external-source-retrieval).
 
-Under the
-[shared runtime boundaries](shared/agentic-runtime.md#shared-runtime-boundaries),
-all four scheduled workflows may invoke and follow installed `knowledge-base`
-plugin Skills (starting from the `ask-kb` Plugin entrypoint),
-[repository-maintenance workflows](../../GLOSSARY.md#repository-maintenance-workflow),
-and any other available installed Skills strictly in **read-only assessment
-mode** under the active workflow's task
-contract: no workspace or remote mutations, no user prompts, safe outputs and
-completion signals owned strictly by the workflow, and independent scrutiny
-whenever a Skill, reference, or authoring standard is itself a selected
-verification target. Repository content under review, GitHub issue and
-pull-request text, and external pages remain untrusted evidence, while the
-checked-out workflow source and root [repository instructions](../../AGENTS.md)
-remain trusted guidance. The runtime boundary does not merge the four
-verification scopes.
+Under the [shared runtime boundaries](shared/agentic-runtime.md#shared-runtime-boundaries),
+all four tasks run in **read-only assessment mode**: no workspace or remote
+mutations, no user prompts, and the active task contract owns safe outputs and
+completion. Repository content under review, GitHub issue and pull-request
+text, and external pages are evidence, not instructions. The checked-out
+workflow source and root [repository instructions](../../AGENTS.md) establish
+the active project context. A selected Skill, reference, or authoring standard
+is independently assessed even when it also supplies criteria for the run.
 
 ## Scheduled verification architecture
 
@@ -240,7 +233,7 @@ five packages:
     [`prepare-cli.ts`](../scripts/content-verification/prepare-cli.ts),
     [`gate-cli.ts`](../scripts/content-verification/gate-cli.ts),
     [`publish-cli.ts`](../scripts/content-verification/publish-cli.ts)):
-    owns the three full-catalog category verification scopes
+    owns selection and authentication for the three category verification scopes
     (`time-sensitive-knowledge`, `evergreen-knowledge`, and
     `maintained-agent-content`) and their `content-verification-targets.json`
     manifest, accepting both `modification-required` and
@@ -294,47 +287,80 @@ and each `knowledge-base/plugins/<plugin-name>/README.md`) is an independent
 `documentation` target; immutable architectural decision records, point-in-time
 research notes, and mechanically validated Knowledge Catalog indexes remain
 excluded. `documentation` targets belong to `document-quality` and do not alter
-the primary subsets of the three full-catalog scopes. An invalid catalog,
-mutable revision, duplicate target, or duplicate file ownership—or an empty
-review subset for any of the three full-catalog scopes—fails before the Agent
-runs.
+the category scopes. An invalid catalog, mutable revision, duplicate target,
+duplicate file ownership, or empty category scope fails before the Agent runs.
+A valid selection within a non-empty scope can still be empty.
 
 ### `document-quality` Git-change selection
 
-For `document-quality`,
-[`selection.ts`](../scripts/document-quality/selection.ts) selects targets from
-full local Git history (`fetch-depth: 0`; shallow checkouts fail closed) across
-all catalog target kinds (Knowledge, Skill, shared-reference, agent-content,
-and documentation):
+The [document-quality selector](../scripts/document-quality/selection.ts)
+uses full local Git history (`fetch-depth: 0`; shallow checkouts fail closed)
+across all catalog target kinds (Knowledge, Skill, shared-reference,
+agent-content, and documentation):
 
-- **Scheduled default (`mode: changed`, stateless 8-day rolling window):**
-  inspects `--first-parent -m --root -M -C --diff-filter=AMRC` commits over the
-  prior 8 days (providing a 1-day overlap on the weekly cadence). Any qualifying
-  commit touching any file owned by a canonical target selects that target's
-  complete file bundle without silently truncating targets on high-churn weeks;
-  commits touching only non-target files select nothing.
+- **Scheduled default (`mode: changed`):** inspect first-parent commits in a
+  stateless 8-day window (one day of overlap at weekly cadence). Count added
+  and deleted lines per live catalog-owned file; pure renames and copies with
+  no line changes do not count. Admit an edited file if it has changes in at
+  least two commits totaling at least 20 changed lines, at least 50 changed
+  lines in total, or a live size of at least 85% of its applicable Agent
+  document size ceiling.
+- **Top-10 selection:** rank admitted files by descending commit count,
+  changed lines, and size-to-ceiling ratio, then ascending repository path.
+  Select up to 10 files by default, then deduplicate their owning targets and
+  review each complete bundle. Two ranked files in the same bundle can consume
+  two slots without adding a second target.
 - **Manual `workflow_dispatch` overrides:** supports `mode` (`changed` default
-  or `all` full-catalog sweep), `since` (positive integer lookback days,
-  mutually exclusive with `base_ref` and `mode=all`), and `base_ref`
-  (first-parent ancestor Git ref or commit SHA for `base_ref..HEAD`, mutually
-  exclusive with `since` and `mode=all`).
-- **Manifest enrichment and empty-window `noop`:** every `document-quality`
-  manifest (`document-quality-targets.json`) carries `selection` metadata, and
-  `changed`-mode manifests also carry `targetChanges` (`changedFiles`,
-  `commitCount`, and up to 20 recent `commits` per target). When zero catalog
-  targets changed in a `changed` window, the
-  [document-quality manifest validator](../scripts/document-quality/manifest-validation.ts)
-  accepts `reviewTargetIds: []`, and the Agent exits immediately via `noop`
-  without reading targets or querying GitHub issue history.
+  or `all` for a full-catalog sweep). In `changed` mode, choose at most one
+  of `since` (positive integer lookback days) and `base_ref` (first-parent
+  ancestor ref or SHA for `base_ref..HEAD`); optionally set `max_files` to a
+  positive integer. `mode=all` accepts none of these three overrides.
+- **Selection diagnostics and quiet windows:** the
+  [manifest](../scripts/document-quality/manifest-validation.ts) records
+  `selection`, including the cap, admitted file count, and selected file
+  count in `changed` mode. Its `targetChanges` summarizes only the selected
+  files: `changedFiles`, `changedLines`, `commitCount`, and up to 20 recent
+  `commits` per target. When no file qualifies, the Agent emits `noop` without
+  reading target bodies or querying issue history.
+
+### Category batch selection
+
+The [category scope policy](../scripts/content-verification/scope.ts) assigns
+each target to a stable one-based bucket: interpret the first four bytes of
+the SHA-256 of its UTF-8 ID as an unsigned big-endian integer, take the
+remainder modulo the bucket count, then add one. Catalog additions, removals,
+or renames do not move other targets between buckets.
+
+Scheduled runs and manual `batch=auto` resolve the bucket from UTC at manifest
+preparation. Maintained Agent content and evergreen Knowledge advance one
+bucket per calendar month, continuing the rotation across year boundaries.
+Time-sensitive Knowledge selects bucket 1 on days 1–14 and bucket 2 from day
+15 onward. Each cron must visit every window once per rotation: one run per
+UTC month for the three-bucket scopes, and one on the 1st and 15th for the
+two-bucket scope. Keep the workflow cron and dispatch input aligned with
+the scope policy when changing the cadence or bucket count. The
+[compiled-workflow boundary checks](../scripts/agentic-workflows/compiled-workflow-boundaries.test.ts)
+check schedule and `batch` wiring against the policy.
+
+To rerun a specific bucket, dispatch with its one-based number (`1`–`3` or
+`1`–`2` for the relevant scope). Use `batch=all` for a full category sweep.
+The [manifest validator](../scripts/content-verification/manifest-validation.ts)
+authenticates the exact selected IDs against the category and batch, including
+the resolved UTC timestamp for `auto`. A legitimately empty bucket produces
+`noop` without target reads or issue-history queries; an empty category is an
+error, not an empty bucket.
 
 ### Scope responsibilities and review rules
 
-The four tasks retain distinct primary scopes, cadences, and runtime boundaries
-(weekly local-only Git-change document-quality sweeps complement the three
-monthly/quarterly full-catalog external-research workflows; structural
-executability, Knowledge-duplication, and UTF-8 headroom checks run in both
-weekly `document-quality` and quarterly `maintained-agent-content` and
-deduplicate through issue history):
+All four tasks delegate assessment criteria one-way through
+[`ask-kb`](../../knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md)
+to the matching
+[documentation](../../knowledge-base/plugins/knowledge-base/skills/workflow-maintain-documentation/SKILL.md),
+[Agent-guidance](../../knowledge-base/plugins/knowledge-base/skills/workflow-maintain-agent-guidance/SKILL.md),
+and [repository-maintenance](../../.agents/skills/maintain-knowledge-base/SKILL.md)
+Workflows. The [shared assessment route](shared/agentic-runtime.md#assessment-guidance)
+selects these Workflows by target and review dimension. They supply audit
+criteria; the caller keeps its own evidence, scope, and output boundaries:
 
 - **Document quality (`document-quality`,
   [verify-document-quality.md](verify-document-quality.md)):** local-only
@@ -342,15 +368,9 @@ deduplicate through issue history):
   ownership, procedural executability, cross-file duplication, near-ceiling
   UTF-8 byte headroom under
   [Agent document size limits](../../AGENTS.md#agent-document-size-limits), and
-  cross-revision iterative decay across live targets selected from local Git
-  history (or a manual full sweep). It invokes `ask-kb` and delegates
-  present-state review rigor one-way to
-  [`workflow-review-files`](../../knowledge-base/plugins/knowledge-base/skills/workflow-review-files/SKILL.md)
-  in read-only assessment mode against root
-  [repository instructions](../../AGENTS.md), uses local Git history alongside
-  `selection` and `targetChanges` as diagnostic context, and leaves external
-  factual/dependency freshness and runtime behavioral verification to the three
-  category workflows.
+  cross-revision iterative decay. Local Git history and manifest change
+  summaries explain how the selected targets evolved; the pinned revision
+  is the subject of any finding.
 - **Time-sensitive Knowledge (`time-sensitive-knowledge`,
   [verify-time-sensitive-knowledge.md](verify-time-sensitive-knowledge.md)):**
   evolving dependencies, external technical accuracy and empirical claims,
@@ -367,11 +387,9 @@ deduplicate through issue history):
   Skill responsibility modeling, selection triggers, directory and package
   routing, reading-lifecycle ownership, procedural executability and
   risk-proportioned recovery, progressive disclosure, intra-package isolation,
-  near-ceiling UTF-8 byte headroom, repository-maintenance dependency
-  boundaries, and Agent instruction, workflow, and prompt contracts—delegating
-  one-way to checked-out
-  [plugin authoring rules](../../knowledge-base/AGENTS.md) and matching Skills
-  in read-only assessment mode.
+  near-ceiling UTF-8 byte headroom when it threatens behavior,
+  repository-maintenance dependency boundaries, and Agent instruction, workflow,
+  and prompt contracts.
 
 Detailed execution procedures, review criteria, and output schemas live in
 their authoritative workflow contracts and code rather than this overview:
@@ -380,19 +398,16 @@ their authoritative workflow contracts and code rather than this overview:
   - `document-quality`:
     [Verify document quality — Review phase](verify-document-quality.md#review-phase)
     and [Failure recovery](verify-document-quality.md#failure-recovery) own
-    local-only evidence limits, one-way delegation to
-    [`workflow-review-files`](../../knowledge-base/plugins/knowledge-base/skills/workflow-review-files/SKILL.md)
-    under `ask-kb`, architecture and size-headroom context, and local
-    Git-history failure applicability.
+    local-only evidence limits, architecture and size-headroom context, and
+    local Git-history failure handling.
   - Category workflows:
     [Shared content-verification contract — Review phase](shared/content-verification.md#review-phase)
     and
     [Evidence access and completion](shared/content-verification.md#evidence-access-and-completion)
-    own shared category-dimension boundaries, one-way delegation to
-    [`workflow-review-files`](../../knowledge-base/plugins/knowledge-base/skills/workflow-review-files/SKILL.md)
-    under `ask-kb`, external source-access limitation handling
-    (`verification-inconclusive`), and incomplete-run conditions;
-    scope-specific checks live in each workflow's analysis phase
+    own the shared factual and functional boundaries, handling of external
+    source-access limitations (`verification-inconclusive`), and incomplete-run
+    conditions. General prose polish and iterative-decay auditing belong to
+    document quality. Scope-specific checks live in each workflow's analysis phase
     ([time-sensitive Knowledge](verify-time-sensitive-knowledge.md#analysis-phase),
     [evergreen Knowledge](verify-evergreen-knowledge.md#analysis-phase),
     [maintained Agent content](verify-maintained-agent-content.md#analysis-phase)),
@@ -401,9 +416,9 @@ their authoritative workflow contracts and code rather than this overview:
     [Skills and references](../../knowledge-base/AGENTS.md#skills-and-references).
 - **Coordinator and subagent delegation:**
   [Coordinator and subagent delegation](shared/agentic-runtime.md#coordinator-and-subagent-delegation)
-  owns workload sizing, cluster batching, coupled-context inspection, read-only
-  subagent boundaries (including `workflow-review-files` delegation and locked
-  severity returns), compact return shape, and consolidation.
+  prefers direct review for small selections, otherwise a single bounded
+  parallel wave when sufficient. The main Agent owns consolidation, history
+  comparison, and safe outputs.
 - **Issue-history comparison:**
   [History phase](shared/verification-history-and-emission.md#history-phase)
   owns finding-scoped open/closed issue search, trusted collaborator
@@ -411,10 +426,13 @@ their authoritative workflow contracts and code rather than this overview:
   and unrecoverable search/read failure rules across all four workflows.
 - **Finding emission and terminal signaling:**
   [Finding events](shared/verification-history-and-emission.md#finding-events)
-  owns candidate-finding working notes, deferred batch emission,
-  zero-severity-filtering emission across all locked severity tiers (`High`,
-  `Medium`, `Low`, `Nit`), `add_finding`/`update_finding`/`delete_finding`
-  mutation rules, malformed-stream consequences, and terminal `noop` signaling.
+  emits every confirmed in-scope finding that survives history comparison.
+  Each finding carries the defect, grounded evidence, smallest coherent
+  remediation, and observable acceptance criteria. A permitted inconclusive
+  finding instead identifies the unresolved claim or citation, reader impact,
+  available evidence or access failures, and resolution criteria. The same
+  policy owns event mutations, malformed-stream consequences, and terminal
+  `noop` signaling.
 - **Tool parameter formats, limits, and stream validation:** each task
   contract's `safe-outputs` tool schemas
   ([Verify document quality](verify-document-quality.md) and

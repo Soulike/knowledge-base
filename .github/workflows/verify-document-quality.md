@@ -273,8 +273,8 @@ needed.
 ## Review phase
 
 1. Verify that the checked-out commit matches the manifest's `revision`. Resolve
-   `reviewTargetIds` against `targetCatalog` to give the reviewer every file in
-   every selected target at that revision; read each file in full. Use only the
+   `reviewTargetIds` against `targetCatalog` to identify every file in each
+   selected target at that revision. Use only the
    checked-out repository and local Git history as review evidence, and this
    repository's read-only GitHub issue history during the history phase. Do not
    fetch external web pages, read other repositories, or execute reviewed
@@ -283,12 +283,15 @@ needed.
    and behavioral verification.
 2. Read the root [repository instructions](AGENTS.md) and follow the
    [read-only `ask-kb` assessment route](.github/workflows/shared/agentic-runtime.md#assessment-guidance)
-   for the selected targets. Apply the domain Workflows within this workflow's
-   local document-quality scope; use the
+   to load assessment criteria within this workflow's local document-quality
+   scope. Before reading target files for review, use the
    [shared coordinator rules](.github/workflows/shared/agentic-runtime.md#coordinator-and-subagent-delegation)
-   to decide whether to delegate.
-3. Apply the [repository architecture](AGENTS.md#repository-architecture) and
-   dependency boundaries to document structure and ownership. Treat narrow
+   to size the workload and assign direct or delegated reviewers.
+3. Each reviewer (the main Agent for direct review) reads every file in their
+   assigned primary targets in full at the pinned revision and applies the
+   assessment criteria. Apply the
+   [repository architecture](AGENTS.md#repository-architecture) and dependency
+   boundaries to document structure and ownership. Treat narrow
    headroom under the applicable [UTF-8 size ceilings](AGENTS.md#agent-document-size-limits)
    as a signal for deeper document review. Use manifest change context and,
    when useful, local Git history to diagnose iterative decay across revisions,

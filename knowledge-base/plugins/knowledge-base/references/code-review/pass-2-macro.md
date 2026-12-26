@@ -14,7 +14,7 @@ without bypassing small scopes.
 
 Update this reference when real reviews expose a gap in Pass 2 framing, macro
 lenses, canonical guidance delegation, concrete-evidence blocking criteria, or
-protected exemptions.
+protected obligations.
 
 ## Context reconciliation and simplest-design baseline
 
@@ -209,23 +209,25 @@ cumulative impact across the authorized scope**—never line count alone:
   solves the requirement directly, isolated minor polish, or a small
   defect-free borderline helper where a package is merely a plausible
   alternative.
-- **Protected exemptions (zero findings):** Emit zero redundancy or
-  over-engineering findings for:
-  1. reachable external, untrusted, or effect-owning trust-boundary validation
-     and decoding (duplicate checks already enforced constraint by constraint
-     by the module's own boundary or an invoked dependency remain removable);
-  2. thin translation adapters wrapping an external SDK/client for
-     representation, failure mapping, or volatility isolation (excluding
-     reimplementing the underlying protocol/client machinery);
-  3. explicitly approved staged interfaces or verified external/published
-     legacy, persistence, or rollback compatibility obligations (internally
-     owned human-readable prose gaining a programmatic consumer is not
-     automatically exempt unless an authoritative external consumer or
-     unresolved unknown-caller obligation in present-state review requires that
-     layout; challenge the representation per
-     [Prefer structured data and established parsers over four traps](../../knowledge/code-foundation/regular-expressions-and-string-matching.md#prefer-structured-data-and-established-parsers-over-four-traps));
-     and
-  4. concise comments explaining non-obvious `why`, invariants, or constraints.
+- **Protected obligations:** Preserve the required behavior and boundaries
+  below. Report redundant implementations when verified removal or
+  consolidation preserves every applicable contract. Before proposing to
+  consolidate similar implementations, verify their
+  [shared reason to change](../foundation/maintained-artifact-coherence.md#assign-single-authoritative-ownership-by-shared-reason-to-change).
+  1. Preserve reachable external, untrusted, or effect-owning trust-boundary
+     validation and decoding. Check constraint by constraint what the module's
+     own boundary or an invoked dependency already enforces.
+  2. Retain justified thin adapters that isolate a volatile external SDK or
+     client contract or provide required representation or failure translation.
+     Assess reimplementation of the underlying protocol or client under Lens 3.
+  3. Preserve explicitly approved staged interfaces and verified external or
+     published legacy, persistence, or rollback compatibility. For internally
+     owned human-readable prose gaining a programmatic consumer, evaluate the
+     representation under
+     [Prefer structured data and established parsers over four traps](../../knowledge/code-foundation/regular-expressions-and-string-matching.md#prefer-structured-data-and-established-parsers-over-four-traps).
+     Retain the layout when an authoritative external consumer requires it or
+     an unknown-caller obligation remains unresolved in present-state review.
+  4. Retain concise comments explaining non-obvious `why`, invariants, or constraints.
 
 ## Pass 2 outcomes
 

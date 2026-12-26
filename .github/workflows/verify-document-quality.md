@@ -289,9 +289,9 @@ needed.
    when useful, local Git history to diagnose iterative decay across revisions,
    especially in heavily churned targets. Judge each complete selected target
    at the pinned revision; history is diagnostic context, not review scope.
-4. Keep each confirmed in-scope finding and its locked severity through
-   consolidation, including when collecting delegated review reports. Carry
-   the findings into history comparison before emitting any safe outputs.
+4. Carry every confirmed in-scope finding and its locked severity through
+   consolidation (for both direct and delegated reviews) into history
+   comparison before emitting any safe outputs.
 
 ## Failure recovery
 
@@ -316,11 +316,5 @@ After completing the review phase, apply the imported
 [shared history phase](.github/workflows/shared/verification-history-and-emission.md#history-phase)
 and
 [shared finding-emission rules](.github/workflows/shared/verification-history-and-emission.md#finding-events)
-included in this prompt. Emit every confirmed in-scope
-[verification finding](GLOSSARY.md#verification-finding) retained after history
-comparison as `modification-required`, regardless of severity. In the `finding`
-Markdown, include its confirmed severity (`High`, `Medium`, `Low`, or `Nit`),
-the supporting evidence, the smallest coherent remediation, and observable
-acceptance criteria. Preserve the severity label in any replacement Markdown
-sent via `update_finding`. Use only the caller's safe-output format, without a
-separate review verdict or report.
+included in this prompt. This workflow emits `modification-required` only (it
+does not emit `verification-inconclusive`).

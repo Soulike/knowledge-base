@@ -206,11 +206,10 @@ entrypoint. Use its Workflow directory to activate
 as the primary reviewer in read-only assessment mode. Pass it the manifest's
 selected targets at the pinned revision, the category's review dimension and
 checks, the runtime's evidence permissions, and this caller's output contract.
-Use that review Workflow for direct and delegated inspection under the
-[shared coordinator and subagent rules](.github/workflows/shared/agentic-runtime.md#coordinator-and-subagent-delegation).
-Read every file in each selected target completely without sampling. Have
-delegated reviewers include confirmed severities in their findings for
-main-Agent verification. Carry the final locked findings and severities into
+Read every file in each selected target completely without sampling, following
+the
+[shared coordinator and subagent rules](.github/workflows/shared/agentic-runtime.md#coordinator-and-subagent-delegation)
+when delegating, and carry the final locked findings and severities into
 history comparison.
 
 Apply
@@ -266,11 +265,6 @@ After completing the review phase, apply the imported
 [shared history phase](.github/workflows/shared/verification-history-and-emission.md#history-phase)
 and
 [shared finding-emission rules](.github/workflows/shared/verification-history-and-emission.md#finding-events)
-included in this prompt. Deliver the result only through this caller's safe
-outputs, without a local review report or merge verdict.
-
-Emit every confirmed in-scope finding that survives history comparison as
-`modification-required`, regardless of severity. Record its locked `High`,
-`Medium`, `Low`, or `Nit` label explicitly inside the `finding` Markdown,
-including in any replacement. Use `verification-inconclusive` for unresolved
-claims or citations per [Evidence access and completion](#evidence-access-and-completion).
+included in this prompt, using both `modification-required` and
+`verification-inconclusive` per
+[Evidence access and completion](#evidence-access-and-completion).

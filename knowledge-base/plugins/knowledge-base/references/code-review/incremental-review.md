@@ -4,10 +4,8 @@
 
 This reference defines the storage-agnostic incremental review protocol shared
 by diff-review and pull-request-review workflows. Read it only when a
-verifiable prior review baseline exists (user-supplied prior commit/round,
-earlier turn in this session, prior published review by the active reviewer
-tied to a commit SHA, or caller-supplied snapshot). Outer callers own durable
-cross-run state persistence.
+verifiable prior review baseline exists. Outer callers own durable cross-run
+state persistence.
 
 ## When to update
 
@@ -39,13 +37,12 @@ Fall back to **Full review** if any of the following hold:
 
 Otherwise proceed in **Incremental review**:
 
-- **Delta incremental** (`prior_reviewed_head != current_head`): review
-  `prior_reviewed_head..current_head`, its blast radius across affected files
-  and callers, new framing or check updates, and all open prior blockers.
-- **Same-head rerun** (`prior_reviewed_head == current_head`): inspect new
-  discussion updates, author evidence, authoritative spec/ADR updates, and
-  check results, re-verifying open blockers and fragile assumptions against
-  `current_head`. Skip re-auditing clean untouched files unless new evidence
+- **Delta incremental** (`prior_reviewed_head != current_head`): inspect the
+  commit delta `prior_reviewed_head..current_head`, its blast radius, and open
+  prior blockers.
+- **Same-head rerun** (`prior_reviewed_head == current_head`): re-verify open
+  blockers and fragile assumptions against new discussion, contract, or check
+  updates; skip re-auditing clean untouched files unless new evidence
   invalidates prior coverage or deferred-micro backfill triggers below.
 
 On a **Full-review reset** (including a changed base or rewritten history),
@@ -58,11 +55,13 @@ reassessment, not architectural approval.
 
 ### Delta-first pass
 
-When `prior_reviewed_head != current_head`, inspect the code delta (`--stat`,
-targeted diffs with rename/move detection, full affected files, blast radius,
-comparison-base contracts, and previously verified invariants) **before**
-reading author replies or checking off prior blockers. Then reconcile
-authoritative requirements against untrusted author narrative per
+When `prior_reviewed_head != current_head`, apply
+[Pass 1: Structural sensing](pass-1-sensing.md#change-review) to the code delta
+(`prior_reviewed_head..current_head`, its blast radius across affected files
+and callers, file-origin verification, comparison-base contracts, and
+previously verified invariants) **before** reading author replies or checking
+off prior blockers. Then reconcile authoritative requirements against untrusted
+author narrative per
 [Change review context reconciliation](pass-2-macro.md#change-review).
 
 ### Incremental Pass 2 and Pass 3 execution
@@ -73,22 +72,19 @@ over the delta, its blast radius, and all open prior blockers (including on
 same-head reruns and fresh sessions), then apply Pass 2 and Pass 3 for the
 active incremental scope:
 
-- **Delta incremental (`prior_reviewed_head != current_head`):** Use
+- **Delta incremental (`prior_reviewed_head != current_head`):** Run
   [Pass 2: Macro design review](pass-2-macro.md) and
-  [Pass 3](review-methodology.md#three-pass-review-pipeline) over the delta
-  (including every changed hunk), its blast radius, non-superseded open
-  blockers, and red-line surfaces, scaling cross-file exploration
-  proportionately and recording footer tokens per
-  [Code review output](review-output.md#5-compact-metadata-footer).
+  [Pass 3](review-methodology.md#three-pass-review-pipeline) across the delta
+  (every changed hunk), its blast radius, non-superseded open blockers, and
+  red-line surfaces, scaling cross-file exploration proportionately.
 - **Multi-round macro-erosion escalation:** Expand Pass 2 from the delta to the
   **complete resulting affected unit** (`comparison base..current_head`)—then
   run Pass 3 or
   [Scoped Early-Exit](review-methodology.md#scoped-early-exit)—whenever:
   - the delta introduces new or cross-cutting behavior, abstractions, or
     dependencies;
-  - the delta introduces a large file or pushes an authored file past
-    comparison-base size limits (or ~500 lines) with suspected mixed
-    responsibilities ([File cohesion and splitting review](file-cohesion-review.md));
+  - the delta triggers large-file or mixed-responsibility scrutiny per
+    [File cohesion and splitting review](file-cohesion-review.md#separate-cohesion-defects-from-size-triggers);
   - accumulated patch rounds show structural decay across code, tests, docs, or
     Agent guidance (layered conditionals, duplication, boundary erosion,
     trial-and-error residue, roundabout patches, bolted-on contrastive
@@ -107,25 +103,21 @@ active incremental scope:
 - **Deferred micro backfill (after prior Scoped Early-Exit):** Evaluate each
   deferred area independently:
   - Once its blocking macro defect resolves, is withdrawn (including under
-    **Build-vs.-adopt blocker withdrawal** above), or is reclassified—even on a
-    same-head rerun—run Pass 2 on the resulting design and **backfill full Pass
-    3** across `comparison base..current_head` for that area (staying in Scoped
-    Early-Exit if a new foundational macro defect appears). Full Pass 3
-    backfill applies uniformly regardless of how the prior round entered
-    [Scoped Early-Exit](review-methodology.md#scoped-early-exit): it performs
-    the first micro inspection when Pass 3 was skipped in Pass 2, and performs
-    intentional full reassessment—including on an unchanged-head withdrawal—when
-    late Pass 3b escalation previously withheld non-red-line local findings
-    inside that area.
+    **Build-vs.-adopt blocker withdrawal** above), or is reclassified, run
+    Pass 2 on the resulting design and **backfill full Pass 3** across
+    `comparison base..current_head` for that area (staying in Scoped Early-Exit
+    if a new foundational macro defect appears). Full Pass 3 backfill applies
+    uniformly to both Pass 2 skipped-micro and late Pass 3b withheld-micro
+    entries, including unchanged-head reruns and withdrawals.
   - While its foundational macro defect stays `still open`, keep that area
     deferred and review new independent changes, newly unlocked areas, and the
     three red lines across the full diff.
-- **Same-head rerun (`prior_reviewed_head == current_head`) without backfill:**
-  Inspect discussion updates, author evidence, authoritative contract updates,
-  checks, and open blockers directly. Apply the
+- **Same-head rerun (`prior_reviewed_head == current_head`) without unlocked
+  backfill or invalidated prior coverage:** Inspect discussion updates, author
+  evidence, authoritative spec/ADR updates, check results, open blockers, and
+  fragile assumptions against `current_head`. Apply the
   [pre-output verdict lock](review-methodology.md#lock-the-verdict-before-output)
-  to the resulting findings and record the code-free same-head tokens per
-  [Code review output](review-output.md#5-compact-metadata-footer).
+  to the resulting findings before advancing to output formatting.
 
 ### Bidirectional verification of prior blockers
 

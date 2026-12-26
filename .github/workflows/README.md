@@ -343,11 +343,14 @@ deduplicate through issue history):
   UTF-8 byte headroom under
   [Agent document size limits](../../AGENTS.md#agent-document-size-limits), and
   cross-revision iterative decay across live targets selected from local Git
-  history (or a manual full sweep). It invokes `ask-kb` in read-only assessment
-  mode against root [repository instructions](../../AGENTS.md), uses local Git
-  history alongside `selection` and `targetChanges` as diagnostic context, and
-  leaves external factual/dependency freshness and runtime behavioral
-  verification to the three category workflows.
+  history (or a manual full sweep). It invokes `ask-kb` and delegates
+  present-state review rigor one-way to
+  [`workflow-review-files`](../../knowledge-base/plugins/knowledge-base/skills/workflow-review-files/SKILL.md)
+  in read-only assessment mode against root
+  [repository instructions](../../AGENTS.md), uses local Git history alongside
+  `selection` and `targetChanges` as diagnostic context, and leaves external
+  factual/dependency freshness and runtime behavioral verification to the three
+  category workflows.
 - **Time-sensitive Knowledge (`time-sensitive-knowledge`,
   [verify-time-sensitive-knowledge.md](verify-time-sensitive-knowledge.md)):**
   evolving dependencies, external technical accuracy and empirical claims,
@@ -377,15 +380,19 @@ their authoritative workflow contracts and code rather than this overview:
   - `document-quality`:
     [Verify document quality — Review phase](verify-document-quality.md#review-phase)
     and [Failure recovery](verify-document-quality.md#failure-recovery) own
-    local-only review expectations, dynamic `ask-kb` Skill selection, internal
-    contradiction reporting, and local Git-history failure applicability.
+    local-only evidence limits, one-way delegation to
+    [`workflow-review-files`](../../knowledge-base/plugins/knowledge-base/skills/workflow-review-files/SKILL.md)
+    under `ask-kb`, architecture and size-headroom context, and local
+    Git-history failure applicability.
   - Category workflows:
     [Shared content-verification contract — Review phase](shared/content-verification.md#review-phase)
     and
     [Evidence access and completion](shared/content-verification.md#evidence-access-and-completion)
-    own shared review expectations, evidence selection, external source-access
-    limitation handling (`verification-inconclusive`), and incomplete-run
-    conditions; scope-specific checks live in each workflow's analysis phase
+    own shared category-dimension boundaries, one-way delegation to
+    [`workflow-review-files`](../../knowledge-base/plugins/knowledge-base/skills/workflow-review-files/SKILL.md)
+    under `ask-kb`, external source-access limitation handling
+    (`verification-inconclusive`), and incomplete-run conditions;
+    scope-specific checks live in each workflow's analysis phase
     ([time-sensitive Knowledge](verify-time-sensitive-knowledge.md#analysis-phase),
     [evergreen Knowledge](verify-evergreen-knowledge.md#analysis-phase),
     [maintained Agent content](verify-maintained-agent-content.md#analysis-phase)),
@@ -395,7 +402,8 @@ their authoritative workflow contracts and code rather than this overview:
 - **Coordinator and subagent delegation:**
   [Coordinator and subagent delegation](shared/agentic-runtime.md#coordinator-and-subagent-delegation)
   owns workload sizing, cluster batching, coupled-context inspection, read-only
-  subagent boundaries, compact return shape, and consolidation.
+  subagent boundaries (including `workflow-review-files` delegation and locked
+  severity returns), compact return shape, and consolidation.
 - **Issue-history comparison:**
   [History phase](shared/verification-history-and-emission.md#history-phase)
   owns finding-scoped open/closed issue search, trusted collaborator
@@ -404,8 +412,9 @@ their authoritative workflow contracts and code rather than this overview:
 - **Finding emission and terminal signaling:**
   [Finding events](shared/verification-history-and-emission.md#finding-events)
   owns candidate-finding working notes, deferred batch emission,
-  `add_finding`/`update_finding`/`delete_finding` mutation rules,
-  malformed-stream consequences, and terminal `noop` signaling.
+  zero-severity-filtering emission across all locked severity tiers (`High`,
+  `Medium`, `Low`, `Nit`), `add_finding`/`update_finding`/`delete_finding`
+  mutation rules, malformed-stream consequences, and terminal `noop` signaling.
 - **Tool parameter formats, limits, and stream validation:** each task
   contract's `safe-outputs` tool schemas
   ([Verify document quality](verify-document-quality.md) and

@@ -65,8 +65,7 @@ intra-PR
 - **Output layout:** Lead with a compact **cross-PR overview table** (PR ID,
   reviewed `head` SHA or stop status, recommended verdict, finding counts by
   severity, and stop/gap note), followed by each PR's formatted local report.
-- **Per-PR publication boundary:** Confirm and publish independently per PR.
-  For each authorized PR, re-verify remote `head` SHA and open state
-  immediately before submitting, publish only within authorized scope, and
-  verify published results; if one PR moved, closed, or hit a platform
-  restriction, abort only that PR and report honestly without blocking others.
+- **Per-PR publication boundary:** Confirm and execute
+  [Step 5 publication](../SKILL.md#workflow) independently per PR. If one PR
+  moved, closed, or hit a platform restriction, abort publication only for that
+  PR and report honestly without blocking others.

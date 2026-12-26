@@ -80,4 +80,4 @@ with these category checks:
   evidence suited to their stated scope.
 - Verify each leaf's `time-sensitive` Knowledge Type classification, Scope and
   `When to update` truthfulness against its body, and same-plugin installed
-  runtime reachability from Plugin entrypoints, Workflow Skills, and Handbooks.
+  runtime routing from Plugin entrypoints, Workflow Skills, and Handbooks.

@@ -4,8 +4,9 @@
 
 This reference owns Pass 3a semantic checklist selection, Scoped Early-Exit
 checklist scoping, the zero-match fallback, the three-section Pass 3a/3b
-checklist contract, and the built-in domain checklist catalog. Read it when
-entering Pass 3a on every full or delta incremental review.
+checklist contract, and the built-in domain checklist catalog. Read it on every
+review entering Pass 3a (full, delta incremental, or same-head backfill or
+re-audit).
 
 ## When to update
 
@@ -15,10 +16,7 @@ application, Scoped Early-Exit subsets, or the zero-match fallback.
 
 ## Pass 3 selection paths
 
-Re-evaluate applicable Handbooks, Workflows, and Skills if selected built-in or
-additive checklists reveal an unread domain before walking the active Pass 3
-scope, and record the applied checklist IDs for the `Checklists:` metadata
-footer field:
+Record the applied checklist IDs for the `Checklists:` metadata footer field:
 
 1. **Semantic progressive selection:** Match checklists below by semantic
    applicability and exclusions (never file paths alone) and read matching

@@ -15,16 +15,13 @@ to [Pass 2: Macro design review](../pass-2-macro.md).)
 - **Directness and semantic residue:** Inspect whether in-scope branches,
   toggles, helpers, and local control flow serve a live requirement directly or
   carry trial-and-error residue, live-old-path workarounds, or unnecessary local
-  indirection; prefer deterministic static or compiler diagnostics over manual
-  scanning for unused symbols, and verify reachable contracts (including
-  dynamic/text references) and test-coverage blind spots before concluding logic
-  can be removed or simplified.
+  indirection.
 - **Untyped, failure, and lexical seams:** Inspect untyped runtime boundaries
   (JSON, env, CLI, files, JS/TS, Node.js, cross-platform filesystems),
   error-handling branches (for genuinely unstructured external dependencies,
   confirm structured alternatives were exhausted, explicit user authorization
   was obtained, and fallback stays in the narrowest tested adapter), and every
-  added or edited regex or substring/split match.
+  in-scope regex or substring/split match.
 
 ## Defect signals
 
@@ -69,10 +66,7 @@ to [Pass 2: Macro design review](../pass-2-macro.md).)
   external fallbacks; brittle regex/scraping with a confirmed mismatch or
   structured-parser gap; or verifiable semantic exploration residue,
   live-old-path workarounds or unrequested local shims, net-negative local
-  indirection, materially roundabout local implementations (with a concrete
-  removal anchor or contract-equivalent simpler local replacement and verified
-  contract/test blind spots), or repeating patterns of minor local bloat
-  aggregated across the authorized scope.
+  indirection, or materially roundabout local implementations.
 - **`Low` (optional):** Strictly reserved for conceptually equivalent stylistic
   alternatives, a single isolated minor expression polish on already-direct
   correct logic, or bounded, justified lexical checks.

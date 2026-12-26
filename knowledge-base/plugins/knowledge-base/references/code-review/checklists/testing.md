@@ -25,7 +25,8 @@ missing coverage.
 
 - **Test tampering or reward hacking:** Skipped, deleted, weakened, or
   rewritten assertions masking production defects; production code hardcoding
-  visible test inputs; or discovery/harness changes silently disabling suites.
+  visible test inputs; or discovery/harness misconfigurations or changes
+  silently disabling suites.
 - **Missing automated protection:** In-scope observable contracts, concurrent or
   overlapping state transitions lacking overlap coverage, edge cases,
   rejection/security boundaries, or reachable degraded/partial/stale/
@@ -64,7 +65,8 @@ missing coverage.
 ## Severity calibration
 
 - **`High` (blocking):** Confirmed test tampering, reward hacking, or
-  discovery/harness changes silently disabling suites or verification gates.
+  discovery/harness misconfigurations or changes silently disabling suites or
+  verification gates.
 - **`Medium` (blocking):**
   - Significant missing automated protection not enforced by static gates (name
     contract, slipping regression, owning seam).
@@ -83,5 +85,4 @@ missing coverage.
 - **`Low` (optional):** An isolated redundant assertion inside an otherwise
   valid test protecting a distinct fault, or minor test-organization polish.
   Trivial pass-throughs, constants, framework internals, and statically proven
-  invariants need no new tests. Untouched pre-existing test debt stays
-  non-blocking in change reviews only.
+  invariants need no new tests.

@@ -4,17 +4,17 @@
 
 This reference defines the shared voice, language selection, deduplication,
 structure, and metadata footer for local present-state and diff reports and
-locally or remotely delivered pull-request reviews. Output formatting presents the locked
-Pass 1–3 findings, severities, and recommended verdict as-is without
-re-grading, softening, dropping, or reinterpreting them. Calling workflows own
-publication authorization, platform API mechanics, and completion verification.
+locally or remotely delivered pull-request reviews. Present the locked Pass 1–3
+findings, severities, and recommended verdict as-is without re-grading,
+softening, dropping, folding blocking defects into optional prose, or
+reinterpreting them. Calling workflows own publication authorization, platform
+API mechanics, and completion verification.
 
 An automated caller with its own task output contract controls final
 serialization instead of the Markdown layouts below. Emit every locked
-Pass 3b finding with its locked severity in the caller's format; a different
-delivery format does not justify filtering or re-grading. If the contract
-cannot represent the locked findings and severities, stop and report the
-contract conflict rather than emit a partial result.
+Pass 3b finding with its locked severity in the caller's format; if the
+contract cannot represent them, stop and report the contract conflict rather
+than emit a partial result.
 
 ## When to update
 
@@ -25,26 +25,15 @@ between local prompts and remote PR publications, or missing coverage metadata.
 ## Voice, evidence, and deduplication
 
 - **Direct peer-engineer voice:** Address the author and human reviewers as a
-  direct, candid, emotionally neutral peer engineer focused on code substance
-  and concrete evidence in plain, natural, human-readable prose. Keep mode/SHA
-  work-log openers, file-count recaps, checklist attribution tags (such as
-  `[security]`), and routine read-only disclaimers out of prose; mention an
-  unverified surface only when a specific unrun environment or dependency
-  materially affects the conclusion.
-- **Preserve locked Pass 1–3 conclusions:** Format the exact findings, severity
-  tiers, and verdict locked at the end of Pass 3b—never softening blocking
-  severity, folding blocking defects into optional prose, or downgrading the
-  verdict during output formatting.
-- **Visible, single-sourced findings:** Keep all findings directly visible
-  (never inside `<details>`). Put each newly adopted finding's complete
-  write-up once: as an anchored inline comment or under
-  `#### Blocking findings` / `#### Optional suggestions` in the review body. On
-  remote PRs with inline comments, briefly name those inline issues in the
-  summary so it stands on its own.
-- **Incremental non-repetition and filtering:** Account for prior open blockers
-  once under `#### Prior blocking findings` without repeating their full
-  write-ups under `#### Blocking findings` or re-posting duplicate inline
-  comments on untouched lines; omit rejected false positives.
+  direct, candid, emotionally neutral peer engineer focused on artifact
+  substance and concrete evidence in plain, natural, human-readable prose. Keep
+  mode/SHA work-log openers, file-count recaps, checklist attribution tags
+  (such as `[security]`), and routine read-only disclaimers out of prose;
+  mention an unverified surface only when a specific unrun environment or
+  dependency materially affects the conclusion.
+- **Visibility and filtering:** Keep all adopted findings directly visible
+  (never inside `<details>`), present each finding's full write-up once, and
+  omit rejected false positives.
 - **Per-finding essentials:** Include severity icon and label (`🔴 High`,
   `🟠 Medium`, `💡 Low`, `🧹 Nit`), concise title (plus `path:line` or semantic
   anchor in local reports or body-only findings; omit redundant `Location:`
@@ -96,9 +85,9 @@ Write plain, natural prose scaled to the scope's size and complexity:
   change and why, putting core blocking issues first ahead of secondary
   observations or optional suggestions.
 - **Keep clean and suggestion-only summaries concise and grounded:** State
-  briefly what you verified in code and contracts—a short confirmation for a
-  small change, or main themes plus any standout edge case, watchpoint, or
-  external verification gap for larger changes. On clean incremental rounds,
+  briefly what you verified in artifacts and contracts—a short confirmation for
+  a small scope, or main themes plus any standout edge case, watchpoint, or
+  external verification gap for larger scopes. On clean incremental rounds,
   keep the opening brief and leave resolution details to
   `#### Prior blocking findings`.
 - **Keep signal high:** Ground every remark in observed code, contracts, and
@@ -118,10 +107,10 @@ Use `#### Prior blocking findings` with one concise line per prior open blocker
 showing its disposition (`✅ **F1 — Resolved:** ...`,
 `🔄 **F1 — Withdrawn / Reclassified:** ...`, or
 `🟠 **F1 — Still open:** ...`) and a reference or link to its earlier comment
-or anchor. Carried-over blockers belong solely in this section (without
-repeating their full write-ups under `#### Blocking findings`), while
-still-open blockers continue to count toward the verdict heading and metadata
-footer `Findings:` counts.
+or anchor. Keep carried-over blockers solely here (never repeating full
+write-ups under `#### Blocking findings` or re-posting duplicate inline
+comments on untouched lines); still-open blockers still count toward the
+verdict heading and metadata footer `Findings:` counts.
 
 ### 4. Findings
 
@@ -134,8 +123,7 @@ exist):
   `#### Optional suggestions` (`Low` then `Nit`), placing foundational
   **macro findings first** within each tier.
 - **Local report:** Present each newly adopted finding once under those
-  headings with location/anchor, evidence, and concrete fix, keeping
-  carried-over blockers solely in `#### Prior blocking findings`.
+  headings with location/anchor, evidence, and concrete fix.
 - **Authorized remote PR publication:** Choose each newly adopted finding's
   destination by single-hunk diff anchorability—never duplicating its full
   write-up in both places:
@@ -165,11 +153,10 @@ Required fields and values:
 - **Findings:** severity counts combining newly adopted findings and
   still-open carried-over blockers (e.g., `1 high, 1 medium, 2 low`), or
   `none`.
-- **Macro:** `sound` (no blocking macro defects; `Low`/`Nit` suggestions may
-  appear), `blocking` (blocking macro defect(s) without Scoped Early-Exit),
-  `early-exit (micro deferred)` (foundational macro defect triggered Scoped
-  Early-Exit), or `n/a (same-head rerun, no code delta)` (code-free same-head
-  rerun without unlocked deferred-micro backfill).
+- **Macro:** the recorded Pass 2 outcome token (`sound`, `blocking`, or
+  `early-exit (micro deferred)`), or `n/a (same-head rerun, no code delta)` on
+  a code-free same-head rerun without unlocked deferred-micro backfill or
+  invalidated prior coverage.
 - **Checklists:** comma-separated backticked sorted list of applied built-in
   and additive custom checklist IDs (using its declared ID when specified, else
   a concise kebab-case slug from its title, falling back to its filename),
@@ -198,14 +185,13 @@ Destination layouts:
   ```
 
 - **Remote PR publication (platforms supporting `<details>` and `<sub>`, such as
-  GitHub and Azure DevOps):** One plain-text `<sub>` status line followed by
-  one collapsed `<details>` block (with any caller-supplied metadata appended
-  inside `<details>` rather than inside `<sub>`). Keep every token inside
-  `<sub>...</sub>` and `<summary>...</summary>` strictly plain text: write
-  plain text only and never emit Markdown formatting (backticks, `**`, or links)
-  or nested HTML tags (`<a>`, `<code>`, `<b>`) inside them—even when another
-  review in the thread renders HTML—because platform and CI HTML sanitizers or
-  inline parsers rewrite or escape nested tags:
+  GitHub and Azure DevOps):** One `<sub>` status line followed by one collapsed
+  `<details>` block (with any caller-supplied metadata appended inside
+  `<details>`). Keep `<sub>...</sub>` and `<summary>...</summary>` strictly
+  plain text—no Markdown formatting (backticks, `**`, or links) or nested HTML
+  tags (`<a>`, `<code>`, `<b>`), even when another review renders HTML—because
+  platform and CI HTML sanitizers or inline parsers rewrite or escape nested
+  tags:
 
   ```markdown
   ---
@@ -222,14 +208,6 @@ Destination layouts:
   ```
 
   Placeholder values:
-  - `<Scope_plain>` (plain text, exact **Mode and scope** value without
-    backticks): `Full (<base_short>..<head_short>)`,
-    `Incremental (<prev_short>..<head_short>)`, or
-    `Incremental (same-head rerun, <head_short>)`.
-  - `<coverage_summary>` (plain text, no backticks or nested HTML):
-    `Macro: <macro_token> · <N> checklist(s)`,
-    `Macro: <macro_token> · general review`, or
-    `same-head rerun (no code delta)`.
-  - `<checklists>`: comma-separated backticked sorted checklist IDs, or the
-    backticked fallback token (`` `none (general review)` `` or
-    `` `n/a (same-head rerun, no code delta)` ``).
+  - `<Scope_plain>`: exact **Mode and scope** value above without backticks.
+  - `<coverage_summary>`: plain-text `Macro: <macro_token> · <N> checklist(s)`,
+    `Macro: <macro_token> · general review`, or `same-head rerun (no code delta)`.

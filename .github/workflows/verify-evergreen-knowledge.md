@@ -80,4 +80,4 @@ with these category checks:
   under the shared evidence rules.
 - Verify each leaf's `evergreen` Knowledge Type classification, Scope and
   `When to update` truthfulness against its body, and same-plugin installed
-  runtime reachability from Plugin entrypoints, Workflow Skills, and Handbooks.
+  runtime routing from Plugin entrypoints, Workflow Skills, and Handbooks.

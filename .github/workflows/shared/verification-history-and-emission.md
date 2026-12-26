@@ -30,19 +30,25 @@ subagent reports) and the history phase are complete, because recording a
 finding arms the runtime's post-result inactivity watchdog.
 
 Once review and history comparison are complete, emit the final verified batch
-immediately before exiting:
+immediately before exiting (delivering results only through safe outputs,
+without a separate local review report or merge verdict):
 
+- Emit every confirmed in-scope review finding that survives history comparison
+  as `modification-required` regardless of severity (`High`, `Medium`, `Low`,
+  or `Nit`); emit unresolved claims or citations as `verification-inconclusive`
+  only when permitted by the active task contract.
 - Call `add_finding` once per surviving finding with a concise, unique run-local
   `finding_id`, writing `finding` as clear free-form Markdown covering the
-  active task contract's required substance—the present defect with supporting
-  evidence or reasoning, smallest coherent remediation, and observable
-  acceptance criteria (or, when the active task contract permits
+  active task contract's required substance—for `modification-required`, its
+  locked review severity (`High`, `Medium`, `Low`, or `Nit`), the confirmed
+  finding with supporting evidence or reasoning, smallest coherent remediation,
+  and observable acceptance criteria (or, when the active task contract permits
   `verification-inconclusive`, the unresolved claim or citation, reader impact,
   supporting evidence or observed access failures, and what would resolve the
   uncertainty)—under each tool schema's declared formats and limits. Reuse that
-  exact `finding_id` with `update_finding` (complete replacement) or
-  `delete_finding` if an emitted finding still requires a post-emission
-  correction.
+  exact `finding_id` with `update_finding` (complete replacement, preserving
+  the locked severity label) or `delete_finding` if an emitted finding still
+  requires a post-emission correction.
 - Add each `finding_id` once, mutate only active findings, never reuse a deleted
   ID, and keep `related_target_ids` distinct from `target_id` (omitting the
   field when none apply). Because post-Agent validation checks the complete

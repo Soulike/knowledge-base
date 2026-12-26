@@ -3,16 +3,16 @@
 ## Scope
 
 This reference defines the shared file-level cohesion check, large-file
-scrutiny trigger, origin verification, new-vs.-existing split responsibility
-triage, and anti-over-fragmentation evidence bar for code-review and
+scrutiny trigger, new-vs.-existing split responsibility triage, and
+anti-over-fragmentation evidence bar for code-review and
 review-feedback-handling workflows. Calling workflows own orchestration,
 severity reporting, and mutation authority.
 
 ## When to update
 
 Update this reference when real reviews or feedback-handling rounds expose gaps
-in large-file triggers, exemptions, rename attribution, split responsibility
-triage, anti-over-fragmentation checks, or severity calibration.
+in large-file triggers, exemptions, split responsibility triage,
+anti-over-fragmentation checks, or severity calibration.
 
 ## Separate cohesion defects from size triggers
 
@@ -60,9 +60,8 @@ for maintained docs).
 ## Triage split responsibility and severity
 
 **Present-state review:** Grade confirmed low cohesion in a scoped file as
-blocking (`Medium` by default, `High` for severe systemic harm) regardless of
-file age or recent edits. Use the same split evidence bar above and preserve
-live caller and compatibility obligations.
+blocking (`Medium` by default, `High` for severe systemic harm), applying the
+same split evidence bar above.
 
 **Change review:** Before grading,
 [verify file origin](pass-1-sensing.md#verify-file-origin-before-assigning-responsibility)
@@ -87,8 +86,7 @@ respected.
   3. **Untouched pre-existing low cohesion with a localized,
      responsibility-consistent edit -> Advisory (`Low`):** Keep untouched debt
      non-blocking; emit **at most one consolidated `Low` suggestion** per file
-     meeting the evidence bar, and do not repeat it incrementally unless later
-     edits worsen cohesion into a blocker.
+     meeting the evidence bar.
 
 In either mode, trigger **Scoped Early-Exit** when a blocking split supersedes
 a substantial in-scope block.

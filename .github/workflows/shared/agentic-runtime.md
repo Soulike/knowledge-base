@@ -142,19 +142,23 @@ count together with the live workspace file sizes and coupling structure:
   those surrounding documents are not selected as primary targets in this run.
 - **Subagent boundaries and compact returns:** Pass each delegated subagent the
   exact verified revision, its assigned primary target IDs and files, and the
-  active task contract's review scope. Delegated subagents keep the checkout and
-  remote state unchanged, never perform this repository's issue-history
-  comparison, never invoke safe-output tools or the `safeoutputs` CLI, and never
-  treat a subagent report as workflow completion. Require compact,
-  decision-ready returns comfortably within single tool-output budgets matching
-  the active task contract's finding shape: classification, exact repository
-  file and line evidence (plus external source URLs, observed retrieval
-  failures, and attempted retrieval methods where external research applies),
-  concrete reader or maintenance impact, and either the smallest coherent
-  remediation (`modification-required`) or what would resolve the uncertainty
-  (`verification-inconclusive`, when permitted by the task contract), plus only
-  a brief coverage confirmation and any observed blockers or limitations
-  (omitting per-target no-finding prose tables and long verbatim file dumps).
+  active task contract's review scope; have each delegated reviewer apply
+  [`workflow-review-files`](knowledge-base/plugins/knowledge-base/skills/workflow-review-files/SKILL.md)
+  within that scope. Delegated subagents keep the checkout and remote state
+  unchanged, never perform this repository's issue-history comparison, never
+  invoke safe-output tools or the `safeoutputs` CLI, and never treat a subagent
+  report as workflow completion. Require compact, decision-ready returns
+  comfortably within single tool-output budgets matching the active task
+  contract's finding shape: classification, locked review severity (`High`,
+  `Medium`, `Low`, or `Nit` for `modification-required` findings), exact
+  repository file and line evidence (plus external source URLs, observed
+  retrieval failures, and attempted retrieval methods where external research
+  applies), concrete reader or maintenance impact, and either the smallest
+  coherent remediation (`modification-required`) or what would resolve the
+  uncertainty (`verification-inconclusive`, when permitted by the task
+  contract), plus only a brief coverage confirmation and any observed blockers
+  or limitations (omitting per-target no-finding prose tables and long verbatim
+  file dumps).
 - **Evidence-grounded consolidation:** Collect all delegated reports before
   finishing the review phase and starting issue-history comparison. When vetting
   borderline or structural candidates, verify them directly against the cited

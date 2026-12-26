@@ -44,23 +44,17 @@ evidence-backed workflow, and deliver a clear local review recommendation.
      and select **Full** vs. **Incremental** mode before reading framing prose
      or checklists.
 4. **Execute the review and lock the verdict:**
-   - Run the three-pass pipeline in
+   - In **Full** mode, run the three-pass pipeline in
      [Code review methodology](../../references/code-review/review-methodology.md#three-pass-review-pipeline)
-     in **Change review** mode (or follow
-     [Incremental code review](../../references/code-review/incremental-review.md)
-     when Step 3 selects Incremental mode), loading
-     [Pass 1: Structural sensing](../../references/code-review/pass-1-sensing.md),
-     [Pass 2: Macro design review](../../references/code-review/pass-2-macro.md),
-     and
-     [Pass 3: Checklist selection](../../references/code-review/pass-3-checklists.md)
-     as each stage begins. Lock the recommended verdict, findings, and
-     severities at the end of Pass 3b before advancing to Step 5.
+     in **Change review** mode, loading each stage reference as that stage
+     begins.
+   - In **Incremental** mode, follow
+     [Incremental code review](../../references/code-review/incremental-review.md).
 5. **Format and deliver the local review:**
-   - Only after Step 4 locks findings, severities, and the recommended verdict,
-     read [Code review output](../../references/code-review/review-output.md)
-     and deliver the deduplicated local recommendation in the user's
-     conversation language (unless another language was requested) without
-     re-grading, softening, or dropping locked findings.
+   - Only after Pass 3b locks findings, severities, and the recommended
+     verdict, read
+     [Code review output](../../references/code-review/review-output.md) and
+     deliver the local review recommendation.
 
 ## Completion criteria
 

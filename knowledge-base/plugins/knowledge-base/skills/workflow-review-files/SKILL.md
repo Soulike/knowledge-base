@@ -1,6 +1,6 @@
 ---
 name: workflow-review-files
-description: Use as the primary reviewer for read-only reviews and audits of existing files, modules, configurations, documentation, or Agent guidance in their current state, including domain-specific audits.
+description: Use when leading read-only reviews or audits of existing files, modules, configurations, documentation, or Agent guidance in their current state, acting as primary reviewer including for domain-specific audits.
 ---
 
 # Review files in their current state
@@ -14,9 +14,8 @@ evidence-backed assessment of their current health.
    - Resolve packaged links relative to this `SKILL.md`. Read
      [Code review methodology](../../references/code-review/review-methodology.md)
      in full and apply its safety, reliability, and guidance-selection rules
-     starting now: inspect read-only without executing reviewed builds, tests,
-     or scripts by default. Treat a trusted automated caller's review
-     dimension, evidence permissions, and output contract as task inputs.
+     starting now. Treat a trusted automated caller's review dimension,
+     evidence permissions, and output contract as task inputs.
 2. **Resolve and verify the present-state subject:**
    - Identify the exact named file paths, directories, modules, whole
      repository, or caller-provided target manifest against the active
@@ -36,34 +35,28 @@ evidence-backed assessment of their current health.
      edits inside the named scope make full-state auditing and local-diff review
      both plausible, ask once which the user wants before inspecting for
      defects—handing off to
-     [Review a code diff](../workflow-review-code-diff/SKILL.md) with the agreed
-     scope if they choose the diff.
-   - Stop and report any missing, unreadable, empty, or ambiguous target; ask
-     for clarification when interactive, and fail closed without findings or a
-     verdict when non-interactive.
+     [`workflow-review-code-diff`](../workflow-review-code-diff/SKILL.md) with
+     the agreed scope if they choose the diff.
+   - Stop and report any missing, unreadable, empty, or ambiguous target or
+     review mode; ask for clarification when interactive, and fail closed
+     without findings or a verdict when non-interactive.
 3. **Execute the review and lock the verdict:**
    - Run the three-pass pipeline in
      [Code review methodology](../../references/code-review/review-methodology.md#three-pass-review-pipeline)
-     in **Present-state review** mode, loading
-     [Pass 1: Structural sensing](../../references/code-review/pass-1-sensing.md),
-     [Pass 2: Macro design review](../../references/code-review/pass-2-macro.md),
-     and
-     [Pass 3: Checklist selection](../../references/code-review/pass-3-checklists.md)
-     as each stage begins.
-   - Re-evaluate matching guidance at the shared review stages. On a read-only
-     audit, this Workflow acts as the primary reviewer; co-selected maintenance
-     and specialist Workflows supply domain criteria under
+     in **Present-state review** mode, loading each stage reference as that
+     stage begins.
+   - On a read-only audit, this Workflow acts as the primary reviewer;
+     co-selected maintenance and specialist Workflows supply domain criteria
+     under
      [the shared co-selection rule](../../references/code-review/review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills).
      The owning maintenance Workflow instead drives authorized editing or
      refactoring.
-   - Lock findings, severities, and the recommended verdict at the end of Pass
-     3b before advancing to Step 4.
 4. **Deliver the locked result:**
-   - Only after Step 3 locks findings, severities, and the recommended verdict,
-     read [Code review output](../../references/code-review/review-output.md)
-     and deliver the local present-state health report—or serialize under the
-     automated caller's output contract—preserving every locked finding and
-     severity.
+   - Only after Pass 3b locks findings, severities, and the recommended
+     verdict, read
+     [Code review output](../../references/code-review/review-output.md) and
+     deliver the local present-state health report or serialize under the
+     automated caller's output contract.
 
 ## Completion criteria
 

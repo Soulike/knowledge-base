@@ -9,9 +9,9 @@ boundaries.
 
 - **Authoritative sources, routes, and budgets:** Cross-check commands, flags,
   inputs, paths, schemas, defaults, tool contracts, examples, and API/runtime/
-  protocol/OS/platform semantics against the inspected revision and the
-  entry flow's authoritative code/config, glossaries, ADRs, and authoritative
-  external primary sources.
+  protocol/OS/platform semantics against the inspected revision and the active
+  review mode's authoritative code, config, glossaries, ADRs, and external
+  primary sources.
   Verify relative links, anchors, reading routes, and single-source owners. For
   Skills (`SKILL.md`), repo instructions (`AGENTS.md`/`CLAUDE.md`), checklists,
   `*.agent.md`, and prompts, measure UTF-8 byte lengths directly against
@@ -127,19 +127,14 @@ boundaries.
   verification/enforcement gate, or breaking published external doc or
   Agent-interface contracts without authorization.
 - **`Medium` (blocking):** Every confirmed defect under **Defect signals**
-  above (except non-misleading syntax-restating comments)—including factual/
-  platform/route drift, trigger blind spots or overlaps (name the misrouting
-  scenario), missing/contradictory completion or stopping rules, measured byte-
-  budget violations, scattered prerequisites, guardrail-over-principle inversion,
-  revision-contrast residue or
-  priming negations (cite present text, corroborating `-` lines when applicable,
-  and a current-state rewrite),
-  unjustified docs/stale caches/snapshot specs/duplication/no-ops/substantive
-  or repeating filler (aggregate minor filler into one `Medium` finding with
-  concrete deletion/linking/consolidation), unnecessary runtime hardcoding
-  (provide a principle-first decoupled rewrite), and unexecutable procedural
-  over-specification (outline the simpler phase, invariant, observable-state,
-  fail-closed, or tool-backed structure).
+  above (except non-misleading syntax-restating comments). Ground each finding
+  with its concrete remediation evidence: name the misrouting scenario for
+  trigger overlaps; cite present text, corroborating `-` lines when applicable,
+  and a current-state rewrite for revision-contrast residue; aggregate minor
+  filler into one `Medium` finding with concrete deletion, linking, or
+  consolidation; provide a principle-first decoupled rewrite for unnecessary
+  hardcoding; and outline the simpler phase, invariant, observable-state,
+  fail-closed, or tool-backed structure for procedural over-specification.
 - **`Low` (optional):** Strictly reserved for a single isolated minor wording,
   formatting, or readability polish on already accurate, coherent, concise,
   decoupled, within-budget prose, or non-misleading syntax-restating comments.

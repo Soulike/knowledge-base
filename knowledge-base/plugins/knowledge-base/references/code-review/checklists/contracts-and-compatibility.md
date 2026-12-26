@@ -35,7 +35,8 @@ remain clear, consistent, compatible where expected, and safe to evolve.
 
 - **`High` (blocking):** Unauthorized breaking public API, exported interface,
   CLI, config, wire, or persisted-format changes (including signature-preserving
-  behavioral breaks), or irreversible/mixed-version-incompatible migrations.
+  behavioral breaks), live violations of published external contracts, or
+  irreversible/mixed-version-incompatible migrations.
 - **`Medium` (blocking):** Verified contract ambiguities, inconsistent
   defaults/precedence, missing fail-closed validation, inconsistent error
   semantics or unstable error identifiers, LLM/MCP tool schema/validation/output

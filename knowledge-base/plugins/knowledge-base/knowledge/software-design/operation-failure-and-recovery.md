@@ -65,9 +65,11 @@ an honest terminal result. Recovery may mean correcting input, retaining
 completed work and continuing, checking the result before another attempt,
 repairing a prerequisite, reversing a partial effect, or escalating to someone
 who has the needed capability. Name the actor, available control or channel,
-precondition, and observable result of that continuation. A request to repeat
-the same action is useful only when the condition has changed or the
+precondition, and observable result of that continuation. A retry is a supported
+recovery action only when there is evidence that another attempt may help and the
 [operation's effect contract makes repetition safe](user-facing-failure-communication.md#treat-retry-advice-as-a-behavioral-promise).
+If an earlier attempt's effects are unconfirmed, reconcile them first unless
+the effect contract already makes repetition safe.
 
 If the current product cannot expose an uncertain result or provide a needed
 repair, resume, rollback, or safe retry, record the missing capability as a

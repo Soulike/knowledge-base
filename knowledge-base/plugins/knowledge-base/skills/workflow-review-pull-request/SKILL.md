@@ -65,7 +65,7 @@ recommendations by default; publish remotely only when explicitly authorized.
      [Macro design review](../../references/code-review/macro-design-review.md)
      for Pass 2 and
      [Pass 3 checklist selection](../../references/code-review/review-methodology/checklist-selection.md)
-     for Pass 3 on every reviewed diff (code-free same-head reruns without
+     for Pass 3 on every reviewed diff (no-code-delta incremental reruns without
      deferred backfill follow Step 3's incremental protocol). Complete Pass 3a
      discovery before Pass 3b grounded symmetric verification, and lock
      findings, severities, and the recommended verdict before Step 5. On large

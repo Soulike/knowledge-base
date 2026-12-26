@@ -7,7 +7,7 @@ This internal sub-reference of
 checklist selection, Scoped Early-Exit scoping, the zero-match fallback, the
 three-section checklist contract for Pass 3a/3b, and the built-in checklist
 catalog. Read it when entering Pass 3a on every full or delta incremental
-review (code-free same-head reruns without deferred backfill follow
+review (no-code-delta incremental reruns without deferred backfill follow
 [Incremental code review](../incremental-review.md#incremental-pass-2-and-pass-3-execution)).
 
 ## When to update

@@ -131,29 +131,38 @@ exist):
 ### 5. Compact metadata footer
 
 End with `---` and format coverage metadata strictly with **7-character short
-SHAs** and exact field values without extra commentary suffixes (such as
-parenthetical annotations or notes about unconfigured custom checklists).
+commit SHAs** (never ephemeral local synthetic tree OIDs such as `git
+merge-tree` outputs) and exact field values without extra commentary suffixes
+(such as parenthetical annotations or notes about unconfigured custom
+checklists).
 
 Required fields and values:
 
 - **Mode and scope:** ``Full (`<base_short>..<head_short>`)`` (merge-base short
   SHA for three-dot PR/branch diffs; exact base short SHA for two-dot direct
   diffs), ``Full (`<base_short>..working-tree`)`` (uncommitted local working
-  tree against `HEAD`), ``Incremental (`<prev_short>..<head_short>`)``, or
-  ``Incremental (`same-head rerun`, `<head_short>`)``.
+  tree against `HEAD`), ``Incremental (`<prev_short>..<head_short>`)`` (delta
+  incremental, including transplanted baseline or post-sync integration
+  review, always using the prior reviewed head commit for `<prev_short>`),
+  ``Incremental (`same-head rerun`, `<head_short>`)`` (unchanged head without
+  deferred-micro backfill), or
+  ``Incremental (`no code delta`, `<prev_short>..<head_short>`)`` (changed head
+  with empty transplanted delta, no PR-impacting upstream overlap, and no
+  deferred-micro backfill, again using the prior reviewed head commit for
+  `<prev_short>`).
 - **Findings:** severity counts combining newly adopted findings and
   still-open carried-over blockers (e.g., `1 high, 1 medium, 2 low`), or
   `none`.
 - **Macro:** `sound` (no blocking macro defects; `Low`/`Nit` suggestions may
   appear), `blocking` (blocking macro defect(s) without Scoped Early-Exit),
   `early-exit (micro deferred)` (foundational macro defect triggered Scoped
-  Early-Exit), or `n/a (same-head rerun, no code delta)` (code-free same-head
-  rerun without unlocked deferred-micro backfill).
+  Early-Exit), or `n/a (no code delta)` (code-free incremental rerun without
+  unlocked deferred-micro backfill).
 - **Checklists:** comma-separated backticked sorted list of applied built-in
   and additive custom checklist IDs (using its declared ID when specified, else
   a concise kebab-case slug from its title, falling back to its filename),
   `` `none (general review)` `` (direct inspection when no checklist matches),
-  or `` `n/a (same-head rerun, no code delta)` ``.
+  or `` `n/a (no code delta)` ``.
 - **Approval reminder (remote PR publication):** `Human approval still applies`.
 
 Destination layouts:
@@ -194,12 +203,13 @@ Destination layouts:
   Placeholder values:
   - `<Scope_plain>` (plain text, exact **Mode and scope** value without
     backticks): `Full (<base_short>..<head_short>)`,
-    `Incremental (<prev_short>..<head_short>)`, or
-    `Incremental (same-head rerun, <head_short>)`.
+    `Incremental (<prev_short>..<head_short>)`,
+    `Incremental (same-head rerun, <head_short>)`, or
+    `Incremental (no code delta, <prev_short>..<head_short>)`.
   - `<coverage_summary>` (plain text, no backticks or nested HTML):
     `Macro: <macro_token> · <N> checklist(s)`,
     `Macro: <macro_token> · general review`, or
-    `same-head rerun (no code delta)`.
+    `no code delta`.
   - `<checklists>`: comma-separated backticked sorted checklist IDs, or the
     backticked fallback token (`` `none (general review)` `` or
-    `` `n/a (same-head rerun, no code delta)` ``).
+    `` `n/a (no code delta)` ``).

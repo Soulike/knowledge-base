@@ -126,15 +126,15 @@ Follow this order on every full review (incremental reviews follow
 
 Evaluate installed domain Handbooks (`ask-kb` directories and `handbook-*`
 Skills), specialized Workflow Skills, and environment/comparison-base Skills on
-**every** review (including incremental and same-head reruns) under `ask-kb`
-reuse and reassessment rules, triggering naturally as the diff comes into
-focus:
+**every** review (including delta and no-code-delta incremental reruns) under
+`ask-kb` reuse and reassessment rules, triggering naturally as the diff comes
+into focus:
 
 - **At review start** (once endpoints are pinned): load always-applicable or
   request-indicated guidance plus comparison-base repo Skills.
-- **After Pass 1 / delta / same-head inspection (before Pass 2):** re-evaluate
-  against observed responsibilities, languages, frameworks, platforms, artifact
-  types, and open prior blockers.
+- **After Pass 1 / delta / no-code-delta inspection (before Pass 2):**
+  re-evaluate against observed responsibilities, languages, frameworks,
+  platforms, artifact types, and open prior blockers.
 - **When Pass 2 or Pass 3 checklist selection reveals another domain or
   surface (before walking diff hunks):** load any newly matched guidance.
 
@@ -155,11 +155,12 @@ and Pass 2 before Pass 3:
    Early-Exit):** Select matching checklists via
    [Pass 3 checklist selection](checklist-selection.md) and run Pass 3a followed
    by Pass 3b.
-2. **Code-free same-head incremental rerun:** When an unchanged head has no
-   unlocked deferred-micro backfill per
+2. **No-code-delta incremental rerun:** When an incremental rerun has no code
+   delta, no PR-impacting post-sync overlap, and no unlocked deferred-micro
+   backfill per
    [Incremental code review](../incremental-review.md#incremental-pass-2-and-pass-3-execution),
    verify discussion updates, checks, and open blockers directly and record
-   same-head tokens per
+   code-free rerun tokens per
    [Code review output](../review-output.md#5-compact-metadata-footer).
 
 ### Optional read-only helper subagents

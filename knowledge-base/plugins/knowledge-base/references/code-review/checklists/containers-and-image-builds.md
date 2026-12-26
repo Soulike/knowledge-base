@@ -11,15 +11,20 @@ process hygiene, and clear separation from deterministic linters.
   builder/frontend versions, target runtime platform (Docker/Compose versus
   Kubernetes), and base-image defaults—including packaged files inside
   directories overlaid by `COPY` (even when only copied runtime config files
-  change while leaving `Dockerfile` untouched), implicit `USER` in hardened
-  private base images, default `ENTRYPOINT`/`CMD`, and shell availability—
-  before judging syntax, overlay conflicts, `USER`, or `HEALTHCHECK`.
+  change while leaving `Dockerfile` untouched), default `ENTRYPOINT`/`CMD`,
+  and shell availability—before judging syntax, overlay conflicts, or
+  `HEALTHCHECK`.
+- **Runtime privileges:** Verify the effective service user from the final
+  stage's `USER`, runtime overrides, and entrypoint. A verified inherited
+  non-root `USER` meets the
+  [image's non-root default](../../../knowledge/docker/container-image-runtime-and-security.md#run-non-root-with-deterministic-ownership-and-read-only-compatibility);
+  apply any stricter project policy.
 - **Build graph, context, runtime, and linter seams:** Inspect multi-stage vs.
   multi-`Dockerfile` Buildx Bake (`inherits`, `matrix`, `target:`,
   `--build-context`) or Compose `build` boundaries, context roots and
   per-Dockerfile `<dockerfile>.dockerignore` isolation, standalone script seams
   (`RUN --mount=type=bind` for build scripts; `COPY --chmod=755` for runtime
-  entrypoints), runtime process/privilege setup, supply-chain inputs, and
+  entrypoints), runtime process setup, supply-chain inputs, and
   separation from deterministic linters (`docker build --check`,
   Hadolint/ShellCheck, Trivy, Dockle).
 
@@ -30,8 +35,9 @@ process hygiene, and clear separation from deterministic linters.
   unverified remote downloads; or static base-image digest pins lacking an
   update loop.
 - **Runtime privilege, startup, and overlay conflicts:** Build toolchains left
-  in runtime images; root runtime absent a verified hardened base default;
-  missing `useradd --no-log-init` for large UIDs; broken read-only rootfs;
+  in runtime images; unjustified root execution or failure to drop privileges
+  before service launch after temporary root initialization; missing
+  `useradd --no-log-init` for large UIDs; broken read-only rootfs;
   shell-form `ENTRYPOINT`/`CMD` in shell-less images; missing `COPY` targets
   excluded by `.dockerignore`; or renamed/overlaid runtime config files leaving
   an active conflicting base-image default config file (even when syntax checks
@@ -64,5 +70,4 @@ process hygiene, and clear separation from deterministic linters.
   pins.
 - **`Low` (optional):** Minor formatting or linter readability tweaks when
   build, runtime config, caching, process hygiene, and security hold. Omitted
-  `HEALTHCHECK` on Kubernetes-only or shell-less images and inherited non-root
-  `USER` on verified hardened base images require no finding.
+  `HEALTHCHECK` on Kubernetes-only or shell-less images requires no finding.

@@ -37,8 +37,8 @@ When classification admits them, the watch authorizes only:
   disposed threads;
 - factually maintaining the PR title or description while preserving human
   context;
-- performing at most one draft-to-ready transition when accepted intent
-  includes entering review per [Ready for review](ready-for-review.md);
+- attempting a draft-to-ready transition within the current authorization per
+  [Ready for review](ready-for-review.md);
 - rerunning one clearly transient, validation-only CI replay unit; and
 - triggering or fully rerunning an automated review once per completed
   remediation batch when no fresh evaluation started automatically.
@@ -80,13 +80,14 @@ cannot reconstruct reliably:
 
 - accepted PR intent, deferrals, and standing authority;
 - any operation with an unknown remote result;
-- any speculative draft attempt (subtask, worker identity if launched,
-  worktree path, local branch, starting base commit, and outcome); and
-- whether the one-time draft-to-ready attempt has already been used.
+- the [speculative draft attempt record](speculate-next-task.md#dispatch-the-local-only-draft),
+  if any; and
+- the current [readiness authorization](ready-for-review.md#authority-and-single-attempt-rule)
+  and any attempt made under it.
 
-On resume after execution stopped, verify workspace ownership and reconcile any
-unknown remote effects or unfinished speculative draft attempt (via
-[Speculate on a confirmed next subtask](speculate-next-task.md)) before
-dependent work, then run a complete observation immediately. Preserve local
-state whose ownership or publication outcome is uncertain; resuming never
-renews consumed one-time authorities or expands user authorization.
+On resume after execution stopped, verify workspace ownership, reconcile
+[unknown remote effects](reconcile-unknown-effect.md) before dependent work,
+and run a complete observation immediately. Preserve local state whose
+ownership or publication outcome is uncertain. Carry the speculative attempt
+record forward without reconciling the worker as part of resumption. Resuming
+does not renew consumed authority or expand user authorization.

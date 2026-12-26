@@ -15,7 +15,10 @@
    [Design selection triggers](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md),
    and delegate all general bundle-organization, cohesive-support,
    selection-timing, progressive-disclosure, and split-or-merge decisions to
-   those authorities without restating them here. Apply
+   those authorities without restating them here. When assessing or maintaining
+   built-in code-review checklists under
+   [references/code-review/checklists/](../../../../knowledge-base/plugins/knowledge-base/references/code-review/checklists/),
+   also read [Maintain code-review checklists](code-review-checklists.md). Apply
    [Assign Knowledge, references, and bundle ownership](maintain-skill.md#assign-knowledge-references-and-bundle-ownership)
    for Knowledge-plugin Knowledge, Plugin entrypoint, Workflow Skill, Handbook
    Skill, and reference boundary separation.

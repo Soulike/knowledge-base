@@ -5,11 +5,12 @@
 This document defines the runtime correctness, least-privilege security,
 supply-chain reproducibility, and verification boundaries that final container
 images and their build definitions must satisfy. It covers build-to-runtime
-separation and minimal base-image tradeoffs, non-root execution and filesystem
-permissions, PID 1 signal handling and entrypoints, build-secret and attestation
-hygiene, base-image digest pinning paired with active update loops, platform
-differences for `HEALTHCHECK`, and the division of responsibility between
-deterministic linters and architectural or contextual review.
+separation and minimal base-image tradeoffs, base-image configuration overlay
+conflicts, non-root execution and filesystem permissions, PID 1 signal handling
+and entrypoints, build-secret and attestation hygiene, base-image digest
+pinning paired with active update loops, platform differences for `HEALTHCHECK`,
+and the division of responsibility between deterministic linters and
+architectural or contextual review.
 
 ## When to update
 
@@ -36,6 +37,21 @@ managers:
   explicit debugging strategy—such as a separate `:debug` target stage for
   non-production reproduction, or Kubernetes Ephemeral Containers
   (`kubectl debug`) controlled via scoped `pods/ephemeralcontainers` RBAC.
+
+## Reconcile overlaid configuration with base-image defaults
+
+When a build copies runtime configuration files into a directory already
+populated by the base image (such as drop-in directories like
+`/etc/nginx/conf.d/` or `/etc/php/conf.d/`), adding or renaming a copied file
+leaves packaged base-image defaults active alongside it. Even when the copied
+file passes syntax validation and the `Dockerfile` itself is unchanged, an
+active default listener, virtual host, or directive from the base image can
+conflict with the intended configuration or silently alter runtime behavior.
+
+Inspect the packaged files inside every base-image directory overlaid by
+`COPY`—including when an edit changes or renames only the copied configuration
+files—and explicitly overwrite, remove, or disable conflicting base-image
+defaults rather than assuming a newly named file supersedes them.
 
 ## Run non-root with deterministic ownership and read-only compatibility
 

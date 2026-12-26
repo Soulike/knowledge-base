@@ -16,10 +16,10 @@ relevant topic:
   [Dockerfile architecture and BuildKit
   builds](../../../knowledge/docker/dockerfile-architecture-and-buildkit.md)
 - **Final image runtime, security, supply chain, and verification**
-  (build-vs.-runtime separation, minimal or shell-less images, non-root
-  execution and `COPY --chown`, read-only root filesystems, PID 1 signals and
-  entrypoints, secret and SLSA attestation hygiene, digest pinning with update
-  loops, Docker vs. Kubernetes `HEALTHCHECK`, and deterministic-linter vs.
-  contextual review boundaries):
+  (build-vs.-runtime separation, minimal or shell-less images, overlaid runtime
+  config conflicts, non-root execution and `COPY --chown`, read-only root
+  filesystems, PID 1 signals and entrypoints, secret and SLSA attestation
+  hygiene, digest pinning with update loops, Docker vs. Kubernetes
+  `HEALTHCHECK`, and deterministic-linter vs. contextual review boundaries):
   [Container image runtime, security, and
   verification](../../../knowledge/docker/container-image-runtime-and-security.md)

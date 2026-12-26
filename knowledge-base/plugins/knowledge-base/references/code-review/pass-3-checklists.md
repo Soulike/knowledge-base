@@ -19,16 +19,21 @@ application, Scoped Early-Exit subsets, or the zero-match fallback.
 Record the applied checklist IDs for the `Checklists:` metadata footer field:
 
 1. **Semantic progressive selection:** Match checklists below by semantic
-   applicability and exclusions (never file paths alone) and read matching
-   files cumulatively alongside additive checklists. Use `correctness` as the
-   baseline for non-trivial executable logic. Under Scoped Early-Exit, select
-   checklists only for independent non-superseded areas and in-scope red-line
-   surfaces (`security`, `testing`, `contracts-and-compatibility`,
-   `reliability-and-operations`).
+   applicability and exclusions (never file paths alone) and read **every**
+   matching checklist file in full cumulatively alongside additive checklists.
+   Use `correctness` as the baseline for non-trivial executable logic. Under
+   Scoped Early-Exit, select checklists only for independent non-superseded
+   areas and in-scope red-line surfaces (`security`, `testing`,
+   `contracts-and-compatibility`, `reliability-and-operations`).
 2. **Three-section Pass 3a/3b contract:** Apply each checklist's
-   `What to inspect` and `Defect signals` during **Pass 3a** across the active
-   inspection scope, and its `Severity calibration` during **Pass 3b**
-   alongside the methodology's verification and severity rubric.
+   `What to inspect` baselines and `Defect signals` during **Pass 3a** across
+   the active inspection scope. Treat `Defect signals` as concise high-recall
+   cues rather than exhaustive standalone rule definitions: verify triggered
+   candidates against authoritative domain guidance loaded through `ask-kb`
+   (its Handbook and Workflow directories) or applicable Skills—loading any
+   newly surfaced guidance before Pass 3b judgment—and apply
+   `Severity calibration` during **Pass 3b** alongside the methodology's
+   verification and severity rubric.
 3. **Zero-match fallback:** When no checklist matches the active Pass 3 scope,
    record `Checklists: none (general review)` and run Pass 3a and Pass 3b
    directly across correctness, reliability, compatibility, security,

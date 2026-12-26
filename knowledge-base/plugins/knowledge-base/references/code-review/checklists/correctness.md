@@ -18,12 +18,9 @@ to [Pass 2: Macro design review](../pass-2-macro.md).)
   carry trial-and-error residue, live-old-path workarounds, or unnecessary local
   indirection.
 - **Untyped, failure, and lexical seams:** Inspect untyped runtime boundaries
-  (JSON, env, CLI, files, JS/TS, Node.js, cross-platform filesystems),
-  error-handling branches (for genuinely unstructured external dependencies,
-  confirm structured alternatives were exhausted, explicit user authorization
-  was obtained, and fallback stays in the narrowest tested adapter), and every
-  in-scope regex, substring/split match, or custom string-encoding/decoding
-  codec.
+  (JSON, env, CLI, files, language/runtime/filesystem semantics),
+  failure-classification branches, and every in-scope regex, ad-hoc string
+  match, or custom string-encoding/decoding codec.
 
 ## Defect signals
 
@@ -32,33 +29,28 @@ to [Pass 2: Macro design review](../pass-2-macro.md).)
   state, broken early-return or error invariants, or baseline regressions.
 - **Semantic exploration residue, live-old-path workarounds, and local
   roundabout logic:** Trial-and-error leftovers still wired into call paths or
-  configuration without serving a current requirement (abandoned diagnostic
-  branches, fallback toggles, temporary scaffolding, or side edits retained once
-  tests passed); live-old-path workarounds (keeping broken or obsolete logic as
-  a live fallback, swallowing its errors in `try/catch`, post-hoc output
-  patching, or rerouting upstream while leaving dead branches behind);
-  unrequested local compatibility shims or pass-through re-exports avoiding
-  in-scope caller updates; superfluous intermediate transforms, single-use
-  pass-through helpers, duplicated local branching, or multi-step local
-  workarounds where a direct language/runtime primitive or cleaner local
-  representation satisfies the same contract with fewer concepts or states.
+  configuration (abandoned diagnostic branches, fallback toggles, temporary
+  scaffolding); live-old-path workarounds keeping obsolete logic alive behind
+  fallbacks, swallowed errors, or post-hoc patching; unrequested local
+  compatibility shims or pass-through re-exports avoiding in-scope caller
+  updates; or superfluous intermediate transforms, single-use pass-through
+  helpers, duplicated local branching, and roundabout local logic where a
+  direct primitive or cleaner representation satisfies the contract.
 - **Boundary and runtime semantics:** Unhandled empty, missing, zero, negative,
   overflow, duplicate, out-of-order, Unicode, or malformed inputs; falsy
   coercion conflating `0`/`""`/`false` with absence; `undefined` conflated with
   absent keys; swallowed async rejections; lost `Error` `cause`; or pathname,
   encoding, and symlink bugs.
 - **Message-string failure classification:** Classifying, branching on, or
-  translating failures by matching human-readable strings (`err.message`,
-  `err.Error()`, prose) instead of structured types, codes, enums, or `cause`
-  chains, or letting an external fallback escape a narrow, authorized, tested
-  adapter seam.
+  translating failures by matching human-readable error strings instead of
+  structured failure signals, or letting an external prose-matching fallback
+  escape a narrow, authorized, tested adapter seam.
 - **Brittle regex, ad-hoc scraping, and custom string protocols:** Scraping
-  prose or formatted text, bypassing available structured parsers, or
-  encoding/decoding internally owned multi-field values through custom
-  delimiter, sentinel, or hybrid-escaping string codecs instead of structured
-  data; regex or substring/split matching replacing exact or structural
-  primitives; missing anchors/escaping, broken Unicode/multiline handling,
-  mismatches, or catastrophic backtracking.
+  prose or formatted text, bypassing available structured parsers, or using
+  custom internal string-encoding/delimiter codecs instead of structured data;
+  regex or substring/split matching replacing exact or structural primitives;
+  or anchoring, escaping, Unicode/multiline, or catastrophic-backtracking
+  defects.
 
 ## Severity calibration
 

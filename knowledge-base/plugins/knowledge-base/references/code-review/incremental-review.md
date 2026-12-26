@@ -54,15 +54,24 @@ Otherwise resolve `delta_base` using the first applicable tier:
      `git merge-base --is-ancestor <M1> <M2>` (covering both `M1 == M2` and
      forward merges or rebases onto an updated target branch; rejecting target
      retargeting or rewritten target history).
-   - Transplant `H1` onto `M2` without touching the working tree, index, or
-     branches via `git merge-tree --write-tree --merge-base=<M1> <H1> <M2>`
-     (when `M1 == M2`, `H1` itself is equivalent). When it exits `0`
-     (conflict-free transplant), use the emitted tree OID as `delta_base`.
-     This handles normal follow-up pushes, clean merges or rebases onto an
-     updated target, squashes, and same-base amends uniformly.
+   - When `M1 == M2`, use `H1` directly as `delta_base` without invoking
+     `git merge-tree` (covering normal follow-up pushes and same-base
+     amends/squashes).
+   - When `M1 != M2`, preserve the read-only, non-executing review contract
+     before running `git merge-tree`: verify that effective Git configuration
+     defines no custom merge drivers
+     (`git config --get-regexp '^merge\..*\.driver$'` returns no matches) and
+     pass `-c merge.renormalize=false` so neither external merge drivers nor
+     clean/smudge filters can execute commands. If any custom merge driver is
+     configured or non-execution cannot be confirmed, fall back to
+     **Full review** without running `git merge-tree`. Otherwise transplant
+     `H1` onto `M2` without touching the working tree, index, or branches via
+     `git -c merge.renormalize=false merge-tree --write-tree --merge-base=<M1> <H1> <M2>`,
+     using the emitted tree OID as `delta_base` when it exits `0`
+     (conflict-free transplant).
    - If `M1` is not an ancestor of `M2`, `H1` or `M1` is unreachable locally,
-     or `git merge-tree` exits non-zero (textual conflict), fall back to
-     **Full review**.
+     custom merge-driver safety fails, or `git merge-tree` exits non-zero
+     (textual conflict), fall back to **Full review**.
 3. **Remote-only or legacy snapshot fallback:** When local Git objects are
    unavailable or the prior snapshot omits `M1`, require an unchanged
    comparison base and verified commit ancestry—via
@@ -72,27 +81,31 @@ Otherwise resolve `delta_base` using the first applicable tier:
    not diverged or behind)—and use `prior_reviewed_head` as `delta_base`;
    otherwise fall back to **Full review**.
 
-Once `delta_base` resolves, proceed in **Incremental review**:
+Once `delta_base` resolves, evaluate `delta_base..current_head` and—whenever
+`M1 != M2`—run
+[Post-sync integration check](#post-sync-integration-check-when-comparison-base-advanced)
+first to select the exact incremental path:
 
 - **Delta incremental** (`delta_base..current_head` is non-empty, or `M1 != M2`
-  with PR-impacting upstream overlap per
-  [Post-sync integration check](#post-sync-integration-check-when-comparison-base-advanced)):
-  review `delta_base..current_head`, any PR-impacting upstream overlap, its
-  blast radius across affected files and callers, new framing or check updates,
-  and all open prior blockers.
-- **No-code-delta incremental rerun** (`prior_reviewed_head == current_head`,
-  or `delta_base..current_head` is empty with no PR-impacting upstream overlap
-  when `M1 != M2`): inspect new discussion updates, author evidence,
-  authoritative spec/ADR updates, and check results, re-verifying open blockers
-  and fragile assumptions against `current_head`. Skip re-auditing clean
-  untouched files unless new evidence invalidates prior coverage or
-  deferred-micro backfill triggers below.
+  with PR-impacting upstream overlap): review `delta_base..current_head`, any
+  PR-impacting upstream overlap, its blast radius across affected files and
+  callers, new framing or check updates, and all open prior blockers.
+- **No-code-delta incremental rerun** (`delta_base..current_head` is empty—
+  including when `prior_reviewed_head == current_head`—and, whenever
+  `M1 != M2`, no PR-impacting upstream overlap exists): inspect new discussion
+  updates, author evidence, authoritative spec/ADR updates, and check results,
+  re-verifying open blockers and fragile assumptions against `current_head`.
+  Skip re-auditing clean untouched files unless new evidence invalidates prior
+  coverage or deferred-micro backfill triggers below; head equality determines
+  only the rerun reporting label in
+  [Code review output](review-output.md#5-compact-metadata-footer).
 
 On a **Full-review reset** (including a merge conflict, incompatible base
-change, or unreachable prior head), prior resolved micro-fixes prove only that
-those patches landed, never that the surrounding component's macro design or
-custom-build premise was vetted. Accumulated defect churn on a component is
-evidence for whole-unit Pass 2 reassessment, not architectural approval.
+change, unverified merge-driver safety, or unreachable prior head), prior
+resolved micro-fixes prove only that those patches landed, never that the
+surrounding component's macro design or custom-build premise was vetted.
+Accumulated defect churn on a component is evidence for whole-unit Pass 2
+reassessment, not architectural approval.
 
 ## Delta-first pass and bidirectional verification
 

@@ -144,12 +144,13 @@ Required fields and values:
   tree against `HEAD`), ``Incremental (`<prev_short>..<head_short>`)`` (delta
   incremental, including transplanted baseline or post-sync integration
   review, always using the prior reviewed head commit for `<prev_short>`),
-  ``Incremental (`same-head rerun`, `<head_short>`)`` (unchanged head without
-  deferred-micro backfill), or
-  ``Incremental (`no code delta`, `<prev_short>..<head_short>`)`` (changed head
-  with empty transplanted delta, no PR-impacting upstream overlap, and no
-  deferred-micro backfill, again using the prior reviewed head commit for
-  `<prev_short>`).
+  ``Incremental (`same-head rerun`, `<head_short>`)`` (no-code-delta
+  incremental rerun with unchanged head, no PR-impacting upstream overlap, and
+  no deferred-micro backfill), or
+  ``Incremental (`no code delta`, `<prev_short>..<head_short>`)`` (no-code-delta
+  incremental rerun with changed head, empty transplanted delta, no
+  PR-impacting upstream overlap, and no deferred-micro backfill, again using
+  the prior reviewed head commit for `<prev_short>`).
 - **Findings:** severity counts combining newly adopted findings and
   still-open carried-over blockers (e.g., `1 high, 1 medium, 2 low`), or
   `none`.

@@ -4,19 +4,26 @@ Verify and report the outcome chosen by the main workflow (normal completion,
 terminal PR, or interruption), and include a standalone, chat-ready colleague
 review-request draft whenever a teammate needs to take the next step.
 
-## Verify the final state
+## Verify and ground the handoff
 
-Before reporting, reconcile any unknown remote effects via
+At handoff, reconcile any unknown remote effects via
 [Reconcile an unknown effect](reconcile-unknown-effect.md), capture and
 classify one final complete PR snapshot per
 [Observe and classify](../SKILL.md#observe-and-classify), and recompute
 [Choose the cycle action](../SKILL.md#choose-the-cycle-action) from that live
 snapshot. Return to the watch loop to run that selected branch only when the
 recomputed cycle action selects executing autonomous work or waiting; otherwise
-report the recomputed handoff outcome below. If an interruption prevents effect
-reconciliation or a complete final snapshot, report the last confirmed state,
-missing evidence, and unknown effects honestly; never report an interrupted
-watch as normally complete.
+report the recomputed handoff outcome. If an interruption prevents reconciliation
+or a complete final snapshot, report the interruption, missing evidence, and
+any unknown effects.
+
+Ground both report paths in the final snapshot's PR title, description, and
+complete PR contribution diff (`base...head` / `merge-base(base, head)..head`).
+Use the accepted intent and read the current problem statement of any linked
+issue that informs it. If interrupted, use only the last confirmed facts for
+sources you cannot refresh and distinguish them from live evidence. Describe
+background, behavior, and rationale only when supported by those sources or
+settled session decisions.
 
 ## Report the outcome
 
@@ -37,20 +44,13 @@ When no colleague handoff draft applies below (for example, an intentionally
 retained draft with no feedback ask, an author-owned blocker or decision, an
 already-approved PR awaiting author merge, a local/author interruption, or a
 terminal PR), add 1–2 plain-language sentences right after the outcome
-anchoring why the PR exists and what its current aggregate change
-does—grounded in available live PR sources (the PR description, linked issue or
-accepted intent, and PR contribution diff, i.e., `base...head` /
-`merge-base(base, head)..head`) or the last confirmed state
-when an interruption blocks live observation—so a returning author can orient
-immediately after a long watch.
+explaining why the PR exists and what its aggregate change does so a returning
+author can orient immediately after a long watch.
 
 Summarize published fixes, validation, replies, resolved threads, triggered
-reruns/reviews, deferred work, and any speculative draft attempt. If a
-speculative draft may still have a live worker in a turn-scoped runtime, apply
-[Coordinate during the watch and at handoff](speculate-next-task.md#coordinate-during-the-watch-and-at-handoff)
-first, then report the draft's status, branch, worktree path, starting base
-commit, any unconfirmed-shutdown caveat, and that takeover waits for explicit
-user continuation.
+reruns/reviews, and deferred work. Report only already-known facts about any
+speculative draft attempt: its status (including any uncertainty), worktree
+path, branch, and starting base commit. Handoff does not wait on that attempt.
 
 For each remaining **human-owned item**, link the blocker, state why it needs a
 human, and give concrete options, tradeoffs, and a recommendation (for required
@@ -58,13 +58,10 @@ out-of-scope work: expand scope, authorize one separately scoped follow-up
 issue, or defer; for recurring/disproportionate remediation: accept the
 limitation, pick a smaller remedy, or fund the broader guarantee).
 
-State clearly that monitoring has ended. If a speculative draft finishes after
-handoff before the user replies, update its status per
-[Speculate on a confirmed next subtask](speculate-next-task.md) without
-restarting the PR watch or rebasing/pushing; if the user instructs continuing
-to that subtask, follow
+State clearly that monitoring has ended. If the user later explicitly
+instructs continuing to the next subtask, follow
 [Take over on user continuation](speculate-next-task.md#take-over-on-user-continuation)
-(continuing never authorizes merge).
+as a separate task (continuing never authorizes merge).
 
 ## Draft a colleague handoff message (when applicable)
 
@@ -80,22 +77,10 @@ Omit the draft when no colleague action is needed (merged/closed PR, local
 author/env interruption, unfinished draft with no feedback ask, author-blocked
 fixes, or already-approved PR awaiting author merge).
 
-### Re-ground in live PR sources before drafting
-
 Write this message as a **self-contained cold-reader brief** serving two
 readers in order: first the returning author doing a preliminary sanity check
 after a long watch, then a colleague in instant messaging who has zero session
 or issue context.
-
-Never draft from watch memory, the PR title alone, or only the latest fix
-cycle. Whenever waiting rounds, fix cycles, resumption, or compaction occurred,
-re-read the accepted PR intent (including any linked issue's problem statement
-for context), the current PR title and description, and the complete PR
-contribution diff (`base...head` / `merge-base(base, head)..head`) before
-writing (falling back to the last confirmed
-state only when an interruption blocks live observation). State only
-background, behavior, and design rationale supported by those verified sources
-or settled session decisions—never invent motives or tradeoffs.
 
 ### Format for instant messaging
 

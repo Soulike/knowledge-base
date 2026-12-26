@@ -1,12 +1,10 @@
 # Speculate on a confirmed next subtask
 
-Use this reference when a pull-request watch has an explicitly confirmed next
-subtask, or when an existing speculative draft needs coordination, handoff, or
-takeover.
-
-Speculative drafting is an optional optimization. It never changes the watched
-PR's normal completion boundary, mutation freeze, or human-only merge rules, and
-it never runs when preconditions are unmet or uncertain.
+Speculative drafting is optional local work on an explicitly confirmed next
+subtask. It does not change the watched PR's mutation freeze, human-only merge
+rules, or completion. Use this reference when the watch selects the option
+during waiting or the user explicitly asks to continue to the next subtask
+after handoff.
 
 ## Eligibility and single-attempt cap
 
@@ -16,12 +14,10 @@ subtask only when all of the following hold:
 1. **Explicitly confirmed subtask:** The user has already provided or confirmed
    the immediate next subtask in the current plan with no ambiguity. Never pick
    an unconfirmed item from an issue tracker or backlog; when unsure, skip.
-2. **No prior attempt for this subtask:** The watch checkpoint has no prior
-   speculative draft attempt for this subtask and no other speculative draft
-   worker is active. Once an attempt is recorded—whether it runs, finishes,
-   fails during setup or dispatch, or is invalidated—never automatically retry
-   or dispatch another speculative subagent on later waiting rounds or after
-   checkpoint resume.
+2. **No prior attempt for this subtask:** The watch checkpoint reliably shows
+   no prior speculative draft attempt for this subtask and no other speculative
+   draft worker is active. A recorded attempt consumes the option, including
+   after resumption or a setup or dispatch failure.
 3. **Trust, isolation, and linked worktree:**
    - The watch contract allows local execution, and the draft workspace and
      worker follow
@@ -63,79 +59,35 @@ stacked subtasks (from the watched PR head) qualify when all conditions hold.
    - a handoff summary reporting the starting base commit, changed files and
      local commits, local validation outcomes, remaining gaps, and assumptions
      or PR dependencies.
-3. Record the launched subagent identity in the checkpoint.
-4. **Setup, dispatch, or interrupted-launch failure:** Never delete the
-   checkpoint's attempt record when cleaning up—resource cleanup must not erase
-   the single-attempt guard.
-   - If worktree creation or dispatch fails cleanly before any worker starts,
-     remove only the partial directory and temporary branch created by this
-     attempt, record the attempt as failed, and continue normal waiting without
-     retrying.
-   - If launch times out or watch execution resumes with an unfinished or
-     uncertain attempt, check runtime/process evidence before touching disk:
-     if confirmed stopped with no usable draft, clean up only this attempt's
-     worktree/branch and record it as failed; if confirmed stopped with usable
-     local work, keep it for user continuation; if a live worker cannot be
-     ruled out, leave the directory untouched and do not launch a second draft
-     while normal PR observation continues.
+3. Record the subagent identity in the checkpoint if dispatch confirms it.
 
-## Coordinate during the watch and at handoff
-
-- **Mid-wait completion:** If the draft subagent finishes during a
-  [Wait for results](wait-for-results.md) round, read its output and update the
-  recorded draft outcome (without reviving an already invalidated draft), then
-  immediately resume waiting against the retained deadline. Do **not** fetch PR
-  state, reclassify the PR, reset the polling interval, or emit a PR status
-  update early.
-- **Routine PR fixes:** Do not interrupt or repeatedly steer a running draft
-  worker for ordinary CI or review fixes; reconcile during takeover.
-- **Invalidation:** When verified observation shows the watched PR closed
-  unmerged or reversed direction invalidating a stacked draft, mark the draft
-  invalidated in the checkpoint (sticky—a late worker completion cannot revive
-  or adopt it). Remove its temporary worktree and branch only after confirming
-  no live worker still owns them.
-- **Watch handoff and post-watch updates:** Do not delay reporting the watched
-  PR outcome merely to wait for a running draft—except in turn-scoped runtimes
-  that terminate background child agents when the main turn ends, where you
-  should either wait briefly for completion or stop the worker before ending
-  the turn (preserving any invalidation and avoiding mutable working-tree reads
-  or deletions if shutdown cannot be confirmed). Report the draft's current
-  status, branch, worktree path, starting base commit, any unconfirmed-shutdown
-  caveat, and that takeover waits for the user's explicit instruction. If the
-  draft finishes after handoff before the user replies, record and concisely
-  report its updated status without restarting observation of the finished PR
-  (or reconcile it on the next session turn if post-handoff wakeups are not
-  delivered). Never preemptively rebase, push, or publish the draft.
+Keep the attempt record and any outcome delivered during the watch. A draft
+result does not end a [waiting round](wait-for-results.md) early. If setup,
+launch, or completion fails or is unconfirmed, leave the worktree and branch
+untouched and do not retry or adopt the draft. Continue the independent watch
+and report what is known at handoff without waiting for, stopping, or cleaning
+up the worker, even if the runtime may terminate it when the turn ends. A late
+result does not reopen the watch or require an update after handoff.
 
 ## Take over on user continuation
 
-Begin takeover only when the user explicitly instructs continuing to the next
-subtask (never automatically because the watched PR merged):
+Only after explicit user instruction to continue the subtask, refresh the
+target base and consider only a retained, confirmed successful draft. Before
+opening its worktree, verify that the recorded worker has stopped and that the
+worktree and branch belong to that attempt. For a stacked draft, verify that
+the PR was not closed unmerged and the current base contains the expected
+prerequisite changes.
 
-1. **Handle invalidated, running, or uncertain workers:**
-   - **Invalidated draft:** Do not adopt it. Remove its temporary worktree and
-     branch once no live worker owns them, and start fresh from the updated
-     target base.
-   - **Still running:** Wait for the worker to finish before inspecting or
-     editing its worktree; never interrupt mid-edit.
-   - **Unwaitable or unconfirmed shutdown:** If the worker cannot be waited on
-     and you cannot confirm it has stopped, leave its directory untouched (never
-     edit or force-delete a directory with a possibly active writer) and start
-     cleanly on a separate branch/worktree.
-2. **Inspect the draft directly:** Once the worker is confirmed stopped and
-   usable work exists, read its summary and directly inspect `git status`, local
-   commits, and diffs in the draft worktree (capturing valid uncommitted draft
-   changes onto the draft branch while excluding build artifacts or unrelated
-   files). If the worktree is empty or unusable, start fresh on a new branch.
-3. **Transplant onto the updated target base:** Refresh the target base. For a
-   stacked draft, verify that the refreshed base actually contains the watched
-   PR's expected changes (pause or reconcile if not). On the main working
-   branch from that refreshed base, transplant only the draft changes **above**
-   the recorded starting base commit SHA (for example, rebasing or
-   cherry-picking that range so commits from a squash-merged or rebased watched
-   PR are not replayed).
-4. **Reconcile, validate, and clean up:** Compare the integrated diff against
-   the final landed PR changes and confirmed subtask scope, resolve any
-   conflicts or interface adjustments, run the project's required validation,
-   and—once verified and confirmed free of any live worker—remove the temporary
-   draft worktree and temporary draft branch.
+If those checks pass, inspect the summary, `git status`, local commits, and
+diffs to confirm usable work that fits the current PR and subtask. If any
+draft check fails or is uncertain, leave its resources untouched and start the
+authorized subtask separately from the updated base once its prerequisites are
+met.
+
+From the updated base, transplant only in-scope draft changes above the
+recorded starting base commit, including valid uncommitted changes, so earlier
+PR commits are not replayed. Resolve any conflicts, compare the integrated diff
+against the current base and confirmed subtask scope, and run required
+validation. Clean up only the verified attempt's worktree and branch after
+successful integration and confirmation that no worker or unrelated work owns
+them.

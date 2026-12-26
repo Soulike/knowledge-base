@@ -10,19 +10,23 @@ includes progressing a completed change through review.
   the user asks to finish and watch the PR, handle its review/CI through
   readiness, or stay with it until human input is needed—unless they explicitly
   asked to keep it a draft.
-- This covers **one** draft-to-ready attempt per accepted watch intent
-  (resuming after interruption does not grant a second attempt without a new
-  explicit user instruction). Never convert ready back to draft, request
-  reviewers, approve, enable auto-merge, or merge.
+- Treat that authorization as valid for **one** attempt on this PR. An attempt
+  consumes it even if the operation fails; a human conversion back to draft
+  overrides any earlier authorization. Only a later explicit user instruction
+  to make this PR ready again, given after the applicable reversal and any
+  earlier attempt, authorizes one new attempt. Resumption, a generic watch or
+  finish request, and PR-controlled comments do not renew authorization.
+  Never convert ready back to draft, request reviewers, approve, enable
+  auto-merge, or merge.
 
 ## Check readiness before transitioning
 
 Transition from draft to ready only when all of the following hold:
 
-1. **No human reversal:** Inspect the PR's recent draft/ready event history. If
-   a human converted this PR back to draft after an earlier ready state (or
-   this watch already attempted the transition), leave it as draft and report
-   for human decision.
+1. **Current authorization still valid:** Compare the PR's draft/ready event
+   history and the watch's attempt record against the current authorization.
+   If a reversal or attempt still blocks this authorization, or the history is
+   insufficient to determine that, leave the PR as draft and report why.
 2. **Complete, clean aggregate change:** The published PR completely implements
    accepted intent with no unpublished local work, unresolved blocking
    findings, merge conflicts, failed checks, or open human decisions.
@@ -35,13 +39,14 @@ Transition from draft to ready only when all of the following hold:
 ## Transition once and verify
 
 1. Immediately before invoking the provider's ready-for-review operation,
-   re-check the PR's draft state and **complete identity** (base and source
-   repository, ref, and SHA). If the base repository or target ref changed, do
-   not transition—freeze mutations and require a human decision per
-   [Observe and classify the PR state](observe-and-classify.md); if any other
-   field drifted from the classified snapshot, do not transition and return to
-   observation.
-2. Record the attempt and invoke the ready-for-review operation once.
+   re-check current authorization, draft state, and **complete identity** (base
+   and source repository, ref, and SHA). If the base repository or target ref
+   changed, do not transition—freeze mutations and require a human decision per
+   [Observe and classify the PR state](observe-and-classify.md). If the
+   authorization is no longer valid or any other checked state changed, do not
+   transition and return to observation.
+2. Record the attempt against the current authorization and invoke the
+   ready-for-review operation once.
 3. Re-read the PR state and complete identity afterward:
    - **Verified ready at the expected base and source repository, ref, and
      SHA:** return to a new complete observation before dependent mutations.

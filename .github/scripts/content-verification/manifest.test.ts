@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { createContentVerificationManifest } from "./manifest.ts";
 import {
-  createContentVerificationManifest,
+  parseContentVerificationManifest,
   selectContentVerificationTargets,
-} from "./manifest.ts";
-import { parseContentVerificationManifest } from "./manifest-validation.ts";
+} from "./manifest-validation.ts";
 
 const catalog = `# Knowledge catalog
 
@@ -60,12 +60,14 @@ describe("content-verification manifest creation", () => {
 
     assert.deepEqual(
       createContentVerificationManifest({
+        batch: { mode: "all" },
         scope: "time-sensitive-knowledge",
         revision,
         trackedPaths: tracked,
         catalogs,
       }),
       {
+        batch: { mode: "all" },
         revision,
         reviewTargetIds: [
           "knowledge-base/plugins/knowledge-base/knowledge/a.md",
@@ -76,12 +78,14 @@ describe("content-verification manifest creation", () => {
     );
     assert.deepEqual(
       createContentVerificationManifest({
+        batch: { mode: "all" },
         scope: "evergreen-knowledge",
         revision,
         trackedPaths: tracked,
         catalogs,
       }),
       {
+        batch: { mode: "all" },
         revision,
         reviewTargetIds: [
           "knowledge-base/plugins/knowledge-base/knowledge/b.md",
@@ -92,12 +96,14 @@ describe("content-verification manifest creation", () => {
     );
     assert.deepEqual(
       createContentVerificationManifest({
+        batch: { mode: "all" },
         scope: "maintained-agent-content",
         revision,
         trackedPaths: tracked,
         catalogs,
       }),
       {
+        batch: { mode: "all" },
         revision,
         reviewTargetIds: [".agents/skills/check/SKILL.md", "AGENTS.md"],
         scope: "maintained-agent-content",
@@ -119,6 +125,7 @@ describe("content-verification manifest creation", () => {
     assert.throws(
       () =>
         createContentVerificationManifest({
+          batch: { mode: "all" },
           scope: "time-sensitive-knowledge",
           revision: "main",
           trackedPaths: tracked,
@@ -166,6 +173,7 @@ describe("content-verification manifest creation", () => {
     };
 
     const timeSensitive = createContentVerificationManifest({
+      batch: { mode: "all" },
       scope: "time-sensitive-knowledge",
       revision,
       trackedPaths: tracked,
@@ -185,6 +193,7 @@ describe("content-verification manifest creation", () => {
     );
 
     const evergreen = createContentVerificationManifest({
+      batch: { mode: "all" },
       scope: "evergreen-knowledge",
       revision,
       trackedPaths: tracked,
@@ -204,6 +213,7 @@ describe("content-verification manifest creation", () => {
     );
 
     const maintained = createContentVerificationManifest({
+      batch: { mode: "all" },
       scope: "maintained-agent-content",
       revision,
       trackedPaths: tracked,

@@ -26,6 +26,11 @@ on:
         type: string
         default: ""
         required: false
+      max_files:
+        description: Maximum number of ranked files to select, as a positive integer (default 10; only valid with mode=changed).
+        type: string
+        default: ""
+        required: false
 
 checkout:
   fetch-depth: 0
@@ -69,6 +74,7 @@ pre-agent-steps:
       DOCUMENT_QUALITY_SELECTION_MODE: ${{ github.event.inputs.mode }}
       DOCUMENT_QUALITY_SINCE_DAYS: ${{ github.event.inputs.since }}
       DOCUMENT_QUALITY_BASE_REF: ${{ github.event.inputs.base_ref }}
+      DOCUMENT_QUALITY_MAX_FILES: ${{ github.event.inputs.max_files }}
     run: node .github/scripts/document-quality/prepare-cli.ts
 
 post-steps:
@@ -251,9 +257,9 @@ safe-outputs:
 # Verify document quality
 
 Read the read-only target manifest at `/document-quality-targets.json` and audit
-the present-state document quality and cross-revision coherence of every
-selected [verification target](GLOSSARY.md#verification-target) at its pinned
-revision. Every finding's primary `target_id` must name one of the manifest's
+every selected [verification target](GLOSSARY.md#verification-target) at its
+pinned revision for present-state document quality and signs of iterative
+decay. Every finding's primary `target_id` must name one of the manifest's
 selected review targets, and any `related_target_ids` must name other targets
 from the manifest's target catalog, preserving exact target IDs.
 
@@ -268,20 +274,19 @@ needed.
 
 1. Verify that the checked-out commit matches the manifest's `revision`. Resolve
    `reviewTargetIds` against `targetCatalog` to give the reviewer every file in
-   every selected target at that revision. Use only the checked-out repository
-   and local Git history as review evidence, and this repository's read-only
-   GitHub issue history during the history phase. Do not fetch external web
-   pages, read other repositories, or execute reviewed artifacts. The review
-   covers local document quality and structure, not technical correctness,
-   external factual or dependency freshness, or runtime and behavioral
-   verification.
-2. Read the root [repository instructions](AGENTS.md) and invoke the installed
-   [`ask-kb`](knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md)
-   Plugin entrypoint in **read-only assessment mode**. Under `ask-kb`, use
-   [`workflow-review-files`](knowledge-base/plugins/knowledge-base/skills/workflow-review-files/SKILL.md)
-   as the primary reviewer for the manifest scope. Follow its present-state
-   methodology and applicable review checklists, including documentation and
-   Agent guidance, within this workflow's evidence and output boundaries.
+   every selected target at that revision; read each file in full. Use only the
+   checked-out repository and local Git history as review evidence, and this
+   repository's read-only GitHub issue history during the history phase. Do not
+   fetch external web pages, read other repositories, or execute reviewed
+   artifacts. The review covers local document quality and structure, not
+   technical correctness, external factual or dependency freshness, or runtime
+   and behavioral verification.
+2. Read the root [repository instructions](AGENTS.md) and follow the
+   [read-only `ask-kb` assessment route](.github/workflows/shared/agentic-runtime.md#assessment-guidance)
+   for the selected targets. Apply the domain Workflows within this workflow's
+   local document-quality scope; use the
+   [shared coordinator rules](.github/workflows/shared/agentic-runtime.md#coordinator-and-subagent-delegation)
+   to decide whether to delegate.
 3. Apply the [repository architecture](AGENTS.md#repository-architecture) and
    dependency boundaries to document structure and ownership. Treat narrow
    headroom under the applicable [UTF-8 size ceilings](AGENTS.md#agent-document-size-limits)
@@ -289,9 +294,8 @@ needed.
    when useful, local Git history to diagnose iterative decay across revisions,
    especially in heavily churned targets. Judge each complete selected target
    at the pinned revision; history is diagnostic context, not review scope.
-4. Carry every confirmed in-scope finding and its locked severity through
-   consolidation (for both direct and delegated reviews) into history
-   comparison before emitting any safe outputs.
+4. Carry every confirmed in-scope finding from direct and delegated review
+   through consolidation into history comparison before emitting findings.
 
 ## Failure recovery
 

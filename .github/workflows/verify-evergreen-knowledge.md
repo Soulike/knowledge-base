@@ -6,8 +6,15 @@ timeout-minutes: 60
 
 on:
   schedule:
-    - cron: "43 3 8 1,4,7,10 *"
+    # Run once per UTC month so the calendar-based rotation visits every bucket.
+    - cron: "43 3 8 * *"
   workflow_dispatch:
+    inputs:
+      batch:
+        description: Batch to review (auto, 1-3, or all).
+        type: string
+        default: auto
+        required: false
 
 engine:
   id: copilot
@@ -34,6 +41,7 @@ permissions:
 concurrency:
   group: content-verification-evergreen-knowledge
   cancel-in-progress: false
+  job-discriminator: ${{ github.run_id }}
 
 pre-agent-steps:
   - name: Set up pnpm
@@ -48,6 +56,7 @@ pre-agent-steps:
 
   - name: Generate content verification target manifest
     env:
+      CONTENT_VERIFICATION_BATCH: ${{ github.event.inputs.batch }}
       CONTENT_VERIFICATION_SCOPE: evergreen-knowledge
       CONTENT_VERIFICATION_TARGET_MANIFEST: ${{ runner.temp }}/gh-aw/content-verification-targets.json
     run: node .github/scripts/content-verification/prepare-cli.ts
@@ -66,18 +75,17 @@ post-steps:
 
 ## Analysis phase
 
-Read the target manifest at `/content-verification-targets.json`, the root
-[repository instructions](AGENTS.md), the
-[plugin Knowledge rules](knowledge-base/AGENTS.md#knowledge), and each owning
-plugin's Knowledge Catalog (including the base
-[Knowledge Catalog](knowledge-base/plugins/knowledge-base/knowledge/index.md)).
-Follow the
-[shared present-state review phase](.github/workflows/shared/content-verification.md#review-phase)
+Start with the read-only manifest at `/content-verification-targets.json` as
+directed by the
+[shared review phase](.github/workflows/shared/content-verification.md#review-phase).
+For selected targets, read each owning plugin's Knowledge Catalog (for example,
+the base [Knowledge Catalog](knowledge-base/plugins/knowledge-base/knowledge/index.md))
+and apply the [plugin Knowledge rules](knowledge-base/AGENTS.md#knowledge)
 with these category checks:
 
-- Check whether external evolution has introduced a volatile dependency
-  requiring `time-sensitive` maintenance. Verify external facts when needed
-  under the shared evidence rules.
+- Verify technical accuracy and check whether external evolution has introduced
+  a volatile dependency requiring `time-sensitive` maintenance. Verify
+  external facts when needed under the shared evidence rules.
 - Verify each leaf's `evergreen` Knowledge Type classification, Scope and
   `When to update` truthfulness against its body, and same-plugin installed
   runtime routing from Plugin entrypoints, Workflow Skills, and Handbooks.

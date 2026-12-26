@@ -6,7 +6,12 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { checkAgentDocSizes } from "./check.ts";
+import {
+  AGENT_DOC_MAX_BYTES,
+  SKILL_ENTRYPOINT_MAX_BYTES,
+  agentDocumentByteLimit,
+  checkAgentDocSizes,
+} from "./check.ts";
 
 const checkerPath = fileURLToPath(new URL("./check.ts", import.meta.url));
 
@@ -321,6 +326,71 @@ test("skips absent optional directories and excludes non-runtime Markdown and no
   const result = await checkAgentDocSizes(repository);
   assert.equal(result.checkedFileCount, 4);
   assert.deepEqual(result.diagnostics, []);
+});
+
+test("classifies normalized repository-relative paths and rejects unnormalized or unchecked paths", () => {
+  for (const entrypoint of [
+    "knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md",
+    "knowledge-base/plugins/utilities/skills/workflow-retry/SKILL.md",
+    ".agents/skills/maintain-knowledge-base/SKILL.md",
+  ]) {
+    assert.equal(
+      agentDocumentByteLimit(entrypoint),
+      SKILL_ENTRYPOINT_MAX_BYTES,
+      entrypoint,
+    );
+  }
+
+  for (const checkedDoc of [
+    "knowledge-base/plugins/knowledge-base/knowledge/index.md",
+    "knowledge-base/plugins/knowledge-base/knowledge/agents/guide.md",
+    "knowledge-base/plugins/knowledge-base/references/foundation/doc.md",
+    "knowledge-base/plugins/knowledge-base/skills/ask-kb/references/handbook.md",
+    "knowledge-base/plugins/knowledge-base/skills/ask-kb/nested/SKILL.md",
+    "knowledge-base/plugins/knowledge-base/skills/SKILL.md",
+    ".agents/guide.md",
+    ".agents/references/shared.md",
+    ".agents/skills/maintain-knowledge-base/references/steps.md",
+  ]) {
+    assert.equal(
+      agentDocumentByteLimit(checkedDoc),
+      AGENT_DOC_MAX_BYTES,
+      checkedDoc,
+    );
+  }
+
+  for (const uncheckedOrInvalid of [
+    "",
+    "README.md",
+    "AGENTS.md",
+    "docs/adr/0001.md",
+    ".github/workflows/README.md",
+    "knowledge-base/plugins/knowledge-base/README.md",
+    "knowledge-base/plugins/knowledge-base/knowledge.md",
+    "knowledge-base/plugins/knowledge-base/skills/ask-kb/agents/openai.yaml",
+    ".agents/skills/maintain-knowledge-base/agents/openai.yaml",
+    "/.agents/skills/a/SKILL.md",
+    ".agents/skills/a/SKILL.md/",
+    "./.agents/skills/a/SKILL.md",
+    ".agents/../README.md",
+    ".agents/skills/../SKILL.md",
+    ".agents/skills/./SKILL.md",
+    ".agents/skills//a/SKILL.md",
+    "knowledge-base/plugins/../skills/a/SKILL.md",
+    "knowledge-base/plugins/./skills/a/SKILL.md",
+    "knowledge-base/plugins/base/knowledge/../README.md",
+    "knowledge-base/plugins/base/knowledge/./a.md",
+    "knowledge-base/plugins/base/knowledge//a.md",
+    ".agents\\skills\\a\\SKILL.md",
+    "knowledge-base/plugins/base/knowledge/a\\b.md",
+    ".agents/skills/a/SKILL.md\0",
+  ]) {
+    assert.equal(
+      agentDocumentByteLimit(uncheckedOrInvalid),
+      undefined,
+      JSON.stringify(uncheckedOrInvalid),
+    );
+  }
 });
 
 test("rejects invalid marketplace manifests and escaping plugin sources with exit code 1", async (t) => {

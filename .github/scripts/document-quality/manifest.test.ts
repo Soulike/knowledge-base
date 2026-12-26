@@ -39,8 +39,11 @@ describe("createDocumentQualityManifest", () => {
       catalogs,
       revision,
       selection: {
+        admittedFileCount: 2,
         basis: "since-days",
+        maxFiles: 10,
         mode: "changed",
+        selectedFileCount: 2,
         sinceDays: 8,
         windowEnd: "2026-12-19T12:00:00Z",
         windowStart: "2026-12-11T12:00:00Z",
@@ -48,6 +51,7 @@ describe("createDocumentQualityManifest", () => {
       targetChanges: [
         {
           changedFiles: ["README.md"],
+          changedLines: 50,
           commitCount: 1,
           commits: [
             {
@@ -60,6 +64,7 @@ describe("createDocumentQualityManifest", () => {
         },
         {
           changedFiles: [".agents/skills/check/references/detail.md"],
+          changedLines: 20,
           commitCount: 3,
           commits: [
             {
@@ -83,10 +88,13 @@ describe("createDocumentQualityManifest", () => {
       catalogs,
       revision,
       selection: {
+        admittedFileCount: 0,
         baseRef: "HEAD",
         baseRevision: revision,
         basis: "base-ref",
+        maxFiles: 10,
         mode: "changed",
+        selectedFileCount: 0,
       },
       targetChanges: [],
       trackedPaths: tracked,
@@ -114,6 +122,7 @@ describe("createDocumentQualityManifest", () => {
     const revision = "e".repeat(40);
     const readmeChange = {
       changedFiles: ["README.md"],
+      changedLines: 50,
       commitCount: 1,
       commits: [
         {
@@ -126,6 +135,7 @@ describe("createDocumentQualityManifest", () => {
     };
     const knowledgeBChange = {
       changedFiles: ["knowledge-base/plugins/knowledge-base/knowledge/b.md"],
+      changedLines: 20,
       commitCount: 2,
       commits: [
         {
@@ -138,6 +148,7 @@ describe("createDocumentQualityManifest", () => {
     };
     const skillChange = {
       changedFiles: [".agents/skills/check/references/detail.md"],
+      changedLines: 30,
       commitCount: 3,
       commits: [
         {
@@ -149,8 +160,11 @@ describe("createDocumentQualityManifest", () => {
       targetId: ".agents/skills/check/SKILL.md",
     };
     const selection = {
+      admittedFileCount: 3,
       basis: "since-days" as const,
+      maxFiles: 10,
       mode: "changed" as const,
+      selectedFileCount: 3,
       sinceDays: 8,
       windowEnd: "2026-12-19T12:00:00Z",
       windowStart: "2026-12-11T12:00:00Z",
@@ -177,7 +191,7 @@ describe("createDocumentQualityManifest", () => {
 
     const built = buildDocumentQualityManifest({
       revision,
-      selection,
+      selection: { ...selection, maxFiles: 2, selectedFileCount: 2 },
       targetCatalog: created.targetCatalog,
       targetChanges: [readmeChange, skillChange],
     });
@@ -206,14 +220,18 @@ describe("createDocumentQualityManifest", () => {
           catalogs,
           revision: "d".repeat(40),
           selection: {
+            admittedFileCount: 1,
             baseRef: "HEAD~1",
             baseRevision: "c".repeat(40),
             basis: "base-ref",
+            maxFiles: 10,
             mode: "changed",
+            selectedFileCount: 1,
           },
           targetChanges: [
             {
               changedFiles: ["UNKNOWN.md"],
+              changedLines: 50,
               commitCount: 1,
               commits: [
                 {

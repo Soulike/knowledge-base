@@ -24,6 +24,15 @@ import { parse } from "yaml";
 
 import type { Nodes } from "mdast";
 
+import {
+  CONTENT_VERIFICATION_BATCH_ENV,
+  CONTENT_VERIFICATION_SCOPE_ENV,
+  contentVerificationScopes,
+  getContentVerificationBatchPolicy,
+  getContentVerificationPublicationMetadata,
+} from "../content-verification/scope.ts";
+import { DOCUMENT_QUALITY_SELECTION_ENV } from "../document-quality/selection.ts";
+
 type JsonObject = Record<string, unknown>;
 
 type CompiledWorkflow = {
@@ -31,6 +40,7 @@ type CompiledWorkflow = {
   agent: JsonObject;
   agentSteps: unknown[];
   jobs: JsonObject;
+  on: JsonObject;
   source: string;
 };
 
@@ -175,6 +185,7 @@ function loadCompiledWorkflow(file: string): CompiledWorkflow {
     agent,
     agentSteps: list(agent.steps, `${file} agent steps`),
     jobs,
+    on: record(workflow.on, `${file} triggers`),
     source,
   };
 }
@@ -343,6 +354,136 @@ describe("compiled workflow inventory", () => {
       Object.keys(workflowContracts).sort(),
     );
   });
+});
+
+function parseCronInteger(
+  field: string,
+  min: number,
+  max: number,
+  label: string,
+): number {
+  assert.match(field, /^\d+$/u, `${label} must be an integer.`);
+  const value = Number(field);
+  assert.ok(
+    Number.isSafeInteger(value) && value >= min && value <= max,
+    `${label} must be between ${String(min)} and ${String(max)}.`,
+  );
+  return value;
+}
+
+function parseCronDaysOfMonth(field: string, file: string): number[] {
+  const days = field
+    .split(",")
+    .map((part) => parseCronInteger(part, 1, 28, `${file} cron day-of-month`));
+  assert.equal(
+    new Set(days).size,
+    days.length,
+    `${file} cron days-of-month must be distinct.`,
+  );
+  return days;
+}
+
+describe("compiled category verification schedules and batch dispatch", () => {
+  for (const scope of contentVerificationScopes) {
+    const { workflow: file } = getContentVerificationPublicationMetadata(scope);
+    it(`${file}: follows the UTC bucket schedule and forwards the dispatch batch`, () => {
+      const policy = getContentVerificationBatchPolicy(scope);
+      const { on, agentSteps } = loadCompiledWorkflow(file);
+      const schedule = list(on.schedule, `${file} schedule`);
+      assert.equal(
+        schedule.length,
+        1,
+        `Expected one cron for ${policy.cadence}.`,
+      );
+      const cron = text(
+        record(schedule[0], `${file} schedule entry`).cron,
+        `${file} cron`,
+      );
+      assert.deepEqual(
+        schedule,
+        [{ cron }],
+        `${file} must use the default UTC timezone.`,
+      );
+      const fields = cron.trim().split(/\s+/u);
+      assert.equal(fields.length, 5, `${file} cron must have 5 fields.`);
+      const [minute, hour, dayOfMonth, month, dayOfWeek] = fields;
+      if (
+        minute === undefined ||
+        hour === undefined ||
+        dayOfMonth === undefined ||
+        month === undefined ||
+        dayOfWeek === undefined
+      ) {
+        assert.fail(`${file} cron must have 5 fields.`);
+      }
+      parseCronInteger(minute, 0, 59, `${file} cron minute`);
+      parseCronInteger(hour, 0, 23, `${file} cron hour`);
+      assert.equal(month, "*", `${file} cron must run every month.`);
+      assert.equal(
+        dayOfWeek,
+        "*",
+        `${file} cron must not restrict day-of-week.`,
+      );
+      const days = parseCronDaysOfMonth(dayOfMonth, file);
+      switch (policy.cadence) {
+        case "monthly":
+          assert.equal(
+            days.length,
+            1,
+            `${file} monthly cron must run on a single UTC day (1-28).`,
+          );
+          break;
+        case "twice-monthly": {
+          assert.equal(
+            days.length,
+            2,
+            `${file} twice-monthly cron must run on two UTC days (1-28).`,
+          );
+          const firstHalf = days.filter(
+            (day) => day < policy.secondBucketStartDay,
+          );
+          const secondHalf = days.filter(
+            (day) => day >= policy.secondBucketStartDay,
+          );
+          assert.equal(
+            firstHalf.length,
+            1,
+            `${file} twice-monthly cron must schedule one run before UTC day ${String(policy.secondBucketStartDay)}.`,
+          );
+          assert.equal(
+            secondHalf.length,
+            1,
+            `${file} twice-monthly cron must schedule one run on or after UTC day ${String(policy.secondBucketStartDay)}.`,
+          );
+          break;
+        }
+      }
+
+      const batch = nestedRecord(
+        on,
+        ["workflow_dispatch", "inputs", "batch"],
+        `${file} batch input`,
+      );
+      assert.equal(batch.default, "auto");
+      assert.ok(
+        text(batch.description, `${file} batch description`).includes(
+          `1-${String(policy.bucketCount)}`,
+        ),
+        `${file} batch input must advertise the scope's valid bucket range.`,
+      );
+
+      const prepare = stepByName(
+        agentSteps,
+        contentVerificationContract.prepareStepName,
+      );
+      const env = record(prepare.env, `${file} preparation env`);
+      assert.equal(env[CONTENT_VERIFICATION_SCOPE_ENV], scope);
+      assert.equal(
+        env[CONTENT_VERIFICATION_BATCH_ENV],
+        "${{ github.event.inputs.batch }}",
+      );
+    });
+  }
 });
 
 describe("compiled Agent security and isolation boundaries", () => {
@@ -524,6 +665,33 @@ describe("compiled Agent security and isolation boundaries", () => {
 });
 
 describe("compiled verification wiring and publication boundaries", () => {
+  it("verify-document-quality: wires workflow_dispatch inputs to selection env variables", () => {
+    const { agentSteps, on } = loadCompiledWorkflow("verify-document-quality");
+    const inputs = nestedRecord(
+      on,
+      ["workflow_dispatch", "inputs"],
+      "document quality workflow_dispatch inputs",
+    );
+    const prepareEnv = record(
+      stepByName(agentSteps, documentQualityContract.prepareStepName).env,
+      "document quality prepare env",
+    );
+
+    const bindings: ReadonlyArray<readonly [string, string]> = [
+      ["mode", DOCUMENT_QUALITY_SELECTION_ENV.selectionMode],
+      ["since", DOCUMENT_QUALITY_SELECTION_ENV.sinceDays],
+      ["base_ref", DOCUMENT_QUALITY_SELECTION_ENV.baseRef],
+      ["max_files", DOCUMENT_QUALITY_SELECTION_ENV.maxFiles],
+    ];
+    for (const [inputName, envName] of bindings) {
+      record(inputs[inputName], `document quality ${inputName} input`);
+      assert.equal(
+        prepareEnv[envName],
+        `\${{ github.event.inputs.${inputName} }}`,
+      );
+    }
+  });
+
   for (const [file, contract] of Object.entries(workflowContracts)) {
     it(`${file}: wires manifest preparation, read-only sandbox mount, prompt path, and artifact upload`, () => {
       const { agentSteps } = loadCompiledWorkflow(file);

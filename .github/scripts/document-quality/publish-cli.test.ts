@@ -16,8 +16,11 @@ const quietManifest = {
   reviewTargetIds: [],
   scope: "document-quality",
   selection: {
+    admittedFileCount: 0,
     basis: "since-days",
+    maxFiles: 10,
     mode: "changed",
+    selectedFileCount: 0,
     sinceDays: 8,
     windowEnd: "2026-12-19T12:00:00Z",
     windowStart: "2026-12-11T12:00:00Z",
@@ -31,9 +34,15 @@ const quietManifest = {
 const activeManifest = {
   ...quietManifest,
   reviewTargetIds: ["README.md"],
+  selection: {
+    ...quietManifest.selection,
+    admittedFileCount: 1,
+    selectedFileCount: 1,
+  },
   targetChanges: [
     {
       changedFiles: ["README.md"],
+      changedLines: 50,
       commitCount: 1,
       commits: [
         {

@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@knowledge-base/check-agent-doc-size": "workspace:*",
     "@knowledge-base/verification-finding-reducer": "workspace:*",
     "@knowledge-base/verification-issue-publisher": "workspace:*",
     "@knowledge-base/verification-target-catalog": "workspace:*"

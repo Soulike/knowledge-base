@@ -6,8 +6,15 @@ timeout-minutes: 60
 
 on:
   schedule:
-    - cron: "11 4 15 1,4,7,10 *"
+    # Run once per UTC month so the calendar-based rotation visits every bucket.
+    - cron: "11 4 15 * *"
   workflow_dispatch:
+    inputs:
+      batch:
+        description: Batch to review (auto, 1-3, or all).
+        type: string
+        default: auto
+        required: false
 
 engine:
   id: copilot
@@ -34,6 +41,7 @@ permissions:
 concurrency:
   group: content-verification-maintained-agent-content
   cancel-in-progress: false
+  job-discriminator: ${{ github.run_id }}
 
 pre-agent-steps:
   - name: Set up pnpm
@@ -48,6 +56,7 @@ pre-agent-steps:
 
   - name: Generate content verification target manifest
     env:
+      CONTENT_VERIFICATION_BATCH: ${{ github.event.inputs.batch }}
       CONTENT_VERIFICATION_SCOPE: maintained-agent-content
       CONTENT_VERIFICATION_TARGET_MANIFEST: ${{ runner.temp }}/gh-aw/content-verification-targets.json
     run: node .github/scripts/content-verification/prepare-cli.ts
@@ -66,14 +75,12 @@ post-steps:
 
 ## Analysis phase
 
-Read the target manifest at `/content-verification-targets.json`, the root
-[repository instructions](AGENTS.md), and
-[plugin authoring rules](knowledge-base/AGENTS.md). Follow the
-[shared present-state review phase](.github/workflows/shared/content-verification.md#review-phase);
-use [maintain-knowledge-base](.agents/skills/maintain-knowledge-base/SKILL.md)
-and `workflow-maintain-agent-guidance` as read-only domain criteria. Apply
-the [repository architecture gates](AGENTS.md#repository-architecture) and
-these category checks within that review:
+Start with the read-only manifest at `/content-verification-targets.json` as
+directed by the
+[shared review phase](.github/workflows/shared/content-verification.md#review-phase).
+For selected targets, apply the
+[repository architecture gates](AGENTS.md#repository-architecture) and
+these category checks within that assessment:
 
 - **Installed plugin Skills and references:** Verify responsibility and
   selection, directory and package routing, reading-lifecycle ownership,

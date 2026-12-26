@@ -10,8 +10,9 @@ to [Pass 2: Macro design review](../pass-2-macro.md).)
 
 - **Full affected responsibility:** Trace control flow, state transitions,
   mutation visibility, and error propagation across callers, sibling paths, and
-  authoritative contracts to separate upstream-enforced from locally owned
-  preconditions.
+  authoritative contracts to separate constraints enforced by the unit's own
+  interface, module-internal boundary, or invoked dependencies from locally
+  owned preconditions.
 - **Directness and semantic residue:** Inspect whether in-scope branches,
   toggles, helpers, and local control flow serve a live requirement directly or
   carry trial-and-error residue, live-old-path workarounds, or unnecessary local
@@ -21,7 +22,8 @@ to [Pass 2: Macro design review](../pass-2-macro.md).)
   error-handling branches (for genuinely unstructured external dependencies,
   confirm structured alternatives were exhausted, explicit user authorization
   was obtained, and fallback stays in the narrowest tested adapter), and every
-  in-scope regex or substring/split match.
+  in-scope regex, substring/split match, or custom string-encoding/decoding
+  codec.
 
 ## Defect signals
 
@@ -50,9 +52,13 @@ to [Pass 2: Macro design review](../pass-2-macro.md).)
   `err.Error()`, prose) instead of structured types, codes, enums, or `cause`
   chains, or letting an external fallback escape a narrow, authorized, tested
   adapter seam.
-- **Brittle regex and ad-hoc scraping:** Regex or substring/split matching
-  replacing exact or structural primitives, missing anchors/escaping, broken
-  Unicode/multiline handling, mismatches, or catastrophic backtracking.
+- **Brittle regex, ad-hoc scraping, and custom string protocols:** Scraping
+  prose or formatted text, bypassing available structured parsers, or
+  encoding/decoding internally owned multi-field values through custom
+  delimiter, sentinel, or hybrid-escaping string codecs instead of structured
+  data; regex or substring/split matching replacing exact or structural
+  primitives; missing anchors/escaping, broken Unicode/multiline handling,
+  mismatches, or catastrophic backtracking.
 
 ## Severity calibration
 
@@ -60,11 +66,11 @@ to [Pass 2: Macro design review](../pass-2-macro.md).)
   fatal exceptions on supported paths, silent data loss or state corruption,
   broken core workflows, or message-string classification corrupting state or
   masking critical failures.
-- **`Medium` (blocking):** Verified reachable functional, state, boundary,
-  regression, or runtime/filesystem defects (including non-default paths);
-  internal/propagatable error-message matching or unquarantined/unauthorized
-  external fallbacks; brittle regex/scraping with a confirmed mismatch or
-  structured-parser gap; or verifiable semantic exploration residue,
+- **`Medium` (blocking):** Verified functional, state, boundary, regression, or
+  runtime/filesystem defects (including non-default paths); internal/propagatable
+  error-message matching or unquarantined/unauthorized external fallbacks;
+  unjustified ad-hoc text scraping, structured-parser gaps, custom internal
+  string codecs, or regex defects; or verifiable semantic exploration residue,
   live-old-path workarounds or unrequested local shims, net-negative local
   indirection, or materially roundabout local implementations.
 - **`Low` (optional):** Strictly reserved for conceptually equivalent stylistic

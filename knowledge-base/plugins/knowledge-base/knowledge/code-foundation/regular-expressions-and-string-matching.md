@@ -2,67 +2,117 @@
 
 ## Scope
 
-This document defines how to evaluate regular expressions and ad-hoc string
-matching or splitting in code. It treats them as a high-signal design smell,
-distinguishes the failure modes where structured data, simpler primitives, or
-established parsers should replace them, and sets safety and readability
-boundaries for legitimate lexical uses.
+This document defines the boundary between structured data or established
+parsers and bounded lexical matching when code consumes or exchanges text. It
+explains why regular expressions, ad-hoc text scraping, hand-rolled format
+parsers, and custom string-encoding protocols create statically unchecked,
+high-maintenance failure modes, sets the default requirement and narrow exits
+for code-consumed data, and defines safety and readability safeguards for
+legitimate lexical uses.
 
 ## When to update
 
-Update this document when evidence from parsing defects, regular-expression
-maintenance, catastrophic backtracking vulnerabilities, or standard-library and
-language text-processing capabilities changes the boundary between structured
-handling, established parsers, and bounded lexical matching.
+Update this document when evidence from parsing defects, ad-hoc string
+serialization protocols, regular-expression maintenance, catastrophic
+backtracking vulnerabilities, or standard-library and language text-processing
+capabilities changes the boundary between structured handling, established
+parsers, and bounded lexical matching.
 
-## Treat regular expressions and ad-hoc string matching as a design smell
+## Default to structured data and established parsers for code-consumed text
 
-Writing a regular expression or an ad-hoc substring or split match to classify,
-extract, or validate data is a high-signal prompt to pause and reconsider the
-design. It is not a blanket ban on regular expressions; it is a verification
-gate that requires confirming why a structured representation, a simpler exact
-or structural primitive, or an established parser does not fit better.
+Regular expressions, ad-hoc substring or split scraping, hand-rolled format
+parsers, and custom string-encoding protocols embed implicit, statically
+unchecked grammars inside opaque `string` values. Compilers, type checkers, and
+ordinary linters cannot verify that a pattern or ad-hoc codec matches the
+producer's actual output or survives ordinary changes—such as a fenced code
+block containing a heading marker, shifted whitespace or quoting, renamed
+fields, localization, or values containing delimiter or sentinel characters.
+Empirical studies confirm that regular expressions are consistently difficult to
+read, search, validate, and maintain, and that regex defects take longer and
+require larger edits to fix than ordinary bugs—often breaking silently when
+surrounding code evolves.
 
-Regular expressions and ad-hoc string matching encode implicit, unchecked
-grammars into terse syntax. Compilers and type checkers cannot verify that the
-pattern matches the producer's real output or survives ordinary changes such as
-rewording, formatting shifts, escaping rules, or localization. Empirical studies
-show that regular expressions are consistently difficult to read, search,
-validate, and maintain, and that regex defects take longer and require larger
-edits to fix than ordinary bugs—often breaking silently when surrounding code
-evolves.
+When broken parsing sits behind a fail-closed fallback or conservative default,
+that safety net limits immediate blast radius without curing the defect; it
+actively conceals breakage by routing valid inputs silently into the fallback
+path while static checks and happy-path tests stay green, turning a fragile
+grammar into recurring edge-case patches and brittle prose-scraping tests.
+
+Whenever code programmatically consumes structured or multi-field data—across
+production modules, scripts, CI step handoffs, persisted state files, or
+automated tests—use structured representations (typed records, JSON, strict YAML
+frontmatter, or separate structured fields) and language standard-library,
+platform, or already-declared parsers. This default applies regardless of how
+downstream code uses the result, whether inputs are internal or trusted, whether
+the seam is test- or CI-only, or whether malformed input fails closed.
+
+Accept ad-hoc text scraping, hand-rolled parsing of a structured format, or a
+custom internal string-encoding protocol only under two narrow exits:
+
+1. **Verified uncontrollable external constraint:** An external source outside
+   the repository's control is verified (across documentation, APIs, flags,
+   schemas, and established parsers) to expose no structured representation or
+   parser. Before committing to scraping that source during authoring, stop,
+   report the checked alternatives and fragility risks, and obtain explicit
+   decision-owner authorization (unless an authoritative repository contract or
+   ADR already records the constraint)—the decision owner may know a structured
+   alternative or prefer a different boundary contract; or
+2. **Explicit decision-owner authorization:** When a structured option exists
+   yet a concrete tradeoff warrants ad-hoc handling, the maintainer or decision
+   owner explicitly selects that tradeoff after reviewing the structured
+   alternatives and fragility cost, recording any non-obvious rationale briefly
+   in a maintained artifact.
+
+When either exit applies, quarantine the scraping or codec inside the single
+narrowest boundary or adapter seam, decode immediately into validated structured
+values so no downstream caller or test inspects raw text, and pin valid,
+malformed, and boundary cases with adapter tests.
 
 ## Prefer structured data and established parsers over four traps
 
-Before keeping a regular expression or ad-hoc string match, check whether it
-falls into one of four recurring failure modes:
+Before writing or keeping a regular expression, substring/split match, or custom
+string codec, check whether it falls into one of four recurring failure modes:
 
-1. **Scraping prose or formatted internal text instead of passing structured
-   data:** Matching log lines, rendered output, stringified objects, or
-   human-readable messages couples consumers to incidental text formatting
-   instead of a stable contract. Update the producer and intermediate
-   interfaces to pass structured fields, typed records, or explicit enums
-   rather than recovering structure from text downstream. When the text is an
-   error message, apply the stricter structured-classification and
-   external-boundary authorization rules in
+1. **Scraping prose, formatted text, or custom internal string protocols instead
+   of passing structured data:** Matching log lines, rendered summaries,
+   stringified objects, or human-readable messages—including automated tests
+   slicing or regex-matching rendered prose back into fields—couples consumers
+   to incidental formatting instead of a checked contract. The same unchecked
+   coupling arises when internally owned producers pack multiple fields,
+   discriminated states, or lists into custom delimiter-joined, sentinel-mixed,
+   or hybrid-escaped strings across steps, modules, or files instead of passing
+   typed records, JSON, or separate structured fields. Update producers and
+   intermediate interfaces to emit structured data alongside any human-readable
+   rendering. When an existing internally owned artifact previously read only as
+   human-readable prose gains its first programmatic consumer, do not treat its
+   prior prose layout as an immutable external compatibility constraint forcing
+   regex scraping: unless an authoritative external consumer requires that prose
+   format, upgrade new writes to a structured representation (such as strict
+   frontmatter plus Markdown body, or a dedicated JSON metadata artifact
+   alongside readable summaries), handling pre-upgrade snapshots via a clean
+   one-time fallback or—only when lossless reading of legacy data is genuinely
+   required—a quarantined legacy-migration read shim. When the text is an error
+   message, apply the stricter structured-classification and external-boundary
+   authorization rules in
    [Failure signals and handling in code](failure-signals-and-handling.md#classify-failures-through-structured-signals-not-message-strings).
 2. **Hand-rolling parsers or validators for structured or non-regular
    formats:** Regular expressions cannot parse nested, recursive, or
    context-sensitive grammars (such as HTML, XML, JSON, YAML, SQL, Markdown, or
    balanced delimiters) and routinely mishandle specification edge cases in
    URLs, filesystem paths, email addresses, CSV, dates, semantic versions,
-   network addresses, or CLI arguments. Prefer language standard-library or
-   platform parsers first; when none fits, evaluate an established library and
-   compare it with a custom implementation before writing a hand-rolled parser.
-   Before introducing a new dependency or committing to custom parsing for a
-   standard format, present the options and tradeoffs to the user rather than
-   quietly shipping a partial grammar.
+   network addresses, or CLI arguments. Prefer language standard-library,
+   platform, or already-declared repository parsers first—never bypassing an
+   available parser with a partial regex grammar because malformed input falls
+   back safely; when no available parser fits, evaluate an established library
+   and compare it with a custom implementation before presenting options and
+   tradeoffs to the decision owner.
 3. **Using a regular expression where simpler exact or structural primitives
    suffice:** Exact equality, prefix or suffix checks, membership lookups in a
-   set or map, typed enums, and splitting on a single contract-guaranteed
-   delimiter are easier to read, refactor, and test than a regular expression,
-   and avoid accidental metacharacter, escaping, anchoring, and Unicode
-   defects.
+   set or map, typed enums, and splitting an established, fixed single-delimiter
+   external token (such as a repository `owner/repo` slug, rather than inventing
+   a custom internal multi-field delimiter protocol) are easier to read, refactor,
+   and test than a regular expression, and avoid accidental metacharacter,
+   escaping, anchoring, and Unicode defects.
 4. **Exposing untrusted input or security boundaries to regex hazards:**
    Backtracking regular-expression engines can degrade to polynomial or
    exponential worst-case time on crafted inputs (Regular Expression Denial of
@@ -76,17 +126,11 @@ falls into one of four recurring failure modes:
 
 Regular expressions remain appropriate when no structured representation or
 standard parser applies and the task is genuinely lexical and bounded—for
-example, validating a simple fixed-shape, application-defined token or
-identifier format (rather than an evolving or context-sensitive external
-specification), defining explicit lexical rules in a tokenizer, or performing
-narrow text search or replacement over genuinely unstructured text.
-
-When a genuinely unstructured external text source would drive program behavior
-and no structured API, flag, or schema exists, verify the upstream capabilities
-first, then stop, inform the user of the checked alternatives and fragility
-risks, and obtain explicit user authorization before committing to brittle text
-scraping—the user may know a structured alternative or prefer a different
-boundary contract.
+example, validating an atomic, fixed-shape token or identifier format (such as a
+40-character hexadecimal commit SHA after structured extraction, rather than an
+evolving or context-sensitive grammar), defining explicit lexical rules in a
+tokenizer, or performing narrow text search or replacement over genuinely
+unstructured text.
 
 When a regular expression is justified, enforce four safeguards locally:
 

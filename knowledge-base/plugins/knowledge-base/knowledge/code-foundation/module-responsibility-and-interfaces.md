@@ -2,11 +2,11 @@
 
 ## Scope
 
-This document defines a responsibility-based model for deciding which behavior belongs in a software module, how its interfaces, seams, and cohesion keep changes local, behavior testable, and implementations replaceable, how to evaluate module depth through caller leverage and hidden complexity, and how to retire obsolete symbols and paths safely across callers. It covers semantic ownership, objects versus data records, internal navigation, and interface extension pressures without prescribing module size or requiring every adapter to be deep.
+This document defines a responsibility-based model for deciding which behavior belongs in a software module, how its interfaces, seams, and cohesion keep each module self-contained, changes local, behavior testable, and implementations replaceable, how to evaluate module depth through caller leverage and hidden complexity, and how to retire obsolete symbols and paths safely across callers. It covers semantic ownership, objects versus data records, internal navigation, self-contained interface soundness, and interface extension pressures without prescribing module size or requiring every adapter to be deep.
 
 ## When to update
 
-Update this document when evidence from real module decompositions, interface designs, cohesion reviews, symbol retirement, or component replacements changes the relationship among semantic ownership, reasons to change, interface exposure, seam placement, change locality, testability, replaceability, and caller leverage.
+Update this document when evidence from real module decompositions, interface designs, boundary-soundness failures, cohesion reviews, symbol retirement, or component replacements changes the relationship among semantic ownership, reasons to change, interface exposure, self-contained contracts, seam placement, change locality, testability, replaceability, and caller leverage.
 
 ## Organize a module around owned meaning
 
@@ -135,6 +135,36 @@ accessors or persistence models. For example, [Active Record](https://martinfowl
 explicitly combines database access with domain behavior. Decide whether its
 contract and coupling fit the current responsibility rather than treating the
 pattern name as proof that it is a passive transfer record or a design defect.
+
+### Make each module self-contained across its interface
+
+A module must stand soundly on its own exposed interface and contract for every
+input and state that interface admits. External callers should be able to invoke
+any supported operation validly without observing hidden ordering rules,
+unwritten input taboos, or downstream safeguards required to avoid triggering a
+local defect.
+
+Do not rely on incidental behavior of current upstream callers (such as existing
+call sites happening to pre-validate inputs or avoiding certain valid values) or
+on forgiving downstream consumers, outer controls, or fail-closed fallbacks
+(such as downstream code catching, ignoring, or degrading safely on broken
+output) to make an internal defect acceptable. Upstream callers change, new
+callers appear, and downstream handling evolves independently; relying on them
+leaves a latent contract defect inside the module itself.
+
+A module may treat an invalid state as excluded from its own logic only when a
+non-bypassable boundary within its own contract or execution prevents that state
+from reaching the implementation:
+
+- **Its own interface or type system** cannot represent or admit the state (for
+  example, closed unions, static types, or opaque validated types constructed
+  exclusively by an owning parser or boundary);
+- **Module-internal encapsulation** confines an unexported helper so every
+  execution path passes through the same module's own validating entrypoint,
+  keeping the module as a whole self-contained; or
+- **The runtime or a dependency the module itself invokes** enforces the
+  invariant before any unsafe interpretation or side effect occurs and surfaces
+  a failure that the module translates cleanly.
 
 ## Design for local change, testability, and replacement
 

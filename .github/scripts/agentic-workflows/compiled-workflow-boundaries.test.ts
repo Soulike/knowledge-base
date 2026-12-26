@@ -24,6 +24,12 @@ import { parse } from "yaml";
 
 import type { Nodes } from "mdast";
 
+import {
+  contentVerificationScopes,
+  getContentVerificationBatchPolicy,
+  getContentVerificationPublicationMetadata,
+} from "../content-verification/scope.ts";
+
 type JsonObject = Record<string, unknown>;
 
 type CompiledWorkflow = {
@@ -31,6 +37,7 @@ type CompiledWorkflow = {
   agent: JsonObject;
   agentSteps: unknown[];
   jobs: JsonObject;
+  on: JsonObject;
   source: string;
 };
 
@@ -175,6 +182,7 @@ function loadCompiledWorkflow(file: string): CompiledWorkflow {
     agent,
     agentSteps: list(agent.steps, `${file} agent steps`),
     jobs,
+    on: record(workflow.on, `${file} triggers`),
     source,
   };
 }
@@ -343,6 +351,64 @@ describe("compiled workflow inventory", () => {
       Object.keys(workflowContracts).sort(),
     );
   });
+});
+
+describe("compiled category verification schedules and batch dispatch", () => {
+  for (const scope of contentVerificationScopes) {
+    const { workflow: file } = getContentVerificationPublicationMetadata(scope);
+    it(`${file}: follows the UTC bucket schedule and forwards the dispatch batch`, () => {
+      const { bucketCount, cadence, daysOfMonth } =
+        getContentVerificationBatchPolicy(scope);
+      const { on, agentSteps } = loadCompiledWorkflow(file);
+      const schedule = list(on.schedule, `${file} schedule`);
+      assert.equal(schedule.length, 1, `Expected one cron for ${cadence}.`);
+      const cron = text(
+        record(schedule[0], `${file} schedule entry`).cron,
+        `${file} cron`,
+      );
+      assert.deepEqual(
+        schedule,
+        [{ cron }],
+        `${file} must use the default UTC timezone.`,
+      );
+      assert.match(
+        cron,
+        /^\d{1,2}\s+\d{1,2}\s/u,
+        `${file} must run at a fixed time of day.`,
+      );
+      assert.deepEqual(
+        cron.trim().split(/\s+/u).slice(2),
+        [daysOfMonth.join(","), "*", "*"],
+        `${file} cron must visit every ${cadence} UTC bucket window.`,
+      );
+
+      const batch = nestedRecord(
+        on,
+        ["workflow_dispatch", "inputs", "batch"],
+        `${file} batch input`,
+      );
+      assert.equal(batch.type, "string");
+      assert.equal(batch.default, "auto");
+      assert.equal(batch.required, false);
+      assert.ok(
+        text(batch.description, `${file} batch description`).includes(
+          `1-${String(bucketCount)}`,
+        ),
+        `${file} batch input must advertise the scope's valid bucket range.`,
+      );
+
+      const prepare = stepByName(
+        agentSteps,
+        contentVerificationContract.prepareStepName,
+      );
+      const env = record(prepare.env, `${file} preparation env`);
+      assert.equal(env.CONTENT_VERIFICATION_SCOPE, scope);
+      assert.equal(
+        env.CONTENT_VERIFICATION_BATCH,
+        "${{ github.event.inputs.batch }}",
+      );
+    });
+  }
 });
 
 describe("compiled Agent security and isolation boundaries", () => {

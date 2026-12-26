@@ -19,6 +19,7 @@ export {
   contentVerificationScopes,
   getContentVerificationPublicationMetadata,
   parseContentVerificationScope,
+  type ContentVerificationBatch,
   type ContentVerificationPublicationMetadata,
   type ContentVerificationScope,
 } from "./scope.ts";

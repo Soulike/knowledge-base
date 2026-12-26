@@ -11,6 +11,7 @@ import { promisify } from "node:util";
 const executeFile = promisify(execFile);
 const revision = "a".repeat(40);
 const manifest = {
+  batch: { mode: "all" },
   revision,
   reviewTargetIds: ["knowledge/a.md"],
   scope: "time-sensitive-knowledge",

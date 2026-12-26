@@ -6,8 +6,15 @@ timeout-minutes: 60
 
 on:
   schedule:
-    - cron: "17 3 1 * *"
+    # Run once in each UTC half-month; the second day starts bucket 2's window.
+    - cron: "17 3 1,15 * *"
   workflow_dispatch:
+    inputs:
+      batch:
+        description: Batch to review (auto, 1-2, or all).
+        type: string
+        default: auto
+        required: false
 
 engine:
   id: copilot
@@ -34,6 +41,7 @@ permissions:
 concurrency:
   group: content-verification-time-sensitive-knowledge
   cancel-in-progress: false
+  job-discriminator: ${{ github.run_id }}
 
 pre-agent-steps:
   - name: Set up pnpm
@@ -48,6 +56,7 @@ pre-agent-steps:
 
   - name: Generate content verification target manifest
     env:
+      CONTENT_VERIFICATION_BATCH: ${{ github.event.inputs.batch }}
       CONTENT_VERIFICATION_SCOPE: time-sensitive-knowledge
       CONTENT_VERIFICATION_TARGET_MANIFEST: ${{ runner.temp }}/gh-aw/content-verification-targets.json
     run: node .github/scripts/content-verification/prepare-cli.ts

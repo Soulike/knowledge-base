@@ -183,14 +183,18 @@ safe-outputs:
 
 ## Shared content-verification contract
 
-Verify the target manifest's pinned revision matches the checkout. The
-manifest binds the full repository catalog of canonical
+The target manifest binds the full repository catalog of canonical
 [verification targets](GLOSSARY.md#verification-target) and the selected review
 subset to that revision. Preserve exact target IDs in notes and safe outputs:
 each primary `target_id` must name a selected review target, and
 `related_target_ids` must name other targets from the manifest's catalog.
 
 ### Review phase
+
+Verify that the manifest's pinned revision matches the checkout. If it matches
+and `reviewTargetIds` is an empty array, call `noop` once with a message that the
+selected bucket is empty, then stop without reviewing targets or querying issue
+history.
 
 Review factual accuracy, external freshness, and functional or routing
 contracts, including optional technical improvements within those dimensions.

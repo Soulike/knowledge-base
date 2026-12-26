@@ -47,19 +47,7 @@ function orderTargetChangesByCatalog(
         `Document quality manifest: target change '${change.targetId}' is not present in target catalog.`,
       );
     }
-    return {
-      catalogIndex,
-      change: {
-        changedFiles: [...change.changedFiles],
-        commitCount: change.commitCount,
-        commits: change.commits.map((commit) => ({
-          committedAt: commit.committedAt,
-          sha: commit.sha,
-          subject: commit.subject,
-        })),
-        targetId: change.targetId,
-      },
-    };
+    return { catalogIndex, change };
   });
   indexed.sort((left, right) => left.catalogIndex - right.catalogIndex);
   return indexed.map((entry) => entry.change);

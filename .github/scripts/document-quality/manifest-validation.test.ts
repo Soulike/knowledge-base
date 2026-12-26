@@ -48,8 +48,11 @@ const activeWindowManifest: Extract<
   reviewTargetIds: ["README.md", "skills/a/SKILL.md"],
   scope: "document-quality",
   selection: {
+    admittedFileCount: 2,
     basis: "since-days",
+    maxFiles: 10,
     mode: "changed",
+    selectedFileCount: 2,
     sinceDays: 8,
     windowEnd: "2026-12-19T12:00:00Z",
     windowStart: "2026-12-11T12:00:00Z",
@@ -58,6 +61,7 @@ const activeWindowManifest: Extract<
   targetChanges: [
     {
       changedFiles: ["README.md"],
+      changedLines: 50,
       commitCount: 1,
       commits: [
         {
@@ -70,6 +74,7 @@ const activeWindowManifest: Extract<
     },
     {
       changedFiles: ["skills/a/references/detail.md"],
+      changedLines: 20,
       commitCount: 2,
       commits: [
         {
@@ -90,8 +95,11 @@ describe("parseDocumentQualityManifest", () => {
       reviewTargetIds: [],
       scope: "document-quality",
       selection: {
+        admittedFileCount: 0,
         basis: "since-days",
+        maxFiles: 10,
         mode: "changed",
+        selectedFileCount: 0,
         sinceDays: 8,
         windowEnd: "2026-12-19T12:00:00Z",
         windowStart: "2026-12-11T12:00:00Z",
@@ -104,15 +112,19 @@ describe("parseDocumentQualityManifest", () => {
       reviewTargetIds: ["README.md"],
       scope: "document-quality",
       selection: {
+        admittedFileCount: 1,
         baseRef: "origin/main~3",
         baseRevision: "c".repeat(40),
         basis: "base-ref",
+        maxFiles: 10,
         mode: "changed",
+        selectedFileCount: 1,
       },
       targetCatalog,
       targetChanges: [
         {
           changedFiles: ["README.md"],
+          changedLines: 50,
           commitCount: 1,
           commits: [
             {
@@ -142,6 +154,115 @@ describe("parseDocumentQualityManifest", () => {
       assert.deepEqual(
         parseDocumentQualityManifest(candidate, revision),
         candidate,
+      );
+    }
+  });
+
+  it("rejects malformed or inconsistent file-selection metadata and line counts", () => {
+    const { selection, targetChanges } = activeWindowManifest;
+    const [firstChange, secondChange] = targetChanges;
+    assert.ok(firstChange !== undefined && secondChange !== undefined);
+
+    for (const { updates, pattern } of [
+      {
+        updates: { maxFiles: 0 },
+        pattern: /maxFiles must be a positive safe integer/u,
+      },
+      {
+        updates: { admittedFileCount: -1 },
+        pattern: /admittedFileCount must be a non-negative safe integer/u,
+      },
+      {
+        updates: { selectedFileCount: 1.5 },
+        pattern: /selectedFileCount must be a non-negative safe integer/u,
+      },
+      {
+        updates: { maxFiles: 1 },
+        pattern:
+          /selectedFileCount must equal the smaller of admittedFileCount and maxFiles/u,
+      },
+      {
+        updates: { admittedFileCount: 3 },
+        pattern:
+          /selectedFileCount must equal the smaller of admittedFileCount and maxFiles/u,
+      },
+      {
+        updates: { admittedFileCount: 7, maxFiles: 2 },
+        pattern:
+          /admittedFileCount exceeds the number of files in the target catalog/u,
+      },
+      {
+        updates: { unexpected: true },
+        pattern: /unsupported fields: unexpected/u,
+      },
+    ]) {
+      assert.throws(
+        () =>
+          parseDocumentQualityManifest(
+            {
+              ...activeWindowManifest,
+              selection: { ...selection, ...updates },
+            },
+            revision,
+          ),
+        pattern,
+      );
+    }
+
+    const { maxFiles, ...withoutMaxFiles } = selection;
+    assert.throws(
+      () =>
+        parseDocumentQualityManifest(
+          {
+            ...activeWindowManifest,
+            selection: withoutMaxFiles,
+          },
+          revision,
+        ),
+      /maxFiles must be a positive safe integer/u,
+    );
+    assert.throws(
+      () =>
+        parseDocumentQualityManifest(
+          {
+            ...activeWindowManifest,
+            selection: { mode: "all", maxFiles },
+          },
+          revision,
+        ),
+      /unsupported fields: maxFiles/u,
+    );
+
+    const { changedLines, ...withoutChangedLines } = secondChange;
+    for (const { change, pattern } of [
+      {
+        change: withoutChangedLines,
+        pattern: /changedLines must be a positive safe integer/u,
+      },
+      {
+        change: { ...secondChange, changedLines: 0 },
+        pattern: /changedLines must be a positive safe integer/u,
+      },
+      {
+        change: { ...secondChange, changedLines: 1 },
+        pattern:
+          /changedLines cannot be less than its changed file or commit count/u,
+      },
+      {
+        change: { ...secondChange, lines: changedLines },
+        pattern: /unsupported fields: lines/u,
+      },
+    ]) {
+      assert.throws(
+        () =>
+          parseDocumentQualityManifest(
+            {
+              ...activeWindowManifest,
+              targetChanges: [firstChange, change],
+            },
+            revision,
+          ),
+        pattern,
       );
     }
   });
@@ -230,10 +351,13 @@ describe("parseDocumentQualityManifest", () => {
         candidate: {
           ...activeWindowManifest,
           selection: {
+            admittedFileCount: 2,
             baseRef: "main",
             baseRevision: "not-a-sha",
             basis: "base-ref",
+            maxFiles: 10,
             mode: "changed",
+            selectedFileCount: 2,
           },
         },
         pattern: /baseRevision must be a lowercase 40-character Git SHA/u,

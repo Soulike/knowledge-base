@@ -1,6 +1,9 @@
 import { execFile } from "node:child_process";
+import { lstat } from "node:fs/promises";
+import { join } from "node:path";
 import { promisify } from "node:util";
 
+import { agentDocumentByteLimit } from "../check-agent-doc-size/check.ts";
 import type { VerificationTarget } from "../verification-target-catalog/types.ts";
 import {
   parseIsoInstantEpochMs,
@@ -12,24 +15,26 @@ import {
 const executeFile = promisify(execFile);
 
 const DEFAULT_SINCE_DAYS = 8;
+const DEFAULT_MAX_FILES = 10;
+const MIN_SIZE_PRESSURE_RATIO = 0.85;
 const MAX_RETAINED_COMMITS_PER_TARGET = 20;
 const MS_PER_DAY = 86_400_000;
 const GIT_LOG_MAX_BUFFER_BYTES = 64 * 1024 * 1024;
 const POSITIVE_INTEGER_PATTERN = /^[1-9]\d*$/u;
 const SHA_PATTERN = /^[0-9a-f]{40}$/u;
-const SINGLE_PATH_STATUS_PATTERN = /^[AM]$/u;
-const TWO_PATH_STATUS_PATTERN = /^[RC]\d+$/u;
+const NUMSTAT_PATTERN = /^(\d+|-)\t(\d+|-)\t(.*)$/su;
 
 export type DocumentQualitySelectionRequest =
   | { mode: "all" }
-  | { baseRef: string; basis: "base-ref"; mode: "changed" }
-  | {
-      basis: "since-days";
-      mode: "changed";
-      sinceDays: number;
-      windowEnd: string;
-      windowStart: string;
-    };
+  | ({ maxFiles: number; mode: "changed" } & (
+      | { baseRef: string; basis: "base-ref" }
+      | {
+          basis: "since-days";
+          sinceDays: number;
+          windowEnd: string;
+          windowStart: string;
+        }
+    ));
 
 export type ResolvedDocumentQualitySelection =
   | { selection: { mode: "all" } }
@@ -38,11 +43,13 @@ export type ResolvedDocumentQualitySelection =
       targetChanges: TargetChangeSummary[];
     };
 
-type ParsedGitCommit = {
-  committedAt: string;
-  files: string[];
-  sha: string;
-  subject: string;
+type FileDelta = {
+  filePath: string;
+  changedLines: number;
+};
+
+type ParsedGitCommit = TargetChangeCommit & {
+  fileDeltas: FileDelta[];
 };
 
 function optionalTrimmed(
@@ -50,6 +57,21 @@ function optionalTrimmed(
   name: string,
 ): string {
   return env[name]?.trim() ?? "";
+}
+
+function parseOptionalPositiveInteger(
+  raw: string,
+  name: string,
+  defaultValue: number,
+): number {
+  if (raw.length === 0) {
+    return defaultValue;
+  }
+  const value = Number(raw);
+  if (!POSITIVE_INTEGER_PATTERN.test(raw) || !Number.isSafeInteger(value)) {
+    throw new Error(`${name} must be a positive integer.`);
+  }
+  return value;
 }
 
 function formatUtcSecondIso(epochMs: number): string {
@@ -62,6 +84,7 @@ export function parseDocumentQualitySelectionRequest(
   const modeRaw = optionalTrimmed(env, "DOCUMENT_QUALITY_SELECTION_MODE");
   const sinceDaysRaw = optionalTrimmed(env, "DOCUMENT_QUALITY_SINCE_DAYS");
   const baseRefRaw = optionalTrimmed(env, "DOCUMENT_QUALITY_BASE_REF");
+  const maxFilesRaw = optionalTrimmed(env, "DOCUMENT_QUALITY_MAX_FILES");
   const nowRaw = optionalTrimmed(env, "DOCUMENT_QUALITY_NOW");
 
   let parsedNowEpochMs: number | undefined;
@@ -86,6 +109,11 @@ export function parseDocumentQualitySelectionRequest(
   }
 
   if (mode === "all") {
+    if (maxFilesRaw.length > 0) {
+      throw new Error(
+        "DOCUMENT_QUALITY_SELECTION_MODE=all cannot be combined with DOCUMENT_QUALITY_MAX_FILES.",
+      );
+    }
     if (sinceDaysRaw.length > 0 || baseRefRaw.length > 0) {
       throw new Error(
         "DOCUMENT_QUALITY_SELECTION_MODE=all cannot be combined with DOCUMENT_QUALITY_SINCE_DAYS or DOCUMENT_QUALITY_BASE_REF.",
@@ -100,28 +128,25 @@ export function parseDocumentQualitySelectionRequest(
     );
   }
 
+  const maxFiles = parseOptionalPositiveInteger(
+    maxFilesRaw,
+    "DOCUMENT_QUALITY_MAX_FILES",
+    DEFAULT_MAX_FILES,
+  );
   if (baseRefRaw.length > 0) {
     return {
       baseRef: baseRefRaw,
       basis: "base-ref",
+      maxFiles,
       mode: "changed",
     };
   }
 
-  let sinceDays = DEFAULT_SINCE_DAYS;
-  if (sinceDaysRaw.length > 0) {
-    const parsed = Number(sinceDaysRaw);
-    if (
-      !POSITIVE_INTEGER_PATTERN.test(sinceDaysRaw) ||
-      !Number.isSafeInteger(parsed) ||
-      parsed < 1
-    ) {
-      throw new Error(
-        "DOCUMENT_QUALITY_SINCE_DAYS must be a positive integer.",
-      );
-    }
-    sinceDays = parsed;
-  }
+  const sinceDays = parseOptionalPositiveInteger(
+    sinceDaysRaw,
+    "DOCUMENT_QUALITY_SINCE_DAYS",
+    DEFAULT_SINCE_DAYS,
+  );
 
   const nowEpochMs = parsedNowEpochMs ?? Date.now();
   const windowEndEpochMs = Math.floor(nowEpochMs / 1000) * 1000;
@@ -150,6 +175,7 @@ export function parseDocumentQualitySelectionRequest(
 
   return {
     basis: "since-days",
+    maxFiles,
     mode: "changed",
     sinceDays,
     windowEnd,
@@ -176,13 +202,13 @@ function parseCommitHeader(token: string): ParsedGitCommit {
   }
   return {
     committedAt,
-    files: [],
+    fileDeltas: [],
     sha,
     subject: rawSubject.trim().length > 0 ? rawSubject : "(no subject)",
   };
 }
 
-function parseGitLogNameStatusZ(buffer: Buffer): ParsedGitCommit[] {
+function parseGitLogNumstatZ(buffer: Buffer): ParsedGitCommit[] {
   if (buffer.length === 0) {
     return [];
   }
@@ -213,106 +239,163 @@ function parseGitLogNameStatusZ(buffer: Buffer): ParsedGitCommit[] {
         `Unexpected git log output before commit header: '${token}'.`,
       );
     }
-    const status =
+    const numstat =
       expectingFirstDiffAfterHeader && token.startsWith("\n")
         ? token.slice(1)
         : token;
     expectingFirstDiffAfterHeader = false;
+    const [, insertions, deletions, path] = NUMSTAT_PATTERN.exec(numstat) ?? [];
+    if (
+      insertions === undefined ||
+      deletions === undefined ||
+      path === undefined
+    ) {
+      throw new Error(
+        `Malformed git log --numstat -z record in commit '${current.sha}'.`,
+      );
+    }
 
-    if (SINGLE_PATH_STATUS_PATTERN.test(status)) {
-      const filePath = tokens[index + 1];
-      if (filePath === undefined || filePath.length === 0) {
+    const changedLines =
+      insertions === "-" && deletions === "-"
+        ? 0
+        : Number(insertions) + Number(deletions);
+    if (!Number.isSafeInteger(changedLines)) {
+      throw new Error(
+        `Invalid git log line counts in commit '${current.sha}'.`,
+      );
+    }
+
+    let filePath = path;
+    index += 1;
+    if (path === "") {
+      // With -z, renames and copies put both paths in separate NUL fields.
+      const oldPath = tokens[index];
+      const newPath = tokens[index + 1];
+      if (!oldPath || !newPath) {
         throw new Error(
-          `Truncated git log path record for status '${status}' in commit '${current.sha}'.`,
+          `Truncated git log rename or copy in commit '${current.sha}'.`,
         );
       }
-      current.files.push(filePath);
+      filePath = newPath;
       index += 2;
-      continue;
     }
-
-    if (TWO_PATH_STATUS_PATTERN.test(status)) {
-      const oldPath = tokens[index + 1];
-      const newPath = tokens[index + 2];
-      if (
-        oldPath === undefined ||
-        oldPath.length === 0 ||
-        newPath === undefined ||
-        newPath.length === 0
-      ) {
-        throw new Error(
-          `Truncated git log two-path record for status '${status}' in commit '${current.sha}'.`,
-        );
-      }
-      current.files.push(newPath);
-      index += 3;
-      continue;
+    if (changedLines > 0) {
+      current.fileDeltas.push({ filePath, changedLines });
     }
-
-    throw new Error(
-      `Unexpected git log --name-status -z status token '${status}' in commit '${current.sha}'.`,
-    );
   }
 
   return commits;
 }
 
-function summarizeTargetChanges(
+type FileChurn = {
+  targetId: string;
+  changedLines: number;
+  commitCount: number;
+};
+
+function collectFileChurn(
   targetCatalog: readonly VerificationTarget[],
   commits: readonly ParsedGitCommit[],
-): TargetChangeSummary[] {
-  const fileToTargetId = new Map<string, string>();
-  for (const target of targetCatalog) {
-    for (const filePath of target.files) {
-      fileToTargetId.set(filePath, target.id);
-    }
-  }
-
-  const byTargetId = new Map<
-    string,
-    {
-      changedFiles: Set<string>;
-      commitCount: number;
-      commits: TargetChangeCommit[];
-      seenCommitShas: Set<string>;
-    }
-  >();
-
-  for (const commit of commits) {
-    const matchedByTarget = new Map<string, string[]>();
-    for (const filePath of commit.files) {
-      const targetId = fileToTargetId.get(filePath);
+): Map<string, FileChurn> {
+  const targetIdByFile = new Map(
+    targetCatalog.flatMap((target) =>
+      target.files.map((filePath) => [filePath, target.id] as const),
+    ),
+  );
+  const churnByFile = new Map<string, FileChurn>();
+  for (const { fileDeltas } of commits) {
+    for (const { filePath, changedLines } of fileDeltas) {
+      const targetId = targetIdByFile.get(filePath);
       if (targetId === undefined) {
         continue;
       }
-      const matchedFiles = matchedByTarget.get(targetId) ?? [];
-      matchedFiles.push(filePath);
-      matchedByTarget.set(targetId, matchedFiles);
+      const churn = churnByFile.get(filePath) ?? {
+        targetId,
+        changedLines: 0,
+        commitCount: 0,
+      };
+      churn.changedLines += changedLines;
+      churn.commitCount += 1;
+      churnByFile.set(filePath, churn);
     }
+  }
+  return churnByFile;
+}
 
-    for (const [targetId, matchedFiles] of matchedByTarget) {
+async function liveSizeRatio(
+  workspace: string,
+  filePath: string,
+): Promise<number> {
+  const limit = agentDocumentByteLimit(filePath);
+  if (limit === undefined) {
+    return 0;
+  }
+  const stats = await lstat(join(workspace, filePath));
+  return stats.isFile() ? stats.size / limit : 0;
+}
+
+async function rankAdmittedFiles(
+  workspace: string,
+  churnByFile: ReadonlyMap<string, FileChurn>,
+) {
+  const admitted: (FileChurn & { filePath: string; sizeRatio: number })[] = [];
+  for (const [filePath, churn] of churnByFile) {
+    const sizeRatio = await liveSizeRatio(workspace, filePath);
+    if (
+      churn.changedLines >= 50 ||
+      (churn.commitCount >= 2 && churn.changedLines >= 20) ||
+      sizeRatio >= MIN_SIZE_PRESSURE_RATIO
+    ) {
+      admitted.push({ ...churn, filePath, sizeRatio });
+    }
+  }
+  return admitted.sort(
+    (left, right) =>
+      right.commitCount - left.commitCount ||
+      right.changedLines - left.changedLines ||
+      right.sizeRatio - left.sizeRatio ||
+      (left.filePath < right.filePath
+        ? -1
+        : Number(left.filePath > right.filePath)),
+  );
+}
+
+function summarizeTargetChanges(
+  targetCatalog: readonly VerificationTarget[],
+  commits: readonly ParsedGitCommit[],
+  selectedTargetByFile: ReadonlyMap<string, string>,
+): TargetChangeSummary[] {
+  const byTargetId = new Map<
+    string,
+    Omit<TargetChangeSummary, "changedFiles" | "targetId"> & {
+      changedFiles: Set<string>;
+    }
+  >();
+
+  for (const { fileDeltas, ...commit } of commits) {
+    const targetsTouched = new Set<string>();
+    for (const { filePath, changedLines } of fileDeltas) {
+      const targetId = selectedTargetByFile.get(filePath);
+      if (targetId === undefined) {
+        continue;
+      }
       let summary = byTargetId.get(targetId);
       if (summary === undefined) {
         summary = {
           changedFiles: new Set<string>(),
+          changedLines: 0,
           commitCount: 0,
           commits: [],
-          seenCommitShas: new Set<string>(),
         };
         byTargetId.set(targetId, summary);
       }
-      for (const filePath of matchedFiles) {
-        summary.changedFiles.add(filePath);
-      }
-      if (!summary.seenCommitShas.has(commit.sha)) {
-        summary.seenCommitShas.add(commit.sha);
+      summary.changedFiles.add(filePath);
+      summary.changedLines += changedLines;
+      if (!targetsTouched.has(targetId)) {
+        targetsTouched.add(targetId);
         summary.commitCount += 1;
         if (summary.commits.length < MAX_RETAINED_COMMITS_PER_TARGET) {
-          summary.commits.push({
-            committedAt: commit.committedAt,
-            sha: commit.sha,
-            subject: commit.subject,
-          });
+          summary.commits.push(commit);
         }
       }
     }
@@ -328,6 +411,7 @@ function summarizeTargetChanges(
       changedFiles: target.files.filter((filePath) =>
         summary.changedFiles.has(filePath),
       ),
+      changedLines: summary.changedLines,
       commitCount: summary.commitCount,
       commits: summary.commits,
       targetId: target.id,
@@ -416,50 +500,46 @@ export async function resolveDocumentQualitySelection(
 
   await assertFullGitHistory(workspace);
 
-  let selection: DocumentQualityChangedSelection;
-  let rangeArgs: string[];
-  if (request.basis === "base-ref") {
-    const baseRevision = await resolveFirstParentBaseRevision(
-      workspace,
-      request.baseRef,
-      revision,
-    );
-    selection = {
-      baseRef: request.baseRef,
-      baseRevision,
-      basis: "base-ref",
-      mode: "changed",
+  const basis =
+    request.basis === "base-ref"
+      ? {
+          ...request,
+          baseRevision: await resolveFirstParentBaseRevision(
+            workspace,
+            request.baseRef,
+            revision,
+          ),
+        }
+      : request;
+  if (basis.basis === "base-ref" && basis.baseRevision === revision) {
+    return {
+      selection: { ...basis, admittedFileCount: 0, selectedFileCount: 0 },
+      targetChanges: [],
     };
-    if (baseRevision === revision) {
-      return { selection, targetChanges: [] };
-    }
-    rangeArgs = [`${baseRevision}..${revision}`];
-  } else {
-    selection = {
-      basis: "since-days",
-      mode: "changed",
-      sinceDays: request.sinceDays,
-      windowEnd: request.windowEnd,
-      windowStart: request.windowStart,
-    };
-    rangeArgs = [
-      `--since-as-filter=${request.windowStart}`,
-      `--until=${request.windowEnd}`,
-      revision,
-    ];
   }
+  const rangeArgs =
+    basis.basis === "base-ref"
+      ? [`${basis.baseRevision}..${revision}`]
+      : [
+          `--since-as-filter=${basis.windowStart}`,
+          `--until=${basis.windowEnd}`,
+          revision,
+        ];
 
   const { stdout } = await executeFile(
     "git",
     [
       "log",
       "--first-parent",
-      "-m",
+      "--diff-merges=first-parent",
       "--root",
       "-M",
       "-C",
+      "--find-copies-harder",
+      "--no-ext-diff",
+      "--no-textconv",
       "--diff-filter=AMRC",
-      "--name-status",
+      "--numstat",
       "-z",
       "--format=tformat:%x1e%H%x1f%cI%x1f%s",
       ...rangeArgs,
@@ -471,9 +551,26 @@ export async function resolveDocumentQualitySelection(
     },
   );
 
-  const commits = parseGitLogNameStatusZ(stdout);
+  const commits = parseGitLogNumstatZ(stdout);
+  const admitted = await rankAdmittedFiles(
+    workspace,
+    collectFileChurn(targetCatalog, commits),
+  );
+  const selectedTargetByFile = new Map(
+    admitted
+      .slice(0, request.maxFiles)
+      .map(({ filePath, targetId }) => [filePath, targetId]),
+  );
   return {
-    selection,
-    targetChanges: summarizeTargetChanges(targetCatalog, commits),
+    selection: {
+      ...basis,
+      admittedFileCount: admitted.length,
+      selectedFileCount: selectedTargetByFile.size,
+    },
+    targetChanges: summarizeTargetChanges(
+      targetCatalog,
+      commits,
+      selectedTargetByFile,
+    ),
   };
 }

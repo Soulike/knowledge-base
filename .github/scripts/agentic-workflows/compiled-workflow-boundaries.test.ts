@@ -31,6 +31,7 @@ type CompiledWorkflow = {
   agent: JsonObject;
   agentSteps: unknown[];
   jobs: JsonObject;
+  on: JsonObject;
   source: string;
 };
 
@@ -175,6 +176,7 @@ function loadCompiledWorkflow(file: string): CompiledWorkflow {
     agent,
     agentSteps: list(agent.steps, `${file} agent steps`),
     jobs,
+    on: record(workflow.on, `${file} triggers`),
     source,
   };
 }
@@ -524,6 +526,28 @@ describe("compiled Agent security and isolation boundaries", () => {
 });
 
 describe("compiled verification wiring and publication boundaries", () => {
+  it("verify-document-quality: passes optional max_files input to manifest preparation", () => {
+    const { agentSteps, on } = loadCompiledWorkflow("verify-document-quality");
+    const input = nestedRecord(
+      on,
+      ["workflow_dispatch", "inputs", "max_files"],
+      "document quality max_files input",
+    );
+    assert.equal(input.type, "string");
+    assert.equal(input.required, false);
+    assert.equal(input.default, "");
+
+    const prepareStep = stepByName(
+      agentSteps,
+      documentQualityContract.prepareStepName,
+    );
+    assert.equal(
+      record(prepareStep.env, "document quality prepare env")
+        .DOCUMENT_QUALITY_MAX_FILES,
+      "${{ github.event.inputs.max_files }}",
+    );
+  });
+
   for (const [file, contract] of Object.entries(workflowContracts)) {
     it(`${file}: wires manifest preparation, read-only sandbox mount, prompt path, and artifact upload`, () => {
       const { agentSteps } = loadCompiledWorkflow(file);

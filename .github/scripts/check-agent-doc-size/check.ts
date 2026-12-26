@@ -15,11 +15,11 @@ export const SKILL_ENTRYPOINT_MAX_BYTES = 8_000;
 export const AGENT_DOC_MAX_BYTES = 20_480;
 
 const USAGE_MESSAGE = "Usage: node check.ts <repository-directory>\n";
-const PLUGIN_CHECKED_DIRECTORIES = [
+const PLUGIN_CHECKED_DIRECTORIES = new Set([
   "knowledge",
   "references",
   "skills",
-] as const;
+]);
 
 export interface AgentDocSizeDiagnostic {
   filePath: string;
@@ -238,6 +238,30 @@ function limitForScopeRelativePath(scopeRelativePath: string): number {
     return SKILL_ENTRYPOINT_MAX_BYTES;
   }
   return AGENT_DOC_MAX_BYTES;
+}
+
+export function agentDocumentByteLimit(
+  repoRelativePath: string,
+): number | undefined {
+  if (!repoRelativePath.endsWith(".md")) {
+    return undefined;
+  }
+  const [root, second, plugin, directory, ...path] =
+    repoRelativePath.split("/");
+  if (root === ".agents" && second !== undefined) {
+    return limitForScopeRelativePath(repoRelativePath.slice(".agents/".length));
+  }
+  if (
+    root === "knowledge-base" &&
+    second === "plugins" &&
+    plugin &&
+    directory !== undefined &&
+    PLUGIN_CHECKED_DIRECTORIES.has(directory) &&
+    path.length > 0
+  ) {
+    return limitForScopeRelativePath([directory, ...path].join("/"));
+  }
+  return undefined;
 }
 
 async function measureRegularFileBytes(filePath: string): Promise<number> {

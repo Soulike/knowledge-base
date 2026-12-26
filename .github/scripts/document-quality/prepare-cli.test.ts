@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  copyFile,
+  mkdtemp,
+  mkdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -84,6 +91,7 @@ async function runPrepare(
       env: {
         ...process.env,
         DOCUMENT_QUALITY_BASE_REF: "",
+        DOCUMENT_QUALITY_MAX_FILES: "",
         DOCUMENT_QUALITY_NOW: "",
         DOCUMENT_QUALITY_SELECTION_MODE: "",
         DOCUMENT_QUALITY_SINCE_DAYS: "",
@@ -119,7 +127,146 @@ function assertManifest(
   return parseDocumentQualityManifest(value, expectedRevision);
 }
 
+function documentLines(topic: string, count: number): string {
+  return Array.from(
+    { length: count },
+    (_, index) => `${topic} ${String(index + 1)}\n`,
+  ).join("");
+}
+
 describe("document-quality prepare-cli", { concurrency: 4 }, () => {
+  it("keeps an isolated minor edit, a pure rename, and a pure copy out of a quiet window", async (t) => {
+    const directory = await initTempRepo();
+    const artifacts = await mkdtemp(join(tmpdir(), "document-quality-noop-"));
+    t.after(() => rm(directory, { force: true, recursive: true }));
+    t.after(() => rm(artifacts, { force: true, recursive: true }));
+
+    await commitAt(directory, "baseline", "2026-12-01T00:00:00Z", {
+      "README.md": "# Root\n",
+      "AGENTS.md": "# Instructions\n".repeat(60),
+      ".agents/skills/before/SKILL.md": documentLines(
+        "Long instruction ".repeat(8),
+        60,
+      ),
+      "knowledge-base/plugins/knowledge-base/knowledge/index.md":
+        catalogMarkdown([["a.md", "evergreen"]]),
+      "knowledge-base/plugins/knowledge-base/knowledge/a.md": "# A\n",
+    });
+    await runGit(directory, [
+      "mv",
+      ".agents/skills/before",
+      ".agents/skills/after",
+    ]);
+    await copyFile(
+      join(directory, "AGENTS.md"),
+      join(directory, "knowledge-base/AGENTS.md"),
+    );
+    const revision = await commitAt(
+      directory,
+      "move, copy and typo fix",
+      "2026-12-18T12:00:00Z",
+      { "README.md": "# Root.\n" },
+    );
+
+    const manifest = assertManifest(
+      await runPrepare(
+        directory,
+        { DOCUMENT_QUALITY_NOW: "2026-12-19T12:00:00Z" },
+        join(artifacts, "document-quality-targets.json"),
+      ),
+      revision,
+    );
+    assert.deepEqual(manifest.reviewTargetIds, []);
+    assert.ok("targetChanges" in manifest);
+    assert.deepEqual(manifest.targetChanges, []);
+    assert.equal(manifest.selection.admittedFileCount, 0);
+    assert.equal(manifest.selection.selectedFileCount, 0);
+
+    await writeFile(
+      join(artifacts, "agent_output.json"),
+      JSON.stringify({
+        errors: [],
+        items: [{ type: "noop", message: "No file met the admission floor." }],
+      }),
+    );
+    const { stdout } = await executeFile(
+      process.execPath,
+      [fileURLToPath(new URL("./gate-cli.ts", import.meta.url))],
+      {
+        env: {
+          ...process.env,
+          DOCUMENT_QUALITY_AGENT_RESULT: "success",
+          DOCUMENT_QUALITY_ARTIFACT_DIRECTORY: artifacts,
+          DOCUMENT_QUALITY_EXPECTED_REVISION: revision,
+        },
+      },
+    );
+    assert.match(stdout, /0 finding\(s\)/u);
+  });
+
+  it("admits files at each line or UTF-8 pressure floor without pooling churn within a Skill", async (t) => {
+    const directory = await initTempRepo();
+    t.after(() => rm(directory, { force: true, recursive: true }));
+    const skill = ".agents/skills/large/SKILL.md";
+    const yaml = ".agents/skills/large/agents/openai.yaml";
+    const busy = ".agents/skills/busy/SKILL.md";
+    const quietReference = ".agents/skills/busy/references/detail.md";
+    const knowledge = "knowledge-base/plugins/knowledge-base/knowledge";
+    const generalDoc = `${knowledge}/pressure.md`;
+    const belowPressure = `${knowledge}/below.md`;
+    const workflowReadme = ".github/workflows/README.md";
+    const skillContent = "\u4e2d".repeat(2266);
+    const generalContent = "\u4e2d".repeat(5802);
+
+    await commitAt(directory, "baseline", "2026-12-01T00:00:00Z", {
+      [skill]: `${skillContent}x\n`,
+      [yaml]: `${"y".repeat(25_000)}x\n`,
+      [busy]: "# Busy\n",
+      [quietReference]: "# Detail\n",
+      [workflowReadme]: `${"w".repeat(25_000)}x\n`,
+      [`${knowledge}/index.md`]: catalogMarkdown([
+        ["below.md", "evergreen"],
+        ["pressure.md", "evergreen"],
+      ]),
+      [generalDoc]: `${generalContent}x\n`,
+      [belowPressure]: `${generalContent}x`,
+      "README.md": "# Root\n",
+      "AGENTS.md": "# Instructions\n",
+    });
+    await commitAt(directory, "first edit", "2026-12-17T12:00:00Z", {
+      [busy]: `# Busy\n${documentLines("First section", 10)}`,
+      [quietReference]: `# Detail\n${documentLines("First note", 10)}`,
+    });
+    const revision = await commitAt(
+      directory,
+      "second edit",
+      "2026-12-18T12:00:00Z",
+      {
+        [skill]: `${skillContent}z\n`,
+        [yaml]: `${"y".repeat(25_000)}z\n`,
+        [busy]: `# Busy\n${documentLines("First section", 10)}${documentLines("Second section", 10)}`,
+        [quietReference]: `# Detail\n${documentLines("First note", 10)}${documentLines("Second note", 9)}`,
+        [workflowReadme]: `${"w".repeat(25_000)}z\n`,
+        [generalDoc]: `${generalContent}z\n`,
+        [belowPressure]: `${generalContent}z`,
+        "README.md": `# Root\n${documentLines("New documentation", 50)}`,
+        "AGENTS.md": `# Instructions\n${documentLines("New instruction", 49)}`,
+      },
+    );
+
+    const manifest = assertManifest(
+      await runPrepare(directory, {
+        DOCUMENT_QUALITY_NOW: "2026-12-19T12:00:00Z",
+      }),
+      revision,
+    );
+    assert.ok("targetChanges" in manifest);
+    assert.deepEqual(
+      manifest.targetChanges.map((change) => change.changedFiles),
+      [[busy], [skill], [generalDoc], ["README.md"]],
+    );
+  });
+
   it("selects changed target bundles inside the 8-day window while ignoring older and non-target commits", async () => {
     const directory = await initTempRepo();
     try {
@@ -140,14 +287,14 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         "knowledge-base/plugins/knowledge-base/knowledge/a.md": "# A\n",
       });
       await commitAt(directory, "just before cutoff", "2026-12-11T11:59:59Z", {
-        "AGENTS.md": "# Agents updated outside window\n",
+        "AGENTS.md": `# Agents\n${documentLines("Older instructions", 50)}`,
       });
       const readmeSha = await commitAt(
         directory,
         "docs: exact cutoff update",
         "2026-12-11T12:00:00Z",
         {
-          "README.md": "# Root revised\n",
+          "README.md": `# Root\n${documentLines("Root docs", 50)}`,
         },
       );
       const skillSha = await commitAt(
@@ -155,8 +302,8 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         "refactor: revise skill bundle",
         "2026-12-15T10:00:00Z",
         {
-          ".agents/skills/check/SKILL.md": "# Check v2\n",
-          ".agents/skills/check/references/local.md": "# Local v2\n",
+          ".agents/skills/check/SKILL.md": `# Check\n${documentLines("Skill instructions", 50)}`,
+          ".agents/skills/check/references/local.md": `# Local\n${documentLines("Skill details", 50)}`,
         },
       );
       const promptSha = await commitAt(
@@ -164,7 +311,7 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         "chore: revise prompt file",
         "2026-12-16T10:00:00Z",
         {
-          ".github/scripts/ai-review/prompts/extra.md": "# Extra v2\n",
+          ".github/scripts/ai-review/prompts/extra.md": `# Extra\n${documentLines("Prompt criteria", 50)}`,
         },
       );
       const headRevision = await commitAt(
@@ -172,9 +319,9 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         "chore: touch only non-target files",
         "2026-12-17T10:00:00Z",
         {
-          ".agents/skills/check/tests/case.md": "# Test v2\n",
-          "docs/adr/0001-record.md": "# ADR note\n",
-          "knowledge-base/docs/research/note.md": "# Research v2\n",
+          ".agents/skills/check/tests/case.md": `# Test\n${documentLines("Test cases", 50)}`,
+          "docs/adr/0001-record.md": `# ADR\n${documentLines("Decision records", 50)}`,
+          "knowledge-base/docs/research/note.md": `# Research\n${documentLines("Research notes", 50)}`,
           "knowledge-base/plugins/knowledge-base/plugin.json":
             '{"version":"2"}\n',
           "knowledge-base/plugins/knowledge-base/knowledge/index.md": `${catalogMarkdown([["a.md", "evergreen"]])}\n`,
@@ -188,8 +335,11 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         headRevision,
       );
       assert.deepEqual(manifest.selection, {
+        admittedFileCount: 4,
         basis: "since-days",
+        maxFiles: 10,
         mode: "changed",
+        selectedFileCount: 4,
         sinceDays: 8,
         windowEnd: "2026-12-19T12:00:00Z",
         windowStart: "2026-12-11T12:00:00Z",
@@ -206,6 +356,7 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
             ".agents/skills/check/SKILL.md",
             ".agents/skills/check/references/local.md",
           ],
+          changedLines: 100,
           commitCount: 1,
           commits: [
             {
@@ -218,6 +369,7 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         },
         {
           changedFiles: [".github/scripts/ai-review/prompts/extra.md"],
+          changedLines: 50,
           commitCount: 1,
           commits: [
             {
@@ -230,6 +382,7 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         },
         {
           changedFiles: ["README.md"],
+          changedLines: 50,
           commitCount: 1,
           commits: [
             {
@@ -255,10 +408,13 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         "initial root commit",
         "2026-12-18T12:00:00Z",
         {
-          "README.md": "# Fresh Repo\n",
+          "README.md": documentLines("Initial project docs", 50),
           "knowledge-base/plugins/knowledge-base/knowledge/index.md":
             catalogMarkdown([["a.md", "evergreen"]]),
-          "knowledge-base/plugins/knowledge-base/knowledge/a.md": "# A\n",
+          "knowledge-base/plugins/knowledge-base/knowledge/a.md": documentLines(
+            "Initial knowledge",
+            50,
+          ),
         },
       );
       const rootManifest = assertManifest(
@@ -272,14 +428,17 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         "README.md",
       ]);
 
-      const sharedLongContent = Array.from(
-        { length: 20 },
-        (_, index) =>
-          `Line ${String(index + 1)} of shared prose for similarity.`,
-      ).join("\n");
+      const originalInstructions = documentLines(
+        "Original root instructions",
+        100,
+      );
+      const originalPluginDocs = documentLines(
+        "Original plugin documentation",
+        100,
+      );
       await commitAt(historyRepo, "baseline", "2026-12-01T00:00:00Z", {
-        "AGENTS.md": `${sharedLongContent}\n`,
-        "knowledge-base/plugins/alpha/README.md": `${sharedLongContent}\n`,
+        "AGENTS.md": originalInstructions,
+        "knowledge-base/plugins/alpha/README.md": originalPluginDocs,
         "knowledge-base/plugins/knowledge-base/knowledge/index.md":
           catalogMarkdown([["a.md", "evergreen"]]),
         "knowledge-base/plugins/knowledge-base/knowledge/a.md": "# A\n",
@@ -292,8 +451,7 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         "feature edit authored earlier",
         "2026-12-05T00:00:00Z",
         {
-          "knowledge-base/plugins/knowledge-base/knowledge/a.md":
-            "# A from feature\n",
+          "knowledge-base/plugins/knowledge-base/knowledge/a.md": `# A\n${documentLines("Merged feature details", 50)}`,
         },
       );
       await runGit(historyRepo, ["checkout", "main"]);
@@ -324,10 +482,12 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
       ]);
       const renameSha = await commitAt(
         historyRepo,
-        "docs: rename plugin README alongside root README",
+        "docs: rename and revise plugin README",
         "2026-12-15T10:00:00Z",
         {
-          "knowledge-base/README.md": "# Knowledge Base\n",
+          "knowledge-base/plugins/beta/README.md":
+            originalPluginDocs + documentLines("New plugin docs", 50),
+          "knowledge-base/README.md": documentLines("Source module docs", 50),
         },
       );
 
@@ -336,8 +496,8 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         "docs: copy and evolve AGENTS",
         "2026-12-16T10:00:00Z",
         {
-          "AGENTS.md": `${sharedLongContent}\nUpdated root line.\n`,
-          "knowledge-base/AGENTS.md": `${sharedLongContent}\n`,
+          "knowledge-base/AGENTS.md":
+            originalInstructions + documentLines("Module instructions", 50),
         },
       );
 
@@ -348,6 +508,7 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         "-r",
         "-M",
         "-C",
+        "--find-copies-harder",
         copySha,
       ]);
       assert.match(
@@ -372,7 +533,6 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         mergeSha,
       );
       assert.deepEqual(manifest.reviewTargetIds, [
-        "AGENTS.md",
         "knowledge-base/AGENTS.md",
         "knowledge-base/plugins/beta/README.md",
         "knowledge-base/plugins/knowledge-base/knowledge/a.md",
@@ -382,25 +542,22 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
       assert.deepEqual(
         manifest.targetChanges.map((change) => ({
           changedFiles: change.changedFiles,
+          changedLines: change.changedLines,
           commitCount: change.commitCount,
           latestSha: change.commits[0]?.sha,
           targetId: change.targetId,
         })),
         [
           {
-            changedFiles: ["AGENTS.md"],
-            commitCount: 1,
-            latestSha: copySha,
-            targetId: "AGENTS.md",
-          },
-          {
             changedFiles: ["knowledge-base/AGENTS.md"],
+            changedLines: 50,
             commitCount: 1,
             latestSha: copySha,
             targetId: "knowledge-base/AGENTS.md",
           },
           {
             changedFiles: ["knowledge-base/plugins/beta/README.md"],
+            changedLines: 50,
             commitCount: 1,
             latestSha: renameSha,
             targetId: "knowledge-base/plugins/beta/README.md",
@@ -409,12 +566,14 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
             changedFiles: [
               "knowledge-base/plugins/knowledge-base/knowledge/a.md",
             ],
+            changedLines: 50,
             commitCount: 1,
             latestSha: mergeSha,
             targetId: "knowledge-base/plugins/knowledge-base/knowledge/a.md",
           },
           {
             changedFiles: ["knowledge-base/README.md"],
+            changedLines: 50,
             commitCount: 1,
             latestSha: renameSha,
             targetId: "knowledge-base/README.md",
@@ -427,94 +586,133 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
     }
   });
 
-  it("emits a valid empty review subset on quiet windows and does not truncate high-churn weeks", async () => {
-    const quietRepo = await initTempRepo();
-    const churnRepo = await initTempRepo();
-    try {
-      await commitAt(quietRepo, "old docs", "2026-12-01T00:00:00Z", {
-        "README.md": "# Root\n",
-        "knowledge-base/plugins/knowledge-base/knowledge/index.md":
-          catalogMarkdown([["a.md", "evergreen"]]),
-        "knowledge-base/plugins/knowledge-base/knowledge/a.md": "# A\n",
-      });
-      const quietRevision = await commitAt(
-        quietRepo,
-        "chore: bump manifest",
-        "2026-12-18T12:00:00Z",
+  it("ranks files before capping and rolling up Skill bundles in catalog order", async (t) => {
+    const directory = await initTempRepo();
+    t.after(() => rm(directory, { force: true, recursive: true }));
+    const knowledge = "knowledge-base/plugins/knowledge-base/knowledge";
+    const skill = "knowledge-base/plugins/knowledge-base/skills/rank";
+    const entrypoint = `${skill}/SKILL.md`;
+    const higherRatio = `${skill}/references/large.md`;
+    const lowerRanked = `${skill}/references/small.md`;
+    const leafNames = Array.from(
+      { length: 8 },
+      (_, index) => `doc-${String(index + 1)}.md`,
+    );
+    const leafPaths = leafNames.map((name) => `${knowledge}/${name}`);
+    const mostRecentLeaf = leafPaths.at(-1);
+    assert.ok(mostRecentLeaf !== undefined);
+    const initialFiles = Object.fromEntries(
+      [entrypoint, higherRatio, lowerRanked, ...leafPaths].map((path) => [
+        path,
+        `# ${path}\n`,
+      ]),
+    );
+    const baseRevision = await commitAt(
+      directory,
+      "baseline",
+      "2026-12-01T00:00:00Z",
+      {
+        ...initialFiles,
+        "README.md": "# Root 0\n",
+        [`${knowledge}/index.md`]: catalogMarkdown(
+          leafNames.map((name) => [name, "evergreen"]),
+        ),
+      },
+    );
+    let latestReadmeSha = "";
+    for (let index = 1; index <= 21; index += 1) {
+      latestReadmeSha = await commitAt(
+        directory,
+        `README revision ${String(index)}`,
+        "2026-12-16T12:00:00Z",
         {
-          "knowledge-base/plugins/knowledge-base/plugin.json":
-            '{"version":"2"}\n',
+          "README.md": `# Root ${String(index)}\n`,
         },
       );
-      const quietManifest = assertManifest(
-        await runPrepare(quietRepo, {
-          DOCUMENT_QUALITY_NOW: "2026-12-19T12:00:00Z",
-        }),
-        quietRevision,
-      );
-      assert.deepEqual(quietManifest.reviewTargetIds, []);
-      assert.ok("targetChanges" in quietManifest);
-      assert.deepEqual(quietManifest.targetChanges, []);
-
-      const leafNames = Array.from(
-        { length: 25 },
-        (_, index) => `doc-${String(index + 1).padStart(2, "0")}.md`,
-      );
-      const initialFiles: Record<string, string> = {
-        "README.md": "# Root 0\n",
-        "knowledge-base/plugins/knowledge-base/knowledge/index.md":
-          catalogMarkdown(leafNames.map((name) => [name, "evergreen"])),
-      };
-      for (const name of leafNames) {
-        initialFiles[
-          `knowledge-base/plugins/knowledge-base/knowledge/${name}`
-        ] = `# ${name} v0\n`;
-      }
-      await commitAt(
-        churnRepo,
-        "baseline",
-        "2026-12-01T00:00:00Z",
-        initialFiles,
-      );
-
-      let latestSha = "";
-      for (let index = 1; index <= 25; index += 1) {
-        const leafName = leafNames[index - 1];
-        assert.ok(leafName !== undefined);
-        const day = 12 + Math.floor((index - 1) / 4);
-        const hour = (index - 1) % 4;
-        const isoDate = `2026-12-${String(day).padStart(2, "0")}T${String(hour).padStart(2, "0")}:00:00Z`;
-        latestSha = await commitAt(
-          churnRepo,
-          `docs: churn revision ${String(index)}`,
-          isoDate,
-          {
-            "README.md": `# Root ${String(index)}\n`,
-            [`knowledge-base/plugins/knowledge-base/knowledge/${leafName}`]: `# ${leafName} v1\n`,
-          },
-        );
-      }
-
-      const churnManifest = assertManifest(
-        await runPrepare(churnRepo, {
-          DOCUMENT_QUALITY_NOW: "2026-12-19T12:00:00Z",
-        }),
-        latestSha,
-      );
-      assert.equal(churnManifest.reviewTargetIds.length, 26);
-      assert.ok("targetChanges" in churnManifest);
-      const readmeChange = churnManifest.targetChanges.find(
-        (change) => change.targetId === "README.md",
-      );
-      assert.ok(readmeChange !== undefined);
-      assert.equal(readmeChange.commitCount, 25);
-      assert.equal(readmeChange.commits.length, 20);
-      assert.equal(readmeChange.commits[0]?.sha, latestSha);
-      assert.equal(readmeChange.commits[0]?.subject, "docs: churn revision 25");
-    } finally {
-      await rm(quietRepo, { force: true, recursive: true });
-      await rm(churnRepo, { force: true, recursive: true });
     }
+    const bundleSha = await commitAt(
+      directory,
+      "revise Skill and Knowledge",
+      "2026-12-17T12:00:00Z",
+      {
+        [entrypoint]: `# ${entrypoint}\n${documentLines("Skill entrypoint", 60)}`,
+        [higherRatio]: `# ${higherRatio}\n${documentLines("Long reference ".repeat(12), 60)}`,
+        [lowerRanked]: `# ${lowerRanked}\n${documentLines("Small note", 50)}`,
+        ...Object.fromEntries(
+          leafPaths
+            .slice(0, 7)
+            .map((path) => [
+              path,
+              `# ${path}\n${documentLines("Knowledge content ".repeat(7), 50)}`,
+            ]),
+        ),
+      },
+    );
+    const revision = await commitAt(
+      directory,
+      "revise latest leaf",
+      "2026-12-18T12:00:00Z",
+      {
+        [mostRecentLeaf]: `# ${mostRecentLeaf}\n${documentLines("Knowledge content ".repeat(7), 50)}`,
+      },
+    );
+
+    const [defaultCap, twoFiles, threeFiles] = await Promise.all([
+      runPrepare(directory, { DOCUMENT_QUALITY_NOW: "2026-12-19T12:00:00Z" }),
+      runPrepare(directory, {
+        DOCUMENT_QUALITY_BASE_REF: baseRevision,
+        DOCUMENT_QUALITY_MAX_FILES: "2",
+      }),
+      runPrepare(directory, {
+        DOCUMENT_QUALITY_NOW: "2026-12-19T12:00:00Z",
+        DOCUMENT_QUALITY_MAX_FILES: "3",
+      }),
+    ]);
+    const defaultManifest = assertManifest(defaultCap, revision);
+    assert.deepEqual(defaultManifest.reviewTargetIds, [
+      ...leafPaths.slice(0, 7),
+      entrypoint,
+      "README.md",
+    ]);
+    assert.ok("targetChanges" in defaultManifest);
+    assert.equal(defaultManifest.selection.admittedFileCount, 12);
+    assert.equal(defaultManifest.selection.selectedFileCount, 10);
+    assert.equal(defaultManifest.selection.maxFiles, 10);
+    const readmeChange = defaultManifest.targetChanges.find(
+      (change) => change.targetId === "README.md",
+    );
+    assert.ok(readmeChange !== undefined);
+    assert.equal(readmeChange.changedLines, 42);
+    assert.equal(readmeChange.commitCount, 21);
+    assert.equal(readmeChange.commits.length, 20);
+    assert.equal(readmeChange.commits[0]?.sha, latestReadmeSha);
+
+    const twoFileManifest = assertManifest(twoFiles, revision);
+    assert.ok("targetChanges" in twoFileManifest);
+    assert.deepEqual(
+      twoFileManifest.targetChanges.map((change) => change.changedFiles),
+      [[higherRatio], ["README.md"]],
+    );
+    const threeFileManifest = assertManifest(threeFiles, revision);
+    assert.ok("targetChanges" in threeFileManifest);
+    assert.equal(threeFileManifest.selection.selectedFileCount, 3);
+    assert.deepEqual(threeFileManifest.reviewTargetIds, [
+      entrypoint,
+      "README.md",
+    ]);
+    assert.deepEqual(threeFileManifest.targetChanges[0], {
+      targetId: entrypoint,
+      changedFiles: [entrypoint, higherRatio],
+      changedLines: 120,
+      commitCount: 1,
+      commits: [
+        {
+          committedAt: "2026-12-17T12:00:00Z",
+          sha: bundleSha,
+          subject: "revise Skill and Knowledge",
+        },
+      ],
+    });
   });
 
   it("honors since, base_ref, and mode=all overrides including mode=all on a shallow clone", async () => {
@@ -548,7 +746,7 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         "mid update",
         "2026-12-05T00:00:00Z",
         {
-          "AGENTS.md": "# Agents v2\n",
+          "AGENTS.md": `# Agents\n${documentLines("Earlier instructions", 50)}`,
         },
       );
       const headSha = await commitAt(
@@ -556,7 +754,7 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         "recent update",
         "2026-12-18T00:00:00Z",
         {
-          "README.md": "# Root v2\n",
+          "README.md": `# Root\n${documentLines("Recent root docs", 50)}`,
         },
       );
 
@@ -579,16 +777,20 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         headSha,
       );
       assert.deepEqual(fromTag.selection, {
+        admittedFileCount: 2,
         baseRef: "v-baseline",
         baseRevision: baseSha,
         basis: "base-ref",
+        maxFiles: 10,
         mode: "changed",
+        selectedFileCount: 2,
       });
       assert.deepEqual(fromTag.reviewTargetIds, ["AGENTS.md", "README.md"]);
 
       const fromMid = assertManifest(
         await runPrepare(directory, {
           DOCUMENT_QUALITY_BASE_REF: midSha,
+          DOCUMENT_QUALITY_MAX_FILES: "1",
         }),
         headSha,
       );
@@ -644,7 +846,7 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         "docs: edit knowledge on side branch",
         "2026-12-05T00:00:00Z",
         {
-          "knowledge-base/plugins/knowledge-base/knowledge/a.md": "# A v2\n",
+          "knowledge-base/plugins/knowledge-base/knowledge/a.md": `# A\n${documentLines("Feature branch work", 50)}`,
         },
       );
 
@@ -654,7 +856,7 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         "docs: edit AGENTS on main before merge",
         "2026-12-06T00:00:00Z",
         {
-          "AGENTS.md": "# Agents v2\n",
+          "AGENTS.md": `# Agents\n${documentLines("Main branch work", 50)}`,
         },
       );
 
@@ -673,7 +875,7 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         "docs: edit README after merge",
         "2026-12-15T00:00:00Z",
         {
-          "README.md": "# Root v2\n",
+          "README.md": `# Root\n${documentLines("Post-merge work", 50)}`,
         },
       );
 
@@ -684,10 +886,13 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         headSha,
       );
       assert.deepEqual(fromFirstParentAncestor.selection, {
+        admittedFileCount: 2,
         baseRef: firstParentBeforeMergeSha,
         baseRevision: firstParentBeforeMergeSha,
         basis: "base-ref",
+        maxFiles: 10,
         mode: "changed",
+        selectedFileCount: 2,
       });
       assert.deepEqual(fromFirstParentAncestor.reviewTargetIds, [
         "knowledge-base/plugins/knowledge-base/knowledge/a.md",
@@ -742,17 +947,17 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         "knowledge-base/plugins/knowledge-base/knowledge/a.md": "# A\n",
       });
       await commitAt(directory, "inside window", "2026-12-15T10:00:00Z", {
-        "AGENTS.md": "# Agents v2\n",
+        "AGENTS.md": `# Agents\n${documentLines("In-window instructions", 50)}`,
       });
       await commitAt(directory, "exact windowEnd", "2026-12-19T12:00:00Z", {
-        "README.md": "# Root v2\n",
+        "README.md": `# Root\n${documentLines("Window-end docs", 50)}`,
       });
       const afterWindowHeadSha = await commitAt(
         directory,
         "after windowEnd",
         "2026-12-19T12:00:01Z",
         {
-          "knowledge-base/plugins/knowledge-base/knowledge/a.md": "# A v2\n",
+          "knowledge-base/plugins/knowledge-base/knowledge/a.md": `# A\n${documentLines("Future knowledge", 50)}`,
         },
       );
 
@@ -763,8 +968,11 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         afterWindowHeadSha,
       );
       assert.deepEqual(manifest.selection, {
+        admittedFileCount: 2,
         basis: "since-days",
+        maxFiles: 10,
         mode: "changed",
+        selectedFileCount: 2,
         sinceDays: 8,
         windowEnd: "2026-12-19T12:00:00Z",
         windowStart: "2026-12-11T12:00:00Z",
@@ -791,8 +999,8 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         "docs: edit readme and skill reference in window",
         "2026-12-15T10:00:00Z",
         {
-          "README.md": "# Root v2\n",
-          ".agents/skills/check/references/local.md": "# Local v2\n",
+          "README.md": `# Root\n${documentLines("Root docs", 50)}`,
+          ".agents/skills/check/references/local.md": `# Local v1\n${documentLines("Reference details", 50)}`,
         },
       );
       const backdatedHeadSha = await commitAt(
@@ -829,6 +1037,7 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
       assert.deepEqual(manifest.targetChanges, [
         {
           changedFiles: [".agents/skills/check/references/local.md"],
+          changedLines: 50,
           commitCount: 1,
           commits: [
             {
@@ -841,6 +1050,7 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         },
         {
           changedFiles: ["README.md"],
+          changedLines: 50,
           commitCount: 1,
           commits: [
             {
@@ -873,7 +1083,7 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         "docs: edit only skill reference",
         "2026-12-16T10:00:00Z",
         {
-          ".agents/skills/check/references/local.md": "# Local v2\n",
+          ".agents/skills/check/references/local.md": `# Local v1\n${documentLines("Reference details", 50)}`,
         },
       );
 
@@ -901,6 +1111,7 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
       assert.deepEqual(manifest.targetChanges, [
         {
           changedFiles: [".agents/skills/check/references/local.md"],
+          changedLines: 50,
           commitCount: 1,
           commits: [
             {
@@ -982,6 +1193,17 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
         env: Record<string, string>;
         pattern: RegExp;
       }> = [
+        ...["0", "-1", "1.5", "1e1", "9007199254740992"].map((value) => ({
+          env: { DOCUMENT_QUALITY_MAX_FILES: value },
+          pattern: /DOCUMENT_QUALITY_MAX_FILES must be a positive integer/u,
+        })),
+        {
+          env: {
+            DOCUMENT_QUALITY_SELECTION_MODE: "all",
+            DOCUMENT_QUALITY_MAX_FILES: "10",
+          },
+          pattern: /cannot be combined with DOCUMENT_QUALITY_MAX_FILES/u,
+        },
         {
           env: { DOCUMENT_QUALITY_SELECTION_MODE: "partial" },
           pattern: /DOCUMENT_QUALITY_SELECTION_MODE must be/u,

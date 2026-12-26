@@ -26,6 +26,11 @@ on:
         type: string
         default: ""
         required: false
+      max_files:
+        description: Maximum number of ranked files to select, as a positive integer (default 10; only valid with mode=changed).
+        type: string
+        default: ""
+        required: false
 
 checkout:
   fetch-depth: 0
@@ -69,6 +74,7 @@ pre-agent-steps:
       DOCUMENT_QUALITY_SELECTION_MODE: ${{ github.event.inputs.mode }}
       DOCUMENT_QUALITY_SINCE_DAYS: ${{ github.event.inputs.since }}
       DOCUMENT_QUALITY_BASE_REF: ${{ github.event.inputs.base_ref }}
+      DOCUMENT_QUALITY_MAX_FILES: ${{ github.event.inputs.max_files }}
     run: node .github/scripts/document-quality/prepare-cli.ts
 
 post-steps:

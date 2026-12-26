@@ -7,12 +7,18 @@ import {
   parseSha,
   parseTargetCatalog,
   requireExactKeys,
+  type JsonObject,
 } from "../verification-target-catalog/target-validation.ts";
 import type { VerificationTarget } from "../verification-target-catalog/types.ts";
 
 const ERROR_PREFIX = "Document quality manifest";
 const ISO_INSTANT_PATTERN =
   /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|([+-])(\d{2}):(\d{2}))$/u;
+const FILE_SELECTION_KEYS = [
+  "admittedFileCount",
+  "maxFiles",
+  "selectedFileCount",
+];
 
 export const DOCUMENT_QUALITY_SCOPE = "document-quality";
 export const DOCUMENT_QUALITY_WORKFLOW = "verify-document-quality";
@@ -32,6 +38,7 @@ export type TargetChangeCommit = {
 
 export type TargetChangeSummary = {
   changedFiles: string[];
+  changedLines: number;
   commitCount: number;
   commits: TargetChangeCommit[];
   targetId: string;
@@ -41,7 +48,13 @@ export type DocumentQualityAllSelection = {
   mode: "all";
 };
 
-export type DocumentQualityWindowSelection = {
+type FileSelectionMetadata = {
+  admittedFileCount: number;
+  maxFiles: number;
+  selectedFileCount: number;
+};
+
+export type DocumentQualityWindowSelection = FileSelectionMetadata & {
   basis: "since-days";
   mode: "changed";
   sinceDays: number;
@@ -49,7 +62,7 @@ export type DocumentQualityWindowSelection = {
   windowStart: string;
 };
 
-export type DocumentQualityBaseRefSelection = {
+export type DocumentQualityBaseRefSelection = FileSelectionMetadata & {
   baseRef: string;
   baseRevision: string;
   basis: "base-ref";
@@ -89,6 +102,16 @@ export function parsePositiveSafeInteger(
 ): number {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1) {
     fail(`${description} must be a positive safe integer.`);
+  }
+  return value;
+}
+
+function parseNonNegativeSafeInteger(
+  value: unknown,
+  description: string,
+): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
+    fail(`${description} must be a non-negative safe integer.`);
   }
   return value;
 }
@@ -157,6 +180,29 @@ export function parseIsoInstant(
   return { epochMs, raw };
 }
 
+function parseFileSelectionMetadata(
+  selection: JsonObject,
+): FileSelectionMetadata {
+  const admittedFileCount = parseNonNegativeSafeInteger(
+    selection.admittedFileCount,
+    "manifest selection admittedFileCount",
+  );
+  const maxFiles = parsePositiveSafeInteger(
+    selection.maxFiles,
+    "manifest selection maxFiles",
+  );
+  const selectedFileCount = parseNonNegativeSafeInteger(
+    selection.selectedFileCount,
+    "manifest selection selectedFileCount",
+  );
+  if (selectedFileCount !== Math.min(admittedFileCount, maxFiles)) {
+    fail(
+      "manifest selection selectedFileCount must equal the smaller of admittedFileCount and maxFiles.",
+    );
+  }
+  return { admittedFileCount, maxFiles, selectedFileCount };
+}
+
 function parseSelection(value: unknown): DocumentQualitySelection {
   const selection = parseJsonObject(value, "manifest selection", ERROR_PREFIX);
   if (selection.mode === "all") {
@@ -169,7 +215,14 @@ function parseSelection(value: unknown): DocumentQualitySelection {
   if (selection.basis === "since-days") {
     requireExactKeys(
       selection,
-      ["basis", "mode", "sinceDays", "windowEnd", "windowStart"],
+      [
+        ...FILE_SELECTION_KEYS,
+        "basis",
+        "mode",
+        "sinceDays",
+        "windowEnd",
+        "windowStart",
+      ],
       "manifest selection",
       ERROR_PREFIX,
     );
@@ -189,6 +242,7 @@ function parseSelection(value: unknown): DocumentQualitySelection {
       fail("manifest selection windowStart must precede windowEnd.");
     }
     return {
+      ...parseFileSelectionMetadata(selection),
       basis: "since-days",
       mode: "changed",
       sinceDays,
@@ -199,7 +253,7 @@ function parseSelection(value: unknown): DocumentQualitySelection {
   if (selection.basis === "base-ref") {
     requireExactKeys(
       selection,
-      ["baseRef", "baseRevision", "basis", "mode"],
+      [...FILE_SELECTION_KEYS, "baseRef", "baseRevision", "basis", "mode"],
       "manifest selection",
       ERROR_PREFIX,
     );
@@ -214,6 +268,7 @@ function parseSelection(value: unknown): DocumentQualitySelection {
       ERROR_PREFIX,
     );
     return {
+      ...parseFileSelectionMetadata(selection),
       baseRef,
       baseRevision,
       basis: "base-ref",
@@ -285,7 +340,7 @@ function parseTargetChanges(
     );
     requireExactKeys(
       entry,
-      ["changedFiles", "commitCount", "commits", "targetId"],
+      ["changedFiles", "changedLines", "commitCount", "commits", "targetId"],
       "manifest target change",
       ERROR_PREFIX,
     );
@@ -331,6 +386,15 @@ function parseTargetChanges(
       entry.commitCount,
       `manifest target change '${targetId}' commitCount`,
     );
+    const changedLines = parsePositiveSafeInteger(
+      entry.changedLines,
+      `manifest target change '${targetId}' changedLines`,
+    );
+    if (changedLines < Math.max(changedFiles.length, commitCount)) {
+      fail(
+        `manifest target change '${targetId}' changedLines cannot be less than its changed file or commit count.`,
+      );
+    }
     if (!Array.isArray(entry.commits) || entry.commits.length === 0) {
       fail(
         `manifest target change '${targetId}' must include at least one commit summary.`,
@@ -347,6 +411,7 @@ function parseTargetChanges(
     );
     return {
       changedFiles,
+      changedLines,
       commitCount,
       commits,
       targetId,
@@ -453,6 +518,24 @@ export function parseDocumentQualityManifest(
     reviewTargetIds,
     targetById,
   );
+  const catalogFileCount = targetCatalog.reduce(
+    (count, target) => count + target.files.length,
+    0,
+  );
+  if (selection.admittedFileCount > catalogFileCount) {
+    fail(
+      "manifest selection admittedFileCount exceeds the number of files in the target catalog.",
+    );
+  }
+  const changedFileCount = targetChanges.reduce(
+    (count, change) => count + change.changedFiles.length,
+    0,
+  );
+  if (selection.selectedFileCount !== changedFileCount) {
+    fail(
+      "manifest selection selectedFileCount must match the number of files in targetChanges.",
+    );
+  }
   return {
     revision,
     reviewTargetIds,

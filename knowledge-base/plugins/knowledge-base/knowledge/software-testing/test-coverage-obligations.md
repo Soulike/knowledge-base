@@ -52,7 +52,9 @@ and rejection at those seams can require tests.
 Consider a fault-revealing scenario while designing the production interface;
 uncontrollable inputs or unobservable effects at the owning seam surface design
 issues before dependencies harden. Test-first development supplies early
-feedback without making a scenario realistic or an oracle independent.
+feedback without making a scenario realistic, an oracle independent, or a
+transition check permanent
+([Keep change-verification tests temporary](#keep-change-verification-tests-temporary)).
 
 ## Establish the owned behavior
 
@@ -207,27 +209,31 @@ guards, and reliance on configured upstream behavior.
 Tests whose sole subject is deleted or retired internal production code do not
 justify keeping dead production paths alive; retire those isolated tests
 together with the removed implementation once reachability confirms no live
-consumer or compatibility obligation remains. Outside an active migration
-cutover or a standing reintroduction risk (such as a security boundary or
-shared default that could silently restore removed behavior), do not add
-standalone tests that merely assert a deleted symbol or code path is absent
-without protecting a live contract. Keep direct seam protection for every
-surviving contract—including self-guaranteed unit coverage on extracted
+consumer or compatibility obligation remains. Keep direct seam protection for
+every surviving contract—including self-guaranteed unit coverage on extracted
 reusable modules independently of outer integration suites.
 
-## Remove spent migration scaffolding
+## Keep change-verification tests temporary
 
-Migration comparison tests, fixtures, and test-only adapters verify a cutover
-without earning permanent residence. Retire fixtures and adapters reconstructing
-obsolete entry paths solely for old-vs-new comparison once no supported contract
-needs them, preserving protection for current contracts, supported older
-clients, persisted formats, and unresolved obligations.
+A permanent test suite protects the system's current live contracts as if the
+system had started in its resulting state; it does not preserve how a change
+moved away from a prior state. Checks anchored to the pre-change
+state—assertions proving prior behavior or structure disappeared,
+old-versus-new comparison tests, or fixtures and test-only adapters
+reconstructing obsolete entry paths—provide useful verification while driving a
+test-first change, refactor, or migration cutover, without earning permanent
+suite membership once the change settles.
 
-Temporary tests proving old behavior is gone catch incomplete migrations without
-belonging permanently. Remove them when retained new-contract tests strictly
-imply old behavior is absent and no live input, compatibility path, shared
-default, or security boundary can restore it; keep them while reintroduction
-remains a standing risk.
+Retain a check against a prior state after the change only when the resulting
+system still carries a live obligation or reachable mechanism that can produce
+or reintroduce that state—such as supported older clients, live persisted or
+wire-format legacy inputs, an unresolved compatibility or staged-cutover path,
+a shared or upstream default, or a security boundary. When no such live
+obligation or reintroduction path remains, remove the temporary transition
+tests, fixtures, adapters, and pre-change-state assertions before delivering
+the change—whether standalone or paired inside new-behavior tests—and express
+any required exclusivity or completeness invariant directly through the current
+contract.
 
 ## Source for early feedback
 

@@ -136,16 +136,27 @@ exist):
 ### 5. Compact metadata footer
 
 End with `---` and format coverage metadata with exact field values without
-extra commentary suffixes (such as
-parenthetical annotations or notes about unconfigured custom checklists).
+extra commentary suffixes (such as parenthetical annotations or notes about
+unconfigured custom checklists). For change-review SHAs, use **7-character
+short commit SHAs** only—never ephemeral local synthetic tree OIDs such as
+`git merge-tree` outputs.
 
 Required fields and values:
 
-- **Mode and scope (change reviews; 7-character short SHAs):** ``Full (`<base_short>..<head_short>`)`` (merge-base short
-  SHA for three-dot PR/branch diffs; exact base short SHA for two-dot direct
-  diffs), ``Full (`<base_short>..working-tree`)`` (uncommitted local working
-  tree against `HEAD`), ``Incremental (`<prev_short>..<head_short>`)``, or
-  ``Incremental (`same-head rerun`, `<head_short>`)``.
+- **Mode and scope (change reviews):** ``Full (`<base_short>..<head_short>`)``
+  (merge-base short SHA for three-dot PR/branch diffs; exact base short SHA for
+  two-dot direct diffs), ``Full (`<base_short>..working-tree`)`` (uncommitted
+  local working tree against `HEAD`),
+  ``Incremental (`<prev_short>..<head_short>`)`` (delta incremental, including
+  transplanted baseline or post-sync integration review, always using the prior
+  reviewed head commit for `<prev_short>`),
+  ``Incremental (`same-head rerun`, `<head_short>`)`` (no-code-delta
+  incremental rerun with unchanged head, no PR-impacting upstream overlap, and
+  no unlocked backfill or invalidated prior coverage), or
+  ``Incremental (`no code delta`, `<prev_short>..<head_short>`)`` (no-code-delta
+  incremental rerun with changed head, empty transplanted delta, no
+  PR-impacting upstream overlap, and no unlocked backfill or invalidated prior
+  coverage, again using the prior reviewed head commit for `<prev_short>`).
 - **Subject and scope (present-state):** Identify the inspected subject
   (workspace and `working tree`, or a single pinned revision) and the
   resolved paths, module, repository, or manifest target set. Use no
@@ -154,14 +165,14 @@ Required fields and values:
   still-open carried-over blockers (e.g., `1 high, 1 medium, 2 low`), or
   `none`.
 - **Macro:** the recorded Pass 2 outcome token (`sound`, `blocking`, or
-  `early-exit (micro deferred)`), or `n/a (same-head rerun, no code delta)` on
-  a code-free same-head rerun without unlocked deferred-micro backfill or
-  invalidated prior coverage.
+  `early-exit (micro deferred)`), or `n/a (no code delta)` on a code-free
+  incremental rerun without unlocked deferred-micro backfill or invalidated
+  prior coverage.
 - **Checklists:** comma-separated backticked sorted list of applied built-in
   and additive custom checklist IDs (using its declared ID when specified, else
   a concise kebab-case slug from its title, falling back to its filename),
   `` `none (general review)` `` (direct inspection when no checklist matches),
-  or `` `n/a (same-head rerun, no code delta)` ``.
+  or `` `n/a (no code delta)` ``.
 - **Approval reminder (remote PR publication):** `Human approval still applies`.
 
 Destination layouts:
@@ -210,4 +221,4 @@ Destination layouts:
   Placeholder values:
   - `<Scope_plain>`: exact **Mode and scope** value above without backticks.
   - `<coverage_summary>`: plain-text `Macro: <macro_token> · <N> checklist(s)`,
-    `Macro: <macro_token> · general review`, or `same-head rerun (no code delta)`.
+    `Macro: <macro_token> · general review`, or `no code delta`.

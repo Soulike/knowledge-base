@@ -5,7 +5,7 @@
 This reference owns Pass 3a semantic checklist selection, Scoped Early-Exit
 checklist scoping, the zero-match fallback, the three-section Pass 3a/3b
 checklist contract, and the built-in domain checklist catalog. Read it on every
-review entering Pass 3a (full, delta incremental, or same-head backfill or
+review entering Pass 3a (full, delta incremental, or no-code-delta backfill or
 re-audit).
 
 ## When to update

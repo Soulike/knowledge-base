@@ -28,6 +28,8 @@ const MS_PER_DAY = 86_400_000;
 const GIT_LOG_MAX_BUFFER_BYTES = 64 * 1024 * 1024;
 const POSITIVE_INTEGER_PATTERN = /^[1-9]\d*$/u;
 const SHA_PATTERN = /^[0-9a-f]{40}$/u;
+const RAW_DIFF_HEADER_PATTERN =
+  /^:[0-7]{6} [0-7]{6} [0-9a-f]+ [0-9a-f]+ ([AM]|R\d{1,3}|C\d{1,3})$/u;
 const NUMSTAT_PATTERN = /^(\d+|-)\t(\d+|-)\t(.*)$/su;
 const LS_TREE_ENTRY_PATTERN =
   /^([0-7]{6}) (blob|tree|commit) ([0-9a-f]{40,64}) +(-|\d+)\t(.*)$/su;
@@ -52,12 +54,25 @@ export type ResolvedDocumentQualitySelection =
       targetChanges: TargetChangeSummary[];
     };
 
+type GitFileStatus = "A" | "M" | "R" | "C";
+
+type ParsedGitFileChange = {
+  changedLines: number;
+  filePath: string;
+  oldPath?: string;
+  status: GitFileStatus;
+};
+
+type ParsedGitCommit = TargetChangeCommit & {
+  fileChanges: ParsedGitFileChange[];
+};
+
 type FileDelta = {
   filePath: string;
   changedLines: number;
 };
 
-type ParsedGitCommit = TargetChangeCommit & {
+type AttributedGitCommit = TargetChangeCommit & {
   fileDeltas: FileDelta[];
 };
 
@@ -223,13 +238,13 @@ function parseCommitHeader(token: string): ParsedGitCommit {
   }
   return {
     committedAt,
-    fileDeltas: [],
+    fileChanges: [],
     sha,
     subject: rawSubject.trim().length > 0 ? rawSubject : "(no subject)",
   };
 }
 
-function parseGitLogNumstatZ(buffer: Buffer): ParsedGitCommit[] {
+function parseGitLogRawNumstatZ(buffer: Buffer): ParsedGitCommit[] {
   if (buffer.length === 0) {
     return [];
   }
@@ -239,73 +254,203 @@ function parseGitLogNumstatZ(buffer: Buffer): ParsedGitCommit[] {
   }
 
   const commits: ParsedGitCommit[] = [];
-  let current: ParsedGitCommit | undefined;
-  let expectingFirstDiffAfterHeader = false;
   let index = 0;
 
   while (index < tokens.length) {
-    const token = tokens[index];
-    if (token === undefined) {
+    const headerToken = tokens[index];
+    if (headerToken === undefined) {
       break;
     }
-    if (token.startsWith("\x1e")) {
-      current = parseCommitHeader(token);
-      commits.push(current);
-      expectingFirstDiffAfterHeader = true;
-      index += 1;
-      continue;
-    }
-    if (current === undefined) {
+    if (!headerToken.startsWith("\x1e")) {
       throw new Error(
-        `Unexpected git log output before commit header: '${token}'.`,
+        `Unexpected git log output before commit header: '${headerToken}'.`,
       );
     }
-    const numstat =
-      expectingFirstDiffAfterHeader && token.startsWith("\n")
-        ? token.slice(1)
-        : token;
-    expectingFirstDiffAfterHeader = false;
-    const [, insertions, deletions, path] = NUMSTAT_PATTERN.exec(numstat) ?? [];
-    if (
-      insertions === undefined ||
-      deletions === undefined ||
-      path === undefined
-    ) {
-      throw new Error(
-        `Malformed git log --numstat -z record in commit '${current.sha}'.`,
-      );
-    }
-
-    const changedLines =
-      insertions === "-" && deletions === "-"
-        ? 0
-        : Number(insertions) + Number(deletions);
-    if (!Number.isSafeInteger(changedLines)) {
-      throw new Error(
-        `Invalid git log line counts in commit '${current.sha}'.`,
-      );
-    }
-
-    let filePath = path;
+    const current = parseCommitHeader(headerToken);
+    commits.push(current);
     index += 1;
-    if (path === "") {
-      // With -z, renames and copies put both paths in separate NUL fields.
-      const oldPath = tokens[index];
-      const newPath = tokens[index + 1];
-      if (!oldPath || !newPath) {
+
+    const rawEntries: {
+      filePath: string;
+      oldPath?: string;
+      status: GitFileStatus;
+    }[] = [];
+    let expectingFirstDiffAfterHeader = true;
+
+    while (index < tokens.length) {
+      const token = tokens[index];
+      if (token === undefined || token.startsWith("\x1e")) {
+        break;
+      }
+      const candidate =
+        expectingFirstDiffAfterHeader && token.startsWith("\n")
+          ? token.slice(1)
+          : token;
+      const rawMatch = RAW_DIFF_HEADER_PATTERN.exec(candidate);
+      if (rawMatch === null) {
+        break;
+      }
+      expectingFirstDiffAfterHeader = false;
+      const statusCode = rawMatch[1];
+      if (statusCode === undefined) {
         throw new Error(
-          `Truncated git log rename or copy in commit '${current.sha}'.`,
+          `Malformed git log --raw status in commit '${current.sha}'.`,
         );
       }
-      filePath = newPath;
-      index += 2;
+      const status = statusCode[0] as GitFileStatus;
+      index += 1;
+      if (status === "R" || status === "C") {
+        const oldPath = tokens[index];
+        const newPath = tokens[index + 1];
+        if (!oldPath || !newPath) {
+          throw new Error(
+            `Truncated git log --raw rename or copy in commit '${current.sha}'.`,
+          );
+        }
+        rawEntries.push({ filePath: newPath, oldPath, status });
+        index += 2;
+      } else {
+        const filePath = tokens[index];
+        if (!filePath) {
+          throw new Error(
+            `Truncated git log --raw path in commit '${current.sha}'.`,
+          );
+        }
+        rawEntries.push({ filePath, status });
+        index += 1;
+      }
     }
-    if (changedLines > 0) {
-      current.fileDeltas.push({ filePath, changedLines });
+
+    for (const raw of rawEntries) {
+      const numstatToken = tokens[index];
+      if (numstatToken === undefined) {
+        throw new Error(
+          `Missing git log --numstat record in commit '${current.sha}'.`,
+        );
+      }
+      const [, insertions, deletions, path] =
+        NUMSTAT_PATTERN.exec(numstatToken) ?? [];
+      if (
+        insertions === undefined ||
+        deletions === undefined ||
+        path === undefined
+      ) {
+        throw new Error(
+          `Malformed git log --numstat -z record in commit '${current.sha}'.`,
+        );
+      }
+      const changedLines =
+        insertions === "-" && deletions === "-"
+          ? 0
+          : Number(insertions) + Number(deletions);
+      if (!Number.isSafeInteger(changedLines)) {
+        throw new Error(
+          `Invalid git log line counts in commit '${current.sha}'.`,
+        );
+      }
+
+      index += 1;
+      if (raw.status === "R" || raw.status === "C") {
+        const oldPath = tokens[index];
+        const newPath = tokens[index + 1];
+        if (
+          path !== "" ||
+          oldPath !== raw.oldPath ||
+          newPath !== raw.filePath
+        ) {
+          throw new Error(
+            `Mismatched git log --raw/--numstat rename or copy in commit '${current.sha}'.`,
+          );
+        }
+        index += 2;
+      } else if (path !== raw.filePath) {
+        throw new Error(
+          `Mismatched git log --raw/--numstat path in commit '${current.sha}'.`,
+        );
+      }
+
+      current.fileChanges.push(
+        raw.oldPath !== undefined
+          ? {
+              changedLines,
+              filePath: raw.filePath,
+              oldPath: raw.oldPath,
+              status: raw.status,
+            }
+          : {
+              changedLines,
+              filePath: raw.filePath,
+              status: raw.status,
+            },
+      );
+    }
+
+    const nextToken = tokens[index];
+    if (nextToken !== undefined && !nextToken.startsWith("\x1e")) {
+      throw new Error(
+        `Unexpected trailing git log record '${nextToken}' in commit '${current.sha}'.`,
+      );
     }
   }
 
   return commits;
+}
+
+function attributeCommitsToLiveCatalogPaths(
+  targetCatalog: readonly VerificationTarget[],
+  commits: readonly ParsedGitCommit[],
+): AttributedGitCommit[] {
+  const livePathByPath = new Map(
+    targetCatalog.flatMap((target) =>
+      target.files.map((filePath) => [filePath, filePath] as const),
+    ),
+  );
+  const attributed: AttributedGitCommit[] = [];
+
+  for (const { fileChanges, ...commit } of commits) {
+    const fileDeltas: FileDelta[] = [];
+    let hasPathTransition = false;
+
+    for (const { changedLines, filePath, status } of fileChanges) {
+      if (status !== "M") {
+        hasPathTransition = true;
+      }
+      if (changedLines <= 0) {
+        continue;
+      }
+      const livePath = livePathByPath.get(filePath);
+      if (livePath !== undefined) {
+        fileDeltas.push({ changedLines, filePath: livePath });
+      }
+    }
+
+    if (fileDeltas.length > 0) {
+      attributed.push({ ...commit, fileDeltas });
+    }
+
+    if (!hasPathTransition) {
+      continue;
+    }
+
+    // Snapshot pre-commit mappings so atomic swaps or rename+add in one commit resolve cleanly.
+    const previousLivePathByPath = new Map(livePathByPath);
+    for (const { filePath, status } of fileChanges) {
+      if (status === "A" || status === "C" || status === "R") {
+        livePathByPath.delete(filePath);
+      }
+    }
+    for (const { filePath, oldPath, status } of fileChanges) {
+      if (status !== "R" || oldPath === undefined) {
+        continue;
+      }
+      const livePath = previousLivePathByPath.get(filePath);
+      if (livePath !== undefined) {
+        livePathByPath.set(oldPath, livePath);
+      }
+    }
+  }
+
+  return attributed;
 }
 
 type FileChurn = {
@@ -316,7 +461,7 @@ type FileChurn = {
 
 function collectFileChurn(
   targetCatalog: readonly VerificationTarget[],
-  commits: readonly ParsedGitCommit[],
+  commits: readonly AttributedGitCommit[],
 ): Map<string, FileChurn> {
   const targetIdByFile = new Map(
     targetCatalog.flatMap((target) =>
@@ -454,7 +599,7 @@ async function rankAdmittedFiles(
 
 function summarizeTargetChanges(
   targetCatalog: readonly VerificationTarget[],
-  commits: readonly ParsedGitCommit[],
+  commits: readonly AttributedGitCommit[],
   selectedTargetByFile: ReadonlyMap<string, string>,
 ): TargetChangeSummary[] {
   const byTargetId = new Map<
@@ -638,6 +783,7 @@ export async function resolveDocumentQualitySelection(
       "--no-ext-diff",
       "--no-textconv",
       "--diff-filter=AMRC",
+      "--raw",
       "--numstat",
       "-z",
       "--format=tformat:%x1e%H%x1f%cI%x1f%s",
@@ -650,7 +796,10 @@ export async function resolveDocumentQualitySelection(
     },
   );
 
-  const commits = parseGitLogNumstatZ(stdout);
+  const commits = attributeCommitsToLiveCatalogPaths(
+    targetCatalog,
+    parseGitLogRawNumstatZ(stdout),
+  );
   const admitted = await rankAdmittedFiles(
     workspace,
     revision,

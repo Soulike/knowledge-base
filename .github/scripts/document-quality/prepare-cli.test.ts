@@ -590,6 +590,127 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
     }
   });
 
+  it("preserves qualifying churn across subsequent renames without transferring copy-source history", async (t) => {
+    const directory = await initTempRepo();
+    t.after(() => rm(directory, { force: true, recursive: true }));
+
+    const skill = "knowledge-base/plugins/knowledge-base/skills/rename-churn";
+    const skillTargetId = `${skill}/SKILL.md`;
+    const knowledge = "knowledge-base/plugins/knowledge-base/knowledge";
+    const substantiveOld = `${skill}/references/old-guide.md`;
+    const substantiveNew = `${skill}/references/new-guide.md`;
+    const splitOld = `${knowledge}/split-old.md`;
+    const splitNew = `${knowledge}/split-new.md`;
+    const copySource = `${knowledge}/copy-source.md`;
+    const copyTarget = `${knowledge}/copy-target.md`;
+
+    await commitAt(directory, "baseline", "2026-12-01T00:00:00Z", {
+      [skillTargetId]: "# Skill\n",
+      [substantiveOld]: "# Guide\n",
+      [splitOld]: "# Split\n",
+      [copySource]: "# Source\n",
+      [`${knowledge}/index.md`]: catalogMarkdown([
+        ["split-old.md", "evergreen"],
+        ["copy-source.md", "evergreen"],
+      ]),
+    });
+
+    const editBeforePureRenameSha = await commitAt(
+      directory,
+      "docs: expand guide and source before rename/copy",
+      "2026-12-13T10:00:00Z",
+      {
+        [substantiveOld]: `# Guide\n${documentLines("Substantive guide", 60)}`,
+        [splitOld]: `# Split\n${documentLines("Split before rename", 12)}`,
+        [copySource]: `# Source\n${documentLines("Copy source body", 60)}`,
+      },
+    );
+
+    await runGit(directory, ["mv", substantiveOld, substantiveNew]);
+    await runGit(directory, ["mv", splitOld, splitNew]);
+    await copyFile(join(directory, copySource), join(directory, copyTarget));
+    const renameAndCopySha = await commitAt(
+      directory,
+      "chore: pure rename and pure copy",
+      "2026-12-15T10:00:00Z",
+      {
+        [`${knowledge}/index.md`]: catalogMarkdown([
+          ["split-new.md", "evergreen"],
+          ["copy-source.md", "evergreen"],
+          ["copy-target.md", "evergreen"],
+        ]),
+      },
+    );
+    const renameCopyStatus = await runGit(directory, [
+      "diff-tree",
+      "--no-commit-id",
+      "--name-status",
+      "-r",
+      "-M",
+      "-C",
+      "--find-copies-harder",
+      renameAndCopySha,
+    ]);
+    assert.match(
+      renameCopyStatus,
+      new RegExp(`^C100\\t${copySource}\\t${copyTarget}$`, "mu"),
+    );
+
+    const editAfterRenameSha = await commitAt(
+      directory,
+      "docs: follow-up edit after rename",
+      "2026-12-16T10:00:00Z",
+      {
+        [splitNew]: `# Split\n${documentLines("Split before rename", 12)}${documentLines("Split after rename", 10)}`,
+      },
+    );
+
+    const manifest = assertManifest(
+      await runPrepare(directory, {
+        DOCUMENT_QUALITY_NOW: "2026-12-19T12:00:00Z",
+      }),
+      editAfterRenameSha,
+    );
+    assert.deepEqual(manifest.reviewTargetIds, [
+      copySource,
+      splitNew,
+      skillTargetId,
+    ]);
+    assert.ok("targetChanges" in manifest);
+    assert.deepEqual(
+      manifest.targetChanges.map((change) => ({
+        changedFiles: change.changedFiles,
+        changedLines: change.changedLines,
+        commitCount: change.commitCount,
+        commitShas: change.commits.map((commit) => commit.sha),
+        targetId: change.targetId,
+      })),
+      [
+        {
+          changedFiles: [copySource],
+          changedLines: 60,
+          commitCount: 1,
+          commitShas: [editBeforePureRenameSha],
+          targetId: copySource,
+        },
+        {
+          changedFiles: [splitNew],
+          changedLines: 22,
+          commitCount: 2,
+          commitShas: [editAfterRenameSha, editBeforePureRenameSha],
+          targetId: splitNew,
+        },
+        {
+          changedFiles: [substantiveNew],
+          changedLines: 60,
+          commitCount: 1,
+          commitShas: [editBeforePureRenameSha],
+          targetId: skillTargetId,
+        },
+      ],
+    );
+  });
+
   it("ranks files before capping and rolling up Skill bundles in catalog order", async (t) => {
     const directory = await initTempRepo();
     t.after(() => rm(directory, { force: true, recursive: true }));

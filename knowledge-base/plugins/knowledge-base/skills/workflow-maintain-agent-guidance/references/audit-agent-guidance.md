@@ -2,8 +2,7 @@
 
 Use this procedure when selected by
 [Model the artifact and select the path](../SKILL.md#model-the-artifact-and-select-the-path)
-to audit, streamline, split, or refactor existing Skills, Agent instructions,
-or Agent prompts.
+to audit or refactor existing Agent guidance.
 
 ## Inspect the full consumption graph
 
@@ -16,6 +15,9 @@ or Agent prompts.
      instruction chain from repository root to deepest working directory, all
      pointed-at references, and any observed routing misses or Agent failure
      reports.
+   - For **disclosed Agent references**, check whether each consuming Skill
+     step or instruction pointer supplies the necessary context and selects the
+     reference before readers need it.
 2. Measure actual UTF-8 byte sizes (`wc -c` or equivalent) for every Skill
    entrypoint, referenced file, and cumulative `AGENTS.md` chain against
    [Client limits overview](../../../knowledge/agents/client-document-size-limits.md#client-limits-overview).

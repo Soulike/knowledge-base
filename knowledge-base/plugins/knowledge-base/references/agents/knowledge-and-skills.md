@@ -13,8 +13,8 @@ rather than treating this product taxonomy as general-purpose Skill craft.
 ## When to update
 
 Update this reference when Agent capabilities or a real classification case
-exposes an ambiguity in subject ownership, execution ownership, required-reading
-routing, supporting references, or mixed and neither material.
+exposes an ambiguity in subject ownership, execution ownership, reading or
+Workflow routing, supporting references, or mixed and neither material.
 
 ## Roles
 
@@ -68,10 +68,10 @@ rules routed as a shared foundation reference by the universal working
 foundation. The invoking Skill selects it after entry. It may be shared by
 several Skills without acquiring an independent subject-Knowledge reading
 responsibility, and its lifecycle follows that selecting or working-charter
-behavior. Packaged domain Handbooks and a script-synced Workflow directory
-stored inside a Plugin entrypoint's or multi-domain Handbook Skill's local
-references directory keep Handbook or Workflow-routing responsibility rather
-than ordinary step-selected Skill-reference responsibility.
+behavior. Packaged domain Handbooks in a Plugin entrypoint's or multi-domain
+Handbook Skill's local references directory retain their Handbook
+responsibility. A script-synced Workflow directory in a Plugin entrypoint's
+local references directory retains its Workflow-routing responsibility.
 
 ## Boundary
 
@@ -91,11 +91,11 @@ Apply four tests to each distinct part:
 2. **Workflow removal:** If every Workflow Skill disappeared, would a concrete
    reason to retrieve the understanding remain?
 3. **Owned behavior:** Does the part explain a subject, execute a user task,
-   select required reading for a coherent scene, or support one selected step or
-   a universal Agent working charter?
+   select required reading for a coherent scene, route to installed Workflow
+   Skills, or support a selected step or a universal Agent working charter?
 4. **Lifecycle:** Does the part become stale when the subject changes, the user
-   task procedure changes, the reading scene or routes change, or one selecting
-   step or the universal working charter changes?
+   task procedure changes, the reading scene or routing changes, or a
+   selecting step or the universal working charter changes?
 
 Knowledge passes the first two tests, owns subject explanation in the third,
 and follows the subject lifecycle in the fourth. A Workflow owns task execution.
@@ -133,14 +133,16 @@ make their subjects one Handbook responsibility.
    self-contained domain or platform may begin sparsely with a single curated
    Knowledge leaf even when a broader language or general engineering Handbook
    also co-selects on that work.
-6. Classify step-selected supporting material and universal Agent
+6. Classify selection of installed Workflow Skills as
+   [Plugin-entrypoint routing](#handbook-skill-and-plugin-entrypoint).
+7. Classify step-selected supporting material and universal Agent
    working-charter rules routed by the universal working foundation as in-file
    or disclosed Skill references. Keep canonical Knowledge direct rather than
    copying it into a Workflow, Handbook, or reference.
-7. Treat material containing several responsibilities as mixed and separate the
-   authoritative subject explanation, task execution, reading route, and
-   step-local support before choosing artifacts.
-8. Keep material matching none of these responsibilities in the artifact type
+8. Treat material containing several responsibilities as mixed and separate the
+   authoritative subject explanation, task execution, reading or Workflow
+   routing, and step-local support before choosing artifacts.
+9. Keep material matching none of these responsibilities in the artifact type
    that actually owns it rather than forcing it into Knowledge or a Skill.
 
 ## Examples

@@ -29,8 +29,8 @@ boundary. Before designing a Skill, establish:
 - which facts the Agent can establish, which consequential choices require the
   user, which low-risk gaps the Agent may fill, and which conflicts or missing
   evidence must stop the work;
-- adjacent tasks or scopes whose different input, result, or completion state
-  makes them separate invocations; and
+- adjacent tasks or guidance scopes and what would make them independently
+  useful invocations; and
 - success, failure, and stopping states by which the user can tell whether the
   task completed when the Skill guides execution.
 
@@ -54,18 +54,17 @@ research, but establish that from the task model rather than inferring it from a
 short request or simple output format.
 
 Draw Skill boundaries around independently useful user tasks or cohesive
-guidance scopes. Match the Skill's boundary to what it owns: a task-executing
-Skill owns decisions, actions, stopping behavior, and completion for one
-triggering task and one complete result, even when it branches over input
-states; a guidance-only Skill supplies criteria or curated reading without
-inventing a task procedure or completion gate, and a mere reading list should
-not be packaged as an execution workflow. Separate Skills that have different
-accepted input states, results, completion states, privileged effects, or
-maintenance lifecycles even when they share subject matter. Different
-professional domains can remain branches when the user task and Skill are the
-same, while similar subject matter remains separate when its direction or
-completion differs. Do not use Skill-to-Skill orchestration as a substitute for a
-clear boundary or progressive disclosure.
+guidance scopes. A task-executing Skill owns the decisions, actions, stopping
+behavior, and completion for one task contract. Use differences in inputs,
+results, completion states, privileged effects, and maintenance lifecycles as
+evidence of whether users have independently useful contracts, even when they
+share subject matter. Keep variations within one contract as branches, such as
+creating or updating to produce the same deliverable or handling the same task
+in different domains. When authorization varies within one task, make the
+read-only and mutation boundaries explicit. A guidance-only Skill supplies
+criteria or curated reading without inventing a task procedure or completion
+gate. Do not use Skill-to-Skill orchestration as a substitute for a clear
+boundary or progressive disclosure.
 
 ## Organize the bundle and ownership
 
@@ -230,12 +229,9 @@ blind-spot risk, run targeted probes in a fresh context per
   stopping/recovery paths, test the risky scenario with a materially weaker
   model and ask what felt unclear, unstated, or inferred.
 
-Attribute probe misses cleanly per
-[Attribute findings and repair](reader-understanding.md#attribute-findings-and-repair):
-repair missing premises, ambiguous boundaries, or unclear triggers directly in
-the Skill and re-probe the affected scenario; treat missed secondary links in
-deep multi-hop chains or general reasoning limits on already explicit prose as
-model capability boundaries rather than Skill defects.
+Use
+[Attribute findings and repair](reader-understanding.md#attribute-findings-and-repair)
+to decide whether a probe miss calls for a repair and fresh probe or a stop.
 
 ## Prepare pull-request and handoff evidence
 

@@ -13,8 +13,6 @@ import type {
   ContentVerificationScope,
 } from "./scope.ts";
 
-export { selectContentVerificationTargets } from "./manifest-validation.ts";
-
 export type CreateContentVerificationManifestInput = {
   batch: ContentVerificationBatch;
   catalogs: KnowledgeCatalogInputs;

@@ -26,6 +26,7 @@ export {
   type AuthenticatedDocumentQualityResult,
 } from "./result.ts";
 export {
+  DOCUMENT_QUALITY_SELECTION_ENV,
   parseDocumentQualitySelectionRequest,
   resolveDocumentQualitySelection,
   type DocumentQualitySelectionRequest,

@@ -90,7 +90,10 @@ All four scheduled tasks import the
 
 Each scheduled workflow also installs repository dependencies from the trusted
 checkout using a lockfile-keyed pnpm store cache before running manifest
-preparation and inference.
+preparation and inference, and declares
+`concurrency.job-discriminator: ${{ github.run_id }}` so concurrent
+`workflow_dispatch` runs keep distinct `agent` and `conclusion` concurrency
+slots while serializing at the workflow level (`cancel-in-progress: false`).
 
 The three factual and functional verification workflows (`time-sensitive-knowledge`,
 `evergreen-knowledge`, and `maintained-agent-content`) additionally pass
@@ -120,13 +123,10 @@ which layers:
 `github_allowed_repos: all`, and `--allow-all-urls`—and compiles under gh-aw's
 default `strict: true` mode. Its compiled lock file keeps GitHub MCP reads
 scoped to `${{ github.repository }}` with gateway `sink-visibility` enforced,
-has no Tavily MCP server, `TAVILY_API_KEY` secret, or Playwright sandbox,
+has no Tavily MCP server, `TAVILY_API_KEY` secret, or Playwright sandbox, and
 checks out full local Git history (`fetch-depth: 0` with
 `persist-credentials: false`) so both manifest preparation and the Agent can
-inspect commit history locally without Git credentials, and declares
-`concurrency.job-discriminator: ${{ github.run_id }}` so concurrent
-`workflow_dispatch` runs keep distinct `agent` and `conclusion` concurrency
-slots while serializing at the workflow level (`cancel-in-progress: false`).
+inspect commit history locally without Git credentials.
 
 Each scheduled task sets a 60-minute Agent execution timeout in its frontmatter;
 the local base runtime sets a separate 75-minute Agent job timeout. The job
@@ -246,10 +246,19 @@ five packages:
     [`prepare-cli.ts`](../scripts/document-quality/prepare-cli.ts),
     [`gate-cli.ts`](../scripts/document-quality/gate-cli.ts),
     [`publish-cli.ts`](../scripts/document-quality/publish-cli.ts)):
-    owns Git-change-driven target selection, the `document-quality-targets.json`
-    manifest contract (supporting `selection`, `targetChanges`, and valid empty
-    review subsets), and `modification-required`-only result authentication and
-    publication.
+    owns Git-change-driven target selection (depending on
+    `check-agent-doc-size`
+    ([Agent document size checker](../scripts/check-agent-doc-size/check.ts))
+    for authoritative checked-document UTF-8 byte ceilings), the
+    `document-quality-targets.json` manifest contract (supporting `selection`,
+    `targetChanges`, and valid empty review subsets), and
+    `modification-required`-only result authentication and publication.
+
+In addition, the `agentic-workflows` test suite
+([compiled-workflow boundary checks](../scripts/agentic-workflows/compiled-workflow-boundaries.test.ts))
+declares dev dependencies on `content-verification` and `document-quality` and
+imports their authoritative scope-policy and selection-environment contracts to
+enforce compiled workflow schedules and `workflow_dispatch` wiring.
 
 The workflow task contracts follow the same split:
 
@@ -335,10 +344,11 @@ Scheduled runs and manual `batch=auto` resolve the bucket from UTC at manifest
 preparation. Maintained Agent content and evergreen Knowledge advance one
 bucket per calendar month, continuing the rotation across year boundaries.
 Time-sensitive Knowledge selects bucket 1 on days 1–14 and bucket 2 from day
-15 onward. Each cron must visit every window once per rotation: one run per
-UTC month for the three-bucket scopes, and one on the 1st and 15th for the
-two-bucket scope. Keep the workflow cron and dispatch input aligned with
-the scope policy when changing the cadence or bucket count. The
+15 onward. Each cron must visit every window once per rotation: one run on a
+single UTC day (`1`–`28`) each month for the three-bucket scopes, and one run
+before day 15 plus one run on or after day 15 each UTC month (currently the 1st
+and 15th) for the two-bucket scope. Keep the workflow cron and dispatch input
+aligned with the scope policy when changing the cadence or bucket count. The
 [compiled-workflow boundary checks](../scripts/agentic-workflows/compiled-workflow-boundaries.test.ts)
 check schedule and `batch` wiring against the policy.
 

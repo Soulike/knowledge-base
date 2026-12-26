@@ -11,37 +11,35 @@ export const contentVerificationScopes = [
 export type ContentVerificationScope =
   (typeof contentVerificationScopes)[number];
 
-type ContentVerificationBatchPolicy =
+export type ContentVerificationBatchPolicy =
   | {
       readonly cadence: "monthly";
       readonly bucketCount: number;
-      readonly daysOfMonth: readonly [number];
     }
   | {
       readonly cadence: "twice-monthly";
       readonly bucketCount: 2;
-      readonly daysOfMonth: readonly [number, number];
+      readonly secondBucketStartDay: number;
     };
 
-// The compiled workflow boundary test binds each cron to these UTC calendar
-// windows: one run per month for the rotation, or one per half-month.
+// Monthly scopes rotate by UTC calendar month (any single UTC day 1-28 visits
+// every bucket once per rotation); twice-monthly scopes switch from bucket 1
+// to bucket 2 at UTC midnight on `secondBucketStartDay`.
 const SCOPE_BATCH_POLICY: Readonly<
   Record<ContentVerificationScope, ContentVerificationBatchPolicy>
 > = {
   "evergreen-knowledge": {
     cadence: "monthly",
     bucketCount: 3,
-    daysOfMonth: [8],
   },
   "maintained-agent-content": {
     cadence: "monthly",
     bucketCount: 3,
-    daysOfMonth: [15],
   },
   "time-sensitive-knowledge": {
     cadence: "twice-monthly",
     bucketCount: 2,
-    daysOfMonth: [1, 15],
+    secondBucketStartDay: 15,
   },
 };
 
@@ -65,6 +63,11 @@ export const CONTENT_VERIFICATION_MANIFEST_FILENAME =
   "content-verification-targets.json";
 export const CONTENT_VERIFICATION_FINDING_HEADING =
   "Content verification finding";
+export const CONTENT_VERIFICATION_BATCH_ENV = "CONTENT_VERIFICATION_BATCH";
+export const CONTENT_VERIFICATION_NOW_ENV = "CONTENT_VERIFICATION_NOW";
+export const CONTENT_VERIFICATION_SCOPE_ENV = "CONTENT_VERIFICATION_SCOPE";
+export const CONTENT_VERIFICATION_TARGET_MANIFEST_ENV =
+  "CONTENT_VERIFICATION_TARGET_MANIFEST";
 
 export const CONTENT_VERIFICATION_ALLOWED_CLASSIFICATIONS = [
   "modification-required",
@@ -142,6 +145,11 @@ export function contentVerificationTargetBucket(
   targetId: string,
   bucketCount: number,
 ): number {
+  if (!Number.isSafeInteger(bucketCount) || bucketCount < 1) {
+    throw new RangeError(
+      `Content verification bucketCount must be a positive safe integer, received ${String(bucketCount)}.`,
+    );
+  }
   const digest = createHash("sha256").update(targetId, "utf8").digest();
   return (digest.readUInt32BE(0) % bucketCount) + 1;
 }
@@ -195,6 +203,6 @@ function autoBucketIndex(
       return (calendarMonth % policy.bucketCount) + 1;
     }
     case "twice-monthly":
-      return instant.getUTCDate() < policy.daysOfMonth[1] ? 1 : 2;
+      return instant.getUTCDate() < policy.secondBucketStartDay ? 1 : 2;
   }
 }

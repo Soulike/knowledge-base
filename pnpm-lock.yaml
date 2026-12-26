@@ -40,6 +40,12 @@ importers:
 
   .github/scripts/agentic-workflows:
     devDependencies:
+      "@knowledge-base/content-verification":
+        specifier: workspace:*
+        version: link:../content-verification
+      "@knowledge-base/document-quality":
+        specifier: workspace:*
+        version: link:../document-quality
       "@types/mdast":
         specifier: ^4.0.4
         version: 4.0.4
@@ -82,6 +88,9 @@ importers:
 
   .github/scripts/document-quality:
     dependencies:
+      "@knowledge-base/check-agent-doc-size":
+        specifier: workspace:*
+        version: link:../check-agent-doc-size
       "@knowledge-base/verification-finding-reducer":
         specifier: workspace:*
         version: link:../verification-finding-reducer

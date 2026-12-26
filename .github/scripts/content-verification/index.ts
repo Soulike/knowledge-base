@@ -1,11 +1,11 @@
 export {
   createContentVerificationManifest,
-  selectContentVerificationTargets,
   type CreateContentVerificationManifestInput,
 } from "./manifest.ts";
 export {
   filterContentVerificationTargets,
   parseContentVerificationManifest,
+  selectContentVerificationTargets,
   type ContentVerificationManifest,
 } from "./manifest-validation.ts";
 export {

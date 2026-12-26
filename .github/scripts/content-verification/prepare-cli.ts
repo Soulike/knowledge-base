@@ -6,6 +6,10 @@ import { promisify } from "node:util";
 import { readKnowledgeBaseCatalogs } from "../verification-target-catalog/catalog.ts";
 import { createContentVerificationManifest } from "./manifest.ts";
 import {
+  CONTENT_VERIFICATION_BATCH_ENV,
+  CONTENT_VERIFICATION_NOW_ENV,
+  CONTENT_VERIFICATION_SCOPE_ENV,
+  CONTENT_VERIFICATION_TARGET_MANIFEST_ENV,
   getContentVerificationBatchPolicy,
   isContentVerificationBucketIndex,
   parseContentVerificationScope,
@@ -29,18 +33,21 @@ function resolveBatch(
   scope: ContentVerificationScope,
   env: NodeJS.ProcessEnv,
 ): ContentVerificationBatch {
-  const batch = env.CONTENT_VERIFICATION_BATCH ?? "";
+  const batch = env[CONTENT_VERIFICATION_BATCH_ENV]?.trim() ?? "";
   switch (batch) {
     case "all":
       return { mode: "all" };
     case "":
     case "auto": {
-      const now = env.CONTENT_VERIFICATION_NOW;
+      const now = env[CONTENT_VERIFICATION_NOW_ENV]?.trim() ?? "";
       return resolveContentVerificationAutoBatch(
         scope,
-        now === undefined
+        now.length === 0
           ? new Date()
-          : parseContentVerificationUtcInstant(now, "CONTENT_VERIFICATION_NOW"),
+          : parseContentVerificationUtcInstant(
+              now,
+              CONTENT_VERIFICATION_NOW_ENV,
+            ),
       );
     }
     default: {
@@ -51,7 +58,7 @@ function resolveBatch(
         String(bucketIndex) !== batch
       ) {
         throw new Error(
-          `CONTENT_VERIFICATION_BATCH must be "auto", "all", or an integer from 1 to ${String(bucketCount)}.`,
+          `${CONTENT_VERIFICATION_BATCH_ENV} must be "auto", "all", or an integer from 1 to ${String(bucketCount)}.`,
         );
       }
       return { mode: "bucket", bucketCount, bucketIndex, selectedBy: "manual" };
@@ -60,12 +67,14 @@ function resolveBatch(
 }
 
 const workspace = resolve(required("GITHUB_WORKSPACE"));
-const outputPath = required("CONTENT_VERIFICATION_TARGET_MANIFEST");
+const outputPath = required(CONTENT_VERIFICATION_TARGET_MANIFEST_ENV);
 const scope = parseContentVerificationScope(
-  required("CONTENT_VERIFICATION_SCOPE"),
+  required(CONTENT_VERIFICATION_SCOPE_ENV),
 );
 if (!isAbsolute(outputPath)) {
-  throw new Error("CONTENT_VERIFICATION_TARGET_MANIFEST must be absolute.");
+  throw new Error(
+    `${CONTENT_VERIFICATION_TARGET_MANIFEST_ENV} must be absolute.`,
+  );
 }
 const batch = resolveBatch(scope, process.env);
 

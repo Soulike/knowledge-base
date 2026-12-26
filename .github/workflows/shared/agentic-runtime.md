@@ -118,8 +118,9 @@ inaccessible under policy.
 For a non-empty manifest selection, invoke the installed
 [`ask-kb`](knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md) Plugin
 entrypoint. Apply its foundation and matching Handbooks within the active
-task contract. For scheduled verification, select only the following domain
-Workflows, cumulatively by target and review dimension:
+task contract. From the `ask-kb` Workflow directory and repository-maintenance
+workflows, scheduled verification selects only these domain Workflows,
+cumulatively by target and review dimension:
 
 - [`workflow-maintain-documentation`](knowledge-base/plugins/knowledge-base/skills/workflow-maintain-documentation/SKILL.md)
   for maintained documentation, including the reader-facing quality of
@@ -134,6 +135,10 @@ Use the `ask-kb` Workflow directory's native-first activation and direct-read
 fallback for the plugin Workflows; use the linked repository entrypoint for
 `maintain-knowledge-base` if it is not available natively. Take the audit or
 assessment-only paths and return their evidence to the active task contract.
+When a selected target falls within their subject domain, you may also consult
+installed supplemental subject Skills (such as `writing-for-agents`,
+`codebase-design`, or `tdd`) as read-only assessment criteria within the active
+task contract.
 
 ## Coordinator and subagent delegation
 

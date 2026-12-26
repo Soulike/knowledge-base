@@ -205,6 +205,76 @@ describe("content-verification prepare-cli", { concurrency: 3 }, () => {
     }
   });
 
+  it("trims batch inputs and treats empty or whitespace-only CONTENT_VERIFICATION_NOW as unset", async (t) => {
+    const { directory, revision } = await commitRepoFiles({
+      "knowledge-base/plugins/knowledge-base/knowledge/index.md":
+        catalogMarkdown([["base.md", "time-sensitive"]]),
+      "knowledge-base/plugins/knowledge-base/knowledge/base.md": "# Base\n",
+    });
+    t.after(() => rm(directory, { force: true, recursive: true }));
+    const scope = "time-sensitive-knowledge";
+
+    const trimmedManual = parseContentVerificationManifest(
+      await runPrepare(directory, scope, { batch: "  2  " }),
+      revision,
+      scope,
+    );
+    assert.deepEqual(trimmedManual.batch, {
+      mode: "bucket",
+      bucketCount: 2,
+      bucketIndex: 2,
+      selectedBy: "manual",
+    });
+
+    const trimmedAll = parseContentVerificationManifest(
+      await runPrepare(directory, scope, { batch: " all " }),
+      revision,
+      scope,
+    );
+    assert.deepEqual(trimmedAll.batch, { mode: "all" });
+
+    for (const [batch, now] of [
+      ["   ", ""],
+      [" auto ", "   "],
+    ] as const) {
+      const beforeMs = Date.now();
+      const manifest = parseContentVerificationManifest(
+        await runPrepare(directory, scope, { batch, now }),
+        revision,
+        scope,
+      );
+      const afterMs = Date.now();
+      assert.equal(manifest.batch.mode, "bucket");
+      assert.equal(manifest.batch.selectedBy, "auto");
+      const resolvedMs = Date.parse(manifest.batch.resolvedAt);
+      assert.ok(
+        resolvedMs >= beforeMs - 1000 && resolvedMs <= afterMs + 1000,
+        `Expected resolvedAt '${manifest.batch.resolvedAt}' near current UTC time.`,
+      );
+    }
+
+    const trimmedNow = parseContentVerificationManifest(
+      await runPrepare(directory, scope, {
+        batch: " auto ",
+        now: " 2026-12-15T00:00:00.000Z ",
+      }),
+      revision,
+      scope,
+    );
+    assert.deepEqual(trimmedNow.batch, {
+      mode: "bucket",
+      bucketCount: 2,
+      bucketIndex: 2,
+      resolvedAt: "2026-12-15T00:00:00.000Z",
+      selectedBy: "auto",
+    });
+
+    await assert.rejects(
+      () => runPrepare(directory, scope, { now: "not-a-timestamp" }),
+      /CONTENT_VERIFICATION_NOW must be a valid ISO-8601 UTC timestamp/u,
+    );
+  });
+
   it("rejects malformed batches and integers outside the category's bucket range", async (t) => {
     const { directory } = await commitRepoFiles({
       "knowledge-base/plugins/knowledge-base/knowledge/index.md":

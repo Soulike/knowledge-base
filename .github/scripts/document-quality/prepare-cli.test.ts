@@ -18,6 +18,10 @@ import {
   parseDocumentQualityManifest,
   type DocumentQualityManifest,
 } from "./manifest-validation.ts";
+import {
+  parseDocumentQualitySelectionRequest,
+  resolveDocumentQualitySelection,
+} from "./selection.ts";
 
 const executeFile = promisify(execFile);
 const script = fileURLToPath(new URL("./prepare-cli.ts", import.meta.url));
@@ -1258,5 +1262,84 @@ describe("document-quality prepare-cli", { concurrency: 4 }, () => {
       await rm(directory, { force: true, recursive: true });
       await rm(shallowDirectory, { force: true, recursive: true });
     }
+  });
+
+  it("measures size-pressure blob bytes at the requested Git revision rather than the working tree", async (t) => {
+    const directory = await initTempRepo();
+    t.after(() => rm(directory, { force: true, recursive: true }));
+
+    const skillPath = ".agents/skills/pressure/SKILL.md";
+    const knowledgeDir = "knowledge-base/plugins/knowledge-base/knowledge";
+    const tinyDocPath = `${knowledgeDir}/tiny.md`;
+    const pressureBody = "\u4e2d".repeat(2266);
+
+    const baselineSha = await commitAt(
+      directory,
+      "baseline",
+      "2026-12-01T00:00:00Z",
+      {
+        [skillPath]: `${pressureBody}x\n`,
+        [`${knowledgeDir}/index.md`]: catalogMarkdown([
+          ["tiny.md", "evergreen"],
+        ]),
+        [tinyDocPath]: "# Tiny\n",
+      },
+    );
+    const pressureRevision = await commitAt(
+      directory,
+      "touch large skill at target revision",
+      "2026-12-17T12:00:00Z",
+      {
+        [skillPath]: `${pressureBody}z\n`,
+        [tinyDocPath]: "# Tiny v2\n",
+      },
+    );
+    const shrunkHead = await commitAt(
+      directory,
+      "shrink skill at HEAD",
+      "2026-12-18T12:00:00Z",
+      {
+        [skillPath]: "# Small\n",
+      },
+    );
+    // Dirty working tree: make tiny.md exceed 85% while skill remains small.
+    await writeRepoFiles(directory, {
+      [tinyDocPath]: `${"\u4e2d".repeat(5803)}\n`,
+    });
+
+    const targetCatalog = [
+      { files: [skillPath], id: skillPath, kind: "skill" as const },
+      {
+        files: [tinyDocPath],
+        id: tinyDocPath,
+        kind: "knowledge" as const,
+        knowledgeType: "evergreen" as const,
+      },
+    ];
+
+    const atPressureRevision = await resolveDocumentQualitySelection(
+      directory,
+      pressureRevision,
+      targetCatalog,
+      parseDocumentQualitySelectionRequest({
+        DOCUMENT_QUALITY_BASE_REF: baselineSha,
+      }),
+    );
+    assert.ok("targetChanges" in atPressureRevision);
+    assert.deepEqual(
+      atPressureRevision.targetChanges.map((change) => change.targetId),
+      [skillPath],
+    );
+
+    const atDirtyHead = await resolveDocumentQualitySelection(
+      directory,
+      shrunkHead,
+      targetCatalog,
+      parseDocumentQualitySelectionRequest({
+        DOCUMENT_QUALITY_BASE_REF: baselineSha,
+      }),
+    );
+    assert.ok("targetChanges" in atDirtyHead);
+    assert.deepEqual(atDirtyHead.targetChanges, []);
   });
 });

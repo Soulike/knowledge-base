@@ -1,6 +1,4 @@
 import { execFile } from "node:child_process";
-import { lstat } from "node:fs/promises";
-import { join } from "node:path";
 import { promisify } from "node:util";
 
 import { agentDocumentByteLimit } from "../check-agent-doc-size/check.ts";
@@ -14,6 +12,14 @@ import {
 
 const executeFile = promisify(execFile);
 
+export const DOCUMENT_QUALITY_SELECTION_ENV = {
+  baseRef: "DOCUMENT_QUALITY_BASE_REF",
+  maxFiles: "DOCUMENT_QUALITY_MAX_FILES",
+  now: "DOCUMENT_QUALITY_NOW",
+  selectionMode: "DOCUMENT_QUALITY_SELECTION_MODE",
+  sinceDays: "DOCUMENT_QUALITY_SINCE_DAYS",
+} as const;
+
 const DEFAULT_SINCE_DAYS = 8;
 const DEFAULT_MAX_FILES = 10;
 const MIN_SIZE_PRESSURE_RATIO = 0.85;
@@ -23,6 +29,9 @@ const GIT_LOG_MAX_BUFFER_BYTES = 64 * 1024 * 1024;
 const POSITIVE_INTEGER_PATTERN = /^[1-9]\d*$/u;
 const SHA_PATTERN = /^[0-9a-f]{40}$/u;
 const NUMSTAT_PATTERN = /^(\d+|-)\t(\d+|-)\t(.*)$/su;
+const LS_TREE_ENTRY_PATTERN =
+  /^([0-7]{6}) (blob|tree|commit) ([0-9a-f]{40,64}) +(-|\d+)\t(.*)$/su;
+const REGULAR_FILE_MODES = new Set(["100644", "100755"]);
 
 export type DocumentQualitySelectionRequest =
   | { mode: "all" }
@@ -81,18 +90,30 @@ function formatUtcSecondIso(epochMs: number): string {
 export function parseDocumentQualitySelectionRequest(
   env: Readonly<Record<string, string | undefined>>,
 ): DocumentQualitySelectionRequest {
-  const modeRaw = optionalTrimmed(env, "DOCUMENT_QUALITY_SELECTION_MODE");
-  const sinceDaysRaw = optionalTrimmed(env, "DOCUMENT_QUALITY_SINCE_DAYS");
-  const baseRefRaw = optionalTrimmed(env, "DOCUMENT_QUALITY_BASE_REF");
-  const maxFilesRaw = optionalTrimmed(env, "DOCUMENT_QUALITY_MAX_FILES");
-  const nowRaw = optionalTrimmed(env, "DOCUMENT_QUALITY_NOW");
+  const modeRaw = optionalTrimmed(
+    env,
+    DOCUMENT_QUALITY_SELECTION_ENV.selectionMode,
+  );
+  const sinceDaysRaw = optionalTrimmed(
+    env,
+    DOCUMENT_QUALITY_SELECTION_ENV.sinceDays,
+  );
+  const baseRefRaw = optionalTrimmed(
+    env,
+    DOCUMENT_QUALITY_SELECTION_ENV.baseRef,
+  );
+  const maxFilesRaw = optionalTrimmed(
+    env,
+    DOCUMENT_QUALITY_SELECTION_ENV.maxFiles,
+  );
+  const nowRaw = optionalTrimmed(env, DOCUMENT_QUALITY_SELECTION_ENV.now);
 
   let parsedNowEpochMs: number | undefined;
   if (nowRaw.length > 0) {
     parsedNowEpochMs = parseIsoInstantEpochMs(nowRaw);
     if (parsedNowEpochMs === undefined) {
       throw new Error(
-        "DOCUMENT_QUALITY_NOW must be a valid ISO-8601 timestamp with UTC offset.",
+        `${DOCUMENT_QUALITY_SELECTION_ENV.now} must be a valid ISO-8601 timestamp with UTC offset.`,
       );
     }
   }
@@ -104,19 +125,19 @@ export function parseDocumentQualitySelectionRequest(
     mode = "all";
   } else {
     throw new Error(
-      "DOCUMENT_QUALITY_SELECTION_MODE must be 'changed' or 'all'.",
+      `${DOCUMENT_QUALITY_SELECTION_ENV.selectionMode} must be 'changed' or 'all'.`,
     );
   }
 
   if (mode === "all") {
     if (maxFilesRaw.length > 0) {
       throw new Error(
-        "DOCUMENT_QUALITY_SELECTION_MODE=all cannot be combined with DOCUMENT_QUALITY_MAX_FILES.",
+        `${DOCUMENT_QUALITY_SELECTION_ENV.selectionMode}=all cannot be combined with ${DOCUMENT_QUALITY_SELECTION_ENV.maxFiles}.`,
       );
     }
     if (sinceDaysRaw.length > 0 || baseRefRaw.length > 0) {
       throw new Error(
-        "DOCUMENT_QUALITY_SELECTION_MODE=all cannot be combined with DOCUMENT_QUALITY_SINCE_DAYS or DOCUMENT_QUALITY_BASE_REF.",
+        `${DOCUMENT_QUALITY_SELECTION_ENV.selectionMode}=all cannot be combined with ${DOCUMENT_QUALITY_SELECTION_ENV.sinceDays} or ${DOCUMENT_QUALITY_SELECTION_ENV.baseRef}.`,
       );
     }
     return { mode: "all" };
@@ -124,13 +145,13 @@ export function parseDocumentQualitySelectionRequest(
 
   if (sinceDaysRaw.length > 0 && baseRefRaw.length > 0) {
     throw new Error(
-      "DOCUMENT_QUALITY_SINCE_DAYS and DOCUMENT_QUALITY_BASE_REF cannot be set together.",
+      `${DOCUMENT_QUALITY_SELECTION_ENV.sinceDays} and ${DOCUMENT_QUALITY_SELECTION_ENV.baseRef} cannot be set together.`,
     );
   }
 
   const maxFiles = parseOptionalPositiveInteger(
     maxFilesRaw,
-    "DOCUMENT_QUALITY_MAX_FILES",
+    DOCUMENT_QUALITY_SELECTION_ENV.maxFiles,
     DEFAULT_MAX_FILES,
   );
   if (baseRefRaw.length > 0) {
@@ -144,7 +165,7 @@ export function parseDocumentQualitySelectionRequest(
 
   const sinceDays = parseOptionalPositiveInteger(
     sinceDaysRaw,
-    "DOCUMENT_QUALITY_SINCE_DAYS",
+    DOCUMENT_QUALITY_SELECTION_ENV.sinceDays,
     DEFAULT_SINCE_DAYS,
   );
 
@@ -158,7 +179,7 @@ export function parseDocumentQualitySelectionRequest(
     Number.isNaN(new Date(windowStartEpochMs).getTime())
   ) {
     throw new Error(
-      "DOCUMENT_QUALITY_SINCE_DAYS must be a positive integer within a representable date range.",
+      `${DOCUMENT_QUALITY_SELECTION_ENV.sinceDays} must be a positive integer within a representable date range.`,
     );
   }
 
@@ -169,7 +190,7 @@ export function parseDocumentQualitySelectionRequest(
     parseIsoInstantEpochMs(windowEnd) === undefined
   ) {
     throw new Error(
-      "DOCUMENT_QUALITY_SINCE_DAYS must be a positive integer within a representable date range.",
+      `${DOCUMENT_QUALITY_SELECTION_ENV.sinceDays} must be a positive integer within a representable date range.`,
     );
   }
 
@@ -322,25 +343,96 @@ function collectFileChurn(
   return churnByFile;
 }
 
-async function liveSizeRatio(
+async function readRegularFileBlobSizes(
   workspace: string,
-  filePath: string,
-): Promise<number> {
-  const limit = agentDocumentByteLimit(filePath);
-  if (limit === undefined) {
-    return 0;
+  revision: string,
+  filePaths: readonly string[],
+): Promise<Map<string, number>> {
+  const sizes = new Map<string, number>();
+  if (filePaths.length === 0) {
+    return sizes;
   }
-  const stats = await lstat(join(workspace, filePath));
-  return stats.isFile() ? stats.size / limit : 0;
+
+  const { stdout } = await executeFile(
+    "git",
+    [
+      "--literal-pathspecs",
+      "ls-tree",
+      "-l",
+      "-z",
+      revision,
+      "--",
+      ...filePaths,
+    ],
+    {
+      cwd: workspace,
+      encoding: "buffer",
+      maxBuffer: GIT_LOG_MAX_BUFFER_BYTES,
+    },
+  );
+  if (stdout.length === 0) {
+    return sizes;
+  }
+
+  const records = stdout.toString("utf8").split("\0");
+  if (records.at(-1) === "") {
+    records.pop();
+  }
+  for (const record of records) {
+    const match = LS_TREE_ENTRY_PATTERN.exec(record);
+    if (match === null) {
+      throw new Error(
+        `Malformed git ls-tree -l -z record at revision '${revision}'.`,
+      );
+    }
+    const [, mode, type, , sizeText, filePath] = match;
+    if (
+      mode === undefined ||
+      type === undefined ||
+      sizeText === undefined ||
+      filePath === undefined
+    ) {
+      throw new Error(
+        `Malformed git ls-tree -l -z record at revision '${revision}'.`,
+      );
+    }
+    if (type !== "blob" || !REGULAR_FILE_MODES.has(mode)) {
+      continue;
+    }
+    const byteSize = Number(sizeText);
+    if (!Number.isSafeInteger(byteSize) || byteSize < 0) {
+      throw new Error(
+        `Invalid git ls-tree blob size for '${filePath}' at revision '${revision}'.`,
+      );
+    }
+    sizes.set(filePath, byteSize);
+  }
+
+  return sizes;
 }
 
 async function rankAdmittedFiles(
   workspace: string,
+  revision: string,
   churnByFile: ReadonlyMap<string, FileChurn>,
 ) {
+  const limitByFile = new Map<string, number>();
+  for (const filePath of churnByFile.keys()) {
+    const limit = agentDocumentByteLimit(filePath);
+    if (limit !== undefined) {
+      limitByFile.set(filePath, limit);
+    }
+  }
+  const blobSizes = await readRegularFileBlobSizes(workspace, revision, [
+    ...limitByFile.keys(),
+  ]);
+
   const admitted: (FileChurn & { filePath: string; sizeRatio: number })[] = [];
   for (const [filePath, churn] of churnByFile) {
-    const sizeRatio = await liveSizeRatio(workspace, filePath);
+    const limit = limitByFile.get(filePath);
+    const blobSize = limit === undefined ? undefined : blobSizes.get(filePath);
+    const sizeRatio =
+      limit !== undefined && blobSize !== undefined ? blobSize / limit : 0;
     if (
       churn.changedLines >= 50 ||
       (churn.commitCount >= 2 && churn.changedLines >= 20) ||
@@ -448,13 +540,13 @@ async function resolveFirstParentBaseRevision(
     baseRevision = stdout.trim();
   } catch (error) {
     throw new Error(
-      `DOCUMENT_QUALITY_BASE_REF '${baseRef}' could not be resolved to a Git commit.`,
+      `${DOCUMENT_QUALITY_SELECTION_ENV.baseRef} '${baseRef}' could not be resolved to a Git commit.`,
       { cause: error },
     );
   }
   if (!SHA_PATTERN.test(baseRevision)) {
     throw new Error(
-      `DOCUMENT_QUALITY_BASE_REF '${baseRef}' did not resolve to a valid 40-character Git SHA.`,
+      `${DOCUMENT_QUALITY_SELECTION_ENV.baseRef} '${baseRef}' did not resolve to a valid 40-character Git SHA.`,
     );
   }
   let firstParentOutput: string;
@@ -470,7 +562,7 @@ async function resolveFirstParentBaseRevision(
     firstParentOutput = stdout;
   } catch (error) {
     throw new Error(
-      `Failed to verify first-parent ancestry of DOCUMENT_QUALITY_BASE_REF '${baseRef}' (${baseRevision}).`,
+      `Failed to verify first-parent ancestry of ${DOCUMENT_QUALITY_SELECTION_ENV.baseRef} '${baseRef}' (${baseRevision}).`,
       { cause: error },
     );
   }
@@ -482,7 +574,7 @@ async function resolveFirstParentBaseRevision(
   );
   if (!firstParentLineage.has(baseRevision)) {
     throw new Error(
-      `DOCUMENT_QUALITY_BASE_REF '${baseRef}' (${baseRevision}) is not a first-parent ancestor of HEAD (${headRevision}).`,
+      `${DOCUMENT_QUALITY_SELECTION_ENV.baseRef} '${baseRef}' (${baseRevision}) is not a first-parent ancestor of HEAD (${headRevision}).`,
     );
   }
   return baseRevision;
@@ -500,7 +592,7 @@ export async function resolveDocumentQualitySelection(
 
   await assertFullGitHistory(workspace);
 
-  const basis =
+  const resolvedRequest =
     request.basis === "base-ref"
       ? {
           ...request,
@@ -511,18 +603,25 @@ export async function resolveDocumentQualitySelection(
           ),
         }
       : request;
-  if (basis.basis === "base-ref" && basis.baseRevision === revision) {
+  if (
+    resolvedRequest.basis === "base-ref" &&
+    resolvedRequest.baseRevision === revision
+  ) {
     return {
-      selection: { ...basis, admittedFileCount: 0, selectedFileCount: 0 },
+      selection: {
+        ...resolvedRequest,
+        admittedFileCount: 0,
+        selectedFileCount: 0,
+      },
       targetChanges: [],
     };
   }
   const rangeArgs =
-    basis.basis === "base-ref"
-      ? [`${basis.baseRevision}..${revision}`]
+    resolvedRequest.basis === "base-ref"
+      ? [`${resolvedRequest.baseRevision}..${revision}`]
       : [
-          `--since-as-filter=${basis.windowStart}`,
-          `--until=${basis.windowEnd}`,
+          `--since-as-filter=${resolvedRequest.windowStart}`,
+          `--until=${resolvedRequest.windowEnd}`,
           revision,
         ];
 
@@ -554,6 +653,7 @@ export async function resolveDocumentQualitySelection(
   const commits = parseGitLogNumstatZ(stdout);
   const admitted = await rankAdmittedFiles(
     workspace,
+    revision,
     collectFileChurn(targetCatalog, commits),
   );
   const selectedTargetByFile = new Map(
@@ -563,7 +663,7 @@ export async function resolveDocumentQualitySelection(
   );
   return {
     selection: {
-      ...basis,
+      ...resolvedRequest,
       admittedFileCount: admitted.length,
       selectedFileCount: selectedTargetByFile.size,
     },

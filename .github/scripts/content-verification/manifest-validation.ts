@@ -62,14 +62,14 @@ export function filterContentVerificationTargets(
   }
 }
 
-export function selectContentVerificationTargets(
+function selectValidatedContentVerificationTargets(
   scope: ContentVerificationScope,
   targetCatalog: readonly VerificationTarget[],
-  batch: ContentVerificationBatch = { mode: "all" },
+  batch: ContentVerificationBatch,
 ): VerificationTarget[] {
   const targets = filterContentVerificationTargets(scope, targetCatalog);
   if (targets.length === 0) {
-    fail(`Content verification scope '${scope}' did not discover any targets.`);
+    fail(`scope '${scope}' did not discover any targets.`);
   }
   switch (batch.mode) {
     case "all":
@@ -81,6 +81,19 @@ export function selectContentVerificationTargets(
           batch.bucketIndex,
       );
   }
+}
+
+export function selectContentVerificationTargets(
+  scope: ContentVerificationScope,
+  targetCatalog: readonly VerificationTarget[],
+  batch: ContentVerificationBatch = { mode: "all" },
+): VerificationTarget[] {
+  const validatedBatch = parseBatch(batch, scope);
+  return selectValidatedContentVerificationTargets(
+    scope,
+    targetCatalog,
+    validatedBatch,
+  );
 }
 
 function parseBatch(
@@ -161,7 +174,7 @@ export function parseContentVerificationManifest(
     ERROR_PREFIX,
   );
   const batch = parseBatch(manifest.batch, expectedScope);
-  const reviewTargetIds = selectContentVerificationTargets(
+  const reviewTargetIds = selectValidatedContentVerificationTargets(
     expectedScope,
     targetCatalog,
     batch,

@@ -228,8 +228,30 @@ async function findMarkdownFiles(directory: string): Promise<string[]> {
   return files;
 }
 
-function limitForScopeRelativePath(scopeRelativePath: string): number {
-  const segments = scopeRelativePath.split("/");
+function parseNormalizedRepoRelativeSegments(
+  repoRelativePath: string,
+): readonly string[] | undefined {
+  if (
+    repoRelativePath.length === 0 ||
+    repoRelativePath.includes("\\") ||
+    repoRelativePath.includes("\0") ||
+    repoRelativePath.startsWith("/") ||
+    repoRelativePath.endsWith("/")
+  ) {
+    return undefined;
+  }
+  const segments = repoRelativePath.split("/");
+  if (
+    segments.some(
+      (segment) => segment === "" || segment === "." || segment === "..",
+    )
+  ) {
+    return undefined;
+  }
+  return segments;
+}
+
+function limitForScopeRelativeSegments(segments: readonly string[]): number {
   if (
     segments.length === 3 &&
     segments[0] === "skills" &&
@@ -240,26 +262,30 @@ function limitForScopeRelativePath(scopeRelativePath: string): number {
   return AGENT_DOC_MAX_BYTES;
 }
 
+// Pure path-based classifier for checked Agent Markdown documents under
+// knowledge-base/plugins/<plugin>/{knowledge,references,skills}/**/*.md and
+// .agents/**/*.md. Does not read .claude-plugin/marketplace.json; returns
+// undefined for non-Markdown, unchecked, or non-normalized POSIX paths.
 export function agentDocumentByteLimit(
   repoRelativePath: string,
 ): number | undefined {
-  if (!repoRelativePath.endsWith(".md")) {
+  const segments = parseNormalizedRepoRelativeSegments(repoRelativePath);
+  if (segments === undefined || !repoRelativePath.endsWith(".md")) {
     return undefined;
   }
-  const [root, second, plugin, directory, ...path] =
-    repoRelativePath.split("/");
+  const [root, second, plugin, directory, ...rest] = segments;
   if (root === ".agents" && second !== undefined) {
-    return limitForScopeRelativePath(repoRelativePath.slice(".agents/".length));
+    return limitForScopeRelativeSegments(segments.slice(1));
   }
   if (
     root === "knowledge-base" &&
     second === "plugins" &&
-    plugin &&
+    plugin !== undefined &&
     directory !== undefined &&
     PLUGIN_CHECKED_DIRECTORIES.has(directory) &&
-    path.length > 0
+    rest.length > 0
   ) {
-    return limitForScopeRelativePath([directory, ...path].join("/"));
+    return limitForScopeRelativeSegments(segments.slice(3));
   }
   return undefined;
 }
@@ -301,7 +327,7 @@ export async function checkAgentDocSizes(
     targetsByPath.set(repoRelativePath, {
       absolutePath: filePath,
       repoRelativePath,
-      limitBytes: limitForScopeRelativePath(scopeRelativePath),
+      limitBytes: limitForScopeRelativeSegments(scopeRelativePath.split("/")),
     });
   }
 

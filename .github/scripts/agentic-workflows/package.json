@@ -8,6 +8,8 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@knowledge-base/content-verification": "workspace:*",
+    "@knowledge-base/document-quality": "workspace:*",
     "@types/mdast": "^4.0.4",
     "mdast-util-from-markdown": "^2.0.3",
     "yaml": "^2.9.0"

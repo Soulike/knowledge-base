@@ -2,7 +2,7 @@
   "name": "@knowledge-base/content-verification",
   "version": "0.0.0",
   "private": true,
-  "description": "Prepare, authenticate, and publish full-catalog category content-verification runs.",
+  "description": "Prepare, authenticate, and publish category content-verification runs.",
   "type": "module",
   "exports": {
     ".": "./index.ts",

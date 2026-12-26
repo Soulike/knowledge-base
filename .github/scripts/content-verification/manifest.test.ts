@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { createContentVerificationManifest } from "./manifest.ts";
 import {
-  createContentVerificationManifest,
+  parseContentVerificationManifest,
   selectContentVerificationTargets,
-} from "./manifest.ts";
-import { parseContentVerificationManifest } from "./manifest-validation.ts";
+} from "./manifest-validation.ts";
 
 const catalog = `# Knowledge catalog
 

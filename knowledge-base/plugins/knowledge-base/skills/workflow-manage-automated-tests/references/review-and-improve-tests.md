@@ -139,14 +139,18 @@ editing):
 
 ## Prove every result
 
-1. Confirm affected tests are collected through relevant project-declared
-   entrypoints.
+1. Through relevant project-declared entrypoints, confirm collection of
+   affected tests that are retained or added.
 2. Verify every final protection claim against
    [Test coverage obligations](../../../knowledge/software-testing/test-coverage-obligations.md)
-   and [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md)
-   (catching the named fault, tolerating permitted changes, leaving equivalent
-   protection or verified ownership transfer + seam checks on consolidation/
-   deletion, and preserving unresolved protection).
+   and [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md).
+   Confirm that tests relied on for protection catch the named faults and
+   tolerate permitted changes. For consolidation, verify equivalent retained
+   protection; for ownership transfer, verify the new owner's enforcement and
+   focused seam checks. For deletion because no live contract remains, verify
+   that no test is owed under the applicable coverage criteria, such as
+   [retirement of tests bound solely to deleted code](../../../knowledge/software-testing/test-coverage-obligations.md#retire-tests-bound-solely-to-deleted-code).
+   Preserve unresolved protection.
 3. For **`refactor`**, prove behavioral protection and execution trust stayed
    intact:
    - **Collection:** compare pre- and post-refactor collected test identities

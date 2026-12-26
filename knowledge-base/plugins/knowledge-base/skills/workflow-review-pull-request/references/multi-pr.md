@@ -41,8 +41,10 @@ intra-PR
 3. Explicitly pass each subagent paths to
    [the PR Skill](../SKILL.md),
    [Code review methodology](../../../references/code-review/review-methodology.md),
-   and the matching platform reference, along with its immutable target
-   metadata and additive user criteria. Do not assume inherited repo
+   and the matching read-only review section
+   ([GitHub](github.md#read-only-review) or
+   [Azure DevOps](azure-devops.md#read-only-review)), along with its immutable
+   target metadata and additive user criteria. Do not assume inherited repo
    instructions or preloaded Skills.
 
 ## Parallel dispatch, nesting, and sequential fallback
@@ -66,6 +68,6 @@ intra-PR
   reviewed `head` SHA or stop status, recommended verdict, finding counts by
   severity, and stop/gap note), followed by each PR's formatted local report.
 - **Per-PR publication boundary:** Confirm and execute
-  [Step 5 publication](../SKILL.md#workflow) independently per PR. If one PR
-  moved, closed, or hit a platform restriction, abort publication only for that
-  PR and report honestly without blocking others.
+  [authorized publication](../SKILL.md#workflow) in the main orchestrator
+  independently per PR. If one PR moved, closed, or hit a platform restriction,
+  abort publication only for that PR and report honestly without blocking others.

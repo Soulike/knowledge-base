@@ -19,14 +19,7 @@ recommendations by default; publish remotely only when explicitly authorized.
      in full, and apply the shared safety, reliability, and guidance-selection
      rules starting now.
    - Identify target repo(s), PR/MR ID(s), and platform; discover CLI/MCP tools
-     (`gh`, `glab`, `az`, or hosting MCP). Read
-     [GitHub specifics](references/github.md) for GitHub PRs or
-     [Azure DevOps specifics](references/azure-devops.md) for Azure DevOps PRs;
-     adapt on other platforms.
-   - **Multiple independent PRs/MRs (`>= 2`):** Follow
-     [Multi-PR parallel orchestration](references/multi-pr.md) to run one
-     read-only reviewer subagent per PR (sequential fallback if unavailable),
-     keeping user prompts and per-PR publication in the main orchestrator.
+     (`gh`, `glab`, `az`, or hosting MCP).
    - Bound publication authority upfront, reading
      [Human decision authorization](../../knowledge/software-design/human-decision-authorization.md)
      when remote publication is requested or authorized:
@@ -44,6 +37,16 @@ recommendations by default; publish remotely only when explicitly authorized.
    - Stop and ask (or fail closed non-interactively) if tools, auth, target
      identity, or authorization scope are missing or ambiguous.
 2. **Acquire PR endpoints and code context read-only:**
+   - Use a section or line-range read for the target platform's read-only
+     review section:
+     [GitHub](references/github.md#read-only-review) or
+     [Azure DevOps](references/azure-devops.md#read-only-review). Stop at the
+     next section heading of the same level. Adapt on other platforms.
+   - **Single PR/MR:** Act as the primary reviewer.
+   - **Multiple independent PRs/MRs (`>= 2`):** Follow
+     [Multi-PR parallel orchestration](references/multi-pr.md) to run one
+     read-only reviewer subagent per PR (sequential fallback if unavailable),
+     keeping user prompts and per-PR publication in the main orchestrator.
    - Fetch immutable `base` SHA, `head` SHA, and merge-base per platform diff
      semantics without editing local checkouts or executing candidate code:
      - In a matching checkout, inspect read-only Git objects or platform APIs
@@ -77,14 +80,19 @@ recommendations by default; publish remotely only when explicitly authorized.
      requested), ask whether to keep local, publish comments only, or publish
      with the review-aligned vote; publish only on explicit authorization.
    - **With explicit publication authorization (independently per PR):**
-     1. Re-read remote PR `head` SHA and open state right before submitting; if
+     1. The acting publisher (the main orchestrator for multiple PRs) reads
+        the applicable authorized publication section:
+        [GitHub](references/github.md#authorized-publication) or
+        [Azure DevOps](references/azure-devops.md#authorized-publication).
+        Adapt on other platforms.
+     2. Re-read remote PR `head` SHA and open state right before submitting; if
         `head` moved or the PR closed/merged, abort publication for that PR,
         deliver local findings, and report the change.
-     2. Publish strictly within authorized scope (non-binding comment review
+     3. Publish strictly within authorized scope (non-binding comment review
         by default; formal decision only when authorized), placing inline,
         body, and carried-over findings per
         [Code review output](../../references/code-review/review-output.md#4-findings).
-     3. Verify published review and inline-comment IDs from the platform
+     4. Verify published review and inline-comment IDs from the platform
         response or re-read; report partial or failed publication honestly.
 
 ## Completion criteria

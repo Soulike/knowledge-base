@@ -1,12 +1,12 @@
 # GitHub pull-request review specifics
 
-Read this reference when `workflow-review-pull-request` targets a pull request
-hosted on GitHub. It owns GitHub-specific tooling, comparison-endpoint
-quirks, inline comment anchoring, and review-event constraints while
-`workflow-review-pull-request` owns the review procedure and publication
+This reference covers GitHub-specific acquisition and publication procedures.
+[Review a pull request](../SKILL.md) owns the review procedure and publication
 authority.
 
-## Tooling discovery
+## Read-only review
+
+### Tooling discovery
 
 Prefer authenticated `gh` CLI commands (`gh pr view`, `gh pr diff`, `gh api`)
 or read-only GitHub MCP tools available in the active environment. Pass the
@@ -15,7 +15,7 @@ operating outside a matching local checkout. If GitHub CLI or MCP tools are
 unavailable, unauthenticated, or lack repository access, stop and ask the user
 how to proceed (or fail closed non-interactively).
 
-## Comparison endpoints and three-dot diff semantics
+### Comparison endpoints and three-dot diff semantics
 
 Apply [Selecting Git change comparison endpoints](../../../knowledge/git/change-comparison-semantics.md)
 with GitHub's PR model:
@@ -42,7 +42,7 @@ with GitHub's PR model:
   history or inspect the PR diff through GitHub's API rather than silently
   substituting two-dot `baseRefOid..headRefOid`.
 
-## Reading PR context, checks, and prior reviews
+### Reading PR context, checks, and prior reviews
 
 Preserve Pass 1 code-first discipline: defer reading PR title, body, commit
 prose, issue comments, review summaries, and review threads until Pass
@@ -58,7 +58,9 @@ During Pass 2, gather complete PR context via `gh` or GitHub MCP:
 - Commit check runs and commit statuses for the exact reviewed `headRefOid`
   (`repos/{owner}/{repo}/commits/{head_sha}/check-runs` and `/status`).
 
-## Inline comment anchoring and consolidated publication
+## Authorized publication
+
+### Inline comment anchoring and consolidated publication
 
 When the user explicitly authorizes publishing the review to GitHub:
 
@@ -79,7 +81,7 @@ When the user explicitly authorizes publishing the review to GitHub:
 - **Use `suggestion` code fences only for exact single-hunk `RIGHT`-side
   edits** whose replacement lines you verified directly against `head`.
 
-## Review event rules and pre-publish freshness
+### Review event rules and pre-publish freshness
 
 Apply [Human decision authorization](../../../knowledge/software-design/human-decision-authorization.md)
 to GitHub's review events:

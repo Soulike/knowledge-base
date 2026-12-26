@@ -28,10 +28,10 @@ recommendations by default; publish remotely only when explicitly authorized.
      - **Authorized comments:** Publish only on explicit authorization (upfront
        or after local output) as non-binding comments unless a formal decision
        is authorized.
-     - **Formal decisions** (approve / request changes): Require explicit
-       authorization for that exact decision. If platform rules block it (e.g.,
-       self-PR bans), halt publication, deliver local findings, report the
-       restriction, and ask how to proceed without silent substitution.
+     - **Formal decisions:** Require explicit authorization for that exact
+       decision. If platform rules block it (e.g., self-PR bans), halt
+       publication, deliver local findings, report the restriction, and ask
+       how to proceed without silent substitution.
      - **No metadata/thread mutation:** Never change labels, assignees,
        reviewers, draft/merge state, or others' thread resolution.
    - Stop and ask (or fail closed non-interactively) if tools, auth, target
@@ -75,10 +75,22 @@ recommendations by default; publish remotely only when explicitly authorized.
      format the deduplicated recommendation. For multiple PRs, lead with the
      cross-PR overview table per
      [Multi-PR parallel orchestration](references/multi-pr.md).
-   - **Without explicit publication authorization:** Deliver local report(s)
-     with zero remote writes. In interactive sessions (unless local-only was
-     requested), ask whether to keep local, publish comments only, or publish
-     with the review-aligned vote; publish only on explicit authorization.
+   - **Local reports only:** Read-only subagents return their reports and stop.
+     Deliver local reports without reading publication sections for any PR the
+     user asked to keep local and for non-interactive reviews without
+     publication authorization.
+   - **Choose the publication action per remaining PR:** The acting reviewer
+     (main orchestrator for multiple PRs) reads only the applicable
+     publication-choice section:
+     [GitHub](references/github.md#publication-choices) or
+     [Azure DevOps](references/azure-devops.md#publication-choices).
+     Use a section read or locate the heading and read just its line range.
+     Leave the authorized publication section unread until the action is
+     explicitly authorized. Adapt on other platforms.
+     If authorization is needed, deliver the local report and ask whether to
+     keep local, publish comments only, or publish with one of the available
+     formal actions aligned with the verdict. Name each action in the question
+     and clarify any ambiguous reply before publishing.
    - **With explicit publication authorization (independently per PR):**
      1. The acting publisher (the main orchestrator for multiple PRs) reads
         the applicable authorized publication section:

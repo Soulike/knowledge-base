@@ -36,6 +36,46 @@ with Azure Repos' pull-request model:
   until Pass 2, except inspecting a prior review thread's commit or iteration
   context when checking incremental eligibility.
 
+## Publication choices
+
+Apply
+[Human decision authorization](../../../knowledge/software-design/human-decision-authorization.md)
+to Azure Repos reviewer votes. Use the review result to identify applicable
+choices. Determine the target vote from the user's authorization and the
+review result, independently of the reviewer's previous vote or the transport
+API:
+
+- **Comments only (default):** When publication is authorized without a formal
+  vote, publish the comment threads without casting a vote. A follow-up
+  re-review does not authorize publication or a new vote on its own.
+- **Blocking votes (`wait-for-author` `-5`, `reject` `-10`):** If asking for
+  authorization on a review with open blockers, offer both blocking votes by
+  name. Cast a blocking vote only when the user explicitly authorizes that
+  exact vote.
+- **Approval votes (`approve` `10` vs. `approve-with-suggestions` `5`):**
+  Casting an approval vote requires explicit user authorization to approve or
+  reapprove the current head; that authorization covers same-vote renewal when
+  the reviewer already holds the resulting approval vote. Respect Azure Repos's
+  approval semantics for the current review result:
+  - **No findings:** Target **`approve` (`vote: 10`)**.
+  - **Only `Low` or `Nit` findings (no open `High` or `Medium` blockers):**
+    Target **`approve-with-suggestions` (`vote: 5`)** rather than plain
+    `approve` (`vote: 10`), unless the user explicitly overrides to `approve`
+    (`10`) knowing those suggestions exist.
+  - **Open `High` or `Medium` findings:** Do not cast an approval vote (`10` or
+    `5`). Halt vote publication, deliver the local review, report the blocking
+    findings, and ask how to proceed (publish comments without a vote only when
+    comment publication was independently authorized; cast a blocking vote only
+    when explicitly authorized for that vote).
+  - If the user explicitly authorizes a specific approval vote (`approve` `10`
+    or `approve-with-suggestions` `5`) after reviewing the findings, honor that
+    explicit choice; still do not approve over open `High` or `Medium` blockers
+    without explicit post-finding override.
+- **Policy-blocked votes:** If branch policies or platform rules block the
+  requested vote, halt remote publication, deliver the local review, report the
+  restriction clearly, and ask how to proceed rather than silently substituting
+  another vote or publishing partially.
+
 ## Authorized publication
 
 ### Comment thread status: `Active` vs. `Closed`
@@ -94,48 +134,7 @@ finding is blocking versus non-blocking severity:
   user how to proceed rather than silently leaving a merge-blocking `Active`
   summary thread (or report honestly if discovered mid-publish).
 
-### Formal review votes and pre-publish freshness
-
-Apply
-[Human decision authorization](../../../knowledge/software-design/human-decision-authorization.md)
-to Azure Repos reviewer votes. Keep **which vote is authorized and appropriate**
-separate from **how that target vote is submitted and verified**.
-
-#### Choosing the target vote
-
-Determine the target vote solely from the user's authorization and the review
-result, independently of the reviewer's previous vote or the transport API:
-
-- **Comments only or implicit follow-up (default):** When the user authorizes
-  publishing review comments without authorizing a formal vote—or requests a
-  follow-up re-review without vote authorization—publish only the comment
-  threads and cast no reviewer vote. Never infer approval or reapproval from a
-  comments-only request or an implicit follow-up.
-- **Blocking votes (`wait-for-author` `-5`, `reject` `-10`):** Cast a blocking
-  vote only when the user explicitly authorizes that exact blocking vote.
-- **Approval votes (`approve` `10` vs. `approve-with-suggestions` `5`):**
-  Casting an approval vote requires explicit user authorization to approve or
-  reapprove the current head; that authorization covers same-vote renewal when
-  the reviewer already holds the resulting approval vote. Respect Azure Repos's
-  approval semantics for the current review result:
-  - **No findings:** Target **`approve` (`vote: 10`)**.
-  - **Only `Low` or `Nit` findings (no open `High` or `Medium` blockers):**
-    Target **`approve-with-suggestions` (`vote: 5`)** rather than plain
-    `approve` (`vote: 10`), unless the user explicitly overrides to `approve`
-    (`10`) knowing those suggestions exist.
-  - **Open `High` or `Medium` findings:** Do not cast an approval vote (`10` or
-    `5`). Halt vote publication, deliver the local review, report the blocking
-    findings, and ask how to proceed (publish comments without a vote only when
-    comment publication was independently authorized; cast a blocking vote only
-    when explicitly authorized for that vote).
-  - If the user explicitly authorizes a specific approval vote (`approve` `10`
-    or `approve-with-suggestions` `5`) after reviewing the findings, honor that
-    explicit choice; still do not approve over open `High` or `Medium` blockers
-    without explicit post-finding override.
-- **Policy-blocked votes:** If branch policies or platform rules block the
-  requested vote, halt remote publication, deliver the local review, report the
-  restriction clearly, and ask how to proceed rather than silently substituting
-  another vote or publishing partially.
+### Formal vote submission and verification
 
 #### Pre-publish freshness and vote baseline
 

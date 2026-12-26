@@ -58,6 +58,22 @@ During Pass 2, gather complete PR context via `gh` or GitHub MCP:
 - Commit check runs and commit statuses for the exact reviewed `headRefOid`
   (`repos/{owner}/{repo}/commits/{head_sha}/check-runs` and `/status`).
 
+## Publication choices
+
+Apply [Human decision authorization](../../../knowledge/software-design/human-decision-authorization.md)
+to GitHub's review events:
+
+- **`event: "COMMENT"`** is the default non-binding publication event whenever
+  the user authorizes publishing without specifying a formal review decision.
+- **`event: "APPROVE"`** and **`event: "REQUEST_CHANGES"`** require explicit
+  user authorization for that specific formal decision.
+- **Self-PR restriction:** Offer only comments for publication when the
+  authenticated actor is the PR author: GitHub rejects `APPROVE` and
+  `REQUEST_CHANGES` in that case. If the user requested either event, halt
+  remote publication, deliver the local review, report the restriction, and
+  ask how to proceed rather than silently substituting `COMMENT` or publishing
+  partially.
+
 ## Authorized publication
 
 ### Inline comment anchoring and consolidated publication
@@ -81,22 +97,8 @@ When the user explicitly authorizes publishing the review to GitHub:
 - **Use `suggestion` code fences only for exact single-hunk `RIGHT`-side
   edits** whose replacement lines you verified directly against `head`.
 
-### Review event rules and pre-publish freshness
+### Freshness and verification
 
-Apply [Human decision authorization](../../../knowledge/software-design/human-decision-authorization.md)
-to GitHub's review events:
-
-- **`event: "COMMENT"`** is the default non-binding publication event whenever
-  the user authorizes publishing without specifying a formal review decision.
-- **`event: "APPROVE"`** and **`event: "REQUEST_CHANGES"`** require explicit
-  user authorization for that specific formal decision.
-- **Self-PR restriction:** GitHub rejects `APPROVE` and `REQUEST_CHANGES` when
-  the authenticated actor is the PR author (allowing only `COMMENT`). If the
-  authenticated user authored the PR and requested `APPROVE` or
-  `REQUEST_CHANGES`, halt remote publication, deliver the local review, report
-  that GitHub restriction clearly, and ask how to proceed (for example whether
-  to publish as `COMMENT` instead) rather than silently substituting `COMMENT`
-  or publishing partially.
 - **Pre-publish freshness check:** Immediately before calling the review
   submission API, re-read `headRefOid` and `state` via `gh pr view` or GitHub
   MCP. If `headRefOid` changed or `state` is no longer `OPEN`, abort

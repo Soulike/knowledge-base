@@ -1,13 +1,12 @@
 # Azure DevOps pull-request review specifics
 
-Read this reference when `workflow-review-pull-request` targets a pull request
-hosted on Azure DevOps (Azure Repos). It owns Azure DevOps tooling,
-comparison-endpoint inspection, comment-thread status rules, and reviewer vote
-selection, submission, and verification rules while
-`workflow-review-pull-request` owns the review procedure and publication
-authority.
+This reference covers Azure Repos-specific acquisition and publication
+procedures. [Review a pull request](../SKILL.md) owns the review procedure and
+publication authority.
 
-## Tooling discovery
+## Read-only review
+
+### Tooling discovery
 
 Prefer authenticated Azure DevOps CLI commands (`az repos pr`), Azure DevOps
 MCP Server tools, or Azure DevOps Git REST API endpoints
@@ -18,7 +17,7 @@ Azure DevOps tooling is unavailable, unauthenticated, or lacks repository
 access, stop and ask the user how to proceed (or fail closed
 non-interactively).
 
-## Comparison endpoints and PR context
+### Comparison endpoints and PR context
 
 Apply
 [Selecting Git change comparison endpoints](../../../knowledge/git/change-comparison-semantics.md)
@@ -37,7 +36,9 @@ with Azure Repos' pull-request model:
   until Pass 2, except inspecting a prior review thread's commit or iteration
   context when checking incremental eligibility.
 
-## Comment thread status: `Active` vs. `Closed`
+## Authorized publication
+
+### Comment thread status: `Active` vs. `Closed`
 
 Unlike platforms with a separate status-less review summary body, Azure Repos
 represents every pull-request comment—including top-level Overview comments
@@ -93,14 +94,14 @@ finding is blocking versus non-blocking severity:
   user how to proceed rather than silently leaving a merge-blocking `Active`
   summary thread (or report honestly if discovered mid-publish).
 
-## Formal review votes and pre-publish freshness
+### Formal review votes and pre-publish freshness
 
 Apply
 [Human decision authorization](../../../knowledge/software-design/human-decision-authorization.md)
 to Azure Repos reviewer votes. Keep **which vote is authorized and appropriate**
 separate from **how that target vote is submitted and verified**.
 
-### Choosing the target vote
+#### Choosing the target vote
 
 Determine the target vote solely from the user's authorization and the review
 result, independently of the reviewer's previous vote or the transport API:
@@ -136,7 +137,7 @@ result, independently of the reviewer's previous vote or the transport API:
   restriction clearly, and ask how to proceed rather than silently substituting
   another vote or publishing partially.
 
-### Pre-publish freshness and vote baseline
+#### Pre-publish freshness and vote baseline
 
 Immediately before creating comment threads or casting a vote:
 
@@ -154,7 +155,7 @@ Immediately before creating comment threads or casting a vote:
   from PR threads) so post-publish verification can distinguish a newly
   recorded event from the prior approval.
 
-### Submitting the target vote
+#### Submitting the target vote
 
 Choose the submission path solely by comparing the target vote against the
 authenticated reviewer's existing vote:
@@ -191,7 +192,7 @@ authenticated reviewer's existing vote:
   reset the vote merely to emit a new event; report that the reviewer already
   holds that vote.
 
-### Post-publish verification
+#### Post-publish verification
 
 - **Threads:** Confirm returned thread IDs, comment counts, and persisted
   `status` values (or re-read the created threads when response details are

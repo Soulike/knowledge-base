@@ -37,12 +37,13 @@ evidence-backed workflow, and deliver a clear local review recommendation.
      revision is unreachable or the diff is empty, stop and report the exact
      state.
 3. **Check incremental eligibility (conditional):**
-   - When a verifiable prior review baseline exists (user-supplied prior commit
-     or round, an earlier review turn in this session, or a caller-supplied
-     review-state snapshot), read
+   - For a commit-to-commit diff with a prior review baseline to verify
+     (user-supplied prior commit or round, an earlier review turn in this
+     session, or a caller-supplied review-state snapshot), read
      [Incremental code review](../../references/code-review/incremental-review.md)
      and select **Full** vs. **Incremental** mode before reading framing prose
-     or checklists.
+     or checklists. Otherwise use **Full** mode for the resolved diff,
+     including staged, unstaged, and untracked changes.
 4. **Execute the review and lock the verdict:**
    - In **Full** mode, run the three-pass pipeline in
      [Code review methodology](../../references/code-review/review-methodology.md#three-pass-review-pipeline)

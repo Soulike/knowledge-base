@@ -143,20 +143,26 @@ short commit SHAs** only—never ephemeral local synthetic tree OIDs such as
 
 Required fields and values:
 
-- **Mode and scope (change reviews):** ``Full (`<base_short>..<head_short>`)``
+- **Review (change reviews):** ``Full (`<base_short>..<head_short>`)``
   (merge-base short SHA for three-dot PR/branch diffs; exact base short SHA for
   two-dot direct diffs), ``Full (`<base_short>..working-tree`)`` (uncommitted
-  local working tree against `HEAD`),
-  ``Incremental (`<prev_short>..<head_short>`)`` (delta incremental, including
-  transplanted baseline or post-sync integration review, always using the prior
-  reviewed head commit for `<prev_short>`),
-  ``Incremental (`same-head rerun`, `<head_short>`)`` (no-code-delta
-  incremental rerun with unchanged head, no PR-impacting upstream overlap, and
-  no unlocked backfill or invalidated prior coverage), or
-  ``Incremental (`no code delta`, `<prev_short>..<head_short>`)`` (no-code-delta
-  incremental rerun with changed head, empty transplanted delta, no
-  PR-impacting upstream overlap, and no unlocked backfill or invalidated prior
-  coverage, again using the prior reviewed head commit for `<prev_short>`).
+  local working tree against `HEAD`), or
+  ``Incremental (head `<prev_short>` → `<head_short>`)`` (prior and current
+  reviewed heads, even when equal).
+- **Inspected (incremental only):** Report the actual code inspection from
+  [the incremental protocol](incremental-review.md#incremental-pass-2-and-pass-3-execution).
+  Include each applicable part:
+  - **Non-empty delta:** Use `` `<prev_short>..<head_short>` `` when the prior
+    head is the baseline. For a transplanted baseline, name the prior reviewed
+    head, the prior and current comparison bases, and the current head, e.g.,
+    `` `123abcd` transplanted from `111aaaa` onto `222bbbb` vs `456def0` ``.
+  - **PR-impacting post-sync overlap:** Name the affected PR areas inspected.
+  - **Backfill or re-audit:** Name the areas by semantic anchor and identify
+    which were backfilled or re-audited.
+
+  Use `no code delta` only when none of these applies (re-verification of prior
+  blockers and fragile assumptions alone).
+
 - **Subject and scope (present-state):** Identify the inspected subject
   (workspace and `working tree`, or a single pinned revision) and the
   resolved paths, module, repository, or manifest target set. Use no
@@ -165,25 +171,26 @@ Required fields and values:
   still-open carried-over blockers (e.g., `1 high, 1 medium, 2 low`), or
   `none`.
 - **Macro:** the recorded Pass 2 outcome token (`sound`, `blocking`, or
-  `early-exit (micro deferred)`), or `n/a (no code delta)` on a code-free
-  incremental rerun without unlocked deferred-micro backfill or invalidated
-  prior coverage.
+  `early-exit (micro deferred)`).
 - **Checklists:** comma-separated backticked sorted list of applied built-in
   and additive custom checklist IDs (using its declared ID when specified, else
   a concise kebab-case slug from its title, falling back to its filename),
-  `` `none (general review)` `` (direct inspection when no checklist matches),
-  or `` `n/a (no code delta)` ``.
+  `` `none (general review)` `` (direct inspection when no checklist matches).
+- When **Inspected** is `no code delta`, use `n/a (no code delta)` for both
+  **Macro** and **Checklists**.
 - **Approval reminder (remote PR publication):** `Human approval still applies`.
 
 Destination layouts:
 
-- **Local change report (plain Markdown):** Two concise lines after `---`:
+- **Local change report (plain Markdown):** Include **Inspected** only for
+  incremental reviews. Example: a same-head backfill of invoice rounding.
 
   ```markdown
   ---
 
-  **Review:** <Mode and scope> · **Findings:** <counts or none>
-  **Macro:** `<macro_token>` · **Checklists:** <checklists>
+  **Review:** Incremental (head `abc1234` → `abc1234`) · **Findings:** none
+  **Macro:** `sound` · **Checklists:** `correctness`
+  **Inspected:** Backfill: `invoice.ts :: rounding`
   ```
 
 - **Local present-state report (plain Markdown):** Two concise lines after `---`:
@@ -198,27 +205,30 @@ Destination layouts:
 - **Remote PR publication (platforms supporting `<details>` and `<sub>`, such as
   GitHub and Azure DevOps):** One `<sub>` status line followed by one collapsed
   `<details>` block (with any caller-supplied metadata appended inside
-  `<details>`). Keep `<sub>...</sub>` and `<summary>...</summary>` strictly
-  plain text—no Markdown formatting (backticks, `**`, or links) or nested HTML
-  tags (`<a>`, `<code>`, `<b>`), even when another review renders HTML—because
-  platform and CI HTML sanitizers or inline parsers rewrite or escape nested
-  tags:
+  `<details>`). Include **Inspected** only for incremental reviews. Keep
+  `<sub>...</sub>` and `<summary>...</summary>` strictly plain text—no
+  Markdown formatting (backticks, `**`, or links) or nested HTML tags (`<a>`,
+  `<code>`, `<b>`), even when another review renders HTML—because platform
+  and CI HTML sanitizers or inline parsers rewrite or escape nested tags.
+  Example: the same-head backfill above.
 
   ```markdown
   ---
 
-  <sub>🤖 AI review · <Scope_plain> · Findings: <counts or none> · Human approval still applies</sub>
+  <sub>🤖 AI review · Incremental (head abc1234 → abc1234) · Findings: none · Human approval still applies</sub>
 
   <details>
-  <summary>Review coverage — <coverage_summary></summary>
+  <summary>Review coverage — Macro: sound · 1 checklist</summary>
 
-  - **Macro:** `<macro_token>`
-  - **Checklists:** <checklists>
+  - **Macro:** `sound`
+  - **Checklists:** `correctness`
+  - **Inspected:** Backfill: `invoice.ts :: rounding`
 
   </details>
   ```
 
-  Placeholder values:
-  - `<Scope_plain>`: exact **Mode and scope** value above without backticks.
-  - `<coverage_summary>`: plain-text `Macro: <macro_token> · <N> checklist(s)`,
-    `Macro: <macro_token> · general review`, or `no code delta`.
+  In `<sub>`, use the exact **Review** value without backticks. In
+  `<summary>`, use `Review coverage —` followed by
+  `Macro: <macro_token> · <N> checklist(s)`,
+  `Macro: <macro_token> · general review`, or `no code delta` when
+  **Inspected** is `no code delta`.

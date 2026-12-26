@@ -11,14 +11,18 @@ process hygiene, and clear separation from deterministic linters.
   builder/frontend versions, target runtime platform (Docker/Compose versus
   Kubernetes), and base-image defaults—including packaged files inside
   directories overlaid by `COPY` (even when only copied runtime config files
-  change while leaving `Dockerfile` untouched), inherited `USER` in hardened
-  base images, default `ENTRYPOINT`/`CMD`, and shell availability—before
-  judging syntax, overlay conflicts, `USER`, or `HEALTHCHECK`.
+  change while leaving `Dockerfile` untouched), default `ENTRYPOINT`/`CMD`,
+  and shell availability—before judging syntax, overlay conflicts, or
+  `HEALTHCHECK`.
+- **Runtime privileges:** Verify the effective service user from the final
+  stage's `USER`, runtime overrides, and entrypoint; treat a verified inherited
+  non-root `USER` as satisfying the non-root default unless stricter project
+  policy applies.
 - **Build graph, runtime, and linter seams:** Inspect multi-stage vs.
   multi-`Dockerfile` orchestration and build-context/ignore boundaries, inline
-  vs. extracted script boundaries, runtime privilege and process setup,
-  supply-chain inputs, and separation from deterministic linters
-  (`docker build --check`, Hadolint/ShellCheck, Trivy, Dockle).
+  vs. extracted script boundaries, runtime process setup, supply-chain inputs,
+  and separation from deterministic linters (`docker build --check`,
+  Hadolint/ShellCheck, Trivy, Dockle).
 
 ## Defect signals
 
@@ -26,10 +30,11 @@ process hygiene, and clear separation from deterministic linters.
   args, env, image layers, or provenance attestations; unverified remote
   downloads; or unmaintained static digest pins.
 - **Runtime privilege, startup, and overlay conflicts:** Build toolchains left
-  in runtime images; unverified root execution or broken read-only rootfs;
-  incompatible entrypoint/shell setup or `.dockerignore`-excluded `COPY`
-  targets; or renamed/overlaid runtime config files conflicting with active
-  base-image defaults.
+  in runtime images; unjustified root execution or failure to drop privileges
+  before service launch after temporary root initialization; broken read-only
+  rootfs; incompatible entrypoint/shell setup or `.dockerignore`-excluded
+  `COPY` targets; or renamed/overlaid runtime config files conflicting with
+  active base-image defaults.
 - **Build structure, caching, and portability:** Tangled independent
   lifecycles, shell-branched build variants, stacked trial-and-error patch
   layers, or opaque installer wrappers; broken layer cache ordering,
@@ -51,5 +56,4 @@ process hygiene, and clear separation from deterministic linters.
   or unmaintained static digest pins.
 - **`Low` (optional):** Minor formatting or linter readability tweaks when
   build, runtime config, caching, process hygiene, and security hold. Omitted
-  `HEALTHCHECK` on Kubernetes-only or shell-less images and inherited non-root
-  `USER` on verified hardened base images require no finding.
+  `HEALTHCHECK` on Kubernetes-only or shell-less images requires no finding.

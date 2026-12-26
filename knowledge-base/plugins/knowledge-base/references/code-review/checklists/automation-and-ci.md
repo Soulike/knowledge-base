@@ -7,10 +7,12 @@ least-privilege configuration, determinism, and safe reruns.
 ## What to inspect
 
 - **Workflow execution boundaries:** Trace triggers, job dependency graphs,
-  permission, credential, and checkout topology, workflow- vs. job-level
-  concurrency against side-effect-free versus mutating jobs, compiled
-  lockfiles/shared imports, caches/artifacts, pre-install steps, PR diff-base
-  scripts, and rerun state.
+  permission, credential, and checkout topology, compiled lockfiles/shared
+  imports, caches/artifacts, pre-install steps, PR diff-base scripts, and rerun
+  state.
+- **Concurrency and cancellation:** Check active and pending runs for
+  supersession coverage, whether interrupted writes leave safe, reconcilable
+  state, and which jobs workflow- or job-level serialization holds back.
 - **Repository tooling baselines:** Check the review mode's authoritative
   compiler/tooling contracts and accepted ADRs before judging intentional
   version pins or compiled workflow lockfile conventions.
@@ -22,13 +24,12 @@ least-privilege configuration, determinism, and safe reruns.
   skipped, or cancelled upstream stages pass or release; matrix `fail-fast`
   misuse; overly broad `permissions:`; missing event/branch/draft guards;
   missing `persist-credentials: false`; or unpinned mutable refs.
-- **Concurrency and cancellation faults:** Missing safe cancellation
-  concurrency on supersedable validation work; active cancellation interrupting
-  non-idempotent external writes, deployments, or releases; unintended
-  `pending`-run replacement dropping distinct queued tags or inputs; trigger or
-  reusable-workflow (`workflow_call`) concurrency-key collisions or
-  self-cancellation; or workflow-level serialization blocking independent
-  read-only jobs.
+- **Concurrency and cancellation faults:** Active cancellation or pending-run
+  replacement dropping required work (such as distinct queued tags);
+  interrupted writes that can leave inconsistent external state; obsolete
+  validation runs or workflow-level serialization causing a missed scheduling
+  requirement; or trigger and reusable-workflow (`workflow_call`)
+  concurrency-key collisions or self-cancellation.
 - **Parity, packaging, cache, and runner hazards:** Source-vs.-compiled
   lockfile drift (`gh-aw`), mismatched shared imports, broken runtime mount,
   safe-output, or reusable/cross-repo caller paths, mismatched artifact names
@@ -44,14 +45,12 @@ least-privilege configuration, determinism, and safe reruns.
 
 - **`High` (blocking):** False-green required checks or release gates;
   privilege escalations or unguarded write permissions on untrusted triggers;
-  `cancel-in-progress: true` cancelling non-idempotent writes, releases, or
-  deployments; or broken PR diff-base calculations corrupting diff inputs or
-  gates.
-- **`Medium` (blocking):** Missing safe cancellation concurrency on
-  supersedable validation work; other concurrency misconfigurations;
+  cancellation that can strand inconsistent external state or break a required
+  gate; or broken PR diff-base calculations corrupting diff inputs or gates.
+- **`Medium` (blocking):** Other confirmed concurrency defects;
   compiled/lockfile or shared-import drift; non-idempotent reruns or swallowed
   exit codes; or broken artifact, cache, determinism, cross-repo path,
   pre-install, credential-scoping, or trigger-guard contracts.
-- **`Low` (optional):** Optional runner-time or cache-efficiency tweaks and
-  YAML reorganization when gate integrity, least privilege, concurrency,
-  lockfile parity, diff-base accuracy, and rerun idempotency already hold.
+- **`Low` (optional):** Cancellation or serialization tuning, runner-time or
+  cache-efficiency tweaks, and YAML reorganization when workflow contracts
+  already hold.

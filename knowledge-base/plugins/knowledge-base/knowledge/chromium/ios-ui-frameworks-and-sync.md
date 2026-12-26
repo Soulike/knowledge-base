@@ -44,7 +44,7 @@ Chromium uses SwiftUI where system frameworks require it, such as WidgetKit. Wit
 
 ### Observable UI state
 
-SwiftUI views observe a UI-layer state object, using `ObservableObject` or `@Observable`, defined in the feature's `ui/` directory. The mediator holds a reference to that object and updates its properties on the main sequence as model events arrive. This replaces imperative consumer-method calls for state delivery:
+SwiftUI views observe a UI-layer state object, using `ObservableObject` or `@Observable`. Define it in the [feature's active UI location](ios-feature-layout.md#build-boundaries-before-directory-names): `ui/` for migrated UI, or alongside the existing UI code in a legacy layout when migration is out of scope. The mediator holds a reference to that object and updates its properties on the main sequence as model events arrive. This replaces imperative consumer-method calls for state delivery:
 
 | Implementation | State-update path                                                                      |
 | -------------- | -------------------------------------------------------------------------------------- |
@@ -84,7 +84,7 @@ Design guidance describes intended boundaries; existing implementations can pred
 The UI-framework mapping and language-adoption rules use Chromium's iOS repository at commit `c6fc20a5`:
 
 - [Best practices: language choice](https://chromium.googlesource.com/chromium/src/ios/+/c6fc20a5949f63b1577d3c0b0d386a2717083f0c/best_practices.md#language-choice): Objective-C++ defaults, isolated Swift UIKit classes, SwiftUI adoption limits, and debugging timebox.
-- [Mediators for unusual UI implementations](https://chromium.googlesource.com/chromium/src/ios/+/c6fc20a5949f63b1577d3c0b0d386a2717083f0c/architecture/mediators.md#mediators-for-unusual-ui-implementations): observable UI state in `ui/`, mediator-driven updates on the main sequence, and the unchanged model/UI separation.
+- [Mediators for unusual UI implementations](https://chromium.googlesource.com/chromium/src/ios/+/c6fc20a5949f63b1577d3c0b0d386a2717083f0c/architecture/mediators.md#mediators-for-unusual-ui-implementations): observable presentation state, mediator-driven updates on the main sequence, and the unchanged model/UI separation.
 
 ### Synchronization and fullscreen samples
 

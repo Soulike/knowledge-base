@@ -24,14 +24,15 @@ recoverable.
   updates, lost updates, deadlock/livelock, coordination scope mismatch across
   competing actors, or missing idempotency keys under retried, duplicate, or
   reordered delivery.
-- **Recovery and retry hazards:** Retry, backoff, or sleep loops around
-  contention or shared state—even when bounded with backoff and jitter—masking
-  uncoordinated races, replaying stale state without re-validation, or hiding
-  unresolved concurrency tradeoffs; missing timeout budgets or cancellation
-  propagation; unbounded retries or retry storms; message-string retryability
-  classification; missing consumer recovery after partial failure or restart;
-  or fallbacks silently returning stale, corrupted, or misleading success
-  outcomes.
+- **Recovery and retry hazards:** Retry, backoff, or sleep loops—even with
+  bounds and jitter—that mask uncoordinated races, replay stale state, or hide
+  unresolved coordination decisions rather than serving an external transient
+  fault or verified coordination protocol (checking resource ownership and
+  progress on protocol restarts); unsafe repetition; missing timeout/retry
+  budgets or cancellation propagation; retry storms; message-string
+  retryability classification; missing consumer recovery after partial failure
+  or restart; or fallbacks silently returning stale, corrupted, or misleading
+  success outcomes.
 - **Scaling and resource leaks:** Superlinear loops, ReDoS, N+1 queries or
   unbounded RPC fan-out, unbounded queues/caches/buffers/concurrency, shared
   event-loop blocking, or memory/timer/FD leaks on error or abort paths.
@@ -49,7 +50,7 @@ recoverable.
   deadlocked, or livelocked workflows, unrecoverable consumer outcomes,
   realistic-load exhaustion crashes, or irreversible rollout/rollback failures.
 - **`Medium` (blocking):** Verified missing timeout/cancellation/retry bounds,
-  retries masking controllable contention or replaying stale state without
+  retries substituting for coordination or replaying stale state without
   re-validation, string-matched retryability, broken recovery/fallback paths,
   reachable races or idempotency gaps, resource leaks, event-loop blocking,
   realistic scalability/ReDoS regressions, reversible mixed-version faults, or

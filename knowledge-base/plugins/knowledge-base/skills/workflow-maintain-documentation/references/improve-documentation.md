@@ -33,18 +33,17 @@ placement in that order before deciding whether to edit:
    of existing requirements before preserving them, including promises that
    examples or other artifacts stay synchronized. Distinguish binding or
    interface obligations from recommendations and example-specific choices.
-   Classify each
-   claim as **Keep**, **Correct**, **Delete**, or **Unverified**, and establish
-   the intended meaning of each correction or deletion. Keep uncertain claims
-   unresolved. When confusion exposes a design problem, report it within scope;
-   retain explanations of necessary complexity. Check for unchecked secondary
-   copies of volatile file paths, directory trees, step sequences, or
-   inventories owned elsewhere (including specifications that prescribe
-   temporary snapshots as fixed implementation targets), replacing them with
-   links to the authoritative source, the discovery or derivation mechanism, or
-   a justified generated or mechanically verified view. When the retained
-   content's useful role is routing readers to scattered authorities, select a
-   focused source index to replace copied explanations.
+   When the software-development guidance applies, use
+   [Assign authority by claim facet](../../../knowledge/documentation/software-development-documentation.md#assign-authority-by-claim-facet)
+   and
+   [Point to authorities instead of hand-copying volatile snapshots](../../../knowledge/documentation/software-development-documentation.md#point-to-authorities-instead-of-hand-copying-volatile-snapshots)
+   to inform each disposition.
+   Classify each claim as **Keep**, **Correct**, **Delete**, or **Unverified**,
+   and establish the intended meaning of each correction or deletion. Keep
+   uncertain claims unresolved. When confusion exposes a design problem,
+   report it within scope; retain explanations of necessary complexity. When
+   the retained content's useful role is routing readers to scattered
+   authorities, select a focused source index to replace copied explanations.
 3. **Structure.** Assess the complete proposed result after the selected
    deletions and corrections, including its reader tasks and routes. State the
    structural judgment in a work update using

@@ -82,7 +82,7 @@ These are illustrative choices rather than Bookmarks' exact implementation. The 
 
 ### Connect command handlers
 
-For **local commands**, define the protocol in the feature's `ui/` directory and inject the owning coordinator directly as an `id<Protocol>` handler. Do not register it with `CommandDispatcher` or obtain it with `HandlerForProtocol`.
+For **local commands**, define the protocol in the [feature's active UI location](ios-feature-layout.md#build-boundaries-before-directory-names): `ui/` for migrated UI, or alongside the existing UI code in a legacy layout when migration is out of scope. Inject the owning coordinator directly as an `id<Protocol>` handler. Do not register it with `CommandDispatcher` or obtain it with `HandlerForProtocol`.
 
 For **shared commands**, coordinators register targets with the browser's dispatcher for selectors or required protocol methods. Callers receive an `id<Protocol>` obtained with `HandlerForProtocol`, which supplies compile-time protocol typing and verifies at runtime that the dispatcher handles that protocol. Regular, incognito, and inactive browsers own a dispatcher; temporary browsers do not.
 

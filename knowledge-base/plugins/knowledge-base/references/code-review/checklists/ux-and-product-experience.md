@@ -1,12 +1,12 @@
 # UX and product experience checklist
 
-Evaluate how people perceive, navigate, understand, and recover within changed
+Evaluate how people perceive, navigate, understand, and recover within scoped
 user-facing surfaces—Web, mobile, desktop, or CLI/TUI—so flows stay usable,
 accessible, and clear.
 
 ## What to inspect
 
-- Walk end-to-end user tasks across changed screens, dialogs, forms, and
+- Walk end-to-end user tasks across in-scope screens, dialogs, forms, and
   CLI/TUI prompts, tracing WCAG keyboard/focus/assistive-technology and
   constrained-terminal operability, operational states, error/recovery
   diagnostics, and terminology/unit/locale consistency across adjacent controls.

@@ -9,7 +9,7 @@ cannot bypass controls or expose sensitive data.
 - Map untrusted/lower-privilege inputs (request params, files,
   `pull_request_target` candidate branch content, third-party APIs, LLM/tool
   outputs) across trust transitions, controls, sinks, secrets/PII, crypto, and
-  dependency/action/installer changes, checking documented repository threat
+  dependency/action/installer surfaces, checking documented repository threat
   models and accepted ADRs (e.g., intentional instruction-level boundaries
   versus hard execution barriers) for enforced guarantees.
 
@@ -28,7 +28,7 @@ cannot bypass controls or expose sensitive data.
   leaks (logs, errors, artifacts, URLs, `.git/config`); weak/misused crypto or
   predictable randomness; attacker-triggered exhaustion, ReDoS (CWE-1333), or
   quota bypasses; unpinned/unverified actions or installers; risky lifecycle
-  scripts; or vulnerable/suspicious dependency changes.
+  scripts; or vulnerable/suspicious dependencies.
 
 ## Severity calibration
 
@@ -36,11 +36,11 @@ cannot bypass controls or expose sensitive data.
   escalations, injections, path/symlink/TOCTOU containment escapes, SSRF/unsafe
   deserialization, exposed secrets/credentials, or untrusted-code/supply-chain
   trust-boundary execution.
-- **`Medium` (blocking):** Verified defense-in-depth regressions, fail-open
-  fallbacks, or baseline weaknesses requiring preconditions (CSRF/CORS/session
-  hardening, secondary-token crypto/randomness, excessive PII/sensitive
-  telemetry logging, constrained ReDoS/abuse, or unpinned actions/installers
-  violating baselines).
+- **`Medium` (blocking):** Verified defense-in-depth gaps or regressions,
+  fail-open fallbacks, or baseline weaknesses requiring preconditions
+  (CSRF/CORS/session hardening, secondary-token crypto/randomness, excessive
+  PII/sensitive telemetry logging, constrained ReDoS/abuse, or unpinned
+  actions/installers violating baselines).
 - **Threat-model boundary:** Respect documented threat models and accepted
   ADRs; treat explicitly accepted tradeoffs as out of scope unless violated or
   bypassed.

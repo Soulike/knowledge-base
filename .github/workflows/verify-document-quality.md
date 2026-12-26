@@ -266,67 +266,32 @@ needed.
 
 ## Review phase
 
-1. Read the root [repository instructions](AGENTS.md) and invoke the installed
-   `ask-kb` Plugin entrypoint in **read-only assessment mode** under the shared
-   runtime boundaries.
-   Let `ask-kb` and active repository instructions (which take precedence over
-   supplemental Skills) dynamically select every matching Workflow Skill,
-   Handbook, and
-   [repository-maintenance workflow](GLOSSARY.md#repository-maintenance-workflow)
-   for each reviewed target kind.
-2. Stay strictly within this workflow's local-only document-quality boundary:
-   inspect only the checked-out repository, local Git history, and this
-   repository's read-only GitHub issue history (during the history phase). Apply
-   loaded Skills solely as local document-quality and structural criteria—skip
-   external web-research or runtime-verification procedures they describe, and
-   omit suspected defects whose validity depends on unverified external facts.
-   Do not fetch external web pages or read other repositories. Validating
-   technical content correctness, external factual or dependency freshness, and
-   runtime tool or behavioral contracts is outside this workflow's
-   responsibility.
-3. Review every selected target completely without sampling. Read every file in
-   each selected target bundle together with the surrounding consumers, routes,
-   sibling documents, and directly linked canonical Knowledge or shared
-   references needed to judge present-state clarity, conciseness,
-   organization, authority ownership, procedural executability, and cross-file
-   redundancy or duplication. Independently reconstruct each target's readers,
-   real tasks, intended outcomes, and required context before judging the
-   existing content, and allocate depth by risk, churn, and consequence without
-   finding quotas. Preserve user-owned goals, authority boundaries, and policy
-   choices—reporting unresolved policy decisions rather than making them for
-   maintainers—while actively challenging unnecessary procedural or structural
-   complexity used to express them (such as unenforced prose-only state
-   taxonomies, nested multi-variable branch matrices, disproportionate recovery
-   protocols on optional or low-stakes paths, and Skills or references restating
-   canonical Knowledge) under
-   [Agent Skill authoring](knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md#write-skill-instructions)
-   and the installed `workflow-maintain-agent-guidance` Skill.
-   Treat Agent-consumed documents approaching their applicable UTF-8 ceilings
-   under [Agent document size limits](AGENTS.md#agent-document-size-limits) with
-   narrow remaining headroom as an automatic signal to inspect for duplication,
-   prose bloat, or missing progressive disclosure. Require a concrete reader or
-   maintenance cost and a coherent correction for any structural finding,
-   keeping static reachability and scenario reasoning distinct from observed
-   Agent behavior. Leave mechanical formatting, link syntax, and static schema
-   checks to deterministic validation unless they expose a semantic or
-   structural defect.
-4. Use local Git history (`git log`, `git diff`) alongside any change context
-   included in the manifest as diagnostic context for iterative document decay
-   across revisions—such as accumulated revision-contrast residue, bolted-on
-   caveats that contradict earlier statements, duplicated or fragmented
-   ownership, or leaked review justifications—allocating deeper historical
-   inspection to heavily churned targets while evaluating every selected target
-   as one complete present-state document rather than only a narrow diff.
-5. Classify every actionable
-   [verification finding](GLOSSARY.md#verification-finding) strictly as
-   `modification-required`, with supporting evidence or reasoning, the smallest
-   coherent remediation, and observable acceptance criteria. Treat the smallest
-   coherent remediation as the design bar for keeping each proposed fix clean
-   and proportionate, not as a reason to suppress an established cross-file
-   duplication, fragmented-ownership, or macro simplification finding. Report
-   internal contradictions within a document or across related targets as
-   `modification-required`, stating the conflicting passages, why they conflict,
-   and the maintainer choice or smallest coherent resolution required.
+1. Verify that the checked-out commit matches the manifest's `revision`. Resolve
+   `reviewTargetIds` against `targetCatalog` to give the reviewer every file in
+   every selected target at that revision. Use only the checked-out repository
+   and local Git history as review evidence, and this repository's read-only
+   GitHub issue history during the history phase. Do not fetch external web
+   pages, read other repositories, or execute reviewed artifacts. The review
+   covers local document quality and structure, not technical correctness,
+   external factual or dependency freshness, or runtime and behavioral
+   verification.
+2. Read the root [repository instructions](AGENTS.md) and invoke the installed
+   [`ask-kb`](knowledge-base/plugins/knowledge-base/skills/ask-kb/SKILL.md)
+   Plugin entrypoint in **read-only assessment mode**. Under `ask-kb`, use
+   [`workflow-review-files`](knowledge-base/plugins/knowledge-base/skills/workflow-review-files/SKILL.md)
+   as the primary reviewer for the manifest scope. Follow its present-state
+   methodology and applicable review checklists, including documentation and
+   Agent guidance, within this workflow's evidence and output boundaries.
+3. Apply the [repository architecture](AGENTS.md#repository-architecture) and
+   dependency boundaries to document structure and ownership. Treat narrow
+   headroom under the applicable [UTF-8 size ceilings](AGENTS.md#agent-document-size-limits)
+   as a signal for deeper document review. Use manifest change context and,
+   when useful, local Git history to diagnose iterative decay across revisions,
+   especially in heavily churned targets. Judge each complete selected target
+   at the pinned revision; history is diagnostic context, not review scope.
+4. Carry every confirmed in-scope finding and its locked severity through
+   consolidation (for both direct and delegated reviews) into history
+   comparison before emitting any safe outputs.
 
 ## Failure recovery
 
@@ -351,6 +316,5 @@ After completing the review phase, apply the imported
 [shared history phase](.github/workflows/shared/verification-history-and-emission.md#history-phase)
 and
 [shared finding-emission rules](.github/workflows/shared/verification-history-and-emission.md#finding-events)
-included in this prompt. Every emitted finding under this task contract uses
-only `modification-required`, and an empty target manifest exits immediately
-under [Empty-window fast path](#empty-window-fast-path).
+included in this prompt. This workflow emits `modification-required` only (it
+does not emit `verification-inconclusive`).

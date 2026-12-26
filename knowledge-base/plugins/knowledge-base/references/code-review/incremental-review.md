@@ -4,10 +4,8 @@
 
 This reference defines the storage-agnostic incremental review protocol shared
 by diff-review and pull-request-review workflows. Read it only when a
-verifiable prior review baseline exists (user-supplied prior commit/round,
-earlier turn in this session, prior published review by the active reviewer
-tied to a commit SHA, or caller-supplied snapshot). Outer callers own durable
-cross-run state persistence.
+verifiable prior review baseline exists. Outer callers own durable cross-run
+state persistence.
 
 ## When to update
 
@@ -87,18 +85,15 @@ Once `delta_base` resolves, evaluate `delta_base..current_head` and—whenever
 first to select the exact incremental path:
 
 - **Delta incremental** (`delta_base..current_head` is non-empty, or `M1 != M2`
-  with PR-impacting upstream overlap): review `delta_base..current_head`, any
-  PR-impacting upstream overlap, its blast radius across affected files and
-  callers, new framing or check updates, and all open prior blockers.
+  with PR-impacting upstream overlap): inspect `delta_base..current_head`, any
+  PR-impacting upstream overlap, its blast radius, and open prior blockers.
 - **No-code-delta incremental rerun** (`delta_base..current_head` is empty—
   including when `prior_reviewed_head == current_head`—and, whenever
-  `M1 != M2`, no PR-impacting upstream overlap exists): inspect new discussion
-  updates, author evidence, authoritative spec/ADR updates, and check results,
-  re-verifying open blockers and fragile assumptions against `current_head`.
-  Skip re-auditing clean untouched files unless new evidence invalidates prior
-  coverage or deferred-micro backfill triggers below; head equality determines
-  only the rerun reporting label in
-  [Code review output](review-output.md#5-compact-metadata-footer).
+  `M1 != M2`, no PR-impacting upstream overlap exists): re-verify open blockers
+  and fragile assumptions against new discussion, contract, or check updates;
+  skip re-auditing clean untouched files unless new evidence invalidates prior
+  coverage or deferred-micro backfill triggers below (head equality determines
+  only the rerun reporting label at output formatting).
 
 On a **Full-review reset** (including a merge conflict, incompatible base
 change, unverified merge-driver safety, or unreachable prior head), prior
@@ -113,12 +108,13 @@ reassessment, not architectural approval.
 
 When entering **Delta incremental** mode (or verifying whether an empty
 `delta_base..current_head` after `M1 != M2` has PR-impacting upstream overlap),
-inspect the code delta `delta_base..current_head` (`--stat`, targeted diffs
-with rename/move detection, full affected files, blast radius, comparison-base
-contracts, and previously verified invariants) **before** reading author
-replies or checking off prior blockers. Then reconcile authoritative
-requirements against untrusted author narrative per
-[Code review methodology](review-methodology/review-methodology.md#bias-resistant-three-pass-review).
+apply [Pass 1: Structural sensing](pass-1-sensing.md#change-review) to
+`delta_base..current_head` (including its blast radius across affected files
+and callers, file-origin verification, comparison-base contracts, and
+previously verified invariants) **before** reading author replies or checking
+off prior blockers. Then reconcile authoritative requirements against untrusted
+author narrative per
+[Change review context reconciliation](pass-2-macro.md#change-review).
 
 ### Post-sync integration check (when comparison base advanced)
 
@@ -145,29 +141,25 @@ Focus investigation proportionately to the PR and repository:
 ### Incremental Pass 2 and Pass 3 execution
 
 Re-evaluate
-[applicable Handbooks, Workflows, and Skills](review-methodology/review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
+[applicable Handbooks, Workflows, and Skills](review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
 over the delta, any PR-impacting post-sync overlap, its blast radius, and all
 open prior blockers (including on no-code-delta reruns and fresh sessions),
 then apply Pass 2 and Pass 3 for the active incremental scope:
 
 - **Delta incremental (non-empty `delta_base..current_head`, or PR-impacting
-  post-sync overlap):** Run Pass 2
-  ([Macro design review](macro-design-review.md)) and Pass 3
-  ([Pass 3 checklist selection](review-methodology/checklist-selection.md) and
-  every changed hunk and affected overlap file) over the delta, affected
-  post-sync overlap, its blast radius, non-superseded open blockers, and
-  red-line surfaces, scaling cross-file exploration proportionately and
-  recording footer tokens per
-  [Code review output](review-output.md#5-compact-metadata-footer).
+  post-sync overlap):** Run [Pass 2: Macro design review](pass-2-macro.md) and
+  [Pass 3](review-methodology.md#three-pass-review-pipeline) across the delta
+  (every changed hunk and affected overlap file), its blast radius,
+  non-superseded open blockers, and red-line surfaces, scaling cross-file
+  exploration proportionately.
 - **Multi-round macro-erosion escalation:** Expand Pass 2 from the delta to the
   **complete resulting affected unit** (`comparison base..current_head`)—then
   run Pass 3 or
-  [Scoped Early-Exit](macro-design-review.md#scoped-early-exit)—whenever:
+  [Scoped Early-Exit](review-methodology.md#scoped-early-exit)—whenever:
   - the delta introduces new or cross-cutting behavior, abstractions, or
     dependencies;
-  - the delta introduces a large file or pushes an authored file past
-    comparison-base size limits (or ~500 lines) with suspected mixed
-    responsibilities ([File cohesion and splitting review](file-cohesion-review.md));
+  - the delta triggers large-file or mixed-responsibility scrutiny per
+    [File cohesion and splitting review](file-cohesion-review.md#separate-cohesion-defects-from-size-triggers);
   - accumulated patch rounds show structural decay across code, tests, docs, or
     Agent guidance (layered conditionals, duplication, boundary erosion,
     trial-and-error residue, roundabout patches, bolted-on contrastive
@@ -175,27 +167,32 @@ then apply Pass 2 and Pass 3 for the active incremental scope:
   - successive rounds uncover new edge-case defects in the same custom
     technical capability (treat recurring churn as evidence when reassessing
     its build-vs.-adopt premise).
+- **Build-vs.-adopt blocker withdrawal:** Reassess a prior build-vs.-adopt
+  blocker against the justified custom-ownership predicate in
+  [Pass 2: Macro design review](pass-2-macro.md#concrete-evidence-and-authorized-scope-blocking-bar).
+  Withdraw it only when new grounded evidence, an authoritative decision-owner
+  selection, or newly recorded maintained-artifact rationale closes the
+  remaining gap so the full predicate is satisfied (a PR reply alone never
+  satisfies a missing maintained-artifact record). Withdrawal unlocks
+  deferred-micro backfill below over that unit.
 - **Deferred micro backfill (after prior Scoped Early-Exit):** Evaluate each
   deferred area independently:
-  - Once its blocking macro defect resolves, is withdrawn (including per
-    [Build-vs.-adopt blocker withdrawal](macro-design-review.md#build-vs-adopt-blocker-withdrawal)),
-    or is reclassified—even on a no-code-delta rerun—run Pass 2 on the
-    resulting design and **backfill full Pass 3** across
+  - Once its blocking macro defect resolves, is withdrawn (including under
+    **Build-vs.-adopt blocker withdrawal** above), or is reclassified, run
+    Pass 2 on the resulting design and **backfill full Pass 3** across
     `comparison base..current_head` for that area (staying in Scoped Early-Exit
     if a new foundational macro defect appears). Full Pass 3 backfill applies
-    uniformly regardless of how the prior round entered
-    [Scoped Early-Exit](macro-design-review.md#scoped-early-exit): it performs
-    the first micro inspection when Pass 3 was skipped in Pass 2, and performs
-    intentional full reassessment—including on an unchanged-head withdrawal—when
-    late Pass 3b escalation previously withheld non-red-line local findings
-    inside that area.
+    uniformly to both Pass 2 skipped-micro and late Pass 3b withheld-micro
+    entries, including no-code-delta reruns and unchanged-head withdrawals.
   - While its foundational macro defect stays `still open`, keep that area
     deferred and review new independent changes, newly unlocked areas, and the
     three red lines across the full diff.
-- **No-code-delta incremental rerun without backfill:** Inspect discussion
-  updates, author evidence, authoritative contract updates, checks, and open
-  blockers directly and record the code-free rerun tokens per
-  [Code review output](review-output.md#5-compact-metadata-footer).
+- **No-code-delta incremental rerun without unlocked backfill or invalidated
+  prior coverage:** Inspect discussion updates, author evidence, authoritative
+  spec/ADR updates, check results, open blockers, and fragile assumptions
+  against `current_head`. Apply the
+  [pre-output verdict lock](review-methodology.md#lock-the-verdict-before-output)
+  to the resulting findings before advancing to output formatting.
 
 ### Bidirectional verification of prior blockers
 

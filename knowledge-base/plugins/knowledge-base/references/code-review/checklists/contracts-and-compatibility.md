@@ -5,10 +5,13 @@ remain clear, consistent, compatible where expected, and safe to evolve.
 
 ## What to inspect
 
-- Compare every changed public API, CLI, config, wire, persisted, migration,
-  error, or LLM/MCP tool interface against its comparison-base definition and
-  known callers, checking accepted ADRs, specs, or major-version migration
-  plans to establish whether breaking changes are explicitly authorized.
+- Check in-scope public API, CLI, config, wire, persisted, migration, error,
+  and LLM/MCP tool interfaces against their contracts and live callers.
+  For changed interfaces, compare against the comparison-base definition
+  and check accepted ADRs, specs, or major-version migration plans for
+  explicit authorization to break compatibility. For present-state
+  interfaces, verify current behavior against published guarantees,
+  supported consumers, and persisted-state obligations before proposing a fix.
 
 ## Defect signals
 
@@ -32,7 +35,8 @@ remain clear, consistent, compatible where expected, and safe to evolve.
 
 - **`High` (blocking):** Unauthorized breaking public API, exported interface,
   CLI, config, wire, or persisted-format changes (including signature-preserving
-  behavioral breaks), or irreversible/mixed-version-incompatible migrations.
+  behavioral breaks), live violations of published external contracts, or
+  irreversible/mixed-version-incompatible migrations.
 - **`Medium` (blocking):** Verified contract ambiguities, inconsistent
   defaults/precedence, missing fail-closed validation, inconsistent error
   semantics or unstable error identifiers, LLM/MCP tool schema/validation/output

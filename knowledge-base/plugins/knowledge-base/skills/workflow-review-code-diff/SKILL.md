@@ -11,18 +11,12 @@ evidence-backed workflow, and deliver a clear local review recommendation.
 ## Workflow
 
 1. **Load core references and establish safety boundaries:**
-   - Resolve packaged links relative to this `SKILL.md`, read
-     [Selecting Git change comparison endpoints](../../knowledge/git/change-comparison-semantics.md)
-     and [Code review methodology](../../references/code-review/review-methodology/review-methodology.md)
-     in full, and evaluate always-applicable or request-indicated installed
-     Handbooks, Workflows, and environment Skills at start.
-   - Keep the repository strictly read-only and non-executing by default: never
-     edit files, switch branches, create commits, or disturb working-tree
-     state, and never execute candidate tests, builds, scripts, hooks, or
-     package installs unless the user explicitly requested read-only local
-     verification, the code is trusted, and no active policy forbids execution.
+   - Resolve packaged links relative to this `SKILL.md`. Read
+     [Code review methodology](../../references/code-review/review-methodology.md)
+     in full and apply its safety, reliability, and guidance-selection rules
+     starting now.
 2. **Resolve and verify comparison endpoints:**
-   - Apply [Selecting Git change comparison endpoints](../../knowledge/git/change-comparison-semantics.md)
+   - Read and apply [Selecting Git change comparison endpoints](../../knowledge/git/change-comparison-semantics.md)
      to pin exact comparison endpoints (immutable commit SHAs or working-tree
      state against an immutable base SHA), keeping three-dot merge-base
      comparisons (`A...B`) distinct from two-dot direct tree comparisons
@@ -43,35 +37,24 @@ evidence-backed workflow, and deliver a clear local review recommendation.
      revision is unreachable or the diff is empty, stop and report the exact
      state.
 3. **Check incremental eligibility (conditional):**
-   - Only when a verifiable prior review baseline exists (user-supplied prior
-     commit or round, an earlier review turn in this session, or a
-     caller-supplied review-state snapshot), read
+   - When a verifiable prior review baseline exists (user-supplied prior commit
+     or round, an earlier review turn in this session, or a caller-supplied
+     review-state snapshot), read
      [Incremental code review](../../references/code-review/incremental-review.md)
-     and establish **Full** vs. **Incremental** mode before reading framing
-     prose or checklists.
+     and select **Full** vs. **Incremental** mode before reading framing prose
+     or checklists.
 4. **Execute the review and lock the verdict:**
-   - Execute the comparison-base-governed review in
-     [Code review methodology](../../references/code-review/review-methodology/review-methodology.md)
-     (or [Incremental code review](../../references/code-review/incremental-review.md)
-     when Step 3 selects Incremental mode), loading
-     [Macro design review](../../references/code-review/macro-design-review.md)
-     for Pass 2 and
-     [Pass 3 checklist selection](../../references/code-review/review-methodology/checklist-selection.md)
-     for Pass 3 on every reviewed diff (no-code-delta incremental reruns without
-     deferred backfill follow Step 3's incremental protocol). Complete Pass 3a
-     discovery before Pass 3b grounded symmetric verification, and lock all
-     findings, severities, and the recommended verdict before Step 5. On large
-     or cross-cutting diffs, consider
-     [Optional read-only helper subagents](../../references/code-review/review-methodology/review-methodology.md#optional-read-only-helper-subagents).
-   - If missing context, unreachable revisions, or access limits prevent a
-     reliable review, stop immediately, explain the limitation, and ask how to
-     proceed (or fail closed non-interactively).
+   - In **Full** mode, run the three-pass pipeline in
+     [Code review methodology](../../references/code-review/review-methodology.md#three-pass-review-pipeline)
+     in **Change review** mode, loading each stage reference as that stage
+     begins.
+   - In **Incremental** mode, follow
+     [Incremental code review](../../references/code-review/incremental-review.md).
 5. **Format and deliver the local review:**
-   - Only after Step 4 locks findings, severities, and the recommended verdict,
-     read [Code review output](../../references/code-review/review-output.md)
-     and deliver the deduplicated local recommendation in the user's
-     conversation language (unless another language was requested) without
-     re-grading, softening, or dropping locked findings.
+   - Only after Pass 3b locks findings, severities, and the recommended
+     verdict, read
+     [Code review output](../../references/code-review/review-output.md) and
+     deliver the local review recommendation.
 
 ## Completion criteria
 
@@ -82,9 +65,9 @@ Complete only when all applicable conditions hold:
 - Repository files, branches, and working-tree state stayed untouched, and no
   unauthorized candidate code or commands executed.
 - The review satisfied every applicable rule in
-  [Code review methodology](../../references/code-review/review-methodology/review-methodology.md),
+  [Code review methodology](../../references/code-review/review-methodology.md),
   [Incremental code review](../../references/code-review/incremental-review.md)
   (when incremental), and
   [Code review output](../../references/code-review/review-output.md)—including
-  Pass 3a/3b grounded symmetric verification, the Step 5 verdict lock, and the
-  metadata footer—or stopped cleanly on a reliability limit.
+  Pass 3a/3b grounded symmetric verification, the pre-output verdict lock, and
+  the metadata footer—or stopped cleanly on a reliability limit.

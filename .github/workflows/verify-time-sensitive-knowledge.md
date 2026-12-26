@@ -64,37 +64,20 @@ post-steps:
 
 # Verify time-sensitive Knowledge
 
-Read the read-only target manifest at `/content-verification-targets.json` and
-verify every selected target at its pinned revision, treating each target
-independently and preserving exact target IDs in all notes and safe outputs.
-
 ## Analysis phase
 
-1. Read the root [repository instructions](AGENTS.md),
-   [plugin Knowledge rules](knowledge-base/AGENTS.md#knowledge), each owning
-   plugin's Knowledge Catalog (including the base
-   [Knowledge Catalog](knowledge-base/plugins/knowledge-base/knowledge/index.md)),
-   and the target manifest, then plan target inspection under the shared
-   coordinator and subagent delegation rules
-   so every selected target file is read completely (either directly for small
-   workloads or across assigned read-only subagent clusters for larger
-   workloads). Apply the
-   [shared review criteria](.github/workflows/shared/content-verification.md#review-phase)
-   and
-   [evidence and completion rules](.github/workflows/shared/content-verification.md#evidence-access-and-completion).
-2. Evaluate each target's technical correctness, external dependency freshness,
-   reasoning, assumptions, applicability, and practical recommendations using
-   current authoritative external sources and representative counterexamples.
-   Recheck evolving platform behavior, upstream versions or guarantees, and
-   product-specific empirical claims against evidence suited to their stated
-   scope.
-3. Verify each leaf's `time-sensitive` Knowledge Type classification, continued
-   necessity, Scope and `When to update` truthfulness against its body, and
-   same-plugin installed runtime routing from Plugin entrypoints, Workflow
-   Skills, and Handbooks under
-   [plugin Knowledge rules](knowledge-base/AGENTS.md#knowledge) (tracing actual
-   selecting conditions and complete-file or context-sufficient-section routes).
-4. Record each current `modification-required` or `verification-inconclusive`
-   finding under the shared rules, retaining repository paths and source URLs
-   needed to evaluate every finding, including cited sources whose validity or
-   accessibility is itself at issue.
+Read the target manifest at `/content-verification-targets.json`, the root
+[repository instructions](AGENTS.md), the
+[plugin Knowledge rules](knowledge-base/AGENTS.md#knowledge), and each owning
+plugin's Knowledge Catalog (including the base
+[Knowledge Catalog](knowledge-base/plugins/knowledge-base/knowledge/index.md)).
+Follow the
+[shared present-state review phase](.github/workflows/shared/content-verification.md#review-phase)
+with these category checks:
+
+- Recheck evolving platform behavior, upstream versions and guarantees, and
+  product-specific empirical claims against current authoritative external
+  evidence suited to their stated scope.
+- Verify each leaf's `time-sensitive` Knowledge Type classification, Scope and
+  `When to update` truthfulness against its body, and same-plugin installed
+  runtime routing from Plugin entrypoints, Workflow Skills, and Handbooks.

@@ -7,7 +7,7 @@ process hygiene, and clear separation from deterministic linters.
 
 ## What to inspect
 
-- **Platform, builder, and base-image baselines:** Confirm comparison-base
+- **Platform, builder, and base-image baselines:** Confirm the authoritative
   builder/frontend versions, target runtime platform (Docker/Compose versus
   Kubernetes), and base-image defaults—including packaged files inside
   directories overlaid by `COPY` (even when only copied runtime config files
@@ -48,7 +48,7 @@ process hygiene, and clear separation from deterministic linters.
   `set -e`, non-portable `pipefail` under `/bin/sh` (`dash`), entrypoints
   missing `exec "$@"` or PID 1 signal/`STOPSIGNAL`/zombie-reaping, or frontend
   flags (`COPY --link` non-numeric `--chown`/symlinks, `COPY --parents`,
-  `type=secret,env=`) unsupported by the comparison-base builder.
+  `type=secret,env=`) unsupported by the project's applicable builder.
 
 ## Severity calibration
 

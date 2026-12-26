@@ -9,17 +9,16 @@ boundaries.
 
 - **Authoritative sources, routes, and budgets:** Cross-check commands, flags,
   inputs, paths, schemas, defaults, tool contracts, examples, and API/runtime/
-  protocol/OS/platform semantics against the candidate revision, comparison-base
-  code/config, glossaries, ADRs, and authoritative external primary sources.
+  protocol/OS/platform semantics against the inspected revision and the active
+  review mode's authoritative code, config, glossaries, ADRs, and external
+  primary sources.
   Verify relative links, anchors, reading routes, and single-source owners. For
   Skills (`SKILL.md`), repo instructions (`AGENTS.md`/`CLAUDE.md`), checklists,
   `*.agent.md`, and prompts, measure UTF-8 byte lengths directly against
   repository and target-client ceilings.
-- **Fresh-reader continuity and signal density:** Read complete modified
-  sections without edit history (comparing `-` vs. `+` lines for
-  superseded-concept echoes), verify independent reader justification for new
-  standalone docs/sections, and check for duplicated source caches or low-signal
-  filler.
+- **Fresh-reader continuity and signal density:** Read complete scoped
+  sections as a fresh reader; verify independent reader justification for
+  standalone docs/sections and check for duplicated source caches or filler.
 
 ## Defect signals
 
@@ -39,8 +38,10 @@ boundaries.
   1. **Triggers (cues, never mechanical bans):** Contrastive or temporal
      phrasing (`not X, but/rather Y`, `instead of`, `no longer`,
      `previously`/`formerly`, or equivalents like `"不是…而是…"`, `"不再…"`,
-     `"此前/改为…"`) or new negations/caveats echoing `-` diff lines or
-     review-thread defenses.
+     `"此前/改为…"`) or negations/caveats reading like review-thread
+     defenses. In change review, compare `-` and `+` lines for echoes. In
+     present-state review, look for cues in the current prose; permitted local
+     history may corroborate but is not required.
   2. **Semantic check** per
      [Maintained document quality](../../../knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent)
      and
@@ -55,7 +56,7 @@ boundaries.
        migration guides, deprecation notices, ADRs).
 - **Unjustified docs, stale caches, snapshot specs, duplication, and filler
   (two-step check):**
-  1. **Triggers:** New standalone docs/sections; instructions or specs copying
+  1. **Triggers:** In-scope standalone docs/sections; instructions or specs copying
      directory trees, package scripts, config defaults, file-path/step lists,
      or symbol inventories owned in source/manifests, or prescribing temporary
      snapshots as fixed requirements without naming the authority or discovery
@@ -126,18 +127,14 @@ boundaries.
   verification/enforcement gate, or breaking published external doc or
   Agent-interface contracts without authorization.
 - **`Medium` (blocking):** Every confirmed defect under **Defect signals**
-  above (except non-misleading syntax-restating comments)—including factual/
-  platform/route drift, trigger blind spots or overlaps (name the misrouting
-  scenario), missing/contradictory completion or stopping rules, measured byte-
-  budget violations, scattered prerequisites, guardrail-over-principle inversion,
-  revision-contrast residue or
-  priming negations (cite echoed `-` lines and current-state rewrite),
-  unjustified docs/stale caches/snapshot specs/duplication/no-ops/substantive
-  or repeating filler (aggregate minor filler into one `Medium` finding with
-  concrete deletion/linking/consolidation), unnecessary runtime hardcoding
-  (provide a principle-first decoupled rewrite), and unexecutable procedural
-  over-specification (outline the simpler phase, invariant, observable-state,
-  fail-closed, or tool-backed structure).
+  above (except non-misleading syntax-restating comments). Ground each finding
+  with its concrete remediation evidence: name the misrouting scenario for
+  trigger overlaps; cite present text, corroborating `-` lines when applicable,
+  and a current-state rewrite for revision-contrast residue; aggregate minor
+  filler into one `Medium` finding with concrete deletion, linking, or
+  consolidation; provide a principle-first decoupled rewrite for unnecessary
+  hardcoding; and outline the simpler phase, invariant, observable-state,
+  fail-closed, or tool-backed structure for procedural over-specification.
 - **`Low` (optional):** Strictly reserved for a single isolated minor wording,
   formatting, or readability polish on already accurate, coherent, concise,
   decoupled, within-budget prose, or non-misleading syntax-restating comments.

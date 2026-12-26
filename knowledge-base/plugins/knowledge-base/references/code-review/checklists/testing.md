@@ -1,7 +1,7 @@
 # Testing checklist
 
-Evaluate whether the change provides honest, durable automated protection for
-changed observable behavior and whether new or edited tests add independent
+Evaluate whether in-scope behavior has honest, durable automated protection
+and whether in-scope tests provide independent
 fault detection at the right seam. Treat substantial redundant, duplicate,
 mislayered, and ineffective tests as carrying the same blocking severity as
 missing coverage.
@@ -9,8 +9,8 @@ missing coverage.
 ## What to inspect
 
 - **Production branches, sibling suites, and static gates:** Before judging any
-  changed production path or substantial added, edited, or downshifted test
-  block, inspect the target production branch and search existing owning-layer
+  in-scope production path or substantial test block, inspect the target
+  production path and search existing owning-layer
   suites, downstream-owner suites, and static/schema gates (typecheck, lint,
   declarative schema validation).
 - **Mutation resistance, ownership shifts, and runners:** Check whether a
@@ -25,8 +25,9 @@ missing coverage.
 
 - **Test tampering or reward hacking:** Skipped, deleted, weakened, or
   rewritten assertions masking production defects; production code hardcoding
-  visible test inputs; or discovery/harness changes silently disabling suites.
-- **Missing automated protection:** Changed observable contracts, concurrent or
+  visible test inputs; or discovery/harness misconfigurations or changes
+  silently disabling suites.
+- **Missing automated protection:** In-scope observable contracts, concurrent or
   overlapping state transitions lacking overlap coverage, edge cases,
   rejection/security boundaries, or reachable degraded/partial/stale/
   contradictory states lacking tests and static-gate enforcement.
@@ -43,8 +44,8 @@ missing coverage.
   omitting preserved final-state or snapshot invariants; negative assertions
   without a positive control; or fragile prose/inventory snapshots replacing
   behavioral invariants.
-- **Redundant, duplicate, mislayered, or obsolete tests:** Substantial added or
-  edited blocks repeating coverage already enforced by an owning-layer test,
+- **Redundant, duplicate, mislayered, or obsolete tests:** Substantial in-scope
+  blocks repeating coverage already enforced by an owning-layer test,
   static gate, or downstream owner beyond local seam checks; costly journeys or
   matrix loops across dimensions production/wiring show cannot alter the branch
   or outcome; broad/end-to-end tests where a narrower owning seam catches the
@@ -64,7 +65,8 @@ missing coverage.
 ## Severity calibration
 
 - **`High` (blocking):** Confirmed test tampering, reward hacking, or
-  discovery/harness changes silently disabling suites or verification gates.
+  discovery/harness misconfigurations or changes silently disabling suites or
+  verification gates.
 - **`Medium` (blocking):**
   - Significant missing automated protection not enforced by static gates (name
     contract, slipping regression, owning seam).
@@ -83,5 +85,4 @@ missing coverage.
 - **`Low` (optional):** An isolated redundant assertion inside an otherwise
   valid test protecting a distinct fault, or minor test-organization polish.
   Trivial pass-throughs, constants, framework internals, and statically proven
-  invariants need no new tests; untouched pre-existing test debt stays
-  non-blocking.
+  invariants need no new tests.

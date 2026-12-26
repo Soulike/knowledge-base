@@ -3,42 +3,35 @@
 ## Scope
 
 This reference defines the shared file-level cohesion check, large-file
-scrutiny trigger, origin verification, new-vs.-existing split responsibility
-triage, and anti-over-fragmentation evidence bar for code-review and
+scrutiny trigger, new-vs.-existing split responsibility triage, and
+anti-over-fragmentation evidence bar for code-review and
 review-feedback-handling workflows. Calling workflows own orchestration,
 severity reporting, and mutation authority.
 
 ## When to update
 
 Update this reference when real reviews or feedback-handling rounds expose gaps
-in large-file triggers, exemptions, rename attribution, split responsibility
-triage, anti-over-fragmentation checks, or severity calibration.
+in large-file triggers, exemptions, split responsibility triage,
+anti-over-fragmentation checks, or severity calibration.
 
 ## Separate cohesion defects from size triggers
 
 - **Size-independent defect:** Mixing independently changing responsibilities,
   misplacing a new responsibility, or substantially degrading cohesion is a
   structural defect at **any** file size or diff line count.
-- **Large-file scrutiny trigger:** Treat any authored maintained file with
-  non-mechanical edits exceeding comparison-base limits (e.g., ESLint
-  `max-lines`)—or **roughly 500 lines** when none exists—as an automatic
-  cohesion trigger. Line count triggers inspection only; it is never a defect.
+- **Large-file scrutiny trigger:** Inspect authored maintained files exceeding
+  the applicable project limits (e.g., ESLint `max-lines`) or **roughly 500
+  lines** when none exists. Use active-revision limits in present-state
+  review; in change review, use comparison-base limits and require a
+  non-mechanical edit. Line count triggers inspection only; it is never a defect.
 - **Scope, exemptions, and mechanical touches:** Apply across human- or
   Agent-authored code, tests, CI workflows, maintained docs, Skills, and
   config. Exempt generated, lockfile, vendored, and naturally monolithic
-  pure-data, lookup-table, or snapshot files. Emit **no finding** for purely
-  mechanical touches (import-path updates, formatting, typos). Agent Markdown
+  pure-data, lookup-table, or snapshot files. In change reviews, emit
+  **no finding** for purely mechanical touches (import-path updates, formatting,
+  typos). Agent Markdown
   byte budgets belong to Pass 3's
   [`docs-and-agent-guidance`](checklists/docs-and-agent-guidance.md).
-
-## Verify file origin before assigning responsibility
-
-Never equate Git `added` status with newly authored responsibility. Check
-rename/move detection (`git diff -M` or platform metadata) and compare large
-added files against deleted files (`D` + `A` moves with edits). Classify each
-suspect file as **genuinely newly authored** or **existing / relocated**
-(evaluating relocated legacy files under existing-file rules and attributing
-only new or reshaped behavior to this change).
 
 ## Diagnose cohesion and guard against over-fragmentation
 
@@ -66,12 +59,16 @@ for maintained docs).
 
 ## Triage split responsibility and severity
 
-Ground responsibility judgments in **authoritative requirements** and
-**observable diff causal impact** per the
-[two context trust tiers](review-methodology/review-methodology.md#bias-resistant-three-pass-review).
-Untrusted PR prose and small diff size never waive a confirmed cohesion
-blocker; verified maintainer-accepted deferrals or linked tracking issues
-remain respected.
+**Present-state review:** Grade confirmed low cohesion in a scoped file as
+blocking (`Medium` by default, `High` for severe systemic harm), applying the
+same split evidence bar above.
+
+**Change review:** Before grading,
+[verify file origin](pass-1-sensing.md#verify-file-origin-before-assigning-responsibility)
+and ground responsibility judgments in **authoritative requirements** and
+**observable diff causal impact** rather than untrusted PR prose or small diff
+size. Verified maintainer-accepted deferrals or linked tracking issues remain
+respected.
 
 - **Genuinely newly authored file with low cohesion -> Blocking (`Medium`
   default):** The change owns the structure (escalate to `High` for severe
@@ -89,8 +86,7 @@ remain respected.
   3. **Untouched pre-existing low cohesion with a localized,
      responsibility-consistent edit -> Advisory (`Low`):** Keep untouched debt
      non-blocking; emit **at most one consolidated `Low` suggestion** per file
-     meeting the evidence bar, and do not repeat it incrementally unless later
-     edits worsen cohesion into a blocker.
-- **Scoped Early-Exit:** When a blocking split will substantially restructure
-  or relocate a newly added or heavily modified monolithic block, apply
-  [Scoped Early-Exit](macro-design-review.md#scoped-early-exit).
+     meeting the evidence bar.
+
+In either mode, trigger **Scoped Early-Exit** when a blocking split supersedes
+a substantial in-scope block.

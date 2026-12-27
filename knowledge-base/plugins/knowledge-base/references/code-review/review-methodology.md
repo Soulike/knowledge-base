@@ -28,10 +28,9 @@ locking.
    inspection faults prevent reliable review—missing tools or permissions,
    inaccessible targets or revisions, insufficient in-repository caller or
    contract visibility, or an unspecified or ambiguous comparison target or
-   endpoint. Unclear, unsubstantiated, or contradicted change or PR intent
-   (including a PR with no external authoritative spec whose description
-   diverges from the diff) is not a reliability limit: complete the review and
-   report a concrete blocking Pass 2 finding.
+   endpoint. Unclear, unsubstantiated, or contradicted change intent (including
+   a spec-less PR whose description diverges from the diff) is not a reliability
+   stop: complete the review and report a blocking Pass 2 finding.
 
 ## Review modes and authority
 
@@ -79,32 +78,28 @@ when entering that stage:
    [Pass 1: Structural sensing](pass-1-sensing.md) and build an uncontaminated
    behavioral map (structure, actual capabilities, file origin, obligations,
    risks) before reading framing prose.
-2. **Pass 2 — Change justification:** Ensure `ask-kb` is loaded (natively or by
-   reading [`ask-kb`](../../skills/ask-kb/SKILL.md) directly) and evaluate
-   applicable Handbooks, Workflows, and Skills per
-   [Evaluate applicable Handbooks, Workflows, and Skills](#evaluate-applicable-handbooks-workflows-and-skills).
-   Then read [Pass 2: Change justification](pass-2-justification.md) **in
+2. **Pass 2 — Change justification:** Evaluate applicable Handbooks, Workflows,
+   and Skills per
+   [Evaluate applicable Handbooks, Workflows, and Skills](#evaluate-applicable-handbooks-workflows-and-skills),
+   then read [Pass 2: Change justification](pass-2-justification.md) **in
    isolation** (without loading Pass 3 or Pass 4 references) to reconcile
    authoritative requirements against untrusted prose, run Behavioral
    Comparison against Pass 1, evaluate direction-level justification and
-   approach viability, and settle the Pass 2 outcome (`sound`, `blocking`, or
-   `early-exit (macro & micro deferred)`).
+   approach viability, and settle `Justification:`.
 3. **Pass 3 — Macro implementation design:** If Pass 2 Early-Exit superseded
    the entire active scope, record `Macro: deferred` and advance to Pass 4.
    Otherwise read [Pass 3: Macro implementation design](pass-3-macro.md) for
    non-superseded areas to derive the de-anchored simplest-design baseline, run
-   the six Macro lenses, and settle the Pass 3 outcome (`sound`, `blocking`, or
-   `early-exit (micro deferred)`).
+   the six Macro lenses, and settle `Macro:`.
 4. **Pass 4 — Micro implementation review (`4a` discovery and `4b`
    verification):**
    - **Pass 4a (high-recall candidate discovery):** Read
      [Pass 4: Checklist selection](pass-4-checklists.md), open **every**
-     matching checklist in full, load newly surfaced domain guidance via
-     `ask-kb` or Skills, and walk **every** non-superseded file in active scope
-     (in-scope diff hunks for change reviews; complete scoped artifacts for
-     present-state reviews) against selected checklists' `What to inspect` and
-     `Defect signals` (or additive/fallback criteria) plus universal
-     static-blind-spot checks per
+     matching checklist in full, and walk **every** non-superseded file in
+     active scope (in-scope diff hunks for change reviews; complete scoped
+     artifacts for present-state reviews) against selected checklists'
+     `What to inspect` and `Defect signals` (or additive/fallback criteria)
+     plus universal static-blind-spot checks per
      [Statically unchecked hardcoding](../../knowledge/code-foundation/statically-unchecked-hardcoding.md).
      Record concrete candidates without premature self-censoring or grading,
      applying [Scoped Early-Exit](#scoped-early-exit) when active.
@@ -114,10 +109,10 @@ when entering that stage:
      Before locking the verdict, run **one forward-only in-place root-cause
      synthesis check** over evidence already in context (confirmed defects plus
      prior-round churn on the same unit when available): when verified defect
-     clusters or recurring churn expose one shared Pass 3 (Macro) or Pass 2
-     (Justification) flaw whose fix supersedes local patches, elevate them in
-     place into one upstream blocker—without re-running earlier passes—and
-     apply the late-entry path of [Scoped Early-Exit](#scoped-early-exit). Then
+     clusters or recurring churn expose one shared Pass 3 or Pass 2 root cause
+     whose fix supersedes local patches, elevate them in place into one
+     upstream blocker—without re-running earlier passes—and apply the
+     late-entry path of [Scoped Early-Exit](#scoped-early-exit). Then
      [lock the verdict](#lock-the-verdict-before-output) before reading
      [Code review output](review-output.md).
 
@@ -144,25 +139,33 @@ Entry paths and deferred tiers:
 
 - **Pass 2 Early-Exit (`early-exit (macro & micro deferred)`):** Defers Pass 3
   and Pass 4 on superseded areas. Suppress Pass 3 implementation, library, or
-  refactoring advice on superseded areas; include at most one concise
-  **Mechanism-Upgrade Invariance** sentence when helpful to show why swapping a
-  local tool or library would not fix the flaw.
+  refactoring advice on superseded areas, keeping at most one concise
+  Mechanism-Upgrade Invariance sentence per
+  [Pass 2 framing](pass-2-justification.md#concrete-evidence-blocking-bar-and-human-framing)
+  when helpful.
 - **Pass 3 Early-Exit (`early-exit (micro deferred)`):** Defers line-level
   Pass 4 inspection inside superseded areas.
-- **Late Pass 4b in-place synthesis (completed-but-withheld micro work):** When
+- **Late Pass 4b in-place synthesis (completed-but-withheld work):** When
   Pass 4b's synthesis check confirms a superseding Pass 3 or Pass 2 root cause,
-  fold superseded non-red-line local patch findings (and superseded Pass 3
-  implementation advice on a Pass 2 elevation) inside superseded areas
-  concisely into the elevated upstream blocker as cost evidence, withhold them
-  as standalone findings, and update the elevated pass's outcome token
-  (`early-exit (micro deferred)` or `early-exit (macro & micro deferred)`).
+  fold superseded non-red-line local findings—and superseded Pass 3
+  implementation advice on a Pass 2 elevation—concisely into the elevated
+  upstream blocker as cost evidence, withhold them as standalone findings, and
+  reconcile outcome tokens:
+  - **Pass 3 elevation:** set `Macro:` to `early-exit (micro deferred)`.
+  - **Pass 2 elevation:** set `Justification:` to
+    `early-exit (macro & micro deferred)`, and reconcile `Macro:`—set `Macro:`
+    to `deferred` when the elevation supersedes the entire active scope (and,
+    in incremental review, no prior Pass 3 blocker remains open), or to the
+    Pass 3 outcome across the remaining non-superseded active areas (and any
+    still-open prior Pass 3 blockers) when partial.
 
 Under **Scoped Early-Exit**:
 
 1. **Record deferred scope and tier:** Track superseded areas by durable
    semantic anchor, deferred tier (`macro & micro` vs. `micro`), and whether
-   Pass 4 micro checks were skipped upfront or completed with non-red-line
-   local findings withheld after late Pass 4b synthesis.
+   deferred passes were skipped upfront or completed with superseded Pass 3
+   advice and/or non-red-line local findings withheld after late Pass 4b
+   synthesis.
 2. **Review independent non-superseded areas normally** through all remaining
    passes and matching checklists.
 3. **Report three cross-cutting red lines across the entire scope (including
@@ -234,31 +237,28 @@ context saturation (falling back to single-context review if unavailable):
    copy.
 2. **Apply symmetric verification to blockers, downgrades, and clean passes:**
    - **Confirming blocking candidates (`High` or `Medium`):** Judge whether a
-     defect holds against the **owning unit's own admitted interface, contract,
-     and applicable domain invariants** per
+     defect holds against the **owning unit's admitted interface, contract, and
+     domain invariants** per
      [Make each module self-contained across its interface](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#make-each-module-self-contained-across-its-interface),
-     checking authoritative contracts/ADRs and searching for counterexamples
-     proportionate to impact. Trace callers, inputs, reader journeys, and
-     downstream effects to establish scope and calibrate severity (`High` vs.
-     `Medium`)—rejecting a candidate as a false positive only when the unit's
-     own self-contained boundary genuinely excludes the state or the observed
-     behavior is the intended authoritative contract, never because current
-     external callers happen not to trigger it or downstream fallbacks (such as
-     fail-closed degradation) or intact outer controls currently contain blast
-     radius. Apply the same grounded evidence bar to additive and subtractive
-     requests: asking to add an abstraction, guard, or fallback requires a
-     verified shared reason to change or a failure path admitted by the owning
-     contract; asking to remove or simplify a compliant implementation requires
-     verified contract equivalence, static and dynamic/text-referenced caller
-     reachability, **test-coverage blind spots** checked so weak tests never
-     mask a live edge case, and concrete removal anchors or a simpler
-     contract-equivalent replacement (never a vague `"rewrite shorter"` or
-     `"simplify"` prompt)—whereas Pass 2 unsoundness, alignment, or net-ROI
-     rejections require concrete observable proof of the flaw or carrying cost
-     rather than equivalence to a broken premise. When repository evidence
-     points to a plausible external consumer, dynamic entry point, or
-     unresolved compatibility obligation outside local verification, note the
-     uncertainty instead of demanding deletion.
+     checking authoritative contracts/ADRs and counterexamples proportionate to
+     impact. Trace callers, inputs, reader journeys, and downstream effects to
+     calibrate severity (`High` vs. `Medium`)—rejecting a candidate only when
+     the unit's own boundary excludes the state or the behavior is the intended
+     authoritative contract, never because current callers happen not to
+     trigger it or downstream fallbacks/outer controls currently limit blast
+     radius. Hold additive and subtractive requests to the same evidence bar:
+     adding an abstraction, guard, or fallback requires a verified shared
+     reason to change or a contract-admitted failure path; removing or
+     simplifying compliant code requires verified contract equivalence, static
+     and dynamic/text-referenced caller reachability, **test-coverage blind
+     spots** checked so weak tests never mask a live edge case, and concrete
+     removal anchors or a simpler contract-equivalent replacement (never a
+     vague `"simplify"` prompt)—whereas Pass 2 rejections require concrete
+     observable proof of unsoundness, mismatch, or net carrying cost rather
+     than equivalence to a broken premise. Note uncertainty rather than
+     demanding deletion when evidence suggests a plausible external consumer,
+     dynamic entry point, or unresolved compatibility obligation outside local
+     verification.
    - **Testing proposed `Low` downgrades (anti-downgrade invariant):** Before
      grading any confirmed finding as `Low` or `Nit`, check the universal
      `High`/`Medium` rubric and active domain blocking floors in item 4 below.

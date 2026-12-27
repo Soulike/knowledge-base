@@ -100,9 +100,10 @@ Write plain, natural prose scaled to the scope's size and complexity:
   Early-Exit** (`macro & micro` deferred, skipping Pass 3 implementation fixes
   and Pass 4 line-level checks on superseded areas) from **Pass 3 Early-Exit**
   (`micro` deferred, skipping Pass 4 line-level checks), or noting when
-  non-red-line local findings were withheld after late Pass 4b in-place
-  synthesis—and confirm that independent non-superseded areas and the three
-  cross-cutting red lines were checked.
+  superseded Pass 3 implementation advice and/or non-red-line local findings
+  were withheld after late Pass 4b in-place synthesis—and confirm that
+  independent non-superseded areas and the three cross-cutting red lines were
+  checked.
 
 ### 3. Prior blocking findings (incremental reviews with prior blockers)
 
@@ -178,10 +179,12 @@ Required fields and values:
   `none`.
 - **Justification:** the recorded Pass 2 outcome token (`sound`, `blocking`, or
   `early-exit (macro & micro deferred)`).
-- **Macro:** the recorded Pass 3 outcome token across non-superseded active
-  areas (`sound`, `blocking`, or `early-exit (micro deferred)`—including when
-  Pass 2 Early-Exit superseded only part of the scope), or `deferred` only when
-  Pass 2 Early-Exit superseded the entire active scope.
+- **Macro:** the recorded Pass 3 outcome token across remaining non-superseded
+  active areas and any still-open prior Pass 3 blockers (`sound`, `blocking`,
+  or `early-exit (micro deferred)`—including under partial upfront or late
+  Pass 4b Pass 2 Early-Exit), or `deferred` only when upfront or late Pass 4b
+  Pass 2 Early-Exit supersedes the entire active scope and no prior Pass 3
+  blocker remains open.
 - **Checklists:** comma-separated backticked sorted list of applied built-in
   and additive custom checklist IDs (using its declared ID when specified, else
   a concise kebab-case slug from its title, falling back to its filename),

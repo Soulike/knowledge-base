@@ -25,10 +25,8 @@ intra-PR
   pre-output verdict lock), and
   [Code review output](../../../references/code-review/review-output.md). Each
   subagent stays read-only, never publishes remotely, never prompts the user
-  directly, and returns a fail-closed gap report when missing tools,
-  permissions, revision access, caller visibility, or target/endpoint ambiguity
-  prevent reliable judgment (reporting unclear, unsubstantiated, or contradicted
-  PR intent as a Pass 2 finding rather than a stop).
+  directly, and returns a fail-closed gap report strictly on
+  [Safety and reliability limits](../../../references/code-review/review-methodology.md#safety-and-reliability-limits).
 
 ## Endpoint discovery and concurrent Git safety
 
@@ -63,9 +61,9 @@ intra-PR
 
 ## Per-PR fault isolation, output, and publication boundaries
 
-- **Independent fault isolation:** A tool failure, unreachable revision,
-  permission gap, or target/endpoint ambiguity stops only that PR without
-  discarding completed independent reviews.
+- **Independent fault isolation:** A reliability stop per
+  [Safety and reliability limits](../../../references/code-review/review-methodology.md#safety-and-reliability-limits)
+  isolates to the affected PR without discarding completed independent reviews.
 - **Output layout:** Lead with a compact **cross-PR overview table** (PR ID,
   reviewed `head` SHA or stop status, recommended verdict, finding counts by
   severity, and stop/gap note), followed by each PR's formatted local report.

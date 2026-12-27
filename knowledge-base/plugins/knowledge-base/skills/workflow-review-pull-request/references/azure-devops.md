@@ -35,6 +35,10 @@ with Azure Repos' pull-request model:
   commit prose, linked work items, review threads, and policy/build evaluations
   until Pass 2, except inspecting a prior review thread's commit or iteration
   context when checking incremental eligibility.
+- During Pass 2, inspect PR prose, linked work items, comment threads,
+  policy/build evaluations, and PR reviewer records (`reviewers`, including
+  reviewer identity, `vote`, and `isRequired` where exposed) when assessing
+  human decision-owner context.
 
 ## Publication choices
 

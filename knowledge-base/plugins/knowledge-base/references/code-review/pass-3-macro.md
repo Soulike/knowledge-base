@@ -237,6 +237,8 @@ Pass 4:
   supersedes implementation or maintained-artifact areas; follow Scoped
   Early-Exit to defer Pass 4 on superseded areas while reviewing independent
   non-superseded areas and the three cross-cutting red lines.
-- **`deferred`:** Pass 2 Early-Exit superseded the entire active scope, so
-  Pass 3 did not run on any area (Pass 4 still checks the three cross-cutting
-  red lines across the full scope).
+- **`deferred`:** Pass 2 Early-Exit superseded the entire active scope (with no
+  still-open prior Pass 3 blocker in incremental review), so Pass 3 either did
+  not run on any area or had all its implementation findings superseded and
+  withheld by late Pass 4b Pass 2 synthesis (Pass 4 still checks the three
+  cross-cutting red lines across the full scope).

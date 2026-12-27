@@ -1,14 +1,14 @@
 # Maintain code-review checklists
 
-Use this reference when authoring, updating, or reviewing the built-in Pass 3
+Use this reference when authoring, updating, or reviewing the built-in Pass 4
 domain checklists under
 [references/code-review/checklists/](../../../../knowledge-base/plugins/knowledge-base/references/code-review/checklists/).
 
 Delegate general diagnostic-cue authoring craft one-way to
 [Write Skill instructions](../../../../knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md#write-skill-instructions),
-and delegate the runtime Pass 3a/3b three-section consumption contract one-way
+and delegate the runtime Pass 4a/4b three-section consumption contract one-way
 to
-[Pass 3: Checklist selection](../../../../knowledge-base/plugins/knowledge-base/references/code-review/pass-3-checklists.md#pass-3-selection-paths)
+[Pass 4: Checklist selection](../../../../knowledge-base/plugins/knowledge-base/references/code-review/pass-4-checklists.md#pass-4-selection-paths)
 without restating either here.
 
 ## Keep the three-section boundary non-overlapping

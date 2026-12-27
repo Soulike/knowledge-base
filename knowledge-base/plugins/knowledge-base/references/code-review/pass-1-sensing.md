@@ -9,18 +9,21 @@ methodology, complete Pass 1 sensing here, and advance to Pass 2.
 ## When to update
 
 Update this reference when reviews expose a gap in code-first or
-complete-artifact sensing, file-origin attribution, or local history diagnostic
-limits.
+complete-artifact sensing, behavioral-map capture, file-origin attribution, or
+local history diagnostic limits.
 
 ## Shared Pass 1 discipline
 
-Inspect actual artifacts and governing contracts **before** reading framing
-prose, titles, commit messages, or prior review commentary. Read complete
-in-scope units and—where permitted without absorbing surrounding artifacts into
-the finding scope—adjacent callers, reader entrypoints, contracts, ADRs, and
-sibling utilities across the **full affected responsibility**. Form a
-provisional map of structure, responsibilities, obligations, risks, and
-hypotheses before entering Pass 2.
+Inspect actual artifacts and authoritative governing contracts **before**
+reading PR titles, PR descriptions, commit messages, linked-issue prose, review
+threads, or author replies. Read complete in-scope units and—where permitted
+without absorbing surrounding artifacts into the finding scope—adjacent
+callers, reader entrypoints, contracts, ADRs, and sibling utilities across the
+**full affected responsibility**. Produce an uncontaminated **behavioral map**
+of what the in-scope artifacts actually do—observed capabilities, state
+transitions, dependencies, permanent machinery, contract or interface changes,
+responsibilities, obligations, and risks—before entering Pass 2 so Pass 2
+Behavioral Comparison tests claims against independently observed behavior.
 
 ## Change review
 
@@ -28,7 +31,7 @@ hypotheses before entering Pass 2.
   criteria, a compact diff summary with rename/move detection and net additions
   versus deletions (skipping wholesale lockfile or generated-file dumps), and
   targeted diffs. Flag authored large files with non-mechanical edits and diffs
-  with disproportionate net additions for Pass 2 scrutiny.
+  with disproportionate net additions for Pass 3 scrutiny.
 
 ### Verify file origin before assigning responsibility
 
@@ -43,8 +46,8 @@ change.
 ## Present-state review
 
 - **Complete-artifact sensing:** Read the complete in-scope authored artifacts
-  and map their responsibilities, routes, and dependencies before forming
-  provisional defect hypotheses.
+  and map their actual capabilities, responsibilities, routes, dependencies, and
+  live obligations before entering Pass 2.
 - **Optional local Git history as diagnostic lead only:** Inside a Git
   repository, when permitted by the caller, consult read-only local history to
   diagnose suspected cross-revision iterative decay (such as layered caveats,

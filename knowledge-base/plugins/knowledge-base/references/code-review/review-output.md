@@ -4,7 +4,7 @@
 
 This reference defines the shared voice, language selection, deduplication,
 structure, and metadata footer for local present-state and diff reports and
-locally or remotely delivered pull-request reviews. Present the locked Pass 1–4
+locally or remotely delivered pull-request reviews. Present the locked review
 findings, severities, and recommended verdict as-is without re-grading,
 softening, dropping, folding blocking defects into optional prose, or
 reinterpreting them. Calling workflows own publication authorization, platform
@@ -12,7 +12,7 @@ API mechanics, and completion verification.
 
 An automated caller with its own task output contract controls final
 serialization instead of the Markdown layouts below. Emit every locked
-Pass 4b finding with its locked severity in the caller's format; if the
+verified finding with its locked severity in the caller's format; if the
 contract cannot represent them, stop and report the contract conflict rather
 than emit a partial result.
 
@@ -56,8 +56,8 @@ Select output language strictly by delivery destination:
 
 ### 1. Recommended verdict heading
 
-Derive the verdict heading directly from the locked Pass 1–4 finding set,
-framing every review strictly as a recommendation:
+Derive the verdict heading directly from the locked finding set, framing every
+review strictly as a recommendation:
 
 **Change reviews** (local diff and PR):
 
@@ -96,12 +96,12 @@ Write plain, natural prose scaled to the scope's size and complexity:
   and where they sit in plain words upfront (blockers first) so readers grasp
   what needs attention before opening individual hunks.
 - **Disclose Scoped Early-Exit when active:** State which superseded areas
-  are deferred and which passes were deferred—distinguishing **Pass 2
-  Early-Exit** (`macro & micro` deferred, skipping Pass 3 implementation fixes
-  and Pass 4 line-level checks on superseded areas) from **Pass 3 Early-Exit**
-  (`micro` deferred, skipping Pass 4 line-level checks), or noting when
-  superseded Pass 3 implementation advice and/or non-red-line local findings
-  were withheld after late Pass 4b in-place synthesis—and confirm that
+  are deferred and which stages were deferred—distinguishing **Justification
+  Early-Exit** (`macro & micro` deferred, skipping Macro implementation fixes
+  and Micro line-level checks on superseded areas) from **Macro Early-Exit**
+  (`micro` deferred, skipping Micro line-level checks), or noting when
+  superseded Macro implementation advice and/or non-red-line local findings
+  were withheld after late Verification in-place synthesis—and confirm that
   independent non-superseded areas and the three cross-cutting red lines were
   checked.
 
@@ -125,8 +125,8 @@ exist):
 - **Severity ordering:** Group newly adopted findings under
   `#### Blocking findings` (`High` then `Medium`) and
   `#### Optional suggestions` (`Low` then `Nit`), placing foundational
-  **Pass 2 Justification findings first, followed by Pass 3 Macro findings,
-  then Pass 4 Micro findings** within each severity tier.
+  **Justification findings first, followed by Macro findings, then Micro
+  findings** within each severity tier.
 - **Local report:** Present each newly adopted finding once under those
   headings with location/anchor, evidence, and concrete fix.
 - **Authorized remote PR publication:** Choose each newly adopted finding's
@@ -156,7 +156,7 @@ Required fields and values:
   ``Incremental (head `<prev_short>` → `<head_short>`)`` (prior and current
   reviewed heads, even when equal).
 - **Inspected (incremental only):** Report the actual code inspection from
-  [the incremental protocol](incremental-review.md#incremental-pass-2-pass-3-and-pass-4-execution).
+  [the incremental protocol](incremental-review.md#incremental-stage-execution).
   Include each applicable part:
   - **Non-empty delta:** Use `` `<prev_short>..<head_short>` `` when the prior
     head is the baseline. For a transplanted baseline, name the prior reviewed
@@ -164,8 +164,8 @@ Required fields and values:
     `` `123abcd` transplanted from `111aaaa` onto `222bbbb` vs `456def0` ``.
   - **PR-impacting post-sync overlap:** Name the affected PR areas inspected.
   - **Backfill or re-audit:** Name each affected area by semantic anchor and
-    state whether it received Pass 3 + Pass 4 backfill (after Pass 2 deferral),
-    Pass 4 backfill (after Pass 3 deferral), or re-audit.
+    state whether it received Macro + Micro backfill (after Justification
+    deferral), Micro backfill (after Macro deferral), or re-audit.
 
   Use `no code delta` only when none of these applies (re-verification of prior
   blockers and fragile assumptions alone).
@@ -177,14 +177,14 @@ Required fields and values:
 - **Findings:** severity counts combining newly adopted findings and
   still-open carried-over blockers (e.g., `1 high, 1 medium, 2 low`), or
   `none`.
-- **Justification:** the recorded Pass 2 outcome token (`sound`, `blocking`, or
-  `early-exit (macro & micro deferred)`).
-- **Macro:** the recorded Pass 3 outcome token across remaining non-superseded
-  active areas and any still-open prior Pass 3 blockers (`sound`, `blocking`,
-  or `early-exit (micro deferred)`—including under partial upfront or late
-  Pass 4b Pass 2 Early-Exit), or `deferred` only when upfront or late Pass 4b
-  Pass 2 Early-Exit supersedes the entire active scope and no prior Pass 3
-  blocker remains open.
+- **Justification:** the recorded Justification outcome token (`sound`,
+  `blocking`, or `early-exit (macro & micro deferred)`).
+- **Macro:** the recorded Macro outcome token across remaining non-superseded
+  active areas and any still-open prior Macro blockers (`sound`, `blocking`, or
+  `early-exit (micro deferred)`—including under partial Justification
+  Early-Exit, upfront or via late Verification synthesis), or `deferred` only
+  when Justification Early-Exit (upfront or via late Verification synthesis)
+  supersedes the entire active scope and no prior Macro blocker remains open.
 - **Checklists:** comma-separated backticked sorted list of applied built-in
   and additive custom checklist IDs (using its declared ID when specified, else
   a concise kebab-case slug from its title, falling back to its filename),
@@ -196,15 +196,15 @@ Required fields and values:
 Destination layouts:
 
 - **Local change report (plain Markdown):** Include **Inspected** only for
-  incremental reviews. Example: a same-head Pass 3 + Pass 4 backfill of
-  invoice rounding after a Pass 2 blocker withdrawal.
+  incremental reviews. Example: a same-head Macro + Micro backfill of invoice
+  rounding after a Justification blocker withdrawal.
 
   ```markdown
   ---
 
   **Review:** Incremental (head `abc1234` → `abc1234`) · **Findings:** none
   **Justification:** `sound` · **Macro:** `sound` · **Checklists:** `correctness`
-  **Inspected:** Pass 3 + Pass 4 backfill: `invoice.ts :: rounding`
+  **Inspected:** Macro + Micro backfill: `invoice.ts :: rounding`
   ```
 
 - **Local present-state report (plain Markdown):** Two concise lines after `---`:
@@ -237,7 +237,7 @@ Destination layouts:
   - **Justification:** `sound`
   - **Macro:** `sound`
   - **Checklists:** `correctness`
-  - **Inspected:** Pass 3 + Pass 4 backfill: `invoice.ts :: rounding`
+  - **Inspected:** Macro + Micro backfill: `invoice.ts :: rounding`
 
   </details>
   ```

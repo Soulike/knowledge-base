@@ -11,9 +11,9 @@ cross-run state persistence.
 
 Update this reference when follow-up reviews expose gaps in eligibility,
 baseline-transplant, or post-sync integration checks, semantic blocker
-tracking, Pass 2 or Pass 3 blocker resolution and override rules, multi-round
-churn or structural-decay escalation, tiered deferred-scope backfill,
-bidirectional verification, or non-repetition and state boundaries.
+tracking, Justification or Macro blocker resolution and override rules,
+multi-round churn or structural-decay escalation, tiered deferred-scope
+backfill, bidirectional verification, or non-repetition and state boundaries.
 
 ## Mode selection
 
@@ -105,16 +105,16 @@ On a **Full-review reset** (merge conflict, incompatible base change,
 unverified merge-driver safety, or unreachable prior head), prior resolved
 micro-fixes prove only that those patches landed, never that the component's
 change justification, approach viability, macro design, or custom-build premise
-was vetted. Accumulated defect churn on a component warrants whole-unit Pass 2
-and Pass 3 reassessment.
+was vetted. Accumulated defect churn on a component warrants whole-unit
+Justification and Macro reassessment.
 
-## Delta-first pass and bidirectional verification
+## Delta-first sensing and bidirectional verification
 
-### Delta-first pass
+### Delta-first sensing
 
 When entering **Delta incremental** mode (or checking whether an empty
 `delta_base..current_head` after `M1 != M2` has PR-impacting upstream overlap),
-apply [Pass 1: Structural sensing](pass-1-sensing.md#change-review) to
+apply [Sensing: Structural inspection](stages/sensing.md#change-review) to
 `delta_base..current_head` (blast radius across affected files and callers,
 file-origin verification, comparison-base contracts, previously verified
 invariants, and an uncontaminated behavioral map) **before** reading PR prose,
@@ -134,10 +134,10 @@ upstream commits:
 - Check whether `M1..M2` changed contracts, symbols, configs, terminology, or
   docs that this PR's changed files depend on, link to, or share a boundary
   with—filtering `M1..M2` by PR-relevant paths when upstream drift is broad.
-- Pull affected PR files into this round's Pass 2–4 scope, or escalate to
+- Pull affected PR files into this round's active review scope, or escalate to
   **Full review** if upstream overlap broadly invalidates prior coverage.
 
-### Incremental Pass 2, Pass 3, and Pass 4 execution
+### Incremental stage execution
 
 Re-evaluate
 [applicable Handbooks, Workflows, and Skills](review-methodology.md#evaluate-applicable-handbooks-workflows-and-skills)
@@ -147,8 +147,8 @@ fresh sessions).
 
 **Base active code scope and multi-round escalation:** Start from
 `delta_base..current_head`, any PR-impacting post-sync overlap, their blast
-radius, and any invalidated prior coverage. Expand active Pass 2 and Pass 3
-scope to the **complete resulting affected unit**
+radius, and any invalidated prior coverage. Expand active Justification and
+Macro scope to the **complete resulting affected unit**
 (`comparison base..current_head`) whenever:
 
 - the delta introduces new or cross-cutting behavior, abstractions, or
@@ -164,128 +164,129 @@ scope to the **complete resulting affected unit**
 **Substantive inspection vs. pure no-code-delta rerun:**
 
 - **Substantive inspection** runs whenever base active code scope is non-empty
-  **or** any Pass 2 (`macro & micro`) or Pass 3 (`micro`) backfill unlocks in
-  Steps 1–2 (whether deferred upfront or by late Pass 4b synthesis, including
-  at an unchanged head). Settle actual `Justification:`, `Macro:`, and
-  `Checklists:` tokens reflecting newly verified and still-open blockers; on an
-  unchanged-head Pass-3-only (`micro`) backfill with no open Pass 2 blockers,
-  `Justification:` records **`sound`**.
+  **or** any Justification (`macro & micro`) or Macro (`micro`) backfill
+  unlocks below (whether deferred upfront or by late Verification synthesis,
+  including at an unchanged head). Settle actual `Justification:`, `Macro:`,
+  and `Checklists:` tokens reflecting newly verified and still-open blockers;
+  on an unchanged-head Macro-only (`micro`) backfill with no open Justification
+  blockers, `Justification:` records **`sound`**.
 - **Pure no-code-delta rerun** applies only when base active code scope is
-  empty **and** no Pass 2 or Pass 3 backfill unlocks after re-verifying open
-  blockers and fragile assumptions against `current_head` and updated context.
-  Report `Inspected: no code delta` with `n/a (no code delta)` for
+  empty **and** no Justification or Macro backfill unlocks after re-verifying
+  open blockers and fragile assumptions against `current_head` and updated
+  context. Report `Inspected: no code delta` with `n/a (no code delta)` for
   `Justification:`, `Macro:`, and `Checklists:`.
 
-Walk the remaining passes **strictly forward-only (Pass 2 → Pass 3 → Pass 4)**
-with zero mid-run backtracking or pass re-runs, loading each stage reference
-only when entering that stage:
+Walk the remaining stages **strictly forward-only** in
+[Review pipeline](review-methodology.md#review-pipeline) order with zero
+mid-run backtracking or stage re-runs, loading each stage reference only when
+entering that stage:
 
-1. **Pass 2 — Incremental change justification (isolated, before loading Pass 3
-   or Pass 4):**
-   - Load updated change materials (PR prose, commits, discussions, linked
-     issues/specs, ADRs, checks) and reconcile authoritative requirements
-     against untrusted narrative per
-     [Change review context reconciliation](pass-2-justification.md#change-review).
-   - **Pass 2 blocker resolution and human decision-owner overrides:** Verify
-     every open prior Pass 2 blocker against `current_head` and updated context:
-     - **Necessity and net-ROI tradeoff blockers:** May be **withdrawn** when
-       an
-       [authoritative human decision-owner](pass-2-justification.md#human-decision-owner-authority)
-       supplies concrete context and explicitly accepts the tradeoff in
-       discussion.
-     - **Verifiable approach-soundness and claim–behavior contradiction
-       blockers:** Never silently waived by prose alone. Closing (`resolved`,
-       `reclassified`, or `withdrawn`) requires verified code remediation at
-       `current_head`, revised authoritative requirements or PR claims verified
-       against actual `current_head` behavior and Pass 2 checks, or explicit
-       authoritative decision-owner acceptance of the stated limitation
-       recorded for future maintainers (e.g., maintained docs, commentary, or
-       an ADR).
-   - Run [Pass 2: Change justification](pass-2-justification.md) across active
-     code scope (weighing recurring churn or decay for approach-viability and
-     net-ROI failure). When base active code scope is empty, re-verify open
-     Pass 2 blockers and fragile assumptions against `current_head` and updated
-     context.
-   - **Pass 2 deferred scope (`macro & micro`):** Evaluate each prior Pass 2
-     deferred area independently (defaulting an untiered legacy entry to
-     `macro & micro` when its blocking pass is unclear):
-     - If `still open`, keep it `macro & micro` deferred (suppressing Pass 3
-       implementation advice while reviewing independent non-superseded areas
-       and the three red lines).
-     - If `resolved`, `withdrawn`, or `reclassified`, unlock **mandatory
-       complete Pass 3 + Pass 4 backfill** across
-       `comparison base..current_head`.
-   - On substantive rounds, settle `Justification:` across newly found and
-     still-open Pass 2 blockers (`sound` when none remain, including on an
-     unchanged-head Pass-3-only backfill).
-2. **Pass 3 — Incremental macro implementation design:**
-   - **Re-verify open prior Pass 3 blockers first (always, even when base
-     active code scope is empty or wholly superseded by Pass 2 Early-Exit):**
-     Check every open prior Pass 3 blocker against `current_head` and updated
-     context. Withdraw a build-vs.-adopt blocker only when new grounded
-     evidence, an authoritative decision-owner selection, or newly recorded
-     maintained-artifact rationale satisfies the full justified custom-ownership
-     predicate in
-     [Pass 3: Macro implementation design](pass-3-macro.md#concrete-evidence-and-authorized-scope-blocking-bar)
-     (a PR reply alone never satisfies a missing maintained-artifact record).
-     Evaluate each prior Pass 3 deferred (`micro`) area independently:
-     - If `still open`, keep that area `micro` deferred.
-     - If `resolved`, `withdrawn`, or `reclassified`, unlock resulting-design
-       Pass 3 checks and **mandatory full Pass 4 backfill** across
-       `comparison base..current_head` unless Pass 3 finds a new foundational
-       macro defect.
-   - **Determine non-superseded Pass 3 active areas:** Combine non-superseded
-     base active code scope, unlocked Pass 2 (`macro & micro`) backfill areas,
-     and unlocked Pass 3 (`micro`) backfill areas.
-     - If empty (either pure no-code-delta or 100% of active code scope
-       superseded by Pass 2 Early-Exit with no unlocked Pass 3 area), skip
-       Pass 3 area inspection, settle `Macro:` below if substantive, and
-       advance to Pass 4.
-     - Otherwise load [Pass 3: Macro implementation design](pass-3-macro.md)
-       and run it across all non-superseded active areas—expanding active
-       Pass 3 scope to the **complete resulting affected unit**
-       (`comparison base..current_head`) whenever the delta triggers large-file
-       or mixed-responsibility scrutiny per
-       [File cohesion and splitting review](file-cohesion-review.md#separate-cohesion-defects-from-size-triggers)
-       (or the escalation triggers above). Include **full Pass 3 backfill**
-       across `comparison base..current_head` (full affected files, callers,
-       and baseline contracts even at an unchanged head) for unlocked Pass 2
-       areas and resulting-design checks for unlocked Pass 3 areas. Any newly
-       confirmed foundational macro defect triggers
-       [Scoped Early-Exit](review-methodology.md#scoped-early-exit), setting or
-       transitioning that area's deferred tier to `micro`.
-   - On substantive rounds, settle `Macro:` across remaining non-superseded
-     active areas and still-open prior Pass 3 blockers (`sound`, `blocking`, or
-     `early-exit (micro deferred)`), recording `Macro: deferred` only when
-     Pass 2 Early-Exit supersedes the entire active scope **and** no prior
-     Pass 3 blocker remains open.
-3. **Pass 4 — Incremental micro review (`4a` discovery, `4b` verification,
-   synthesis, and verdict lock):**
-   - **Pure no-code-delta rerun:** Finish verifying open blockers and fragile
-     assumptions against `current_head`, apply the
-     [pre-output verdict lock](review-methodology.md#lock-the-verdict-before-output),
-     and emit the no-code-delta metadata defined above.
-   - **Substantive incremental pass:** Run
-     [Pass 4](review-methodology.md#four-pass-review-pipeline) (loading
-     [Pass 4: Checklist selection](pass-4-checklists.md)) across every
-     non-superseded active area—including full `comparison base..current_head`
-     Pass 4 backfill for unlocked Pass 2 areas clearing Pass 3 and unlocked
-     Pass 3 areas—and non-superseded open blockers, plus the **three
-     cross-cutting red lines** across the entire active scope (including
-     still-deferred areas).
-   - In Pass 4b, account for every prior `High`/`Medium` blocker, run the
-     single forward-only **in-place root-cause synthesis check** over verified
-     findings and prior-round churn already in context (elevating a confirmed
-     shared Pass 3 or Pass 2 root cause in place and reconciling deferred scope
-     and outcome tokens per
-     [Scoped Early-Exit](review-methodology.md#scoped-early-exit)), and apply
-     the
-     [pre-output verdict lock](review-methodology.md#lock-the-verdict-before-output)
-     before reading [Code review output](review-output.md).
+- **`Justification` — Incremental direction and viability (isolated, before
+  loading Macro or Micro):**
+  - Load updated change materials (PR prose, commits, discussions, linked
+    issues/specs, ADRs, checks) and reconcile authoritative requirements
+    against untrusted narrative per
+    [Change review context reconciliation](stages/justification.md#change-review).
+  - **Justification blocker resolution and human decision-owner overrides:**
+    Verify every open prior Justification blocker against `current_head` and
+    updated context:
+    - **Necessity and net-ROI tradeoff blockers:** May be **withdrawn** when
+      an
+      [authoritative human decision-owner](stages/justification.md#human-decision-owner-authority)
+      supplies concrete context and explicitly accepts the tradeoff in
+      discussion.
+    - **Verifiable approach-soundness and claim–behavior contradiction
+      blockers:** Never silently waived by prose alone. Closing (`resolved`,
+      `reclassified`, or `withdrawn`) requires verified code remediation at
+      `current_head`, revised authoritative requirements or PR claims verified
+      against actual `current_head` behavior and Justification checks, or
+      explicit authoritative decision-owner acceptance of the stated
+      limitation recorded for future maintainers (e.g., maintained docs,
+      commentary, or an ADR).
+  - Run [Justification: Direction and viability](stages/justification.md)
+    across active code scope (weighing recurring churn or decay for
+    approach-viability and net-ROI failure). When base active code scope is
+    empty, re-verify open Justification blockers and fragile assumptions
+    against `current_head` and updated context.
+  - **Justification deferred scope (`macro & micro`):** Evaluate each prior
+    Justification deferred area independently (defaulting an untiered legacy
+    entry to `macro & micro` when its blocking stage is unclear):
+    - If `still open`, keep it `macro & micro` deferred (suppressing Macro
+      implementation advice while reviewing independent non-superseded areas
+      and the three red lines).
+    - If `resolved`, `withdrawn`, or `reclassified`, unlock **mandatory
+      complete Macro + Micro backfill** across
+      `comparison base..current_head`.
+  - On substantive rounds, settle `Justification:` across newly found and
+    still-open Justification blockers (`sound` when none remain, including on
+    an unchanged-head Macro-only backfill).
+- **`Macro` — Incremental implementation design:**
+  - **Re-verify open prior Macro blockers first (always, even when base active
+    code scope is empty or wholly superseded by Justification Early-Exit):**
+    Check every open prior Macro blocker against `current_head` and updated
+    context. Withdraw a build-vs.-adopt blocker only when new grounded
+    evidence, an authoritative decision-owner selection, or newly recorded
+    maintained-artifact rationale satisfies the full justified custom-ownership
+    predicate in
+    [Macro: Implementation design](stages/macro.md#concrete-evidence-and-authorized-scope-blocking-bar)
+    (a PR reply alone never satisfies a missing maintained-artifact record).
+    Evaluate each prior Macro deferred (`micro`) area independently:
+    - If `still open`, keep that area `micro` deferred.
+    - If `resolved`, `withdrawn`, or `reclassified`, unlock resulting-design
+      Macro checks and **mandatory full Micro backfill** across
+      `comparison base..current_head` unless Macro finds a new foundational
+      defect.
+  - **Determine non-superseded Macro active areas:** Combine non-superseded
+    base active code scope, unlocked Justification (`macro & micro`) backfill
+    areas, and unlocked Macro (`micro`) backfill areas.
+    - If empty (either pure no-code-delta or 100% of active code scope
+      superseded by Justification Early-Exit with no unlocked Macro area),
+      skip Macro area inspection, settle `Macro:` below if substantive, and
+      advance to Micro.
+    - Otherwise load [Macro: Implementation design](stages/macro.md) and run
+      it across all non-superseded active areas—expanding active Macro scope
+      to the **complete resulting affected unit**
+      (`comparison base..current_head`) whenever the delta triggers large-file
+      or mixed-responsibility scrutiny per
+      [File cohesion and splitting review](file-cohesion-review.md#separate-cohesion-defects-from-size-triggers)
+      (or the escalation triggers above). Include **full Macro backfill**
+      across `comparison base..current_head` (full affected files, callers,
+      and baseline contracts even at an unchanged head) for unlocked
+      Justification areas and resulting-design checks for unlocked Macro
+      areas. Any newly confirmed foundational Macro defect triggers
+      [Scoped Early-Exit](review-methodology.md#scoped-early-exit), setting or
+      transitioning that area's deferred tier to `micro`.
+  - On substantive rounds, settle `Macro:` across remaining non-superseded
+    active areas and still-open prior Macro blockers (`sound`, `blocking`, or
+    `early-exit (micro deferred)`), recording `Macro: deferred` only when
+    Justification Early-Exit supersedes the entire active scope **and** no
+    prior Macro blocker remains open.
+- **`Micro` — Incremental implementation review (`Discovery`, `Verification`,
+  synthesis, and verdict lock):**
+  - **Pure no-code-delta rerun:** Finish verifying open blockers and fragile
+    assumptions against `current_head`, apply the
+    [pre-output verdict lock](review-methodology.md#lock-the-verdict-before-output),
+    and emit the no-code-delta metadata defined above.
+  - **Substantive incremental run:** Run
+    [Micro](review-methodology.md#review-pipeline) (loading
+    [Micro: Checklist selection](stages/micro.md)) across every non-superseded
+    active area—including full `comparison base..current_head` Micro backfill
+    for unlocked Justification areas clearing Macro and unlocked Macro areas—
+    and non-superseded open blockers, plus the **three cross-cutting red
+    lines** across the entire active scope (including still-deferred areas).
+  - In Verification, account for every prior `High`/`Medium` blocker, run the
+    single forward-only **in-place root-cause synthesis check** over verified
+    findings and prior-round churn already in context (elevating a confirmed
+    shared Macro or Justification root cause in place and reconciling deferred
+    scope and outcome tokens per
+    [Scoped Early-Exit](review-methodology.md#scoped-early-exit)), and apply
+    the
+    [pre-output verdict lock](review-methodology.md#lock-the-verdict-before-output)
+    before reading [Code review output](review-output.md).
 
 Pass prior/current reviewed heads and the actual inspected scope (delta and
-baseline, PR-impacting overlap, and semantic anchors for Pass 3 + Pass 4
-backfill, Pass 4 backfill, or re-audit) into output formatting.
+baseline, PR-impacting overlap, and semantic anchors for Macro + Micro
+backfill, Micro backfill, or re-audit) into output formatting.
 
 ### Bidirectional verification of prior blockers
 
@@ -294,8 +295,8 @@ backfill, Pass 4 backfill, or re-audit) into output formatting.
    detection—never stale line numbers—checking whether a fix landed in a
    caller, helper, or config.
 2. **Verify bidirectionally:** Confirm every prior blocker directly against
-   `current_head` and baseline contracts (applying the Pass 2 override and
-   Pass 3 build-vs.-adopt rules above)—never rubber-stamping an author's
+   `current_head` and baseline contracts (applying the Justification override
+   and Macro build-vs.-adopt rules above)—never rubber-stamping an author's
    "fixed" claim or partial fix, and never defending a finding refuted by
    checkable evidence. For resolved doc, commentary, and Agent-guidance
    blockers, verify the resulting prose reads as a coherent current-state
@@ -317,7 +318,7 @@ backfill, Pass 4 backfill, or re-audit) into output formatting.
   repo-local state files. Callers persisting cross-run state should record
   `M1`, `prior_reviewed_head`, open blockers, and active **tiered deferred
   scope** (each area's durable semantic anchor `path :: symbol/responsibility`
-  and tier: `macro & micro` after Pass 2 Early-Exit vs. `micro` after Pass 3
-  Early-Exit) so later rounds can transplant baselines across target-branch
-  syncs and enforce exact backfill; callers may also precompute `delta_base`
-  and same-file upstream overlaps.
+  and tier: `macro & micro` after Justification Early-Exit vs. `micro` after
+  Macro Early-Exit) so later rounds can transplant baselines across
+  target-branch syncs and enforce exact backfill; callers may also precompute
+  `delta_base` and same-file upstream overlaps.

@@ -62,14 +62,14 @@ recommendations by default; publish remotely only when explicitly authorized.
      and select **Full** vs. **Incremental** mode before reading PR/commit
      prose, author replies, or checklists.
 4. **Execute the review and lock the verdict:**
-   - In **Full** mode, run the four-pass pipeline in
-     [Code review methodology](../../references/code-review/review-methodology.md#four-pass-review-pipeline)
+   - In **Full** mode, run the review pipeline in
+     [Code review methodology](../../references/code-review/review-methodology.md#review-pipeline)
      in **Change review** mode, loading each stage reference as that stage
      begins.
    - In **Incremental** mode, follow
      [Incremental code review](../../references/code-review/incremental-review.md).
 5. **Format output and execute explicitly authorized publication:**
-   - Only after Pass 4b locks findings, severities, and the recommended
+   - Only after the review locks findings, severities, and the recommended
      verdict, read
      [Code review output](../../references/code-review/review-output.md) and
      format the deduplicated recommendation. For multiple PRs, lead with the
@@ -120,8 +120,8 @@ Complete only when all applicable conditions hold:
   [Multi-PR parallel orchestration](references/multi-pr.md) (when reviewing
   multiple PRs), and
   [Code review output](../../references/code-review/review-output.md)—including
-  Pass 4a/4b grounded symmetric verification, the pre-output verdict lock, and
-  the metadata footer.
+  grounded symmetric verification, the pre-output verdict lock, and the
+  metadata footer.
 - Zero remote writes or PR mutations occurred without explicit authorization;
   authorized publication re-verified `head` SHA freshness immediately before
   submitting, ran only the authorized action (independently per PR), and

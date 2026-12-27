@@ -41,8 +41,8 @@ evidence-backed assessment of their current health.
      review mode; ask for clarification when interactive, and fail closed
      without findings or a verdict when non-interactive.
 3. **Execute the review and lock the verdict:**
-   - Run the four-pass pipeline in
-     [Code review methodology](../../references/code-review/review-methodology.md#four-pass-review-pipeline)
+   - Run the review pipeline in
+     [Code review methodology](../../references/code-review/review-methodology.md#review-pipeline)
      in **Present-state review** mode, loading each stage reference as that
      stage begins.
    - On a read-only audit, this Workflow acts as the primary reviewer;
@@ -52,7 +52,7 @@ evidence-backed assessment of their current health.
      The owning maintenance Workflow instead drives authorized editing or
      refactoring.
 4. **Deliver the locked result:**
-   - Only after Pass 4b locks findings, severities, and the recommended
+   - Only after the review locks findings, severities, and the recommended
      verdict, read
      [Code review output](../../references/code-review/review-output.md) and
      deliver the local present-state health report or serialize under the
@@ -71,6 +71,6 @@ Complete only when all applicable conditions hold:
 - The review satisfied every applicable rule in
   [Code review methodology](../../references/code-review/review-methodology.md)
   and [Code review output](../../references/code-review/review-output.md)—including
-  Pass 4a/4b grounded symmetric verification, disclosure of any deferred macro
-  or micro scope, the pre-output verdict lock, and the local metadata footer or
-  caller output contract—or stopped cleanly on a reliability limit.
+  grounded symmetric verification, disclosure of any Scoped Early-Exit deferred
+  scope, the pre-output verdict lock, and the local metadata footer or caller
+  output contract—or stopped cleanly on a reliability limit.

@@ -1,27 +1,27 @@
-# Pass 3: Macro implementation design
+# Macro: Implementation design
 
 ## Scope
 
-This reference owns Pass 3 simplest-design baseline derivation, the Macro
-Implementation Design lenses, and the macro concrete-evidence blocking bar.
-Enter Pass 3 only for areas whose justification and strategy cleared Pass 2
-(not superseded by Pass 2 Early-Exit). Assume the reconciled goal and
-high-level strategy cleared Pass 2, and judge implementation architecture across
-all maintained artifacts (code, tests, CI, docs, Agent Skills, config) strictly
+This reference owns Macro simplest-design baseline derivation, the Macro
+implementation-design lenses, and the Macro concrete-evidence blocking bar.
+Enter Macro only for areas that cleared Justification (not superseded by
+Justification Early-Exit). Assume the reconciled goal and high-level strategy
+cleared Justification, and judge implementation architecture across all
+maintained artifacts (code, tests, CI, docs, Agent Skills, config) strictly
 from observable evidence—never by author—scaling cross-file exploration
 proportionately without bypassing small scopes.
 
 ## When to update
 
-Update this reference when real reviews expose a gap in Pass 3 framing, macro
+Update this reference when real reviews expose a gap in Macro framing,
 implementation lenses, canonical guidance delegation, concrete-evidence
 blocking criteria, or protected obligations.
 
 ## Simplest-design baseline
 
 Derive a de-anchored simplest-design baseline for every non-superseded area
-using the authoritative requirements and obligations reconciled in Pass 2
-before evaluating the Macro lenses.
+using the authoritative requirements and obligations reconciled in
+Justification before evaluating the Macro lenses.
 
 ### Change review
 
@@ -51,15 +51,15 @@ units and open an unread link (for read-only criteria only) only when its
 subject or a candidate defect appears in scope.
 
 1. **Footprint minimalism and design simplicity:** Assuming the goal and
-   general strategy cleared Pass 2, treat every in-scope line, section, branch,
-   abstraction, file, or test as ongoing maintenance and reader-attention
-   liability, and test whether the implementation footprint earns that cost
-   before line-level inspection, consulting
-   [Establish necessity and choose the simplest sound design first](../foundation/maintained-artifact-coherence.md#establish-necessity-and-choose-the-simplest-sound-design-first),
-   [Defensive scope and boundary ownership](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#decide-where-proposed-behavior-belongs),
-   [Bound restructuring to authorized scope](../foundation/maintained-artifact-coherence.md#bound-restructuring-to-authorized-scope),
+   general strategy cleared Justification, treat every in-scope line, section,
+   branch, abstraction, file, or test as ongoing maintenance and
+   reader-attention liability, and test whether the implementation footprint
+   earns that cost before line-level inspection, consulting
+   [Establish necessity and choose the simplest sound design first](../../foundation/maintained-artifact-coherence.md#establish-necessity-and-choose-the-simplest-sound-design-first),
+   [Defensive scope and boundary ownership](../../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#decide-where-proposed-behavior-belongs),
+   [Bound restructuring to authorized scope](../../foundation/maintained-artifact-coherence.md#bound-restructuring-to-authorized-scope),
    and (for docs)
-   [Justify the maintained document](../../knowledge/documentation/maintained-document-quality.md#justify-the-maintained-document):
+   [Justify the maintained document](../../../knowledge/documentation/maintained-document-quality.md#justify-the-maintained-document):
    - **Net-growth audit (change reviews):** Compare the diff's net additions
      versus deletions against the reconciled goal. Whenever a change adds more
      content than the problem warrants—including when a change meant to
@@ -88,21 +88,21 @@ subject or a candidate defect appears in scope.
    creep, opportunistic refactoring, unrelated churn, unrequested test/doc
    bloat, and multi-task bundling. Keep edits with independently changing
    semantic owners per
-   [Organize by independently changing semantic owners](../foundation/maintained-artifact-coherence.md#organize-by-independently-changing-semantic-owners),
-   [Bound restructuring to authorized scope](../foundation/maintained-artifact-coherence.md#bound-restructuring-to-authorized-scope),
+   [Organize by independently changing semantic owners](../../foundation/maintained-artifact-coherence.md#organize-by-independently-changing-semantic-owners),
+   [Bound restructuring to authorized scope](../../foundation/maintained-artifact-coherence.md#bound-restructuring-to-authorized-scope),
    and (for tests)
-   [Respect test-specific DRY boundaries](../../knowledge/software-testing/test-code-maintainability.md#respect-test-specific-dry-boundaries).
+   [Respect test-specific DRY boundaries](../../../knowledge/software-testing/test-code-maintainability.md#respect-test-specific-dry-boundaries).
 3. **Reuse and build-vs.-adopt boundary:** Separate domain-owned logic from
    general-purpose technical capabilities, applying
-   [Library adoption and custom implementation](../../knowledge/software-design/library-adoption-and-custom-implementation.md)
+   [Library adoption and custom implementation](../../../knowledge/software-design/library-adoption-and-custom-implementation.md)
    (checking repository utilities, manifests/registries, host/stdlib APIs,
    directly declared dependencies, then established packages; challenging
    unjustified custom ownership or artificial zero-dependency/no-install CI
    boundaries that force reimplementing non-trivial protocol/platform
    machinery). Also consult
-   [Start from the capability](../../knowledge/software-design/runtime-apis-and-external-commands.md#start-from-the-capability)
+   [Start from the capability](../../../knowledge/software-design/runtime-apis-and-external-commands.md#start-from-the-capability)
    for CLI/subprocess calls and
-   [Regular expressions and ad-hoc string matching](../../knowledge/code-foundation/regular-expressions-and-string-matching.md)
+   [Regular expressions and ad-hoc string matching](../../../knowledge/code-foundation/regular-expressions-and-string-matching.md)
    for code-consumed parsing, text scraping, or custom string-encoding
    protocols—inspecting the full internally owned producer-consumer seam
    (persisted artifacts, step or CLI handoffs, module return shapes, and tests
@@ -118,25 +118,25 @@ subject or a candidate defect appears in scope.
      abstractions patched with extra flags instead of inlined), abstractions
      increasing caller burden, and mechanical splits scattering one coupled
      invariant—per
-     [Consolidate repeated meaning at its owner](../../knowledge/code-foundation/function-design.md#consolidate-repeated-meaning-at-its-owner),
-     [Measure depth by caller leverage](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#measure-depth-by-caller-leverage),
+     [Consolidate repeated meaning at its owner](../../../knowledge/code-foundation/function-design.md#consolidate-repeated-meaning-at-its-owner),
+     [Measure depth by caller leverage](../../../knowledge/code-foundation/module-responsibility-and-interfaces.md#measure-depth-by-caller-leverage),
      and
-     [Diagnose cohesion before splitting](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#diagnose-cohesion-before-splitting).
+     [Diagnose cohesion before splitting](../../../knowledge/code-foundation/module-responsibility-and-interfaces.md#diagnose-cohesion-before-splitting).
    - **Under-engineering:** Band-aid patches eroding boundaries or semantic
      ownership, duplicated rules sharing one reason to change, layered
      conditionals piled onto an outgrown unit, bypassed composition-root
      wiring, and docs/Agent guidance patched with contrastive negations,
      review-thread defenses, or contradictory late caveats—per
-     [Maintained artifact coherence](../foundation/maintained-artifact-coherence.md#judge-changes-by-the-resulting-unit-not-diff-size),
-     [Module responsibility and interfaces](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#organize-a-module-around-owned-meaning),
-     [Application composition](../../knowledge/software-design/application-composition.md#make-assembly-decisions-explicit),
+     [Maintained artifact coherence](../../foundation/maintained-artifact-coherence.md#judge-changes-by-the-resulting-unit-not-diff-size),
+     [Module responsibility and interfaces](../../../knowledge/code-foundation/module-responsibility-and-interfaces.md#organize-a-module-around-owned-meaning),
+     [Application composition](../../../knowledge/software-design/application-composition.md#make-assembly-decisions-explicit),
      and
-     [Keep revisions coherent](../../knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent).
+     [Keep revisions coherent](../../../knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent).
    - **File cohesion scrutiny:** Whenever an in-scope authored file exceeds
      applicable size limits (or roughly 500 lines when none exists—requiring a
      non-mechanical edit in change review) or shows suspected mixed
      responsibilities at any size, read
-     [File cohesion and splitting review](file-cohesion-review.md) in full
+     [File cohesion and splitting review](../file-cohesion-review.md) in full
      before clearing it or grading a split.
 5. **Defensive proportionality and boundary ownership:** Flag redundant guards
    for states already excluded by the module's own interface, module-internal
@@ -144,25 +144,26 @@ subject or a candidate defect appears in scope.
    fallbacks or swallowed failures, and duplicated validation outside the
    owning boundary—while **protecting genuine external, untrusted, or
    effect-owning trust boundaries**—per
-   [Make each module self-contained across its interface](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#make-each-module-self-contained-across-its-interface),
-   [Defensive scope and boundary ownership](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md),
+   [Make each module self-contained across its interface](../../../knowledge/code-foundation/module-responsibility-and-interfaces.md#make-each-module-self-contained-across-its-interface),
+   [Defensive scope and boundary ownership](../../../knowledge/software-design/defensive-scope-and-boundary-ownership.md),
    and
-   [Failure signals and handling](../../knowledge/code-foundation/failure-signals-and-handling.md).
+   [Failure signals and handling](../../../knowledge/code-foundation/failure-signals-and-handling.md).
 6. **Verification and test honesty:** Look past green checks for visible-test
    shortcuts or hardcoding, weakened/deleted/skipped assertions, tests
    rewritten to match faulty code, and isolated unit tests masking missing
    wiring—consulting
-   [Test coverage obligations](../../knowledge/software-testing/test-coverage-obligations.md#protect-behavior-not-inventory),
-   [Test effectiveness](../../knowledge/software-testing/test-effectiveness.md#use-an-independent-oracle),
-   [Trustworthy test execution](../../knowledge/software-testing/trustworthy-test-execution.md#keep-pass-fail-and-skip-honest),
+   [Test coverage obligations](../../../knowledge/software-testing/test-coverage-obligations.md#protect-behavior-not-inventory),
+   [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md#use-an-independent-oracle),
+   [Trustworthy test execution](../../../knowledge/software-testing/trustworthy-test-execution.md#keep-pass-fail-and-skip-honest),
    and
-   [Verify the assembled application at its boundary](../../knowledge/software-design/application-composition.md#verify-the-assembled-application-at-its-boundary).
-   Detailed test checks belong in Pass 4's `testing` checklist.
+   [Verify the assembled application at its boundary](../../../knowledge/software-design/application-composition.md#verify-the-assembled-application-at-its-boundary).
+   Detailed test checks belong in Micro's
+   [`testing`](../checklists/testing.md) checklist.
 
 ## Concrete-evidence and authorized-scope blocking bar
 
 Apply the methodology's symmetric verification and blocking bar by grading
-macro defects on **net conceptual, structural, and maintenance burden plus
+Macro defects on **net conceptual, structural, and maintenance burden plus
 cumulative impact across the authorized scope**—never line count alone:
 
 - **Blocking (`Medium` default; `High` for severe systemic, irreversible, or
@@ -172,7 +173,7 @@ cumulative impact across the authorized scope**—never line count alone:
      outline the replacement model/mechanism and the exact states, layers,
      branches, or sync points it eliminates; keep optional polish at
      `Low`/`Nit`. Grade file-splitting findings per
-     [File cohesion and splitting review](file-cohesion-review.md#triage-split-responsibility-and-severity).
+     [File cohesion and splitting review](../file-cohesion-review.md#triage-split-responsibility-and-severity).
   2. **Cumulative small redundancy:** Aggregate repeating minor redundant
      wrappers, intermediate transforms, unnecessary branches, or filler blocks
      across the scoped subject into **one `Medium` finding** rather than
@@ -182,9 +183,9 @@ cumulative impact across the authorized scope**—never line count alone:
      parser, inventing custom internal string-encoding protocols on
      code-consumed seams, or reimplementing a non-trivial general-purpose
      capability without meeting
-     [Govern adoption decisions and justified custom ownership](../../knowledge/software-design/library-adoption-and-custom-implementation.md#govern-adoption-decisions-and-justified-custom-ownership)
+     [Govern adoption decisions and justified custom ownership](../../../knowledge/software-design/library-adoption-and-custom-implementation.md#govern-adoption-decisions-and-justified-custom-ownership)
      and, for ad-hoc parsing or string codecs,
-     [Default to structured data and established parsers for code-consumed text](../../knowledge/code-foundation/regular-expressions-and-string-matching.md#default-to-structured-data-and-established-parsers-for-code-consumed-text)—block
+     [Default to structured data and established parsers for code-consumed text](../../../knowledge/code-foundation/regular-expressions-and-string-matching.md#default-to-structured-data-and-established-parsers-for-code-consumed-text)—block
      at `Medium`, aggregating coupled producer-consumer stringly-typed seams
      into **one cohesive `Medium` finding** and triggering Scoped Early-Exit
      when adopting the established option or upgrading to a structured
@@ -208,7 +209,7 @@ cumulative impact across the authorized scope**—never line count alone:
   below. Report redundant implementations when verified removal or
   consolidation preserves every applicable contract. Before proposing to
   consolidate similar implementations, verify their
-  [shared reason to change](../foundation/maintained-artifact-coherence.md#assign-single-authoritative-ownership-by-shared-reason-to-change).
+  [shared reason to change](../../foundation/maintained-artifact-coherence.md#assign-single-authoritative-ownership-by-shared-reason-to-change).
   1. Preserve reachable external, untrusted, or effect-owning trust-boundary
      validation and decoding. Check constraint by constraint what the module's
      own boundary or an invoked dependency already enforces.
@@ -219,26 +220,27 @@ cumulative impact across the authorized scope**—never line count alone:
      published legacy, persistence, or rollback compatibility. For internally
      owned human-readable prose gaining a programmatic consumer, evaluate the
      representation under
-     [Prefer structured data and established parsers over four traps](../../knowledge/code-foundation/regular-expressions-and-string-matching.md#prefer-structured-data-and-established-parsers-over-four-traps).
+     [Prefer structured data and established parsers over four traps](../../../knowledge/code-foundation/regular-expressions-and-string-matching.md#prefer-structured-data-and-established-parsers-over-four-traps).
      Retain the layout when an authoritative external consumer requires it or
      an unknown-caller obligation remains unresolved in present-state review.
   4. Retain concise comments explaining non-obvious `why`, invariants, or constraints.
 
-## Pass 3 outcomes
+## Macro outcomes
 
 Record the `Macro:` outcome token for the metadata footer and hand off to
-Pass 4:
+Micro:
 
-- **`sound`:** no blocking macro defects on non-superseded areas (`Low`/`Nit`
-  may appear); run full Pass 4 on those areas.
-- **`blocking`:** blocking macro defect(s) without superseding retained
-  structure; run full Pass 4 on those areas.
-- **`early-exit (micro deferred)`:** confirmed foundational macro defect
+- **`sound`:** no blocking Macro defects on non-superseded areas (`Low`/`Nit`
+  may appear); run full Micro on those areas.
+- **`blocking`:** blocking Macro defect(s) without superseding retained
+  structure; run full Micro on those areas.
+- **`early-exit (micro deferred)`:** confirmed foundational Macro defect
   supersedes implementation or maintained-artifact areas; follow Scoped
-  Early-Exit to defer Pass 4 on superseded areas while reviewing independent
+  Early-Exit to defer Micro on superseded areas while reviewing independent
   non-superseded areas and the three cross-cutting red lines.
-- **`deferred`:** Pass 2 Early-Exit superseded the entire active scope (with no
-  still-open prior Pass 3 blocker in incremental review), so Pass 3 either did
-  not run on any area or had all its implementation findings superseded and
-  withheld by late Pass 4b Pass 2 synthesis (Pass 4 still checks the three
-  cross-cutting red lines across the full scope).
+- **`deferred`:** Justification Early-Exit superseded the entire active scope
+  (with no still-open prior Macro blocker in incremental review), so Macro
+  either did not run on any area or had all its implementation findings
+  superseded and withheld after late Verification synthesis elevated a
+  Justification blocker (Micro still checks the three cross-cutting red lines
+  across the full scope).

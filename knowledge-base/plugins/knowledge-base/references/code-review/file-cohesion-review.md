@@ -29,8 +29,7 @@ anti-over-fragmentation checks, or severity calibration.
   config. Exempt generated, lockfile, vendored, and naturally monolithic
   pure-data, lookup-table, or snapshot files. In change reviews, emit
   **no finding** for purely mechanical touches (import-path updates, formatting,
-  typos). Agent Markdown
-  byte budgets belong to Pass 4's
+  typos). Agent Markdown byte budgets belong to Micro's
   [`docs-and-agent-guidance`](checklists/docs-and-agent-guidance.md).
 
 ## Diagnose cohesion and guard against over-fragmentation
@@ -64,7 +63,7 @@ blocking (`Medium` by default, `High` for severe systemic harm), applying the
 same split evidence bar above.
 
 **Change review:** Before grading,
-[verify file origin](pass-1-sensing.md#verify-file-origin-before-assigning-responsibility)
+[verify file origin](stages/sensing.md#verify-file-origin-before-assigning-responsibility)
 and ground responsibility judgments in **authoritative requirements** and
 **observable diff causal impact** rather than untrusted PR prose or small diff
 size. Verified maintainer-accepted deferrals or linked tracking issues remain

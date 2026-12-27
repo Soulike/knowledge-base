@@ -1,20 +1,20 @@
-# Pass 3: Checklist selection
+# Pass 4: Checklist selection
 
 ## Scope
 
-This reference owns Pass 3a semantic checklist selection, Scoped Early-Exit
-checklist scoping, the zero-match fallback, the three-section Pass 3a/3b
+This reference owns Pass 4a semantic checklist selection, Scoped Early-Exit
+checklist scoping, the zero-match fallback, the three-section Pass 4a/4b
 checklist contract, and the built-in domain checklist catalog. Read it on every
-review entering Pass 3a (full, delta incremental, or no-code-delta backfill or
+review entering Pass 4a (full, delta incremental, or no-code-delta backfill or
 re-audit).
 
 ## When to update
 
 Update this reference when adding, revising, merging, or removing a built-in
-Pass 3 review checklist or changing semantic matching, Pass 3a/3b checklist
+Pass 4 review checklist or changing semantic matching, Pass 4a/4b checklist
 application, Scoped Early-Exit subsets, or the zero-match fallback.
 
-## Pass 3 selection paths
+## Pass 4 selection paths
 
 Record the applied checklist IDs for the `Checklists:` metadata footer field:
 
@@ -25,17 +25,17 @@ Record the applied checklist IDs for the `Checklists:` metadata footer field:
    Scoped Early-Exit, select checklists only for independent non-superseded
    areas and in-scope red-line surfaces (`security`, `testing`,
    `contracts-and-compatibility`, `reliability-and-operations`).
-2. **Three-section Pass 3a/3b contract:** Apply each checklist's
-   `What to inspect` baselines and `Defect signals` during **Pass 3a** across
+2. **Three-section Pass 4a/4b contract:** Apply each checklist's
+   `What to inspect` baselines and `Defect signals` during **Pass 4a** across
    the active inspection scope. Treat `Defect signals` as concise high-recall
    cues rather than exhaustive standalone rule definitions: verify triggered
    candidates against authoritative domain guidance loaded through `ask-kb`
    (its Handbook and Workflow directories) or applicable Skills—loading any
-   newly surfaced guidance before Pass 3b judgment—and apply
-   `Severity calibration` during **Pass 3b** alongside the methodology's
+   newly surfaced guidance before Pass 4b judgment—and apply
+   `Severity calibration` during **Pass 4b** alongside the methodology's
    verification and severity rubric.
-3. **Zero-match fallback:** When no checklist matches the active Pass 3 scope,
-   record `Checklists: none (general review)` and run Pass 3a and Pass 3b
+3. **Zero-match fallback:** When no checklist matches the active Pass 4 scope,
+   record `Checklists: none (general review)` and run Pass 4a and Pass 4b
    directly across correctness, reliability, compatibility, security,
    ownership, documentation, and tests (scoped under Scoped Early-Exit to
    independent non-superseded areas and the three red lines).
@@ -50,11 +50,11 @@ mode's authority, evidence, and ownership rules:
   functional correctness, state/control-flow invariants, semantic exploration
   residue, local roundabout logic, edge cases, regressions across full affected
   responsibility, language/runtime/filesystem semantics, structured failure
-  classification, and regex/ad-hoc string matching. Excludes Pass 2 macro
-  architecture/reuse/defensive scope, runtime concurrency/scaling/recovery,
-  external wire/API/CLI/schema compatibility, adversarial security, test
-  design, frontend internals, UX/accessibility, CI mechanics, and doc/Agent
-  audits.
+  classification, and regex/ad-hoc string matching. Excludes Pass 2 change
+  justification, Pass 3 macro architecture/reuse/defensive scope, runtime
+  concurrency/scaling/recovery, external wire/API/CLI/schema compatibility,
+  adversarial security, test design, frontend internals, UX/accessibility, CI
+  mechanics, and doc/Agent audits.
 - **[`automation-and-ci`](checklists/automation-and-ci.md):** CI/CD pipelines,
   GitHub Actions or agentic workflow sources/lockfiles, build/packaging/release
   automation, job gates, permissions, checkout topology, artifact handoff, or

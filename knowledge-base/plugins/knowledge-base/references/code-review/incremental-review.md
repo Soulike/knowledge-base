@@ -118,7 +118,7 @@ and callers, file-origin verification, comparison-base contracts, and
 previously verified invariants) **before** reading author replies or checking
 off prior blockers. Then reconcile authoritative requirements against untrusted
 author narrative per
-[Change review context reconciliation](pass-2-macro.md#change-review).
+[Change review context reconciliation](pass-2-justification.md#change-review).
 
 ### Post-sync integration check (when comparison base advanced)
 
@@ -151,8 +151,8 @@ open prior blockers (including on no-code-delta reruns and fresh sessions),
 then apply Pass 2 and Pass 3 for the active incremental scope:
 
 - **Delta incremental (non-empty `delta_base..current_head`, or PR-impacting
-  post-sync overlap):** Run [Pass 2: Macro design review](pass-2-macro.md) and
-  [Pass 3](review-methodology.md#three-pass-review-pipeline) across the delta
+  post-sync overlap):** Run [Pass 3: Macro implementation design](pass-3-macro.md) and
+  [Pass 4](review-methodology.md#four-pass-review-pipeline) across the delta
   (every changed hunk and affected overlap file), its blast radius,
   non-superseded open blockers, and red-line surfaces, scaling cross-file
   exploration proportionately.
@@ -173,7 +173,7 @@ then apply Pass 2 and Pass 3 for the active incremental scope:
     its build-vs.-adopt premise).
 - **Build-vs.-adopt blocker withdrawal:** Reassess a prior build-vs.-adopt
   blocker against the justified custom-ownership predicate in
-  [Pass 2: Macro design review](pass-2-macro.md#concrete-evidence-and-authorized-scope-blocking-bar).
+  [Pass 3: Macro implementation design](pass-3-macro.md#concrete-evidence-and-authorized-scope-blocking-bar).
   Withdraw it only when new grounded evidence, an authoritative decision-owner
   selection, or newly recorded maintained-artifact rationale closes the
   remaining gap so the full predicate is satisfied (a PR reply alone never

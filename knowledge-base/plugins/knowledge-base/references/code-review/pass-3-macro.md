@@ -1,35 +1,30 @@
-# Pass 2: Macro design review
+# Pass 3: Macro implementation design
 
 ## Scope
 
-This reference owns Pass 2 context reconciliation, simplest-design baseline
-derivation, the Macro Design & Approach Gate lenses, and the macro
-concrete-evidence blocking bar. Read it on every scoped review after Pass 1
-(and on incremental Pass 2 reassessment), judging all maintained artifacts
-(code, tests, CI, docs, Agent Skills, config) strictly from observable
-evidence—never by author—and scaling cross-file exploration proportionately
-without bypassing small scopes.
+This reference owns Pass 3 simplest-design baseline derivation, the Macro
+Implementation Design lenses, and the macro concrete-evidence blocking bar.
+Enter Pass 3 only for areas whose justification and strategy cleared Pass 2
+(not superseded by Pass 2 Early-Exit). Assume the reconciled goal and
+high-level strategy cleared Pass 2, and judge implementation architecture across
+all maintained artifacts (code, tests, CI, docs, Agent Skills, config) strictly
+from observable evidence—never by author—scaling cross-file exploration
+proportionately without bypassing small scopes.
 
 ## When to update
 
-Update this reference when real reviews expose a gap in Pass 2 framing, macro
-lenses, canonical guidance delegation, concrete-evidence blocking criteria, or
-protected obligations.
+Update this reference when real reviews expose a gap in Pass 3 framing, macro
+implementation lenses, canonical guidance delegation, concrete-evidence
+blocking criteria, or protected obligations.
 
-## Context reconciliation and simplest-design baseline
+## Simplest-design baseline
 
-Reconcile Pass 1 observations against authoritative obligations before
-evaluating the Macro lenses.
+Derive a de-anchored simplest-design baseline for every non-superseded area
+using the authoritative requirements and obligations reconciled in Pass 2
+before evaluating the Macro lenses.
 
 ### Change review
 
-- **Two context trust tiers:** Reconcile Pass 1 against **authoritative
-  requirements** (explicit trusted user/maintainer goals, accepted issues, and
-  comparison-base specs, ADRs, contracts, and tests) strictly separated from
-  untrusted author/PR narrative, CI prose, and proposed doc/spec/instruction
-  edits. Passing checks prove only what they exercised. Without an
-  authoritative spec, infer the narrowest coherent goal supported by
-  comparison-base contracts and the diff; stop only on material ambiguity.
 - **De-anchored minimum-change baseline:** Set aside the candidate diff's
   structure and author narrative, and derive the smallest coherent set of
   semantic owners, interfaces, artifacts, and behavioral changes needed to
@@ -37,18 +32,17 @@ evaluating the Macro lenses.
 
 ### Present-state review
 
-- **Obligations and simplest-design baseline:** Identify what current readers
-  and callers require and which contracts and semantic owners serve them. Set
-  aside the current implementation or layout and outline the simplest coherent
-  design that satisfies those obligations.
-- **Live caller and compatibility awareness:** Existing modules and public
+- **Obligations and simplest-design baseline:** Set aside the current
+  implementation or layout and outline the simplest coherent design that
+  satisfies current caller and reader obligations.
+- **Live caller and compatibility protection:** Existing modules and public
   interfaces may serve live external callers, published contracts, or persisted
   data. Protect those compatibility obligations when proposing simplification
   or remediation and do not assume unknown callers are absent.
 
 ## Six macro review lenses
 
-Evaluate the scoped subject against authoritative contracts, reconciled
+Evaluate non-superseded areas against authoritative contracts, reconciled
 obligations, and loaded domain guidance. Keep cross-file lookups targeted
 (sibling utilities, callers, manifests, upstream contracts), using optional
 read-only helper subagents on large scopes when helpful. Linked canonical
@@ -56,10 +50,11 @@ Knowledge sections below are **on-demand conditional reads**: reuse loaded
 units and open an unread link (for read-only criteria only) only when its
 subject or a candidate defect appears in scope.
 
-1. **Problem fit, necessity, and design simplicity:** Treat every in-scope
-   line, section, branch, abstraction, file, or test as ongoing maintenance and
-   reader-attention liability, and test whether the approach and footprint earn
-   that cost before line-level inspection, consulting
+1. **Footprint minimalism and design simplicity:** Assuming the goal and
+   general strategy cleared Pass 2, treat every in-scope line, section, branch,
+   abstraction, file, or test as ongoing maintenance and reader-attention
+   liability, and test whether the implementation footprint earns that cost
+   before line-level inspection, consulting
    [Establish necessity and choose the simplest sound design first](../foundation/maintained-artifact-coherence.md#establish-necessity-and-choose-the-simplest-sound-design-first),
    [Defensive scope and boundary ownership](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#decide-where-proposed-behavior-belongs),
    [Bound restructuring to authorized scope](../foundation/maintained-artifact-coherence.md#bound-restructuring-to-authorized-scope),
@@ -162,7 +157,7 @@ subject or a candidate defect appears in scope.
    [Trustworthy test execution](../../knowledge/software-testing/trustworthy-test-execution.md#keep-pass-fail-and-skip-honest),
    and
    [Verify the assembled application at its boundary](../../knowledge/software-design/application-composition.md#verify-the-assembled-application-at-its-boundary).
-   Detailed test checks belong in Pass 3's `testing` checklist.
+   Detailed test checks belong in Pass 4's `testing` checklist.
 
 ## Concrete-evidence and authorized-scope blocking bar
 
@@ -229,14 +224,19 @@ cumulative impact across the authorized scope**—never line count alone:
      an unknown-caller obligation remains unresolved in present-state review.
   4. Retain concise comments explaining non-obvious `why`, invariants, or constraints.
 
-## Pass 2 outcomes
+## Pass 3 outcomes
 
-Record the `Macro:` outcome for the metadata footer and hand off to Pass 3:
+Record the `Macro:` outcome token for the metadata footer and hand off to
+Pass 4:
 
-- **`sound`:** no blocking macro defects (`Low`/`Nit` may appear); run full
-  Pass 3.
+- **`sound`:** no blocking macro defects on non-superseded areas (`Low`/`Nit`
+  may appear); run full Pass 4 on those areas.
 - **`blocking`:** blocking macro defect(s) without superseding retained
-  structure; run full Pass 3.
+  structure; run full Pass 4 on those areas.
 - **`early-exit (micro deferred)`:** confirmed foundational macro defect
   supersedes implementation or maintained-artifact areas; follow Scoped
-  Early-Exit.
+  Early-Exit to defer Pass 4 on superseded areas while reviewing independent
+  non-superseded areas and the three cross-cutting red lines.
+- **`deferred`:** Pass 2 Early-Exit superseded the entire active scope, so
+  Pass 3 did not run on any area (Pass 4 still checks the three cross-cutting
+  red lines across the full scope).

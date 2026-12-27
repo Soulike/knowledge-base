@@ -30,7 +30,7 @@ anti-over-fragmentation checks, or severity calibration.
   pure-data, lookup-table, or snapshot files. In change reviews, emit
   **no finding** for purely mechanical touches (import-path updates, formatting,
   typos). Agent Markdown
-  byte budgets belong to Pass 3's
+  byte budgets belong to Pass 4's
   [`docs-and-agent-guidance`](checklists/docs-and-agent-guidance.md).
 
 ## Diagnose cohesion and guard against over-fragmentation

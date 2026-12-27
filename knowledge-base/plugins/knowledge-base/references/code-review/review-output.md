@@ -4,7 +4,7 @@
 
 This reference defines the shared voice, language selection, deduplication,
 structure, and metadata footer for local present-state and diff reports and
-locally or remotely delivered pull-request reviews. Present the locked Pass 1–3
+locally or remotely delivered pull-request reviews. Present the locked Pass 1–4
 findings, severities, and recommended verdict as-is without re-grading,
 softening, dropping, folding blocking defects into optional prose, or
 reinterpreting them. Calling workflows own publication authorization, platform
@@ -12,7 +12,7 @@ API mechanics, and completion verification.
 
 An automated caller with its own task output contract controls final
 serialization instead of the Markdown layouts below. Emit every locked
-Pass 3b finding with its locked severity in the caller's format; if the
+Pass 4b finding with its locked severity in the caller's format; if the
 contract cannot represent them, stop and report the contract conflict rather
 than emit a partial result.
 
@@ -56,7 +56,7 @@ Select output language strictly by delivery destination:
 
 ### 1. Recommended verdict heading
 
-Derive the verdict heading directly from the locked Pass 1–3 finding set,
+Derive the verdict heading directly from the locked Pass 1–4 finding set,
 framing every review strictly as a recommendation:
 
 **Change reviews** (local diff and PR):
@@ -96,10 +96,13 @@ Write plain, natural prose scaled to the scope's size and complexity:
   and where they sit in plain words upfront (blockers first) so readers grasp
   what needs attention before opening individual hunks.
 - **Disclose Scoped Early-Exit when triggered:** State which superseded areas
-  are in deferred micro scope—accurately noting whether line-level micro checks
-  were skipped in Pass 2 or non-red-line local findings were withheld after
-  late Pass 3b escalation—and confirm that independent areas and the three red
-  lines were checked.
+  are deferred and which passes were deferred—distinguishing **Pass 2
+  Early-Exit** (`macro & micro` deferred, skipping Pass 3 implementation fixes
+  and Pass 4 line-level checks on superseded areas) from **Pass 3 Early-Exit**
+  (`micro` deferred, skipping Pass 4 line-level checks), or noting when
+  non-red-line local findings were withheld after late Pass 4b in-place
+  synthesis—and confirm that independent non-superseded areas and the three
+  cross-cutting red lines were checked.
 
 ### 3. Prior blocking findings (incremental reviews with prior blockers)
 
@@ -121,17 +124,19 @@ exist):
 - **Severity ordering:** Group newly adopted findings under
   `#### Blocking findings` (`High` then `Medium`) and
   `#### Optional suggestions` (`Low` then `Nit`), placing foundational
-  **macro findings first** within each tier.
+  **Pass 2 Justification findings first, followed by Pass 3 Macro findings,
+  then Pass 4 Micro findings** within each severity tier.
 - **Local report:** Present each newly adopted finding once under those
   headings with location/anchor, evidence, and concrete fix.
 - **Authorized remote PR publication:** Choose each newly adopted finding's
   destination by single-hunk diff anchorability—never duplicating its full
   write-up in both places:
   - **Inline comment (pinned to the reviewed head commit):** findings wholly
-    evidenced within one diff hunk, including single-hunk macro-design findings.
+    evidenced within one diff hunk, including single-hunk justification or
+    macro-design findings.
   - **Consolidated review body (or PR-level threads):** findings that cannot be
-    anchored to one diff hunk—cross-file or multi-hunk macro-design findings,
-    out-of-hunk findings, and inline batch overflow.
+    anchored to one diff hunk—cross-file or multi-hunk justification or
+    macro-design findings, out-of-hunk findings, and inline batch overflow.
 
 ### 5. Compact metadata footer
 
@@ -170,14 +175,17 @@ Required fields and values:
 - **Findings:** severity counts combining newly adopted findings and
   still-open carried-over blockers (e.g., `1 high, 1 medium, 2 low`), or
   `none`.
-- **Macro:** the recorded Pass 2 outcome token (`sound`, `blocking`, or
-  `early-exit (micro deferred)`).
+- **Justification:** the recorded Pass 2 outcome token (`sound`, `blocking`, or
+  `early-exit (macro & micro deferred)`).
+- **Macro:** the recorded Pass 3 outcome token (`sound`, `blocking`,
+  `early-exit (micro deferred)`, or `deferred` when Pass 2 Early-Exit
+  superseded the entire active scope).
 - **Checklists:** comma-separated backticked sorted list of applied built-in
   and additive custom checklist IDs (using its declared ID when specified, else
   a concise kebab-case slug from its title, falling back to its filename),
   `` `none (general review)` `` (direct inspection when no checklist matches).
-- When **Inspected** is `no code delta`, use `n/a (no code delta)` for both
-  **Macro** and **Checklists**.
+- When **Inspected** is `no code delta`, use `n/a (no code delta)` for
+  **Justification**, **Macro**, and **Checklists**.
 - **Approval reminder (remote PR publication):** `Human approval still applies`.
 
 Destination layouts:
@@ -189,7 +197,7 @@ Destination layouts:
   ---
 
   **Review:** Incremental (head `abc1234` → `abc1234`) · **Findings:** none
-  **Macro:** `sound` · **Checklists:** `correctness`
+  **Justification:** `sound` · **Macro:** `sound` · **Checklists:** `correctness`
   **Inspected:** Backfill: `invoice.ts :: rounding`
   ```
 
@@ -199,7 +207,7 @@ Destination layouts:
   ---
 
   **Subject:** <workspace or revision> · **Scope:** <resolved targets> · **Findings:** <counts or none>
-  **Macro:** `<macro_token>` · **Checklists:** <checklists>
+  **Justification:** `<justification_token>` · **Macro:** `<macro_token>` · **Checklists:** <checklists>
   ```
 
 - **Remote PR publication (platforms supporting `<details>` and `<sub>`, such as
@@ -218,8 +226,9 @@ Destination layouts:
   <sub>🤖 AI review · Incremental (head abc1234 → abc1234) · Findings: none · Human approval still applies</sub>
 
   <details>
-  <summary>Review coverage — Macro: sound · 1 checklist</summary>
+  <summary>Review coverage — Justification: sound · Macro: sound · 1 checklist</summary>
 
+  - **Justification:** `sound`
   - **Macro:** `sound`
   - **Checklists:** `correctness`
   - **Inspected:** Backfill: `invoice.ts :: rounding`
@@ -229,6 +238,6 @@ Destination layouts:
 
   In `<sub>`, use the exact **Review** value without backticks. In
   `<summary>`, use `Review coverage —` followed by
-  `Macro: <macro_token> · <N> checklist(s)`,
-  `Macro: <macro_token> · general review`, or `no code delta` when
-  **Inspected** is `no code delta`.
+  `Justification: <justification_token> · Macro: <macro_token> · <N> checklist(s)`,
+  `Justification: <justification_token> · Macro: <macro_token> · general review`,
+  or `no code delta` when **Inspected** is `no code delta`.

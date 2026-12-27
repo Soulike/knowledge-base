@@ -26,12 +26,12 @@ locking.
 2. **Stop on reliability limits:** Stop, explain the gap, and ask how to
    proceed (or fail closed non-interactively) **only** when execution or
    inspection faults prevent reliable review—missing tools or permissions,
-   inaccessible targets or revisions, insufficient caller/contract visibility,
-   or an unspecified or ambiguous comparison target or endpoint. Unclear,
-   unsubstantiated, or contradicted change or PR intent (including a PR with no
-   external authoritative spec whose description diverges from the diff) is not
-   a reliability limit: complete the review and report a concrete blocking
-   Pass 2 finding.
+   inaccessible targets or revisions, insufficient in-repository caller or
+   contract visibility, or an unspecified or ambiguous comparison target or
+   endpoint. Unclear, unsubstantiated, or contradicted change or PR intent
+   (including a PR with no external authoritative spec whose description
+   diverges from the diff) is not a reliability limit: complete the review and
+   report a concrete blocking Pass 2 finding.
 
 ## Review modes and authority
 

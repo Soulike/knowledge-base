@@ -86,11 +86,16 @@ when its subject or a candidate defect appears in scope.
    already-satisfied need or contract, or ungrounded churn lacking a real
    problem in both baseline contracts and supplied requirements.
 2. **Purpose–Behavior Alignment (change reviews):** Using the Behavioral
-   Comparison, verify that the diff's observed behavior actually delivers the
-   authoritative requirement or stated goal. Flag phantom changes (actual
-   behavior does not achieve the claimed effect), missing core behavior needed
-   for the stated goal, and goal drift (changing unrelated behavior or solving
-   a materially different problem than authorized or claimed).
+   Comparison, verify at the direction and capability level that the diff's
+   observed behavior actually implements the authoritative requirement or
+   stated goal. Flag phantom or unwired changes (actual behavior leaves the
+   baseline problem intact), omitted core capabilities required by the stated
+   goal, material contradictions against stated invariants or contracts, and
+   goal drift (changing unrelated behavior or solving a materially different
+   problem than authorized or claimed). Leave localized implementation or
+   edge-case bugs inside a genuinely wired, aligned change (such as a boundary
+   error, partial-input fault, or incomplete case handling) to Pass 3 and
+   Pass 4 rather than classifying them as Pass 2 alignment failures.
 3. **Strategy-Level Approach Viability:** Test whether the chosen paradigm or
    high-level mechanism can fundamentally satisfy the goal's invariants
    independently of local library or tool choices, using three general,
@@ -131,9 +136,11 @@ observable evidence, never speculation or style preference:
   1. **Structurally unsound or brittle strategy:** Confirmed Soundness
      (false-negative) or Structure-Insensitivity (false-positive) failure
      backed by a concrete counterexample or breakage path.
-  2. **Purpose–behavior mismatch:** Confirmed phantom change, missing core
-     behavior, or material contradiction between Pass 1 observed behavior and
-     authoritative requirements or PR claims.
+  2. **Purpose–behavior mismatch:** Confirmed phantom or unwired change,
+     omitted core capability, goal drift, or material contradiction between
+     Pass 1 observed behavior and authoritative requirements or PR claims
+     (distinct from localized coding or edge-case bugs inside a genuinely
+     wired, aligned implementation, which belong to Pass 4).
   3. **Negative or disproportionate lifecycle net ROI:** Observable ongoing
      carrying cost (maintenance churn, cross-owner coupling, false-positive
      burden, or operational risk) that clearly outweighs the verified benefit.
@@ -165,12 +172,16 @@ observable evidence, never speculation or style preference:
 Record the `Justification:` outcome token for the metadata footer and advance
 strictly forward:
 
-- **`sound`:** direction, alignment, approach viability, and net ROI are
-  justified (`Low`/`Nit` advisories may appear); proceed to Pass 3 across the
-  active scope.
-- **`blocking`:** confirmed blocking Pass 2 defect is localized and removable
+- **`sound`:** direction, purpose–behavior alignment, strategy viability, and
+  net ROI are justified—even when implementation-design issues or localized
+  coding/edge-case bugs remain for Pass 3 or Pass 4 (`Low`/`Nit` advisories
+  may also appear); proceed to Pass 3 across the active scope.
+- **`blocking`:** a confirmed Pass 2 direction-level defect (such as an
+  unsubstantiated extra block or localized claim contradiction) is removable
   while the retained direction remains intact; proceed to Pass 3 across the
-  active scope.
+  active scope. Keep Pass 3 implementation-design defects and Pass 4
+  coding/edge-case bugs out of `Justification:`; record `sound` when the
+  direction clears Pass 2.
 - **`early-exit (macro & micro deferred)`:** confirmed foundational
   justification, alignment, approach-viability, or net-ROI flaw supersedes
   affected areas (requiring redesign, paradigm shift, or dropping the change);

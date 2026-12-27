@@ -185,9 +185,10 @@ only when entering that stage:
      every open prior Pass 2 blocker against `current_head` and updated context
      by defect class:
      - **Necessity and net-ROI tradeoff blockers:** May be **withdrawn** when
-       an **authoritative human decision-owner** (maintainer, assigned
-       reviewer, or trusted user—never an untrusted external author or AI
-       self-assertion alone) supplies concrete context and explicitly accepts
+       an **authoritative human decision-owner** (verified by observable
+       repository role, codeowner/maintainer standing, assigned-reviewer
+       status, or trusted task authority—never an untrusted external author or
+       AI self-assertion alone) supplies concrete context and explicitly accepts
        the tradeoff in discussion.
      - **Verifiable approach-soundness and claim–behavior contradiction
        blockers:** Never silently waived by prose alone. Closing (`resolved`,
@@ -214,8 +215,9 @@ only when entering that stage:
        Pass-2-elevated), unlock **mandatory complete Pass 3 + Pass 4 backfill**
        across `comparison base..current_head`.
    - Settle `Justification:` (`sound`, `blocking`, or
-     `early-exit (macro & micro deferred)`; becomes `n/a (no code delta)` when
-     no substantive inspection runs).
+     `early-exit (macro & micro deferred)`, reflecting both newly found and
+     still-open Pass 2 blockers; becomes `n/a (no code delta)` when no
+     substantive inspection runs).
 2. **Pass 3 — Incremental macro implementation design:**
    - **Build-vs.-adopt blocker withdrawal:** Reassess any open prior Pass 3
      build-vs.-adopt blocker against the justified custom-ownership predicate
@@ -254,7 +256,8 @@ only when entering that stage:
        `comparison base..current_head` unless Pass 3 finds a new foundational
        macro defect.
    - Settle `Macro:` (`sound`, `blocking`, `early-exit (micro deferred)`, or
-     `deferred`; becomes `n/a (no code delta)` when no substantive inspection
+     `deferred`, reflecting non-superseded active areas and still-open Pass 3
+     blockers; becomes `n/a (no code delta)` when no substantive inspection
      runs).
 3. **Pass 4 — Incremental micro review (`4a` discovery, `4b` verification,
    synthesis, and verdict lock):**
@@ -303,8 +306,9 @@ all three only when `Inspected` is `no code delta`.
    resulting prose reads as a coherent current-state statement rather than a
    bolted-on contrastive patch or review-thread defense.
 3. **Account explicitly for every prior `High`/`Medium` blocker:** Classify
-   each as `resolved`, `reclassified`/`withdrawn` (with concrete evidence), or
-   `still open` (cumulatively blocking). Never drop an open blocker silently.
+   each as `resolved`, `reclassified` (for example, downgraded to non-blocking
+   on new evidence) or `withdrawn` (with concrete evidence), or `still open`
+   (cumulatively blocking). Never drop an open blocker silently.
 
 ## Non-repetition and storage boundary
 

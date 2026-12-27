@@ -178,9 +178,10 @@ Required fields and values:
   `none`.
 - **Justification:** the recorded Pass 2 outcome token (`sound`, `blocking`, or
   `early-exit (macro & micro deferred)`).
-- **Macro:** the recorded Pass 3 outcome token (`sound`, `blocking`,
-  `early-exit (micro deferred)`, or `deferred` when Pass 2 Early-Exit
-  superseded the entire active scope).
+- **Macro:** the recorded Pass 3 outcome token across non-superseded active
+  areas (`sound`, `blocking`, or `early-exit (micro deferred)`—including when
+  Pass 2 Early-Exit superseded only part of the scope), or `deferred` only when
+  Pass 2 Early-Exit superseded the entire active scope.
 - **Checklists:** comma-separated backticked sorted list of applied built-in
   and additive custom checklist IDs (using its declared ID when specified, else
   a concise kebab-case slug from its title, falling back to its filename),

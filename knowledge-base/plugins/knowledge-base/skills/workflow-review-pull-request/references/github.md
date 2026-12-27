@@ -53,8 +53,10 @@ During Pass 2, gather complete PR context via `gh` or GitHub MCP:
 
 - PR title, body, commit messages, linked issues, and timeline/issue comments;
 - Reviews and inline review comments (`repos/{owner}/{repo}/pulls/{number}/reviews`
-  and `/comments`), plus thread resolution and outdated status where GraphQL
-  or MCP exposes them; and
+  and `/comments`), plus thread resolution and outdated status where GraphQL or
+  MCP exposes them (checking commenter/reviewer identity and repository role
+  such as `author_association` across comments and reviews when assessing human
+  decision-owner context); and
 - Commit check runs and commit statuses for the exact reviewed `headRefOid`
   (`repos/{owner}/{repo}/commits/{head_sha}/check-runs` and `/status`).
 

@@ -95,7 +95,7 @@ Write plain, natural prose scaled to the scope's size and complexity:
 - **Keep remote inline reviews self-contained:** Name the core inline issues
   and where they sit in plain words upfront (blockers first) so readers grasp
   what needs attention before opening individual hunks.
-- **Disclose Scoped Early-Exit when triggered:** State which superseded areas
+- **Disclose Scoped Early-Exit when active:** State which superseded areas
   are deferred and which passes were deferred—distinguishing **Pass 2
   Early-Exit** (`macro & micro` deferred, skipping Pass 3 implementation fixes
   and Pass 4 line-level checks on superseded areas) from **Pass 3 Early-Exit**
@@ -155,15 +155,16 @@ Required fields and values:
   ``Incremental (head `<prev_short>` → `<head_short>`)`` (prior and current
   reviewed heads, even when equal).
 - **Inspected (incremental only):** Report the actual code inspection from
-  [the incremental protocol](incremental-review.md#incremental-pass-2-and-pass-3-execution).
+  [the incremental protocol](incremental-review.md#incremental-pass-2-pass-3-and-pass-4-execution).
   Include each applicable part:
   - **Non-empty delta:** Use `` `<prev_short>..<head_short>` `` when the prior
     head is the baseline. For a transplanted baseline, name the prior reviewed
     head, the prior and current comparison bases, and the current head, e.g.,
     `` `123abcd` transplanted from `111aaaa` onto `222bbbb` vs `456def0` ``.
   - **PR-impacting post-sync overlap:** Name the affected PR areas inspected.
-  - **Backfill or re-audit:** Name the areas by semantic anchor and identify
-    which were backfilled or re-audited.
+  - **Backfill or re-audit:** Name each affected area by semantic anchor and
+    state whether it received Pass 3 + Pass 4 backfill (after Pass 2 deferral),
+    Pass 4 backfill (after Pass 3 deferral), or re-audit.
 
   Use `no code delta` only when none of these applies (re-verification of prior
   blockers and fragile assumptions alone).
@@ -191,14 +192,15 @@ Required fields and values:
 Destination layouts:
 
 - **Local change report (plain Markdown):** Include **Inspected** only for
-  incremental reviews. Example: a same-head backfill of invoice rounding.
+  incremental reviews. Example: a same-head Pass 3 + Pass 4 backfill of
+  invoice rounding after a Pass 2 blocker withdrawal.
 
   ```markdown
   ---
 
   **Review:** Incremental (head `abc1234` → `abc1234`) · **Findings:** none
   **Justification:** `sound` · **Macro:** `sound` · **Checklists:** `correctness`
-  **Inspected:** Backfill: `invoice.ts :: rounding`
+  **Inspected:** Pass 3 + Pass 4 backfill: `invoice.ts :: rounding`
   ```
 
 - **Local present-state report (plain Markdown):** Two concise lines after `---`:
@@ -231,7 +233,7 @@ Destination layouts:
   - **Justification:** `sound`
   - **Macro:** `sound`
   - **Checklists:** `correctness`
-  - **Inspected:** Backfill: `invoice.ts :: rounding`
+  - **Inspected:** Pass 3 + Pass 4 backfill: `invoice.ts :: rounding`
 
   </details>
   ```

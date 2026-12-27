@@ -40,7 +40,7 @@ Justification before evaluating the Macro lenses.
   data. Protect those compatibility obligations when proposing simplification
   or remediation and do not assume unknown callers are absent.
 
-## Macro review lenses
+## Six macro review lenses
 
 Evaluate non-superseded areas against authoritative contracts, reconciled
 obligations, and loaded domain guidance. Keep cross-file lookups targeted
@@ -157,7 +157,8 @@ subject or a candidate defect appears in scope.
    [Trustworthy test execution](../../../knowledge/software-testing/trustworthy-test-execution.md#keep-pass-fail-and-skip-honest),
    and
    [Verify the assembled application at its boundary](../../../knowledge/software-design/application-composition.md#verify-the-assembled-application-at-its-boundary).
-   Detailed test checks belong in Micro's `testing` checklist.
+   Detailed test checks belong in Micro's
+   [`testing`](../checklists/testing.md) checklist.
 
 ## Concrete-evidence and authorized-scope blocking bar
 
@@ -177,11 +178,11 @@ cumulative impact across the authorized scope**—never line count alone:
      wrappers, intermediate transforms, unnecessary branches, or filler blocks
      across the scoped subject into **one `Medium` finding** rather than
      splitting them into separate `Low` suggestions.
-  3. **Reuse, parser, and custom-ownership violations:** Violations of the
-     reuse and build-vs.-adopt lens—bypassing an established option, structured
-     format, or available parser, inventing custom internal string-encoding
-     protocols on code-consumed seams, or reimplementing a non-trivial
-     general-purpose capability without meeting
+  3. **Lens 3 reuse, parser, or custom-ownership violations:** Violations of
+     Lens 3—bypassing an established option, structured format, or available
+     parser, inventing custom internal string-encoding protocols on
+     code-consumed seams, or reimplementing a non-trivial general-purpose
+     capability without meeting
      [Govern adoption decisions and justified custom ownership](../../../knowledge/software-design/library-adoption-and-custom-implementation.md#govern-adoption-decisions-and-justified-custom-ownership)
      and, for ad-hoc parsing or string codecs,
      [Default to structured data and established parsers for code-consumed text](../../../knowledge/code-foundation/regular-expressions-and-string-matching.md#default-to-structured-data-and-established-parsers-for-code-consumed-text)—block
@@ -214,8 +215,7 @@ cumulative impact across the authorized scope**—never line count alone:
      own boundary or an invoked dependency already enforces.
   2. Retain justified thin adapters that isolate a volatile external SDK or
      client contract or provide required representation or failure translation.
-     Assess reimplementation of the underlying protocol or client under the
-     reuse and build-vs.-adopt lens.
+     Assess reimplementation of the underlying protocol or client under Lens 3.
   3. Preserve explicitly approved staged interfaces and verified external or
      published legacy, persistence, or rollback compatibility. For internally
      owned human-readable prose gaining a programmatic consumer, evaluate the

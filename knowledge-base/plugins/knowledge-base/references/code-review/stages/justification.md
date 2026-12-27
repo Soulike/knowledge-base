@@ -1,4 +1,4 @@
-# Justification: Change justification
+# Justification: Direction and viability
 
 ## Scope
 
@@ -45,7 +45,7 @@ obligations and supplied materials before evaluating direction checks.
   necessity, or permission to weaken standards.
 - **PR-prose-only or unclear intent:** When no external authoritative spec
   exists—or PR intent is unclear, unsubstantiated, or contradicts the diff—
-  evaluate the change under the direction checks below and emit a concrete
+  evaluate the change under the four direction checks below and emit a concrete
   blocking Justification finding whenever justification or alignment fails (a
   completed review outcome rather than a reliability stop).
 
@@ -64,7 +64,7 @@ obligations and supplied materials before evaluating direction checks.
   below to identify obsolete or unbacked subsystems, structurally unsound
   mechanisms, or net-negative-ROI machinery already carried in the codebase.
 
-## Direction checks
+## Four direction checks
 
 Evaluate whether the change or mechanism is justified and viable at the
 direction and paradigm level. Route implementation design (library or parser
@@ -136,8 +136,8 @@ observable evidence, never speculation or style preference:
      backed by a concrete counterexample or breakage path.
   2. **Purpose–behavior mismatch:** Confirmed direction- or capability-level
      phantom or unwired change, omitted core capability, goal drift, or
-     material contradiction between Sensing observed behavior and authoritative
-     requirements or PR claims.
+     material contradiction between Sensing's observed behavior and
+     authoritative requirements or PR claims.
   3. **Negative or disproportionate lifecycle net ROI:** Observable ongoing
      carrying cost (maintenance churn, cross-owner coupling, false-positive
      burden, or operational risk) that clearly outweighs the verified benefit.

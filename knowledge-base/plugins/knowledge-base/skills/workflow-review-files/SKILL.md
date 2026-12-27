@@ -71,6 +71,6 @@ Complete only when all applicable conditions hold:
 - The review satisfied every applicable rule in
   [Code review methodology](../../references/code-review/review-methodology.md)
   and [Code review output](../../references/code-review/review-output.md)—including
-  grounded symmetric verification, disclosure of any deferred macro or micro
+  grounded symmetric verification, disclosure of any Scoped Early-Exit deferred
   scope, the pre-output verdict lock, and the local metadata footer or caller
   output contract—or stopped cleanly on a reliability limit.

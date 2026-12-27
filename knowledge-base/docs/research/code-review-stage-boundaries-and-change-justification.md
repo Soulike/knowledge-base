@@ -202,7 +202,7 @@ To catch this entire failure class (static parsing for dynamic behavior, mock-mi
 
 ### Diagnostic Map Against the Current Three-Pass Pipeline
 
-_Historical snapshot:_ This diagnosis records the pre-redesign three-pass pipeline inspected at baseline commit `76a3d18` (prior to introducing Change Justification and later moving stage references into [stages/macro.md](../../plugins/knowledge-base/references/code-review/stages/macro.md)).
+_Historical snapshot:_ This diagnosis records the pre-redesign three-pass pipeline inspected at baseline commit `76a3d18` (prior to renaming `pass-2-macro.md`—now [stages/macro.md](../../plugins/knowledge-base/references/code-review/stages/macro.md)—and introducing Change Justification).
 
 Inspecting [review-methodology.md](../../plugins/knowledge-base/references/code-review/review-methodology.md), [stages/sensing.md](../../plugins/knowledge-base/references/code-review/stages/sensing.md), [stages/macro.md](../../plugins/knowledge-base/references/code-review/stages/macro.md), and [review-output.md](../../plugins/knowledge-base/references/code-review/review-output.md) against the primary evidence above pinpoints **four concrete structural gaps** that explain the motivating failure without blaming model capability alone:
 

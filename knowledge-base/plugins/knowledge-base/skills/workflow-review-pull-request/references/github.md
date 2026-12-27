@@ -24,9 +24,8 @@ with GitHub's PR model:
   three-dot comparison (`merge-base(base, head)..head`), whereas PR metadata
   and Actions payloads expose the target branch tip (`baseRefOid` /
   `base.sha`) alongside `headRefOid` / `head.sha`.
-- Fetch minimal immutable revision metadata first—before reading PR prose
-  during
-  [Sensing](../../../references/code-review/stages/sensing.md)—such as:
+- During [Sensing](../../../references/code-review/stages/sensing.md), fetch
+  minimal immutable revision metadata first—before reading PR prose—such as:
   `gh pr view <number> -R <owner/repo> --json baseRefOid,headRefOid,baseRefName,headRefName,state,isDraft,url`.
 - Read comparison-base repository instructions and baseline files from the
   revision matching the review's comparison contract (avoid mixing a

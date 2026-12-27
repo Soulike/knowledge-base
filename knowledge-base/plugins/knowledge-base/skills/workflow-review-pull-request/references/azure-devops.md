@@ -23,8 +23,8 @@ Apply
 [Selecting Git change comparison endpoints](../../../knowledge/git/change-comparison-semantics.md)
 with Azure Repos' pull-request model:
 
-- Fetch minimal immutable revision metadata first—before reading PR prose
-  during [Sensing](../../../references/code-review/stages/sensing.md)—such as
+- During [Sensing](../../../references/code-review/stages/sensing.md), fetch
+  minimal immutable revision metadata first—before reading PR prose—such as
   `lastMergeSourceCommit.commitId`, `lastMergeTargetCommit.commitId`, `status`,
   `isDraft`, `sourceRefName`, and `targetRefName` (and PR iterations when
   checking diff updates or incremental eligibility).

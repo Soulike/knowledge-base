@@ -1,4 +1,4 @@
-# Sensing: Structural sensing
+# Sensing: Structural inspection
 
 ## Scope
 

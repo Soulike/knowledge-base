@@ -72,32 +72,29 @@ defect-ownership boundaries across all stages (including incremental runs):
 One **primary reviewer** owns overall judgment and the verdict. Walk the
 pipeline **strictly forward-only** in the order below with zero mid-pipeline
 backtracking or stage re-runs, loading each stage reference only when entering
-that stage.
+that stage. This ordered list is the **single authoritative definition** of
+stage execution order and canonical stage names, matching `stages/<stage>.md`
+filenames and the coverage and backfill terminology in
+[Code review output](review-output.md#5-compact-metadata-footer); sibling
+references reuse these canonical names consistently.
 
-This ordered list is the **single authoritative definition** of stage execution
-order and canonical stage names (**`Sensing`**, **`Justification`**,
-**`Macro`**, and **`Micro`**, with **`Discovery`** and **`Verification`**
-sub-steps inside `Micro`), matching `stages/<stage>.md` filenames and
-[Code review output](review-output.md) coverage fields. Sibling references use
-these canonical names rather than stage numbers or ad-hoc synonyms.
-
-1. **`Sensing` — Structural sensing:** Read
-   [Sensing: Structural sensing](stages/sensing.md) and build an uncontaminated
-   behavioral map (structure, actual capabilities, file origin, obligations,
-   risks) before reading framing prose.
-2. **`Justification` — Change justification:** Evaluate applicable Handbooks,
-   Workflows, and Skills per
+1. **`Sensing` — Structural inspection:** Read
+   [Sensing: Structural inspection](stages/sensing.md) and build an
+   uncontaminated behavioral map (structure, actual capabilities, file origin,
+   obligations, risks) before reading framing prose.
+2. **`Justification` — Direction and viability:** Evaluate applicable
+   Handbooks, Workflows, and Skills per
    [Evaluate applicable Handbooks, Workflows, and Skills](#evaluate-applicable-handbooks-workflows-and-skills),
-   then read [Justification: Change justification](stages/justification.md)
+   then read [Justification: Direction and viability](stages/justification.md)
    **in isolation** (without loading Macro or Micro references) to reconcile
    authoritative requirements against untrusted prose, run Behavioral
-   Comparison against Sensing, evaluate direction-level justification and
-   approach viability, and settle `Justification:`.
+   Comparison against Sensing's behavioral map, evaluate direction-level
+   justification and approach viability, and settle `Justification:`.
 3. **`Macro` — Implementation design:** If Justification Early-Exit superseded
    the entire active scope, record `Macro: deferred` and advance to Micro.
    Otherwise read [Macro: Implementation design](stages/macro.md) for
    non-superseded areas to derive the de-anchored simplest-design baseline, run
-   the Macro lenses, and settle `Macro:`.
+   the six Macro lenses, and settle `Macro:`.
 4. **`Micro` — Implementation review (`Discovery` and `Verification`):**
    - **`Discovery` (high-recall candidate discovery):** Read
      [Micro: Checklist selection](stages/micro.md), open **every** matching
@@ -132,10 +129,10 @@ maintained-artifact content (**superseded areas**):
   contract equivalence, caller reachability, and test-coverage blind-spot
   checks showing the replacement will replace, delete, or substantially
   restructure the superseded areas.
-- **Justification, alignment, approach-viability, or negative-ROI defects:**
-  trigger directly on confirmed unsoundness, claim–behavior contradiction, or
-  negative/disproportionate net ROI without requiring contract equivalence to a
-  broken premise or paradigm.
+- **Justification necessity, alignment, approach-viability, or negative-ROI
+  defects:** trigger directly on confirmed unsoundness, claim–behavior
+  contradiction, or negative/disproportionate net ROI without requiring
+  contract equivalence to a broken premise or paradigm.
 
 When a blocking Justification or Macro defect leaves retained structure intact
 (e.g., removing one localized block or reverting an unrelated file), continue
@@ -289,7 +286,7 @@ if unavailable):
 4. **Universal severity rubric:** Grade confirmed findings on a four-tier
    domain-agnostic scale, delegating domain blocking floors and `Low`
    boundaries to
-   [Justification: Change justification](stages/justification.md#concrete-evidence-blocking-bar-and-human-framing),
+   [Justification: Direction and viability](stages/justification.md#concrete-evidence-blocking-bar-and-human-framing),
    [Macro: Implementation design](stages/macro.md#concrete-evidence-and-authorized-scope-blocking-bar),
    [File cohesion and splitting review](file-cohesion-review.md#triage-split-responsibility-and-severity),
    and active Micro checklists' `Severity calibration`:

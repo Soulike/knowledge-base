@@ -2,9 +2,9 @@
 
 Evaluate functional correctness and directness across the complete affected
 responsibility without regressions, edge-case gaps, semantic exploration
-residue, roundabout local logic, or runtime and matching defects. (Macro
-architecture, module boundaries, cross-module reuse, and defensive scope belong
-to [Macro: Implementation design](../stages/macro.md).)
+residue, roundabout local logic, or runtime and matching defects. (Structural
+design, module boundaries, cross-module reuse, and defensive scope belong to
+[Design: Simplicity, reuse, and boundaries](../stages/design.md).)
 
 ## What to inspect
 

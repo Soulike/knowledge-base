@@ -32,7 +32,7 @@ observed behavior.
   criteria, a compact diff summary with rename/move detection and net additions
   versus deletions (skipping wholesale lockfile or generated-file dumps), and
   targeted diffs. Flag authored large files with non-mechanical edits and diffs
-  with disproportionate net additions for Macro scrutiny.
+  with disproportionate net additions for Design scrutiny.
 
 ### Verify file origin before assigning responsibility
 

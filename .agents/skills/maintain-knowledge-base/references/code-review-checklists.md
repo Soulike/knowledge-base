@@ -1,14 +1,14 @@
 # Maintain code-review checklists
 
-Use this reference when authoring, updating, or reviewing the built-in Micro
-domain checklists under
+Use this reference when authoring, updating, or reviewing the built-in
+Implementation domain checklists under
 [references/code-review/checklists/](../../../../knowledge-base/plugins/knowledge-base/references/code-review/checklists/).
 
 Delegate general diagnostic-cue authoring craft one-way to
 [Write Skill instructions](../../../../knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md#write-skill-instructions),
 and delegate the runtime Discovery/Verification three-section consumption
 contract one-way to
-[Micro: Checklist selection](../../../../knowledge-base/plugins/knowledge-base/references/code-review/stages/micro.md#micro-selection-paths)
+[Implementation: Checklist selection](../../../../knowledge-base/plugins/knowledge-base/references/code-review/stages/implementation.md#checklist-selection-paths)
 without restating either here.
 
 ## Keep the three-section boundary non-overlapping

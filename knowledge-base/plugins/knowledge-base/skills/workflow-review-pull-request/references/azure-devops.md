@@ -118,7 +118,7 @@ finding is blocking versus non-blocking severity:
   [Code review output](../../../references/code-review/review-output.md#4-findings)
   for which findings go inline versus unanchored; never mark a thread `Closed`
   if it is the sole thread carrying new actionable findings (cross-file or
-  multi-hunk justification or macro-design, out-of-hunk, or overflow). Choose
+  multi-hunk justification or design, out-of-hunk, or overflow). Choose
   one of two patterns without duplicating findings:
   1. **Preferred:** Publish each unanchored or overflow actionable finding as
      its own **`Active`** PR-level thread (`threadContext: null`) so the author

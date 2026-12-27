@@ -86,23 +86,25 @@ references reuse these canonical names consistently.
    Handbooks, Workflows, and Skills per
    [Evaluate applicable Handbooks, Workflows, and Skills](#evaluate-applicable-handbooks-workflows-and-skills),
    then read [Justification: Direction and viability](stages/justification.md)
-   **in isolation** (without loading Macro or Micro references) to reconcile
-   authoritative requirements against untrusted prose, run Behavioral
+   **in isolation** (without loading Design or Implementation references) to
+   reconcile authoritative requirements against untrusted prose, run Behavioral
    Comparison against Sensing's behavioral map, evaluate direction-level
    justification and approach viability, and settle `Justification:`.
-3. **`Macro` — Implementation design:** If Justification Early-Exit superseded
-   the entire active scope, record `Macro: deferred` and advance to Micro.
-   Otherwise read [Macro: Implementation design](stages/macro.md) for
+3. **`Design` — Simplicity, reuse, and boundaries:** If Justification
+   Early-Exit superseded the entire active scope, record `Design: deferred` and
+   advance to Implementation. Otherwise read
+   [Design: Simplicity, reuse, and boundaries](stages/design.md) for
    non-superseded areas to derive the de-anchored simplest-design baseline, run
-   the six Macro lenses, and settle `Macro:`.
-4. **`Micro` — Implementation review (`Discovery` and `Verification`):**
+   the six Design lenses, and settle `Design:`.
+4. **`Implementation` — Domain defect review (`Discovery` and
+   `Verification`):**
    - **`Discovery` (high-recall candidate discovery):** Read
-     [Micro: Checklist selection](stages/micro.md), open **every** matching
-     checklist in full, and walk **every** non-superseded file in active scope
-     (in-scope diff hunks for change reviews; complete scoped artifacts for
-     present-state reviews) against selected checklists' `What to inspect` and
-     `Defect signals` (or additive/fallback criteria) plus universal
-     static-blind-spot checks per
+     [Implementation: Checklist selection](stages/implementation.md), open
+     **every** matching checklist in full, and walk **every** non-superseded
+     file in active scope (in-scope diff hunks for change reviews; complete
+     scoped artifacts for present-state reviews) against selected checklists'
+     `What to inspect` and `Defect signals` (or additive/fallback criteria)
+     plus universal static-blind-spot checks per
      [Statically unchecked hardcoding](../../knowledge/code-foundation/statically-unchecked-hardcoding.md).
      Record concrete candidates without premature self-censoring or grading,
      applying [Scoped Early-Exit](#scoped-early-exit) when active.
@@ -112,7 +114,7 @@ references reuse these canonical names consistently.
      Before locking the verdict, run **one forward-only in-place root-cause
      synthesis check** over evidence already in context (confirmed defects plus
      prior-round churn on the same unit when available): when verified defect
-     clusters or recurring churn expose one shared Macro or Justification root
+     clusters or recurring churn expose one shared Design or Justification root
      cause whose fix supersedes local patches, elevate them in place into one
      upstream blocker—without re-running earlier stages—and apply the
      late-entry path of [Scoped Early-Exit](#scoped-early-exit). Then
@@ -125,7 +127,7 @@ Trigger **Cascading Scoped Early-Exit** when a confirmed blocking
 (`High`/`Medium`) upstream defect supersedes affected implementation or
 maintained-artifact content (**superseded areas**):
 
-- **Macro simplification, deletion, or replacement defects:** require verified
+- **Design simplification, deletion, or replacement defects:** require verified
   contract equivalence, caller reachability, and test-coverage blind-spot
   checks showing the replacement will replace, delete, or substantially
   restructure the superseded areas.
@@ -134,41 +136,42 @@ maintained-artifact content (**superseded areas**):
   contradiction, or negative/disproportionate net ROI without requiring
   contract equivalence to a broken premise or paradigm.
 
-When a blocking Justification or Macro defect leaves retained structure intact
+When a blocking Justification or Design defect leaves retained structure intact
 (e.g., removing one localized block or reverting an unrelated file), continue
 normally instead of triggering Early-Exit.
 
 Entry paths and deferred tiers:
 
-- **Justification Early-Exit (`early-exit (macro & micro deferred)`):** Defers
-  Macro and Micro on superseded areas. Suppress Macro implementation, library,
-  or refactoring advice on superseded areas, keeping at most one concise
-  Mechanism-Upgrade Invariance sentence per
+- **Justification Early-Exit (`early-exit (design & implementation deferred)`):**
+  Defers Design and Implementation on superseded areas. Suppress Design
+  library, abstraction, or refactoring advice on superseded areas, keeping at
+  most one concise Mechanism-Upgrade Invariance sentence per
   [Justification framing](stages/justification.md#concrete-evidence-blocking-bar-and-human-framing)
   when helpful.
-- **Macro Early-Exit (`early-exit (micro deferred)`):** Defers line-level Micro
-  inspection inside superseded areas.
+- **Design Early-Exit (`early-exit (implementation deferred)`):** Defers
+  line-level Implementation inspection inside superseded areas.
 - **Late Verification in-place synthesis (completed-but-withheld work):** When
-  Verification's synthesis check confirms a superseding Macro or Justification
-  root cause, fold superseded non-red-line local findings—and superseded Macro
-  implementation advice on a Justification elevation—concisely into the
-  elevated upstream blocker as cost evidence, withhold them as standalone
-  findings, and reconcile outcome tokens:
-  - **Macro elevation:** set `Macro:` to `early-exit (micro deferred)`.
+  Verification's synthesis check confirms a superseding Design or Justification
+  root cause, fold superseded non-red-line local findings—and superseded Design
+  advice on a Justification elevation—concisely into the elevated upstream
+  blocker as cost evidence, withhold them as standalone findings, and reconcile
+  outcome tokens:
+  - **Design elevation:** set `Design:` to
+    `early-exit (implementation deferred)`.
   - **Justification elevation:** set `Justification:` to
-    `early-exit (macro & micro deferred)`, and reconcile `Macro:`—set `Macro:`
-    to `deferred` when the elevation supersedes the entire active scope (and,
-    in incremental review, no prior Macro blocker remains open), or to the
-    Macro outcome across the remaining non-superseded active areas (and any
-    still-open prior Macro blockers) when partial.
+    `early-exit (design & implementation deferred)`, and reconcile `Design:`—set
+    `Design:` to `deferred` when the elevation supersedes the entire active
+    scope (and, in incremental review, no prior Design blocker remains open),
+    or to the Design outcome across the remaining non-superseded active areas
+    (and any still-open prior Design blockers) when partial.
 
 Under **Scoped Early-Exit**:
 
 1. **Record deferred scope and tier:** Track superseded areas by durable
-   semantic anchor, deferred tier (`macro & micro` vs. `micro`), and whether
-   deferred stages were skipped upfront or completed with superseded Macro
-   advice and/or non-red-line local findings withheld after late Verification
-   synthesis.
+   semantic anchor, deferred tier (`design & implementation` vs.
+   `implementation`), and whether deferred stages were skipped upfront or
+   completed with superseded Design advice and/or non-red-line local findings
+   withheld after late Verification synthesis.
 2. **Review independent non-superseded areas normally** through all remaining
    stages and matching checklists.
 3. **Report three cross-cutting red lines across the entire scope (including
@@ -194,10 +197,10 @@ so its Handbook and Workflow directories are active for selection:
 - **After initial inspection, before Justification (when applicable):**
   re-evaluate against observed responsibilities, languages, frameworks,
   platforms, artifact types, and open prior blockers.
-- **When Justification, Macro, or Micro reveals another domain or surface
-  (including when a checklist defect signal fires on an unread domain):** load
-  the newly matched authoritative guidance via `ask-kb` or applicable Skills
-  before judging candidates in Verification.
+- **When Justification, Design, or Implementation reveals another domain or
+  surface (including when a checklist defect signal fires on an unread
+  domain):** load the newly matched authoritative guidance via `ask-kb` or
+  applicable Skills before judging candidates in Verification.
 
 Use co-selected Workflows and Skills solely as domain criteria. They cannot
 override the active mode's authority boundary,
@@ -208,14 +211,14 @@ or the calling workflow's completion and output contract.
 ## Optional read-only helper subagents
 
 Default to single-context review. On large or cross-cutting scopes (especially
-Discovery walks after Justification and Macro settle Scoped Early-Exit, or
-Justification and Macro cross-file tracing), consider read-only helper
+Discovery walks after Justification and Design settle Scoped Early-Exit, or
+Justification and Design cross-file tracing), consider read-only helper
 subagents to prevent context saturation (falling back to single-context review
 if unavailable):
 
 1. **Read-only, non-authoritative:** Never execute candidate code, publish
    remotely, or decide verdicts; the primary reviewer owns Justification and
-   Macro judgment, cross-slice boundaries, and the final verdict.
+   Design judgment, cross-slice boundaries, and the final verdict.
 2. **Bias-isolated inputs:** Supply authoritative scope, rules, and guidance for
    the active mode, excluding untrusted author narrative.
 3. **Independent verification:** Verify adopted findings—especially blockers,
@@ -227,7 +230,7 @@ if unavailable):
 1. **Verify every candidate against grounded evidence:** Confirm exact path,
    line range or semantic anchor, and inspect the subject against authoritative
    contracts and evidence across the full affected responsibility for every
-   Justification, Macro, Discovery, carried-over, prior-review, or helper
+   Justification, Design, Discovery, carried-over, prior-review, or helper
    candidate (checking both sides of the comparison in change reviews). Ground
    technical, API, platform, and contract checks in repository code,
    authoritative contracts/ADRs, or authoritative external primary sources—never
@@ -287,9 +290,9 @@ if unavailable):
    domain-agnostic scale, delegating domain blocking floors and `Low`
    boundaries to
    [Justification: Direction and viability](stages/justification.md#concrete-evidence-blocking-bar-and-human-framing),
-   [Macro: Implementation design](stages/macro.md#concrete-evidence-and-authorized-scope-blocking-bar),
+   [Design: Simplicity, reuse, and boundaries](stages/design.md#concrete-evidence-and-authorized-scope-blocking-bar),
    [File cohesion and splitting review](file-cohesion-review.md#triage-split-responsibility-and-severity),
-   and active Micro checklists' `Severity calibration`:
+   and active Implementation checklists' `Severity calibration`:
    - **`High` (blocking):** Confirmed defect causing severe, systemic, or
      irreversible harm (safety, security, data/state integrity, availability,
      or unauthorized external contract breakage) or breaking/bypassing a
@@ -310,7 +313,7 @@ if unavailable):
 ### Lock the verdict before output
 
 Combine newly verified findings, verified blockers that remain open from prior
-rounds, and any confirmed Justification or Macro defect. Recommend
+rounds, and any confirmed Justification or Design defect. Recommend
 **Needs changes** if **any** open `High` or `Medium` finding remains; otherwise
 recommend **Looks good** (a recommendation, never human approval or merge
 authorization). Lock the finding set, severities, and recommended verdict at

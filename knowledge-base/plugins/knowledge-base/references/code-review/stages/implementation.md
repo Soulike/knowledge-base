@@ -1,9 +1,9 @@
-# Micro: Checklist selection
+# Implementation: Checklist selection
 
 ## Scope
 
-This reference owns Micro Discovery semantic checklist selection, Scoped
-Early-Exit checklist scoping, the zero-match fallback, the three-section
+This reference owns Implementation Discovery semantic checklist selection,
+Scoped Early-Exit checklist scoping, the zero-match fallback, the three-section
 Discovery/Verification checklist contract, and the built-in domain checklist
 catalog. Read it on every review entering Discovery (full, delta incremental,
 or no-code-delta backfill or re-audit).
@@ -11,10 +11,11 @@ or no-code-delta backfill or re-audit).
 ## When to update
 
 Update this reference when adding, revising, merging, or removing a built-in
-Micro review checklist or changing semantic matching, Discovery/Verification
-checklist application, Scoped Early-Exit subsets, or the zero-match fallback.
+Implementation review checklist or changing semantic matching,
+Discovery/Verification checklist application, Scoped Early-Exit subsets, or the
+zero-match fallback.
 
-## Micro selection paths
+## Checklist selection paths
 
 Record the applied checklist IDs for the `Checklists:` metadata footer field:
 
@@ -34,8 +35,8 @@ Record the applied checklist IDs for the `Checklists:` metadata footer field:
    newly surfaced guidance before Verification judgment—and apply
    `Severity calibration` during **Verification** alongside the methodology's
    verification and severity rubric.
-3. **Zero-match fallback:** When no checklist matches the active Micro scope,
-   record `Checklists: none (general review)` and run Discovery and
+3. **Zero-match fallback:** When no checklist matches the active Implementation
+   scope, record `Checklists: none (general review)` and run Discovery and
    Verification directly across correctness, reliability, compatibility,
    security, ownership, documentation, and tests (scoped under Scoped
    Early-Exit to independent non-superseded areas and the three red lines).
@@ -51,7 +52,7 @@ mode's authority, evidence, and ownership rules:
   exploration residue, local roundabout logic, edge cases, regressions across
   full affected responsibility, language/runtime/filesystem semantics,
   structured failure classification, and regex/ad-hoc string matching. Excludes
-  Justification direction checks, Macro architecture/reuse/defensive scope,
+  Justification direction checks, Design architecture/reuse/defensive scope,
   runtime concurrency/scaling/recovery, external wire/API/CLI/schema
   compatibility, adversarial security, test design, frontend internals,
   UX/accessibility, CI mechanics, and doc/Agent audits.

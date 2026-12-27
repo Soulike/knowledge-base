@@ -97,13 +97,13 @@ Write plain, natural prose scaled to the scope's size and complexity:
   what needs attention before opening individual hunks.
 - **Disclose Scoped Early-Exit when active:** State which superseded areas
   are deferred and which stages were deferred—distinguishing **Justification
-  Early-Exit** (`macro & micro` deferred, skipping Macro implementation fixes
-  and Micro line-level checks on superseded areas) from **Macro Early-Exit**
-  (`micro` deferred, skipping Micro line-level checks), or noting when
-  superseded Macro implementation advice and/or non-red-line local findings
-  were withheld after late Verification in-place synthesis—and confirm that
-  independent non-superseded areas and the three cross-cutting red lines were
-  checked.
+  Early-Exit** (`design & implementation` deferred, skipping Design fixes and
+  Implementation line-level checks on superseded areas) from **Design
+  Early-Exit** (`implementation` deferred, skipping Implementation line-level
+  checks), or noting when superseded Design advice and/or non-red-line local
+  findings were withheld after late Verification in-place synthesis—and confirm
+  that independent non-superseded areas and the three cross-cutting red lines
+  were checked.
 
 ### 3. Prior blocking findings (incremental reviews with prior blockers)
 
@@ -125,8 +125,8 @@ exist):
 - **Severity ordering:** Group newly adopted findings under
   `#### Blocking findings` (`High` then `Medium`) and
   `#### Optional suggestions` (`Low` then `Nit`), placing foundational
-  **Justification findings first, followed by Macro findings, then Micro
-  findings** within each severity tier.
+  **Justification findings first, followed by Design findings, then
+  Implementation findings** within each severity tier.
 - **Local report:** Present each newly adopted finding once under those
   headings with location/anchor, evidence, and concrete fix.
 - **Authorized remote PR publication:** Choose each newly adopted finding's
@@ -134,10 +134,10 @@ exist):
   write-up in both places:
   - **Inline comment (pinned to the reviewed head commit):** findings wholly
     evidenced within one diff hunk, including single-hunk justification or
-    macro-design findings.
+    design findings.
   - **Consolidated review body (or PR-level threads):** findings that cannot be
-    anchored to one diff hunk—cross-file or multi-hunk justification or
-    macro-design findings, out-of-hunk findings, and inline batch overflow.
+    anchored to one diff hunk—cross-file or multi-hunk justification or design
+    findings, out-of-hunk findings, and inline batch overflow.
 
 ### 5. Compact metadata footer
 
@@ -164,8 +164,9 @@ Required fields and values:
     `` `123abcd` transplanted from `111aaaa` onto `222bbbb` vs `456def0` ``.
   - **PR-impacting post-sync overlap:** Name the affected PR areas inspected.
   - **Backfill or re-audit:** Name each affected area by semantic anchor and
-    state whether it received Macro + Micro backfill (after Justification
-    deferral), Micro backfill (after Macro deferral), or re-audit.
+    state whether it received Design + Implementation backfill (after
+    Justification deferral), Implementation backfill (after Design deferral),
+    or re-audit.
 
   Use `no code delta` only when none of these applies (re-verification of prior
   blockers and fragile assumptions alone).
@@ -178,33 +179,34 @@ Required fields and values:
   still-open carried-over blockers (e.g., `1 high, 1 medium, 2 low`), or
   `none`.
 - **Justification:** the recorded Justification outcome token (`sound`,
-  `blocking`, or `early-exit (macro & micro deferred)`).
-- **Macro:** the recorded Macro outcome token across remaining non-superseded
-  active areas and any still-open prior Macro blockers (`sound`, `blocking`, or
-  `early-exit (micro deferred)`—including under partial Justification
-  Early-Exit, upfront or via late Verification synthesis), or `deferred` only
-  when Justification Early-Exit (upfront or via late Verification synthesis)
-  supersedes the entire active scope and no prior Macro blocker remains open.
+  `blocking`, or `early-exit (design & implementation deferred)`).
+- **Design:** the recorded Design outcome token across remaining non-superseded
+  active areas and any still-open prior Design blockers (`sound`, `blocking`,
+  or `early-exit (implementation deferred)`—including under partial
+  Justification Early-Exit, upfront or via late Verification synthesis), or
+  `deferred` only when Justification Early-Exit (upfront or via late
+  Verification synthesis) supersedes the entire active scope and no prior
+  Design blocker remains open.
 - **Checklists:** comma-separated backticked sorted list of applied built-in
   and additive custom checklist IDs (using its declared ID when specified, else
   a concise kebab-case slug from its title, falling back to its filename),
   `` `none (general review)` `` (direct inspection when no checklist matches).
 - When **Inspected** is `no code delta`, use `n/a (no code delta)` for
-  **Justification**, **Macro**, and **Checklists**.
+  **Justification**, **Design**, and **Checklists**.
 - **Approval reminder (remote PR publication):** `Human approval still applies`.
 
 Destination layouts:
 
 - **Local change report (plain Markdown):** Include **Inspected** only for
-  incremental reviews. Example: a same-head Macro + Micro backfill of invoice
-  rounding after a Justification blocker withdrawal.
+  incremental reviews. Example: a same-head Design + Implementation backfill of
+  invoice rounding after a Justification blocker withdrawal.
 
   ```markdown
   ---
 
   **Review:** Incremental (head `abc1234` → `abc1234`) · **Findings:** none
-  **Justification:** `sound` · **Macro:** `sound` · **Checklists:** `correctness`
-  **Inspected:** Macro + Micro backfill: `invoice.ts :: rounding`
+  **Justification:** `sound` · **Design:** `sound` · **Checklists:** `correctness`
+  **Inspected:** Design + Implementation backfill: `invoice.ts :: rounding`
   ```
 
 - **Local present-state report (plain Markdown):** Two concise lines after `---`:
@@ -213,7 +215,7 @@ Destination layouts:
   ---
 
   **Subject:** <workspace or revision> · **Scope:** <resolved targets> · **Findings:** <counts or none>
-  **Justification:** `<justification_token>` · **Macro:** `<macro_token>` · **Checklists:** <checklists>
+  **Justification:** `<justification_token>` · **Design:** `<design_token>` · **Checklists:** <checklists>
   ```
 
 - **Remote PR publication (platforms supporting `<details>` and `<sub>`, such as
@@ -232,18 +234,18 @@ Destination layouts:
   <sub>🤖 AI review · Incremental (head abc1234 → abc1234) · Findings: none · Human approval still applies</sub>
 
   <details>
-  <summary>Review coverage — Justification: sound · Macro: sound · 1 checklist</summary>
+  <summary>Review coverage — Justification: sound · Design: sound · 1 checklist</summary>
 
   - **Justification:** `sound`
-  - **Macro:** `sound`
+  - **Design:** `sound`
   - **Checklists:** `correctness`
-  - **Inspected:** Macro + Micro backfill: `invoice.ts :: rounding`
+  - **Inspected:** Design + Implementation backfill: `invoice.ts :: rounding`
 
   </details>
   ```
 
   In `<sub>`, use the exact **Review** value without backticks. In
   `<summary>`, use `Review coverage —` followed by
-  `Justification: <justification_token> · Macro: <macro_token> · <N> checklist(s)`,
-  `Justification: <justification_token> · Macro: <macro_token> · general review`,
+  `Justification: <justification_token> · Design: <design_token> · <N> checklist(s)`,
+  `Justification: <justification_token> · Design: <design_token> · general review`,
   or `no code delta` when **Inspected** is `no code delta`.

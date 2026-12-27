@@ -6,11 +6,11 @@ This reference owns Justification context reconciliation, behavioral comparison,
 direction-level change justification and approach-viability evaluation, the
 Justification concrete-evidence blocking bar, and the Justification outcome
 token. Read it on every scoped review after Sensing—in isolation, before
-loading Macro implementation design rules or Micro checklists—so locally
-salient mechanism rules do not crowd out higher-order premise, alignment,
-approach, or net-ROI defects. Judge all maintained artifacts (code, tests, CI,
-docs, Agent Skills, config) strictly from observable evidence—never by author—
-scaling context inspection proportionately without bypassing small scopes.
+loading Design rules or Implementation checklists—so locally salient mechanism
+rules do not crowd out higher-order premise, alignment, approach, or net-ROI
+defects. Judge all maintained artifacts (code, tests, CI, docs, Agent Skills,
+config) strictly from observable evidence—never by author—scaling context
+inspection proportionately without bypassing small scopes.
 
 ## When to update
 
@@ -67,11 +67,12 @@ obligations and supplied materials before evaluating direction checks.
 ## Four direction checks
 
 Evaluate whether the change or mechanism is justified and viable at the
-direction and paradigm level. Route implementation design (library or parser
-selection, helper abstractions, module or file splitting, local control flow)
-to Macro and localized coding or edge-case bugs inside a genuinely wired,
-aligned change (such as boundary errors, off-by-one/partial-input faults, or
-incomplete case handling) to Micro rather than Justification. Linked canonical
+direction and paradigm level. Route structural and component design (library or
+parser selection, helper abstractions, module or file splitting, local control
+flow) to Design and localized coding or edge-case bugs inside a genuinely
+wired, aligned change (such as boundary errors, off-by-one/partial-input
+faults, or incomplete case handling) to Implementation rather than
+Justification. Linked canonical
 guidance below is an **on-demand conditional read**: reuse loaded units and
 open an unread link only when its subject or a candidate defect appears in
 scope.
@@ -115,7 +116,7 @@ scope.
      tool or library with the best established option available would still
      leave the fundamental soundness, coupling, or maintenance-ROI defect
      intact. When the defect survives the tool upgrade, diagnose and block the
-     strategy here in Justification rather than treating it as a Macro
+     strategy here in Justification rather than treating it as a Design
      tool-choice suggestion.
 4. **Lifecycle Net ROI:** Weigh the verified benefit of the change (or retained
    subsystem in present-state review) against its ongoing carrying cost—
@@ -178,16 +179,17 @@ Record the `Justification:` outcome token for the metadata footer and advance
 strictly forward:
 
 - **`sound`:** direction, purpose–behavior alignment, strategy viability, and
-  net ROI clear Justification—including when Macro implementation-design issues
-  or Micro localized coding/edge-case bugs remain (`Low`/`Nit` advisories may
-  also appear); proceed to Macro across the active scope.
+  net ROI clear Justification—including when Design issues or localized
+  Implementation coding/edge-case bugs remain (`Low`/`Nit` advisories may also
+  appear); proceed to Design across the active scope.
 - **`blocking`:** a confirmed Justification direction-level defect (such as an
   unsubstantiated extra block or localized claim contradiction) is removable
-  while the retained direction remains intact; proceed to Macro across the
+  while the retained direction remains intact; proceed to Design across the
   active scope.
-- **`early-exit (macro & micro deferred)`:** confirmed foundational
+- **`early-exit (design & implementation deferred)`:** confirmed foundational
   justification, alignment, approach-viability, or net-ROI flaw supersedes
   affected areas (requiring redesign, paradigm shift, or dropping the change);
-  apply Cascading Scoped Early-Exit to defer Macro and Micro on superseded
-  areas while continuing Macro and Micro on independent non-superseded areas
-  and running the three cross-cutting red lines across the entire scope.
+  apply Cascading Scoped Early-Exit to defer Design and Implementation on
+  superseded areas while continuing Design and Implementation on independent
+  non-superseded areas and running the three cross-cutting red lines across the
+  entire scope.

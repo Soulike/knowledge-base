@@ -1,27 +1,26 @@
-# Macro: Implementation design
+# Design: Simplicity, reuse, and boundaries
 
 ## Scope
 
-This reference owns Macro simplest-design baseline derivation, the Macro
-implementation-design lenses, and the Macro concrete-evidence blocking bar.
-Enter Macro only for areas that cleared Justification (not superseded by
-Justification Early-Exit). Assume the reconciled goal and high-level strategy
-cleared Justification, and judge implementation architecture across all
-maintained artifacts (code, tests, CI, docs, Agent Skills, config) strictly
-from observable evidence—never by author—scaling cross-file exploration
-proportionately without bypassing small scopes.
+This reference owns simplest-design baseline derivation, the six Design review
+lenses, and the Design concrete-evidence blocking bar. Enter Design only for
+areas that cleared Justification (not superseded by Justification Early-Exit).
+Assume the reconciled goal and high-level strategy cleared Justification, and
+judge structural design across all maintained artifacts (code, tests, CI, docs,
+Agent Skills, config) strictly from observable evidence—never by author—scaling
+cross-file exploration proportionately without bypassing small scopes.
 
 ## When to update
 
-Update this reference when real reviews expose a gap in Macro framing,
-implementation lenses, canonical guidance delegation, concrete-evidence
-blocking criteria, or protected obligations.
+Update this reference when real reviews expose a gap in Design framing, design
+lenses, canonical guidance delegation, concrete-evidence blocking criteria, or
+protected obligations.
 
 ## Simplest-design baseline
 
 Derive a de-anchored simplest-design baseline for every non-superseded area
 using the authoritative requirements and obligations reconciled in
-Justification before evaluating the Macro lenses.
+Justification before evaluating the Design lenses.
 
 ### Change review
 
@@ -40,7 +39,7 @@ Justification before evaluating the Macro lenses.
   data. Protect those compatibility obligations when proposing simplification
   or remediation and do not assume unknown callers are absent.
 
-## Six macro review lenses
+## Six design review lenses
 
 Evaluate non-superseded areas against authoritative contracts, reconciled
 obligations, and loaded domain guidance. Keep cross-file lookups targeted
@@ -157,18 +156,18 @@ subject or a candidate defect appears in scope.
    [Trustworthy test execution](../../../knowledge/software-testing/trustworthy-test-execution.md#keep-pass-fail-and-skip-honest),
    and
    [Verify the assembled application at its boundary](../../../knowledge/software-design/application-composition.md#verify-the-assembled-application-at-its-boundary).
-   Detailed test checks belong in Micro's
+   Detailed test checks belong in Implementation's
    [`testing`](../checklists/testing.md) checklist.
 
 ## Concrete-evidence and authorized-scope blocking bar
 
 Apply the methodology's symmetric verification and blocking bar by grading
-Macro defects on **net conceptual, structural, and maintenance burden plus
+Design defects on **net conceptual, structural, and maintenance burden plus
 cumulative impact across the authorized scope**—never line count alone:
 
 - **Blocking (`Medium` default; `High` for severe systemic, irreversible, or
   gate-breaking harm) regardless of scope size:**
-  1. **Single-spot confirmed macro defect or roundabout design:** For a
+  1. **Single-spot confirmed Design defect or roundabout structure:** For a
      materially simpler design or deletion, supply exact removal anchors or
      outline the replacement model/mechanism and the exact states, layers,
      branches, or sync points it eliminates; keep optional polish at
@@ -225,22 +224,22 @@ cumulative impact across the authorized scope**—never line count alone:
      an unknown-caller obligation remains unresolved in present-state review.
   4. Retain concise comments explaining non-obvious `why`, invariants, or constraints.
 
-## Macro outcomes
+## Design outcomes
 
-Record the `Macro:` outcome token for the metadata footer and hand off to
-Micro:
+Record the `Design:` outcome token for the metadata footer and hand off to
+Implementation:
 
-- **`sound`:** no blocking Macro defects on non-superseded areas (`Low`/`Nit`
-  may appear); run full Micro on those areas.
-- **`blocking`:** blocking Macro defect(s) without superseding retained
-  structure; run full Micro on those areas.
-- **`early-exit (micro deferred)`:** confirmed foundational Macro defect
-  supersedes implementation or maintained-artifact areas; follow Scoped
-  Early-Exit to defer Micro on superseded areas while reviewing independent
-  non-superseded areas and the three cross-cutting red lines.
+- **`sound`:** no blocking Design defects on non-superseded areas (`Low`/`Nit`
+  may appear); run full Implementation on those areas.
+- **`blocking`:** blocking Design defect(s) without superseding retained
+  structure; run full Implementation on those areas.
+- **`early-exit (implementation deferred)`:** confirmed foundational Design
+  defect supersedes implementation or maintained-artifact areas; follow Scoped
+  Early-Exit to defer Implementation on superseded areas while reviewing
+  independent non-superseded areas and the three cross-cutting red lines.
 - **`deferred`:** Justification Early-Exit superseded the entire active scope
-  (with no still-open prior Macro blocker in incremental review), so Macro
-  either did not run on any area or had all its implementation findings
-  superseded and withheld after late Verification synthesis elevated a
-  Justification blocker (Micro still checks the three cross-cutting red lines
-  across the full scope).
+  (with no still-open prior Design blocker in incremental review), so Design
+  either did not run on any area or had all its design findings superseded and
+  withheld after late Verification synthesis elevated a Justification blocker
+  (Implementation still checks the three cross-cutting red lines across the
+  full scope).

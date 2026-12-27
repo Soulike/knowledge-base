@@ -23,22 +23,24 @@ Apply
 [Selecting Git change comparison endpoints](../../../knowledge/git/change-comparison-semantics.md)
 with Azure Repos' pull-request model:
 
-- Fetch minimal immutable revision metadata first—before reading PR prose in
-  Pass 1—such as `lastMergeSourceCommit.commitId`,
-  `lastMergeTargetCommit.commitId`, `status`, `isDraft`, `sourceRefName`, and
-  `targetRefName` (and PR iterations when checking diff updates or incremental
-  eligibility).
+- Fetch minimal immutable revision metadata first—before reading PR prose
+  during [Sensing](../../../references/code-review/stages/sensing.md)—such as
+  `lastMergeSourceCommit.commitId`, `lastMergeTargetCommit.commitId`, `status`,
+  `isDraft`, `sourceRefName`, and `targetRefName` (and PR iterations when
+  checking diff updates or incremental eligibility).
 - Read comparison-base repository instructions and baseline files from the
   revision matching the review's comparison contract without switching branches
   or modifying the local working tree.
-- Preserve Pass 1 code-first discipline: defer reading PR title, description,
+- Preserve Sensing code-first discipline: defer reading PR title, description,
   commit prose, linked work items, review threads, and policy/build evaluations
-  until Pass 2, except inspecting a prior review thread's commit or iteration
-  context when checking incremental eligibility.
-- During Pass 2, inspect PR prose, linked work items, comment threads,
+  until
+  [Justification](../../../references/code-review/stages/justification.md),
+  except inspecting a prior review thread's commit or iteration context when
+  checking incremental eligibility.
+- During Justification, inspect PR prose, linked work items, comment threads,
   policy/build evaluations, and PR reviewer records (`reviewers`, including
   reviewer identity, `vote`, and `isRequired` where exposed) when assessing
-  human decision-owner context.
+  [human decision-owner authority](../../../references/code-review/stages/justification.md#human-decision-owner-authority).
 
 ## Publication choices
 

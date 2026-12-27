@@ -45,14 +45,14 @@ evidence-backed workflow, and deliver a clear local review recommendation.
      or checklists. Otherwise use **Full** mode for the resolved diff,
      including staged, unstaged, and untracked changes.
 4. **Execute the review and lock the verdict:**
-   - In **Full** mode, run the four-pass pipeline in
-     [Code review methodology](../../references/code-review/review-methodology.md#four-pass-review-pipeline)
+   - In **Full** mode, run the review pipeline in
+     [Code review methodology](../../references/code-review/review-methodology.md#review-pipeline)
      in **Change review** mode, loading each stage reference as that stage
      begins.
    - In **Incremental** mode, follow
      [Incremental code review](../../references/code-review/incremental-review.md).
 5. **Format and deliver the local review:**
-   - Only after Pass 4b locks findings, severities, and the recommended
+   - Only after the review locks findings, severities, and the recommended
      verdict, read
      [Code review output](../../references/code-review/review-output.md) and
      deliver the local review recommendation.
@@ -70,5 +70,5 @@ Complete only when all applicable conditions hold:
   [Incremental code review](../../references/code-review/incremental-review.md)
   (when incremental), and
   [Code review output](../../references/code-review/review-output.md)—including
-  Pass 4a/4b grounded symmetric verification, the pre-output verdict lock, and
-  the metadata footer—or stopped cleanly on a reliability limit.
+  grounded symmetric verification, the pre-output verdict lock, and the
+  metadata footer—or stopped cleanly on a reliability limit.

@@ -24,8 +24,9 @@ with GitHub's PR model:
   three-dot comparison (`merge-base(base, head)..head`), whereas PR metadata
   and Actions payloads expose the target branch tip (`baseRefOid` /
   `base.sha`) alongside `headRefOid` / `head.sha`.
-- Fetch minimal immutable revision metadata first—before reading PR prose in
-  Pass 1—such as:
+- Fetch minimal immutable revision metadata first—before reading PR prose
+  during
+  [Sensing](../../../references/code-review/stages/sensing.md)—such as:
   `gh pr view <number> -R <owner/repo> --json baseRefOid,headRefOid,baseRefName,headRefName,state,isDraft,url`.
 - Read comparison-base repository instructions and baseline files from the
   revision matching the review's comparison contract (avoid mixing a
@@ -44,19 +45,21 @@ with GitHub's PR model:
 
 ### Reading PR context, checks, and prior reviews
 
-Preserve Pass 1 code-first discipline: defer reading PR title, body, commit
-prose, issue comments, review summaries, and review threads until Pass
-2—except for inspecting a prior review's `commit_id` when checking incremental
+Preserve Sensing code-first discipline: defer reading PR title, body, commit
+prose, issue comments, review summaries, and review threads until
+[Justification](../../../references/code-review/stages/justification.md)—except
+for inspecting a prior review's `commit_id` when checking incremental
 eligibility.
 
-During Pass 2, gather complete PR context via `gh` or GitHub MCP:
+During Justification, gather complete PR context via `gh` or GitHub MCP:
 
 - PR title, body, commit messages, linked issues, and timeline/issue comments;
 - Reviews and inline review comments (`repos/{owner}/{repo}/pulls/{number}/reviews`
   and `/comments`), plus thread resolution and outdated status where GraphQL or
   MCP exposes them (checking commenter/reviewer identity and repository role
-  such as `author_association` across comments and reviews when assessing human
-  decision-owner context); and
+  such as `author_association` across comments and reviews when assessing
+  [human decision-owner authority](../../../references/code-review/stages/justification.md#human-decision-owner-authority));
+  and
 - Commit check runs and commit statuses for the exact reviewed `headRefOid`
   (`repos/{owner}/{repo}/commits/{head_sha}/check-runs` and `/status`).
 

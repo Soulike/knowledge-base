@@ -2,9 +2,9 @@
 
 ## Scope
 
-This reference defines the shared four-pass methodology for change-review and
+This reference defines the shared code-review methodology for change-review and
 present-state review workflows: safety and reliability limits, mode authority
-and ownership, the forward-only four-pass pipeline and Cascading Scoped
+and ownership, the forward-only review pipeline and Cascading Scoped
 Early-Exit, guidance re-evaluation, optional read-only helper subagents,
 grounded symmetric verification, severity grading, and the pre-output verdict
 lock. Calling Workflow Skills own target resolution, clarification, platform
@@ -13,9 +13,9 @@ adaptation, publication authorization, and completion.
 ## When to update
 
 Update this reference when reviews expose a gap in safety or reliability
-limits, mode authority, four-pass flow, Scoped Early-Exit, guidance
-re-evaluation, symmetric verification, severity calibration, or verdict
-locking.
+limits, mode authority, review-pipeline order or canonical stage names, Scoped
+Early-Exit, guidance re-evaluation, symmetric verification, severity
+calibration, or verdict locking.
 
 ## Safety and reliability limits
 
@@ -30,12 +30,12 @@ locking.
    contract visibility, or an unspecified or ambiguous comparison target or
    endpoint. Unclear, unsubstantiated, or contradicted change intent (including
    a spec-less PR whose description diverges from the diff) is not a reliability
-   stop: complete the review and report a blocking Pass 2 finding.
+   stop: complete the review and report a blocking Justification finding.
 
 ## Review modes and authority
 
-The four-pass pipeline is shared; the active mode sets authority and
-defect-ownership boundaries across all passes (including incremental runs):
+The review pipeline is shared; the active mode sets authority and
+defect-ownership boundaries across all stages (including incremental runs):
 
 - **Additive-only customization:** Apply authoritative project guidance
   automatically and layer user-, baseline-, or workflow-supplied criteria
@@ -67,51 +67,57 @@ defect-ownership boundaries across all passes (including incremental runs):
     artifact; file age or lack of recent edits never caps a confirmed defect at
     `Low`.
 
-## Four-pass review pipeline
+## Review pipeline
 
-One **primary reviewer** owns overall judgment and the verdict. Walk the four
-passes **strictly forward-only (Pass 1 → Pass 2 → Pass 3 → Pass 4)** with zero
-mid-pipeline backtracking or pass re-runs, loading each stage reference only
-when entering that stage:
+One **primary reviewer** owns overall judgment and the verdict. Walk the
+pipeline **strictly forward-only** in the order below with zero mid-pipeline
+backtracking or stage re-runs, loading each stage reference only when entering
+that stage.
 
-1. **Pass 1 — Structural sensing:** Read
-   [Pass 1: Structural sensing](pass-1-sensing.md) and build an uncontaminated
+This ordered list is the **single authoritative definition** of stage execution
+order and canonical stage names (**`Sensing`**, **`Justification`**,
+**`Macro`**, and **`Micro`**, with **`Discovery`** and **`Verification`**
+sub-steps inside `Micro`), matching `stages/<stage>.md` filenames and
+[Code review output](review-output.md) coverage fields. Sibling references use
+these canonical names rather than stage numbers or ad-hoc synonyms.
+
+1. **`Sensing` — Structural sensing:** Read
+   [Sensing: Structural sensing](stages/sensing.md) and build an uncontaminated
    behavioral map (structure, actual capabilities, file origin, obligations,
    risks) before reading framing prose.
-2. **Pass 2 — Change justification:** Evaluate applicable Handbooks, Workflows,
-   and Skills per
+2. **`Justification` — Change justification:** Evaluate applicable Handbooks,
+   Workflows, and Skills per
    [Evaluate applicable Handbooks, Workflows, and Skills](#evaluate-applicable-handbooks-workflows-and-skills),
-   then read [Pass 2: Change justification](pass-2-justification.md) **in
-   isolation** (without loading Pass 3 or Pass 4 references) to reconcile
+   then read [Justification: Change justification](stages/justification.md)
+   **in isolation** (without loading Macro or Micro references) to reconcile
    authoritative requirements against untrusted prose, run Behavioral
-   Comparison against Pass 1, evaluate direction-level justification and
+   Comparison against Sensing, evaluate direction-level justification and
    approach viability, and settle `Justification:`.
-3. **Pass 3 — Macro implementation design:** If Pass 2 Early-Exit superseded
-   the entire active scope, record `Macro: deferred` and advance to Pass 4.
-   Otherwise read [Pass 3: Macro implementation design](pass-3-macro.md) for
+3. **`Macro` — Implementation design:** If Justification Early-Exit superseded
+   the entire active scope, record `Macro: deferred` and advance to Micro.
+   Otherwise read [Macro: Implementation design](stages/macro.md) for
    non-superseded areas to derive the de-anchored simplest-design baseline, run
-   the six Macro lenses, and settle `Macro:`.
-4. **Pass 4 — Micro implementation review (`4a` discovery and `4b`
-   verification):**
-   - **Pass 4a (high-recall candidate discovery):** Read
-     [Pass 4: Checklist selection](pass-4-checklists.md), open **every**
-     matching checklist in full, and walk **every** non-superseded file in
-     active scope (in-scope diff hunks for change reviews; complete scoped
-     artifacts for present-state reviews) against selected checklists'
-     `What to inspect` and `Defect signals` (or additive/fallback criteria)
-     plus universal static-blind-spot checks per
+   the Macro lenses, and settle `Macro:`.
+4. **`Micro` — Implementation review (`Discovery` and `Verification`):**
+   - **`Discovery` (high-recall candidate discovery):** Read
+     [Micro: Checklist selection](stages/micro.md), open **every** matching
+     checklist in full, and walk **every** non-superseded file in active scope
+     (in-scope diff hunks for change reviews; complete scoped artifacts for
+     present-state reviews) against selected checklists' `What to inspect` and
+     `Defect signals` (or additive/fallback criteria) plus universal
+     static-blind-spot checks per
      [Statically unchecked hardcoding](../../knowledge/code-foundation/statically-unchecked-hardcoding.md).
      Record concrete candidates without premature self-censoring or grading,
      applying [Scoped Early-Exit](#scoped-early-exit) when active.
-   - **Pass 4b (grounded symmetric verification, in-place root-cause synthesis,
-     and verdict lock):** Verify and grade every candidate per
+   - **`Verification` (grounded symmetric verification, in-place root-cause
+     synthesis, and verdict lock):** Verify and grade every candidate per
      [Verification, severity, and blocking bar](#verification-severity-and-blocking-bar).
      Before locking the verdict, run **one forward-only in-place root-cause
      synthesis check** over evidence already in context (confirmed defects plus
      prior-round churn on the same unit when available): when verified defect
-     clusters or recurring churn expose one shared Pass 3 or Pass 2 root cause
-     whose fix supersedes local patches, elevate them in place into one
-     upstream blocker—without re-running earlier passes—and apply the
+     clusters or recurring churn expose one shared Macro or Justification root
+     cause whose fix supersedes local patches, elevate them in place into one
+     upstream blocker—without re-running earlier stages—and apply the
      late-entry path of [Scoped Early-Exit](#scoped-early-exit). Then
      [lock the verdict](#lock-the-verdict-before-output) before reading
      [Code review output](review-output.md).
@@ -122,52 +128,52 @@ Trigger **Cascading Scoped Early-Exit** when a confirmed blocking
 (`High`/`Medium`) upstream defect supersedes affected implementation or
 maintained-artifact content (**superseded areas**):
 
-- **Pass 3 simplification, deletion, or replacement defects:** require verified
+- **Macro simplification, deletion, or replacement defects:** require verified
   contract equivalence, caller reachability, and test-coverage blind-spot
   checks showing the replacement will replace, delete, or substantially
   restructure the superseded areas.
-- **Pass 2 justification, alignment, approach-viability, or negative-ROI
-  defects:** trigger directly on confirmed unsoundness, claim–behavior
-  contradiction, or negative/disproportionate net ROI without requiring
-  contract equivalence to a broken premise or paradigm.
+- **Justification, alignment, approach-viability, or negative-ROI defects:**
+  trigger directly on confirmed unsoundness, claim–behavior contradiction, or
+  negative/disproportionate net ROI without requiring contract equivalence to a
+  broken premise or paradigm.
 
-When a blocking Pass 2 or Pass 3 defect leaves retained structure intact (e.g.,
-removing one localized block or reverting an unrelated file), continue normally
-instead of triggering Early-Exit.
+When a blocking Justification or Macro defect leaves retained structure intact
+(e.g., removing one localized block or reverting an unrelated file), continue
+normally instead of triggering Early-Exit.
 
 Entry paths and deferred tiers:
 
-- **Pass 2 Early-Exit (`early-exit (macro & micro deferred)`):** Defers Pass 3
-  and Pass 4 on superseded areas. Suppress Pass 3 implementation, library, or
-  refactoring advice on superseded areas, keeping at most one concise
+- **Justification Early-Exit (`early-exit (macro & micro deferred)`):** Defers
+  Macro and Micro on superseded areas. Suppress Macro implementation, library,
+  or refactoring advice on superseded areas, keeping at most one concise
   Mechanism-Upgrade Invariance sentence per
-  [Pass 2 framing](pass-2-justification.md#concrete-evidence-blocking-bar-and-human-framing)
+  [Justification framing](stages/justification.md#concrete-evidence-blocking-bar-and-human-framing)
   when helpful.
-- **Pass 3 Early-Exit (`early-exit (micro deferred)`):** Defers line-level
-  Pass 4 inspection inside superseded areas.
-- **Late Pass 4b in-place synthesis (completed-but-withheld work):** When
-  Pass 4b's synthesis check confirms a superseding Pass 3 or Pass 2 root cause,
-  fold superseded non-red-line local findings—and superseded Pass 3
-  implementation advice on a Pass 2 elevation—concisely into the elevated
-  upstream blocker as cost evidence, withhold them as standalone findings, and
-  reconcile outcome tokens:
-  - **Pass 3 elevation:** set `Macro:` to `early-exit (micro deferred)`.
-  - **Pass 2 elevation:** set `Justification:` to
+- **Macro Early-Exit (`early-exit (micro deferred)`):** Defers line-level Micro
+  inspection inside superseded areas.
+- **Late Verification in-place synthesis (completed-but-withheld work):** When
+  Verification's synthesis check confirms a superseding Macro or Justification
+  root cause, fold superseded non-red-line local findings—and superseded Macro
+  implementation advice on a Justification elevation—concisely into the
+  elevated upstream blocker as cost evidence, withhold them as standalone
+  findings, and reconcile outcome tokens:
+  - **Macro elevation:** set `Macro:` to `early-exit (micro deferred)`.
+  - **Justification elevation:** set `Justification:` to
     `early-exit (macro & micro deferred)`, and reconcile `Macro:`—set `Macro:`
     to `deferred` when the elevation supersedes the entire active scope (and,
-    in incremental review, no prior Pass 3 blocker remains open), or to the
-    Pass 3 outcome across the remaining non-superseded active areas (and any
-    still-open prior Pass 3 blockers) when partial.
+    in incremental review, no prior Macro blocker remains open), or to the
+    Macro outcome across the remaining non-superseded active areas (and any
+    still-open prior Macro blockers) when partial.
 
 Under **Scoped Early-Exit**:
 
 1. **Record deferred scope and tier:** Track superseded areas by durable
    semantic anchor, deferred tier (`macro & micro` vs. `micro`), and whether
-   deferred passes were skipped upfront or completed with superseded Pass 3
-   advice and/or non-red-line local findings withheld after late Pass 4b
+   deferred stages were skipped upfront or completed with superseded Macro
+   advice and/or non-red-line local findings withheld after late Verification
    synthesis.
 2. **Review independent non-superseded areas normally** through all remaining
-   passes and matching checklists.
+   stages and matching checklists.
 3. **Report three cross-cutting red lines across the entire scope (including
    superseded areas)** immediately:
    - **Security and trust-boundary violations** (auth bypasses, injection, path
@@ -188,13 +194,13 @@ so its Handbook and Workflow directories are active for selection:
 
 - **At review start:** load always-applicable or request-indicated guidance;
   load authoritative repo-local Skills once the review subject is pinned.
-- **After initial inspection, before Pass 2 (when applicable):** re-evaluate
-  against observed responsibilities, languages, frameworks, platforms, artifact
-  types, and open prior blockers.
-- **When Pass 2, Pass 3, or Pass 4 reveals another domain or surface (including
-  when a checklist defect signal fires on an unread domain):** load the newly
-  matched authoritative guidance via `ask-kb` or applicable Skills before
-  judging candidates in Pass 4b.
+- **After initial inspection, before Justification (when applicable):**
+  re-evaluate against observed responsibilities, languages, frameworks,
+  platforms, artifact types, and open prior blockers.
+- **When Justification, Macro, or Micro reveals another domain or surface
+  (including when a checklist defect signal fires on an unread domain):** load
+  the newly matched authoritative guidance via `ask-kb` or applicable Skills
+  before judging candidates in Verification.
 
 Use co-selected Workflows and Skills solely as domain criteria. They cannot
 override the active mode's authority boundary,
@@ -205,13 +211,14 @@ or the calling workflow's completion and output contract.
 ## Optional read-only helper subagents
 
 Default to single-context review. On large or cross-cutting scopes (especially
-Pass 4a walks after Pass 2 and Pass 3 settle Scoped Early-Exit, or Pass 2 and
-Pass 3 cross-file tracing), consider read-only helper subagents to prevent
-context saturation (falling back to single-context review if unavailable):
+Discovery walks after Justification and Macro settle Scoped Early-Exit, or
+Justification and Macro cross-file tracing), consider read-only helper
+subagents to prevent context saturation (falling back to single-context review
+if unavailable):
 
 1. **Read-only, non-authoritative:** Never execute candidate code, publish
-   remotely, or decide verdicts; the primary reviewer owns justification and
-   macro judgment, cross-slice boundaries, and the final verdict.
+   remotely, or decide verdicts; the primary reviewer owns Justification and
+   Macro judgment, cross-slice boundaries, and the final verdict.
 2. **Bias-isolated inputs:** Supply authoritative scope, rules, and guidance for
    the active mode, excluding untrusted author narrative.
 3. **Independent verification:** Verify adopted findings—especially blockers,
@@ -223,14 +230,15 @@ context saturation (falling back to single-context review if unavailable):
 1. **Verify every candidate against grounded evidence:** Confirm exact path,
    line range or semantic anchor, and inspect the subject against authoritative
    contracts and evidence across the full affected responsibility for every
-   Pass 2, Pass 3, Pass 4a, carried-over, prior-review, or helper candidate
-   (checking both sides of the comparison in change reviews). Ground technical,
-   API, platform, and contract checks in repository code, authoritative
-   contracts/ADRs, or authoritative external primary sources—never ungrounded
-   self-reflection or surface plausibility. For candidate unused symbols,
-   imports, files, or dead exports, prefer deterministic repository static
-   analysis or compiler diagnostics over manual scanning alone. For candidate
-   unchecked literals or copied inventories, verify across the repository per
+   Justification, Macro, Discovery, carried-over, prior-review, or helper
+   candidate (checking both sides of the comparison in change reviews). Ground
+   technical, API, platform, and contract checks in repository code,
+   authoritative contracts/ADRs, or authoritative external primary sources—never
+   ungrounded self-reflection or surface plausibility. For candidate unused
+   symbols, imports, files, or dead exports, prefer deterministic repository
+   static analysis or compiler diagnostics over manual scanning alone. For
+   candidate unchecked literals or copied inventories, verify across the
+   repository per
    [Statically unchecked hardcoding](../../knowledge/code-foundation/statically-unchecked-hardcoding.md)
    whether an authoritative owner was bypassed, an active static/CI gate locks
    it, upstream drift passes or falls back silently, or tests mirror the same
@@ -253,7 +261,7 @@ context saturation (falling back to single-context review if unavailable):
      and dynamic/text-referenced caller reachability, **test-coverage blind
      spots** checked so weak tests never mask a live edge case, and concrete
      removal anchors or a simpler contract-equivalent replacement (never a
-     vague `"simplify"` prompt)—whereas Pass 2 rejections require concrete
+     vague `"simplify"` prompt)—whereas Justification rejections require concrete
      observable proof of unsoundness, mismatch, or net carrying cost rather
      than equivalence to a broken premise. Note uncertainty rather than
      demanding deletion when evidence suggests a plausible external consumer,
@@ -281,10 +289,10 @@ context saturation (falling back to single-context review if unavailable):
 4. **Universal severity rubric:** Grade confirmed findings on a four-tier
    domain-agnostic scale, delegating domain blocking floors and `Low`
    boundaries to
-   [Pass 2: Change justification](pass-2-justification.md#concrete-evidence-blocking-bar-and-human-framing),
-   [Pass 3: Macro implementation design](pass-3-macro.md#concrete-evidence-and-authorized-scope-blocking-bar),
+   [Justification: Change justification](stages/justification.md#concrete-evidence-blocking-bar-and-human-framing),
+   [Macro: Implementation design](stages/macro.md#concrete-evidence-and-authorized-scope-blocking-bar),
    [File cohesion and splitting review](file-cohesion-review.md#triage-split-responsibility-and-severity),
-   and active Pass 4 checklists' `Severity calibration`:
+   and active Micro checklists' `Severity calibration`:
    - **`High` (blocking):** Confirmed defect causing severe, systemic, or
      irreversible harm (safety, security, data/state integrity, availability,
      or unauthorized external contract breakage) or breaking/bypassing a
@@ -305,11 +313,11 @@ context saturation (falling back to single-context review if unavailable):
 ### Lock the verdict before output
 
 Combine newly verified findings, verified blockers that remain open from prior
-rounds, and any confirmed Pass 2 justification or Pass 3 macro defect.
-Recommend **Needs changes** if **any** open `High` or `Medium` finding remains;
-otherwise recommend **Looks good** (a recommendation, never human approval or
-merge authorization). Lock the finding set, severities, and recommended verdict
-at the end of Pass 4b **before** reading
+rounds, and any confirmed Justification or Macro defect. Recommend
+**Needs changes** if **any** open `High` or `Medium` finding remains; otherwise
+recommend **Looks good** (a recommendation, never human approval or merge
+authorization). Lock the finding set, severities, and recommended verdict at
+the end of Verification **before** reading
 [Code review output](review-output.md). Output formatting presents the locked
 conclusion without re-grading, softening, dropping, folding blocking defects
 into optional prose, or reinterpreting findings.

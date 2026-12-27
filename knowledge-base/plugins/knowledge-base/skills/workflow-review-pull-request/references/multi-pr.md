@@ -20,9 +20,8 @@ intra-PR
   findings.
 - **Per-PR reviewer subagent:** Acts as the **autonomous single primary
   reviewer** for its assigned PR, executing the complete read-only workflow per
-  [Review a pull request](../SKILL.md)
-  (Pass 1–4, including Pass 4a/4b grounded symmetric verification and the
-  pre-output verdict lock), and
+  [Review a pull request](../SKILL.md) (the full review pipeline, including
+  grounded symmetric verification and the pre-output verdict lock), and
   [Code review output](../../../references/code-review/review-output.md). Each
   subagent stays read-only, never publishes remotely, never prompts the user
   directly, and returns a fail-closed gap report strictly on

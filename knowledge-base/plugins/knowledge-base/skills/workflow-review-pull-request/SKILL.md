@@ -103,7 +103,7 @@ recommendations by default; publish remotely only when explicitly authorized.
      3. Publish strictly within authorized scope (non-binding comment review
         by default; formal decision only when authorized), placing inline,
         body, and carried-over findings per
-        [Code review output](../../references/code-review/review-output.md#4-findings).
+        [Code review output](../../references/code-review/review-output.md#remote-finding-placement).
      4. Verify published review and inline-comment IDs from the platform
         response or re-read; report partial or failed publication honestly.
 

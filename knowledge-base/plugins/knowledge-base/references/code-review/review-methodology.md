@@ -75,7 +75,7 @@ pipeline **strictly forward-only** with zero mid-pipeline backtracking or stage
 re-runs, loading each stage reference only on entry. This list is the **single
 authoritative definition** of stage order and canonical stage names, matching
 `stages/<stage>.md` and
-[Code review output](review-output.md#5-compact-metadata-footer):
+[Code review output](review-output.md#compact-metadata-footer):
 
 1. **`Sensing` — Structural inspection:** Read
    [Sensing: Structural inspection](stages/sensing.md) and build an

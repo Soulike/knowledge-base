@@ -115,7 +115,7 @@ finding is blocking versus non-blocking severity:
     resolved or withdrawn, or any still-open blockers already have active
     threads.
 - **Unanchored or overflow actionable findings:** Follow
-  [Code review output](../../../references/code-review/review-output.md#4-findings)
+  [Code review output](../../../references/code-review/review-output.md#remote-finding-placement)
   for which findings go inline versus unanchored; never mark a thread `Closed`
   if it is the sole thread carrying new actionable findings (Justification
   Early-Exit holds, cross-file or multi-hunk justification or design,

@@ -152,9 +152,13 @@ strictly from observable evidence, never speculation or style preference:
      defects or consumers, or supplied requirements.
 - **Neutral framing for human decision-owners:** Because a reviewer may lack
   private roadmap, incident, or operational context, address Justification
-  blockers neutrally and directly to human decision-owners—asking them to
-  justify or reconsider the change rather than presenting an unsound premise or
-  strategy as a locally fixable bug:
+  blockers neutrally and directly to human decision-owners. For a localized
+  `Justification: blocking` defect (such as a PR-description mismatch or a
+  separable extra block in a justified change), state the mismatch and request
+  correcting the claim or removing the block. For a
+  **`Justification: early-exit` blocker**, ask the decision-owner to justify or
+  reconsider the change rather than presenting an unsound premise or strategy
+  as a locally fixable bug:
   1. **Lead with the direction flaw, not a local repair:** State the rejected
      premise, missing justification, goal–approach mismatch, or negative ROI
      directly in the finding's title and opening—backed by concrete code,
@@ -208,19 +212,14 @@ strictly forward:
   flaw in necessity, unclear/unsubstantiated purpose (outside evident sound
   fixes under the anti-gatekeeping guardrail), purpose–behavior alignment,
   strategy viability, or lifecycle net ROI:
-  - **Change review (whole-change halt):** Any confirmed Justification
-    Early-Exit defect—including in a bundled change that mixes an invalid core
-    mechanism with independent secondary edits—halts the **entire change**
-    before `Design` and `Implementation` (`Design: deferred`,
-    `Checklists: deferred`). Skip all Design and Implementation inspection and
-    lock the verdict directly, surfacing a brief top-level safety note only if
-    Sensing or Justification already directly observed an active severe hazard
-    per [Scoped Early-Exit](../review-methodology.md#scoped-early-exit).
-  - **Present-state review (area-scoped unless full target):** Apply
-    [area-scoped Early-Exit](../review-methodology.md#scoped-early-exit) to
-    defer `Design` and `Implementation` on the superseded obsolete or unsound
-    subsystem while continuing full review on independent live modules and
-    running the three cross-cutting red lines. When the rejected subsystem is
-    the entire named audit target—or remaining auxiliary artifacts exist only
-    to support it with no standalone live obligations—halt the full audit
-    (`Design: deferred`, `Checklists: deferred`).
+  - **Change review:** Apply
+    [Whole-change Justification halt](../review-methodology.md#whole-change-justification-halt-change-reviews-and-full-target-audits)—any
+    confirmed Justification Early-Exit defect (including in a bundled change)
+    halts the entire change before Design and Implementation.
+  - **Present-state review:** Apply
+    [Area-scoped Early-Exit](../review-methodology.md#area-scoped-early-exit-design-early-exit-and-partial-present-state-audits)
+    to the superseded subsystem while continuing full review on independent
+    live modules, or
+    [Whole-change Justification halt](../review-methodology.md#whole-change-justification-halt-change-reviews-and-full-target-audits)
+    when the rejected subsystem covers the full named target (or remaining
+    artifacts have no standalone live obligations).

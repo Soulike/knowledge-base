@@ -115,6 +115,7 @@ Complete only when all applicable conditions hold:
   untouched, and no unauthorized candidate code executed.
 - The review satisfied every applicable rule in
   [Code review methodology](../../references/code-review/review-methodology.md),
+  [Code review verification](../../references/code-review/review-verification.md),
   [Incremental code review](../../references/code-review/incremental-review.md)
   (when incremental),
   [Multi-PR parallel orchestration](references/multi-pr.md) (when reviewing

@@ -64,10 +64,8 @@ intra-PR
   [Safety and reliability limits](../../../references/code-review/review-methodology.md#safety-and-reliability-limits)
   isolates to the affected PR without discarding completed independent reviews.
 - **Output layout:** Lead with a compact **cross-PR overview table** (PR ID,
-  reviewed `head` SHA or stop status, recommended verdict—distinguishing
-  Justification-halted PRs such as `Needs changes (not justified)` from routine
-  `Needs changes`—finding counts by severity, and stop/gap note), followed by
-  each PR's formatted local report.
+  reviewed `head` SHA or stop status, recommended verdict, finding counts by
+  severity, and stop/gap note), followed by each PR's formatted local report.
 - **Per-PR publication boundary:** Confirm and execute
   [authorized publication](../SKILL.md#workflow) in the main orchestrator
   independently per PR. If one PR moved, closed, or hit a platform restriction,

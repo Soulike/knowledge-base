@@ -255,8 +255,8 @@ entering that stage:
     triggers per
     [File cohesion and splitting review](file-cohesion-review.md#separate-cohesion-defects-from-size-triggers)
     or the escalation triggers above. Any new foundational Design defect
-    triggers area-scoped
-    [Scoped Early-Exit](review-methodology.md#scoped-early-exit)
+    triggers
+    [area-scoped Early-Exit](review-methodology.md#area-scoped-early-exit-design-early-exit-and-partial-present-state-audits)
     (`implementation` deferred).
   - On substantive rounds, settle `Design:` across non-superseded active areas
     and still-open prior Design blockers (`sound`, `blocking`, or
@@ -264,8 +264,10 @@ entering that stage:
 - **`Implementation` — Incremental domain defect review (`Discovery`,
   `Verification`, synthesis, and verdict lock):**
   - Entered only when the change cleared Justification.
-  - **Pure no-code-delta rerun:** Finish verifying open blockers and fragile
-    assumptions against `current_head`, apply the
+  - **Pure no-code-delta rerun:** Read
+    [Code review verification](review-verification.md) in full, finish
+    verifying open blockers and fragile assumptions against `current_head`,
+    apply the
     [pre-output verdict lock](review-verification.md#lock-the-verdict-before-output),
     and emit the no-code-delta metadata above.
   - **Substantive incremental run:** Load
@@ -277,15 +279,17 @@ entering that stage:
     cross-cutting red lines.
   - In Verification, account for every prior `High`/`Medium` blocker, run the
     single forward-only **in-place root-cause synthesis check** per
-    [Late Verification in-place synthesis](review-methodology.md#late-verification-in-place-synthesis),
-    and apply the
+    [Late Verification in-place synthesis](review-methodology.md#late-verification-in-place-synthesis)
+    (converting any still-open prior Design or Implementation blockers to
+    `deferred` when late Verification elevates a change review to a
+    whole-change Justification halt), and apply the
     [pre-output verdict lock](review-verification.md#lock-the-verdict-before-output)
     before reading [Code review output](review-output.md).
 
 Pass prior/current reviewed heads and the actual inspected scope (delta and
-baseline, PR-impacting overlap, and semantic anchors for Design +
-Implementation backfill, Implementation backfill, or re-audit) into output
-formatting.
+baseline, PR-impacting overlap, full `Design + Implementation` backfill range
+after a cleared Justification hold, and semantic anchors for `Implementation`
+backfill or re-audit) into output formatting.
 
 ### Bidirectional verification of prior blockers
 
@@ -293,17 +297,24 @@ formatting.
    by durable anchor (`path :: symbol/responsibility`) plus rename/move
    detection—never stale line numbers—checking whether a fix landed in a
    caller, helper, or config.
-2. **Verify bidirectionally:** Confirm every prior blocker directly against
-   `current_head` and baseline contracts (applying the Justification override
-   and Design build-vs.-adopt rules above)—never rubber-stamping an author's
-   "fixed" claim or partial fix, and never defending a finding refuted by
-   checkable evidence. For resolved doc, commentary, and Agent-guidance
-   blockers, verify the resulting prose reads as a coherent current-state
-   statement rather than a bolted-on contrastive patch or review-thread defense.
+2. **Verify bidirectionally:** Read
+   [Code review verification](review-verification.md) before grading or
+   reclassifying prior blockers, and confirm every non-deferred prior blocker
+   directly against `current_head` and baseline contracts (applying the
+   Justification override and Design build-vs.-adopt rules above)—never
+   rubber-stamping an author's "fixed" claim or partial fix, and never
+   defending a finding refuted by checkable evidence. When an active
+   whole-change Justification halt supersedes earlier Design or Implementation
+   blockers, mark them `deferred` rather than re-auditing them while the hold
+   stands. For resolved doc, commentary, and Agent-guidance blockers, verify
+   the resulting prose reads as a coherent current-state statement rather than
+   a bolted-on contrastive patch or review-thread defense.
 3. **Account for every prior `High`/`Medium` blocker:** Classify each as
    `resolved`, `reclassified` (e.g., downgraded to non-blocking on new
-   evidence) or `withdrawn` (with concrete evidence), or `still open`
-   (cumulatively blocking). Never drop an open blocker silently.
+   evidence) or `withdrawn` (with concrete evidence), `deferred` (superseded by
+   an active whole-change Justification hold; excluded from active `Findings:`
+   counts while the hold stands), or `still open` (cumulatively blocking).
+   Never drop an open blocker silently.
 
 ## Non-repetition and storage boundary
 

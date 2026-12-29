@@ -13,8 +13,8 @@ present-state) Justification Early-Exit halted the review (`Checklists: deferred
 
 Update this reference when adding, revising, merging, or removing a built-in
 Implementation review checklist or changing semantic matching,
-Discovery/Verification checklist application, Scoped Early-Exit subsets, or the
-zero-match fallback.
+Discovery/Verification checklist application, area-scoped Early-Exit subsets,
+or the zero-match fallback.
 
 ## Checklist selection paths
 
@@ -46,8 +46,8 @@ Record the applied checklist IDs for the `Checklists:` metadata footer field:
 ## Internal review checklists
 
 Read each matching checklist when a non-superseded area (or a red-line surface
-under Scoped Early-Exit) covers its listed scope, applying the active review
-mode's authority, evidence, and ownership rules:
+under area-scoped Early-Exit) covers its listed scope, applying the active
+review mode's authority, evidence, and ownership rules:
 
 - **[`correctness`](../checklists/correctness.md):** Non-trivial executable
   logic: functional correctness, state/control-flow invariants, semantic

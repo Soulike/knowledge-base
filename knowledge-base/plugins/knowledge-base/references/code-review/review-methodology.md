@@ -15,7 +15,7 @@ authorization, and completion.
 ## When to update
 
 Update this reference when reviews expose a gap in safety or reliability
-limits, mode authority, review-pipeline order or canonical stage names, Scoped
+limits, mode authority, review-pipeline order or canonical stage names,
 Early-Exit, guidance re-evaluation, or helper-subagent rules.
 
 ## Safety and reliability limits
@@ -89,9 +89,10 @@ authoritative definition** of stage order and canonical stage names, matching
    reconcile authoritative requirements against untrusted prose, run Behavioral
    Comparison against Sensing's behavioral map, evaluate direction-level
    justification and approach viability, and settle `Justification:`. If
-   Justification triggers a whole-change (or full-target) halt per
-   [Scoped Early-Exit](#scoped-early-exit), skip Design and Implementation,
-   record `Design: deferred` and `Checklists: deferred`, and
+   Justification triggers a
+   [whole-change Justification halt](#whole-change-justification-halt-change-reviews-and-full-target-audits),
+   skip Design and Implementation, record `Design: deferred` and
+   `Checklists: deferred`, and
    [lock the verdict](review-verification.md#lock-the-verdict-before-output)
    before reading [Code review output](review-output.md).
 3. **`Design` — Simplicity, reuse, and boundaries:** Entered only when
@@ -111,7 +112,9 @@ authoritative definition** of stage order and canonical stage names, matching
      plus universal static-blind-spot checks per
      [Statically unchecked hardcoding](../../knowledge/code-foundation/statically-unchecked-hardcoding.md).
      Record concrete candidates without premature self-censoring or grading,
-     honoring area-scoped [Scoped Early-Exit](#scoped-early-exit) when active.
+     honoring
+     [area-scoped Early-Exit](#area-scoped-early-exit-design-early-exit-and-partial-present-state-audits)
+     when active.
    - **`Verification` (grounded symmetric verification, in-place root-cause
      synthesis, and verdict lock):** Read
      [Code review verification](review-verification.md) and verify and grade
@@ -126,7 +129,7 @@ authoritative definition** of stage order and canonical stage names, matching
      [lock the verdict](review-verification.md#lock-the-verdict-before-output)
      before reading [Code review output](review-output.md).
 
-## Scoped Early-Exit
+## Early-Exit
 
 Trigger Early-Exit when a confirmed blocking (`High`/`Medium`) upstream defect
 supersedes downstream review:
@@ -191,19 +194,27 @@ Mechanism-Upgrade Invariance point when relevant):
 ### Late Verification in-place synthesis
 
 When Verification confirms a superseding upstream root cause, fold superseded
-non-red-line local findings (and superseded Design advice on Justification
-elevation) concisely into the elevated blocker as cost evidence, withhold them
-as standalone findings, and reconcile tokens:
+local findings (and superseded Design advice on Justification elevation)
+concisely into the elevated blocker as cost evidence, withhold them as
+standalone findings, and reconcile tokens:
 
-- **Design elevation:** Set `Design: early-exit (implementation deferred)`.
-- **Justification elevation (change review or full-target present-state):**
-  Convert to a
+- **Area-scoped Design elevation:** Withhold superseded non-red-line local
+  findings (keeping confirmed red-line findings as standalone blockers) and set
+  `Design: early-exit (implementation deferred)`.
+- **Whole-change Justification elevation (change review or full-target
+  present-state):** Convert to a
   [whole-change Justification halt](#whole-change-justification-halt-change-reviews-and-full-target-audits)
   (`Justification: early-exit (design & implementation deferred)`,
   `Design: deferred`, `Checklists: deferred`), withholding all Design and
-  Implementation findings (keeping at most a Sensing-level safety note).
-- **Justification elevation (partial present-state):** Set
-  `Justification: early-exit (design & implementation deferred)` and reconcile
+  Implementation findings as standalone findings and routing any already
+  observed or verified active severe hazard (committed secret/credential, live
+  workflow/trust-boundary exposure, irreversible data/migration hazard, or
+  active test tampering) into one brief top-level safety note.
+- **Area-scoped Justification elevation (partial present-state):** Withhold
+  superseded Design advice and non-red-line local findings in the superseded
+  subsystem (keeping confirmed red-line findings and independent live-module
+  findings as standalone findings), set
+  `Justification: early-exit (design & implementation deferred)`, and reconcile
   `Design:` across remaining non-superseded live modules.
 
 ## Evaluate applicable Handbooks, Workflows, and Skills
@@ -234,7 +245,7 @@ or the calling workflow's completion and output contract.
 ## Optional read-only helper subagents
 
 Default to single-context review. On large or cross-cutting scopes (especially
-Discovery walks after Justification and Design settle Scoped Early-Exit, or
+Discovery walks after Justification and Design settle Early-Exit, or
 Justification and Design cross-file tracing), consider read-only helper
 subagents to prevent context saturation (falling back to single-context review
 if unavailable):

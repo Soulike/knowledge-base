@@ -188,8 +188,8 @@ alone:
      and, for ad-hoc parsing or string codecs,
      [Default to structured data and established parsers for code-consumed text](../../../knowledge/code-foundation/regular-expressions-and-string-matching.md#default-to-structured-data-and-established-parsers-for-code-consumed-text)—block
      at `Medium`, aggregating coupled producer-consumer stringly-typed seams
-     into **one cohesive `Medium` finding** and triggering Scoped Early-Exit
-     when adopting the established option or upgrading to a structured
+     into **one cohesive `Medium` finding** and triggering area-scoped
+     Early-Exit when adopting the established option or upgrading to a structured
      representation supersedes a substantial custom unit, local scraping,
      codecs, or prose-scraping tests (including offline pending evaluation;
      verify uninstalled candidates online before naming them and never
@@ -236,9 +236,10 @@ Implementation:
 - **`blocking`:** blocking Design defect(s) without superseding retained
   structure; run full Implementation on those areas.
 - **`early-exit (implementation deferred)`:** confirmed foundational Design
-  defect supersedes implementation or maintained-artifact areas; follow Scoped
-  Early-Exit to defer Implementation on superseded areas while reviewing
-  independent non-superseded areas and the three cross-cutting red lines.
+  defect supersedes implementation or maintained-artifact areas; follow
+  [Area-scoped Early-Exit](../review-methodology.md#area-scoped-early-exit-design-early-exit-and-partial-present-state-audits)
+  to defer Implementation on superseded areas while reviewing independent
+  non-superseded areas and the three cross-cutting red lines.
 - **`deferred`:** Whole-change (or full-target present-state) Justification
   Early-Exit halted the review before Design (upfront or via late Verification
   synthesis), so Design and Implementation were skipped (`Checklists: deferred`)

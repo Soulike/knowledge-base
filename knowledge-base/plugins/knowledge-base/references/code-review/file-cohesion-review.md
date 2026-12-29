@@ -87,5 +87,5 @@ respected.
      non-blocking; emit **at most one consolidated `Low` suggestion** per file
      meeting the evidence bar.
 
-In either mode, trigger **Scoped Early-Exit** when a blocking split supersedes
-a substantial in-scope block.
+In either mode, trigger **area-scoped Early-Exit** when a blocking split
+supersedes a substantial in-scope block.

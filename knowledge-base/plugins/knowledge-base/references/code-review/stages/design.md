@@ -161,9 +161,11 @@ subject or a candidate defect appears in scope.
 
 ## Concrete-evidence and authorized-scope blocking bar
 
-Apply the methodology's symmetric verification and blocking bar by grading
-Design defects on **net conceptual, structural, and maintenance burden plus
-cumulative impact across the authorized scope**—never line count alone:
+Apply
+[symmetric verification and the blocking bar](../review-verification.md#verification-severity-and-blocking-bar)
+by grading Design defects on **net conceptual, structural, and maintenance
+burden plus cumulative impact across the authorized scope**—never line count
+alone:
 
 - **Blocking (`Medium` default; `High` for severe systemic, irreversible, or
   gate-breaking harm) regardless of scope size:**
@@ -186,8 +188,8 @@ cumulative impact across the authorized scope**—never line count alone:
      and, for ad-hoc parsing or string codecs,
      [Default to structured data and established parsers for code-consumed text](../../../knowledge/code-foundation/regular-expressions-and-string-matching.md#default-to-structured-data-and-established-parsers-for-code-consumed-text)—block
      at `Medium`, aggregating coupled producer-consumer stringly-typed seams
-     into **one cohesive `Medium` finding** and triggering Scoped Early-Exit
-     when adopting the established option or upgrading to a structured
+     into **one cohesive `Medium` finding** and triggering area-scoped
+     Early-Exit when adopting the established option or upgrading to a structured
      representation supersedes a substantial custom unit, local scraping,
      codecs, or prose-scraping tests (including offline pending evaluation;
      verify uninstalled candidates online before naming them and never
@@ -234,12 +236,11 @@ Implementation:
 - **`blocking`:** blocking Design defect(s) without superseding retained
   structure; run full Implementation on those areas.
 - **`early-exit (implementation deferred)`:** confirmed foundational Design
-  defect supersedes implementation or maintained-artifact areas; follow Scoped
-  Early-Exit to defer Implementation on superseded areas while reviewing
-  independent non-superseded areas and the three cross-cutting red lines.
-- **`deferred`:** Justification Early-Exit superseded the entire active scope
-  (with no still-open prior Design blocker in incremental review), so Design
-  either did not run on any area or had all its design findings superseded and
-  withheld after late Verification synthesis elevated a Justification blocker
-  (Implementation still checks the three cross-cutting red lines across the
-  full scope).
+  defect supersedes implementation or maintained-artifact areas; follow
+  [Area-scoped Early-Exit](../review-methodology.md#area-scoped-early-exit-design-early-exit-and-partial-present-state-audits)
+  to defer Implementation on superseded areas while reviewing independent
+  non-superseded areas and the three cross-cutting red lines.
+- **`deferred`:** Whole-change (or full-target present-state) Justification
+  Early-Exit halted the review before Design (upfront or via late Verification
+  synthesis), so Design and Implementation were skipped (`Checklists: deferred`)
+  or had all their findings superseded and withheld.

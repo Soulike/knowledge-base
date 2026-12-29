@@ -91,7 +91,7 @@ When the user explicitly authorizes publishing the review to GitHub:
   cannot anchor comments onto a newer commit.
 - **Anchor inline comments strictly to lines present in the PR diff hunk:**
   follow
-  [Code review output](../../../references/code-review/review-output.md#4-findings)
+  [Code review output](../../../references/code-review/review-output.md#remote-finding-placement)
   to decide which findings go inline versus in the review body. For inline
   comments, use `side: "RIGHT"` for added or context lines in `head`
   (`side: "LEFT"` for removed lines, and `start_line` + `start_side` with

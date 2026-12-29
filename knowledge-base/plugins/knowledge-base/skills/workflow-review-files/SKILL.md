@@ -69,8 +69,9 @@ Complete only when all applicable conditions hold:
   unauthorized candidate code executed, and nothing was published on the user's
   behalf.
 - The review satisfied every applicable rule in
-  [Code review methodology](../../references/code-review/review-methodology.md)
+  [Code review methodology](../../references/code-review/review-methodology.md),
+  [Code review verification](../../references/code-review/review-verification.md),
   and [Code review output](../../references/code-review/review-output.md)—including
-  grounded symmetric verification, disclosure of any Scoped Early-Exit deferred
-  scope, the pre-output verdict lock, and the local metadata footer or caller
-  output contract—or stopped cleanly on a reliability limit.
+  grounded symmetric verification, disclosure of any Early-Exit deferred scope,
+  the pre-output verdict lock, and the local metadata footer or caller output
+  contract—or stopped cleanly on a reliability limit.

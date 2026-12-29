@@ -45,9 +45,12 @@ obligations and supplied materials before evaluating direction checks.
   necessity, or permission to weaken standards.
 - **PR-prose-only or unclear intent:** When no external authoritative spec
   exists—or PR intent is unclear, unsubstantiated, or contradicts the diff—
-  evaluate the change under the four direction checks below and emit a concrete
-  blocking Justification finding whenever justification or alignment fails (a
-  completed review outcome rather than a reliability stop).
+  evaluate the change under the four direction checks below. Whenever you
+  cannot establish why the change should exist or what justified problem it
+  solves (outside evident sound fixes under the anti-gatekeeping guardrail),
+  emit a concrete Justification blocker and trigger whole-change
+  `Justification: early-exit` (a completed review outcome rather than a
+  reliability stop).
 
 ### Present-state review
 
@@ -127,8 +130,9 @@ scope.
 
 ## Concrete-evidence blocking bar and human framing
 
-Apply the methodology's grounded symmetric verification bar strictly from
-observable evidence, never speculation or style preference:
+Apply
+[grounded symmetric verification](../review-verification.md#verification-severity-and-blocking-bar)
+strictly from observable evidence, never speculation or style preference:
 
 - **Blocking (`Medium` default; `High` for severe, systemic, irreversible, or
   gate-breaking harm):**
@@ -147,16 +151,33 @@ observable evidence, never speculation or style preference:
      necessity cannot be established from comparison-base contracts, observable
      defects or consumers, or supplied requirements.
 - **Neutral framing for human decision-owners:** Because a reviewer may lack
-  private roadmap, incident, or operational context, address justification and
-  net-ROI blockers neutrally and constructively to human decision-owners:
-  1. state the observed carrying cost, alignment contradiction, or structural
-     soundness flaw with concrete code or contract evidence;
-  2. explain why the claimed benefit is unverified, contradicted, or
-     outweighed—including at most one concise **Mechanism-Upgrade Invariance**
-     sentence when helpful so a strategy rejection is not mistaken for a local
-     tool-swap request; and
-  3. offer concrete paths forward (supply justifying context or authoritative
-     scope, switch to a viable strategy, or drop/reconsider the change).
+  private roadmap, incident, or operational context, address Justification
+  blockers neutrally and directly to human decision-owners. For a localized
+  `Justification: blocking` defect (such as a PR-description mismatch or a
+  separable extra block in a justified change), state the mismatch and request
+  correcting the claim or removing the block. For a
+  **`Justification: early-exit` blocker**, ask the decision-owner to justify or
+  reconsider the change rather than presenting an unsound premise or strategy
+  as a locally fixable bug:
+  1. **Lead with the direction flaw, not a local repair:** State the rejected
+     premise, missing justification, goal–approach mismatch, or negative ROI
+     directly in the finding's title and opening—backed by concrete code,
+     contract, or counterexample evidence. For Strategy-Level Approach
+     Viability rejections, never phrase the title or recommendation as a local
+     patch or another variant of the rejected heuristic (such as _"check X
+     instead of Y"_).
+  2. **Explain why local implementation edits cannot resolve it:** State why
+     the claimed benefit is unverified, contradicted, or outweighed. For
+     strategy rejections, pair the counterexample directly with **Mechanism-Upgrade
+     Invariance** (why a better parser, library, or heuristic within the same
+     paradigm still leaves the structural flaw intact).
+  3. **Offer direction-level paths forward:** In change reviews, invite the
+     author or decision-owner to justify the change with authoritative context,
+     switch to a fundamentally different viable mechanism, split out any
+     independent standalone subset into a focused change, or drop the change.
+     In present-state reviews, offer retiring/removing the subsystem, replacing
+     it at the paradigm level, or narrowing its contract while protecting live
+     callers and compatibility obligations.
 - **Anti-gatekeeping guardrail (ticketless sound changes):** Never block a
   clearly sound, proportionate change—such as an evident bug fix, contract
   correction, targeted test improvement, or straightforward cleanup whose
@@ -182,14 +203,23 @@ strictly forward:
   net ROI clear Justification—including when Design issues or localized
   Implementation coding/edge-case bugs remain (`Low`/`Nit` advisories may also
   appear); proceed to Design across the active scope.
-- **`blocking`:** a confirmed Justification direction-level defect (such as an
-  unsubstantiated extra block or localized claim contradiction) is removable
-  while the retained direction remains intact; proceed to Design across the
+- **`blocking`:** a confirmed localized Justification defect where the change's
+  core purpose and approach remain justified and intact (such as a
+  PR-description claim mismatch on an otherwise sound diff, or a clearly
+  separable extra block in a justified change); proceed to Design across the
   active scope.
 - **`early-exit (design & implementation deferred)`:** confirmed foundational
-  justification, alignment, approach-viability, or net-ROI flaw supersedes
-  affected areas (requiring redesign, paradigm shift, or dropping the change);
-  apply Cascading Scoped Early-Exit to defer Design and Implementation on
-  superseded areas while continuing Design and Implementation on independent
-  non-superseded areas and running the three cross-cutting red lines across the
-  entire scope.
+  flaw in necessity, unclear/unsubstantiated purpose (outside evident sound
+  fixes under the anti-gatekeeping guardrail), purpose–behavior alignment,
+  strategy viability, or lifecycle net ROI:
+  - **Change review:** Apply
+    [Whole-change Justification halt](../review-methodology.md#whole-change-justification-halt-change-reviews-and-full-target-audits)—any
+    confirmed Justification Early-Exit defect (including in a bundled change)
+    halts the entire change before Design and Implementation.
+  - **Present-state review:** Apply
+    [Area-scoped Early-Exit](../review-methodology.md#area-scoped-early-exit-design-early-exit-and-partial-present-state-audits)
+    to the superseded subsystem while continuing full review on independent
+    live modules, or
+    [Whole-change Justification halt](../review-methodology.md#whole-change-justification-halt-change-reviews-and-full-target-audits)
+    when the rejected subsystem covers the full named target (or remaining
+    artifacts have no standalone live obligations).

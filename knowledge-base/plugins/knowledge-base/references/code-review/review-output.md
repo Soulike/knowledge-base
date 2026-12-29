@@ -34,12 +34,28 @@ between local prompts and remote PR publications, or missing coverage metadata.
 - **Visibility and filtering:** Keep all adopted findings directly visible
   (never inside `<details>`), present each finding's full write-up once, and
   omit rejected false positives.
-- **Per-finding essentials:** Include severity icon and label (`🔴 High`,
-  `🟠 Medium`, `💡 Low`, `🧹 Nit`), concise title (plus `path:line` or semantic
-  anchor in local reports or body-only findings; omit redundant `Location:`
-  headers on line-anchored inline comments), concrete code/contract trigger and
-  impact evidence, and an actionable fix (using a platform `suggestion` fence
-  only for an exact, verified single-hunk edit).
+- **Per-finding essentials:**
+  - **Standard findings (localized `Justification: blocking`, `Design`, and
+    `Implementation`):** Include severity icon and label (`🔴 High`,
+    `🟠 Medium`, `💡 Low`, `🧹 Nit`), concise title (plus `path:line` or
+    semantic anchor in local reports or body-only findings; omit redundant
+    `Location:` headers on line-anchored inline comments), concrete
+    code/contract trigger and impact evidence, and an **actionable fix** (using
+    a platform `suggestion` fence only for an exact, verified single-hunk
+    edit).
+  - **Justification Early-Exit blockers:** Include severity icon and label, a
+    concise title stating the **rejected premise, missing justification,
+    goal–approach mismatch, or negative ROI** (never phrased as a local repair
+    to the rejected mechanism, such as _"check X instead of Y"_), explicit
+    `path:line` or semantic anchor, concrete evidence plus **why local edits
+    cannot resolve it** (including Mechanism-Upgrade Invariance for strategy
+    rejections), and **what is needed to proceed**—asking the author or
+    decision-owner to justify the change with authoritative context, pivot to a
+    fundamentally different viable mechanism, split out any independent
+    standalone subset, or drop it (in present-state review: retire, replace at
+    the paradigm level, or narrow while protecting live callers). Never emit a
+    platform `suggestion` diff fence or inline heuristic tweak on a rejected
+    mechanism.
 
 ## Dual-track language policy
 
@@ -56,33 +72,58 @@ Select output language strictly by delivery destination:
 
 ### 1. Recommended verdict heading
 
-Derive the verdict heading directly from the locked finding set, framing every
-review strictly as a recommendation:
+Derive the verdict heading directly from the locked finding set and stage
+outcomes, framing every review strictly as a recommendation:
 
-**Change reviews** (local diff and PR):
+**Active Justification Early-Exit** (newly adopted
+`Justification: early-exit (design & implementation deferred)` **or** any
+carried-over prior Justification Early-Exit blocker that remains `still open`,
+including on a no-code-delta rerun—omitting combined fix counts so a premise or
+direction hold never reads like a repair checklist):
 
-- **Looks good (0 findings):** `### 🎉 Looks good — no issues found`
-- **Looks good (`Low`/`Nit` only):**
-  `### ✨ Looks good overall — N small suggestion(s)` (`N` = count of `Low` and
-  `Nit` findings)
-- **Needs changes (any open `High`/`Medium`):**
-  `### 🛠️ N thing(s) to fix before merging` (`N` = count of open `High` and
-  `Medium` findings, including still-open carried-over blockers)
+- **Change reviews (local diff and PR):**
+  `### 🛑 Change not justified — justify or reconsider before merging`
+- **Local present-state reviews:**
+  `### 🛑 Reconsider approach — foundational direction concern`
 
-**Local present-state reviews:** Use the same counts, framed as current health:
+**Otherwise (no active Justification Early-Exit):**
 
-- **Looks good (0 findings):** `### 🎉 Healthy — no issues found`
-- **Looks good (`Low`/`Nit` only):**
-  `### ✨ Healthy overall — N small suggestion(s)`
-- **Needs changes (any open `High`/`Medium`):**
-  `### 🛠️ Needs attention — N issue(s) to fix`
+- **Change reviews (local diff and PR):**
+  - **Looks good (0 findings):** `### 🎉 Looks good — no issues found`
+  - **Looks good (`Low`/`Nit` only):**
+    `### ✨ Looks good overall — N small suggestion(s)` (`N` = count of `Low`
+    and `Nit` findings)
+  - **Needs changes (any open `High`/`Medium`):**
+    `### 🛠️ N thing(s) to fix before merging` (`N` = count of open `High` and
+    `Medium` findings, including still-open carried-over blockers)
+- **Local present-state reviews:** Use the same counts, framed as current
+  health:
+  - **Looks good (0 findings):** `### 🎉 Healthy — no issues found`
+  - **Looks good (`Low`/`Nit` only):**
+    `### ✨ Healthy overall — N small suggestion(s)`
+  - **Needs changes (any open `High`/`Medium`):**
+    `### 🛠️ Needs attention — N issue(s) to fix`
 
 ### 2. Summary
 
 Write plain, natural prose scaled to the scope's size and complexity:
 
-- **Lead with blockers when blockers exist:** Open directly with what must
-  change and why, putting core blocking issues first ahead of secondary
+- **Lead with the Justification hold when Justification Early-Exit is active:**
+  Open directly with _why_ the change or approach is not justified (unclear or
+  unsubstantiated purpose, goal–behavior contradiction, structural unsoundness,
+  lack of necessity, or negative ROI—never an implementation symptom). State
+  plainly that **`Design` and `Implementation` review were skipped** pending
+  justification (or, in partial present-state review, which obsolete/unsound
+  subsystem was deferred while independent live modules were audited), and ask
+  the author or human decision-owner for the concrete next decision: justify
+  the change with authoritative context, pivot to a viable mechanism, split out
+  any standalone subset, or drop it (in present-state review: retire, replace
+  at the paradigm level, or narrow while protecting live callers). On
+  incremental rounds where a prior Justification hold remains `still open`,
+  keep the opening brief and grounded in why the hold still stands, leaving
+  disposition details to `#### Prior blocking findings`.
+- **Lead with blockers on standard blocking reviews:** Open directly with what
+  must change and why, putting core blocking issues first ahead of secondary
   observations or optional suggestions.
 - **Keep clean and suggestion-only summaries concise and grounded:** State
   briefly what you verified in artifacts and contracts—a short confirmation for
@@ -95,26 +136,30 @@ Write plain, natural prose scaled to the scope's size and complexity:
 - **Keep remote inline reviews self-contained:** Name the core inline issues
   and where they sit in plain words upfront (blockers first) so readers grasp
   what needs attention before opening individual hunks.
-- **Disclose Scoped Early-Exit when active:** State which superseded areas
-  are deferred and which stages were deferred—distinguishing **Justification
-  Early-Exit** (`design & implementation` deferred, skipping Design fixes and
-  Implementation line-level checks on superseded areas) from **Design
-  Early-Exit** (`implementation` deferred, skipping Implementation line-level
-  checks), or noting when superseded Design advice and/or non-red-line local
-  findings were withheld after late Verification in-place synthesis—and confirm
-  that independent non-superseded areas and the three cross-cutting red lines
-  were checked.
+- **Disclose area-scoped Early-Exit when active:** For **Design Early-Exit**
+  (`implementation` deferred) or **partial present-state Justification
+  Early-Exit** (`design & implementation` deferred on an obsolete/unsound
+  subsystem)—or when superseded Design advice and/or non-red-line local
+  findings were withheld after late Verification in-place synthesis—state which
+  superseded areas and stages were deferred and confirm that independent
+  non-superseded areas and the three cross-cutting red lines were checked.
 
 ### 3. Prior blocking findings (incremental reviews with prior blockers)
 
 Use `#### Prior blocking findings` with one concise line per prior open blocker
 showing its disposition (`✅ **F1 — Resolved:** ...`,
-`🔄 **F1 — Withdrawn / Reclassified:** ...`, or
+`🔄 **F1 — Withdrawn / Reclassified:** ...`,
+`⏸️ **F1 — Deferred (superseded by Justification hold):** ...`, or
 `🟠 **F1 — Still open:** ...`) and a reference or link to its earlier comment
-or anchor. Keep carried-over blockers solely here (never repeating full
-write-ups under `#### Blocking findings` or re-posting duplicate inline
-comments on untouched lines); still-open blockers still count toward the
-verdict heading and metadata footer `Findings:` counts.
+or anchor. List any `still open` prior Justification Early-Exit blocker first
+and mark it clearly (for example,
+`🟠 **F1 — Still open (justification hold):** ...`) so follow-up rounds never
+normalize an unresolved premise hold into a routine bug. Keep carried-over
+blockers solely here (never repeating full write-ups under `### 4. Findings` or
+re-posting duplicate inline comments on untouched lines); still-open blockers
+still count toward verdict selection and metadata footer `Findings:` counts
+(deferred superseded blockers do not count as active open findings while the
+new Justification hold stands).
 
 ### 4. Findings
 
@@ -122,22 +167,43 @@ Present only **newly adopted findings** in this section (omit empty finding
 headings, or omit this section altogether when no newly adopted findings
 exist):
 
-- **Severity ordering:** Group newly adopted findings under
-  `#### Blocking findings` (`High` then `Medium`) and
-  `#### Optional suggestions` (`Low` then `Nit`), placing foundational
-  **Justification findings first, followed by Design findings, then
-  Implementation findings** within each severity tier.
+- **When `Justification: early-exit` is active:**
+  - Place newly adopted Justification Early-Exit blockers first under
+    **`#### Justification blockers`** (`High` then `Medium`)—always ahead of
+    any other findings regardless of severity.
+  - **Whole-change Justification halt (all change reviews; full-target
+    present-state reviews):** Emit **only** `#### Justification blockers`—no
+    Design findings, Implementation findings, or `#### Optional suggestions`.
+    If `Sensing` or `Justification` directly observed an active severe hazard
+    (such as a committed secret/credential, live workflow/trust-boundary
+    exposure, or active test tampering explaining green checks), append one
+    brief top-level **`#### Safety note`** without running Implementation
+    checklists or posting inline code comments.
+  - **Partial present-state Justification Early-Exit (multi-module
+    present-state audits):** Follow `#### Justification blockers` with
+    `#### Blocking findings` (`High` then `Medium`, Design then Implementation)
+    and `#### Optional suggestions` (`Low` then `Nit`) for the independent live
+    modules audited in scope.
+- **When `Justification: early-exit` is not active:** Group newly adopted
+  findings under `#### Blocking findings` (`High` then `Medium`) and
+  `#### Optional suggestions` (`Low` then `Nit`), placing
+  `Justification: blocking` findings first, followed by `Design` findings, then
+  `Implementation` findings within each severity tier.
 - **Local report:** Present each newly adopted finding once under those
-  headings with location/anchor, evidence, and concrete fix.
+  headings using the matching `Per-finding essentials` contract above.
 - **Authorized remote PR publication:** Choose each newly adopted finding's
-  destination by single-hunk diff anchorability—never duplicating its full
-  write-up in both places:
+  destination without duplicating its full write-up:
+  - **Consolidated review body (or top-level `Active` PR-level thread on Azure
+    DevOps):** **Always** place `Justification: early-exit` blockers (and any
+    Sensing-observed `#### Safety note`) here with explicit `path:line` or
+    semantic anchors—even when evidenced within a single diff hunk—so a
+    Justification hold is never mixed into inline code comments or buried in
+    Files Changed. Also place cross-file or multi-hunk `Justification: blocking`
+    or `Design` findings, out-of-hunk findings, and inline batch overflow here.
   - **Inline comment (pinned to the reviewed head commit):** findings wholly
-    evidenced within one diff hunk, including single-hunk justification or
-    design findings.
-  - **Consolidated review body (or PR-level threads):** findings that cannot be
-    anchored to one diff hunk—cross-file or multi-hunk justification or design
-    findings, out-of-hunk findings, and inline batch overflow.
+    evidenced within one diff hunk when the review is not halted at
+    Justification (including single-hunk `Justification: blocking` or `Design`
+    findings).
 
 ### 5. Compact metadata footer
 
@@ -180,17 +246,17 @@ Required fields and values:
   `none`.
 - **Justification:** the recorded Justification outcome token (`sound`,
   `blocking`, or `early-exit (design & implementation deferred)`).
-- **Design:** the recorded Design outcome token across remaining non-superseded
-  active areas and any still-open prior Design blockers (`sound`, `blocking`,
-  or `early-exit (implementation deferred)`—including under partial
-  Justification Early-Exit, upfront or via late Verification synthesis), or
-  `deferred` only when Justification Early-Exit (upfront or via late
-  Verification synthesis) supersedes the entire active scope and no prior
-  Design blocker remains open.
+- **Design:** the recorded Design outcome token across non-superseded active
+  areas (`sound`, `blocking`, or `early-exit (implementation deferred)`), or
+  `deferred` when whole-change (or full-target present-state) Justification
+  Early-Exit halted the review before Design (upfront or via late Verification
+  synthesis).
 - **Checklists:** comma-separated backticked sorted list of applied built-in
   and additive custom checklist IDs (using its declared ID when specified, else
   a concise kebab-case slug from its title, falling back to its filename),
-  `` `none (general review)` `` (direct inspection when no checklist matches).
+  `` `none (general review)` `` (direct inspection when no checklist matches),
+  or `deferred` when whole-change (or full-target present-state) Justification
+  Early-Exit skipped Implementation.
 - When **Inspected** is `no code delta`, use `n/a (no code delta)` for
   **Justification**, **Design**, and **Checklists**.
 - **Approval reminder (remote PR publication):** `Human approval still applies`.
@@ -248,4 +314,6 @@ Destination layouts:
   `<summary>`, use `Review coverage —` followed by
   `Justification: <justification_token> · Design: <design_token> · <N> checklist(s)`,
   `Justification: <justification_token> · Design: <design_token> · general review`,
-  or `no code delta` when **Inspected** is `no code delta`.
+  `Justification: <justification_token> · Design: deferred · checklists deferred`
+  (when Implementation is deferred), or `no code delta` when **Inspected** is
+  `no code delta`.

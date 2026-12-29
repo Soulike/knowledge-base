@@ -161,9 +161,11 @@ subject or a candidate defect appears in scope.
 
 ## Concrete-evidence and authorized-scope blocking bar
 
-Apply the methodology's symmetric verification and blocking bar by grading
-Design defects on **net conceptual, structural, and maintenance burden plus
-cumulative impact across the authorized scope**—never line count alone:
+Apply
+[symmetric verification and the blocking bar](../review-verification.md#verification-severity-and-blocking-bar)
+by grading Design defects on **net conceptual, structural, and maintenance
+burden plus cumulative impact across the authorized scope**—never line count
+alone:
 
 - **Blocking (`Medium` default; `High` for severe systemic, irreversible, or
   gate-breaking harm) regardless of scope size:**
@@ -237,9 +239,7 @@ Implementation:
   defect supersedes implementation or maintained-artifact areas; follow Scoped
   Early-Exit to defer Implementation on superseded areas while reviewing
   independent non-superseded areas and the three cross-cutting red lines.
-- **`deferred`:** Justification Early-Exit superseded the entire active scope
-  (with no still-open prior Design blocker in incremental review), so Design
-  either did not run on any area or had all its design findings superseded and
-  withheld after late Verification synthesis elevated a Justification blocker
-  (Implementation still checks the three cross-cutting red lines across the
-  full scope).
+- **`deferred`:** Whole-change (or full-target present-state) Justification
+  Early-Exit halted the review before Design (upfront or via late Verification
+  synthesis), so Design and Implementation were skipped (`Checklists: deferred`)
+  or had all their findings superseded and withheld.

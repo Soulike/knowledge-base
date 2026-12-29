@@ -3,10 +3,11 @@
 ## Scope
 
 This reference owns Implementation Discovery semantic checklist selection,
-Scoped Early-Exit checklist scoping, the zero-match fallback, the three-section
-Discovery/Verification checklist contract, and the built-in domain checklist
-catalog. Read it on every review entering Discovery (full, delta incremental,
-or no-code-delta backfill or re-audit).
+area-scoped Early-Exit checklist scoping, the zero-match fallback, the
+three-section Discovery/Verification checklist contract, and the built-in
+domain checklist catalog. Read it only when entering Discovery (full, delta
+incremental, or backfill/re-audit)—never when whole-change (or full-target
+present-state) Justification Early-Exit halted the review (`Checklists: deferred`).
 
 ## When to update
 
@@ -23,8 +24,9 @@ Record the applied checklist IDs for the `Checklists:` metadata footer field:
    applicability and exclusions (never file paths alone) and read **every**
    matching checklist file in full cumulatively alongside additive checklists.
    Use `correctness` as the baseline for non-trivial executable logic. Under
-   Scoped Early-Exit, select checklists only for independent non-superseded
-   areas and in-scope red-line surfaces (`security`, `testing`,
+   area-scoped Early-Exit (`Design: early-exit`, or partial present-state
+   `Justification: early-exit`), select checklists only for independent
+   non-superseded areas and in-scope red-line surfaces (`security`, `testing`,
    `contracts-and-compatibility`, `reliability-and-operations`).
 2. **Three-section Discovery/Verification contract:** Apply each checklist's
    `What to inspect` baselines and `Defect signals` during **Discovery** across
@@ -33,12 +35,12 @@ Record the applied checklist IDs for the `Checklists:` metadata footer field:
    candidates against authoritative domain guidance loaded through `ask-kb`
    (its Handbook and Workflow directories) or applicable Skills—loading any
    newly surfaced guidance before Verification judgment—and apply
-   `Severity calibration` during **Verification** alongside the methodology's
-   verification and severity rubric.
+   `Severity calibration` during **Verification** alongside
+   [Code review verification](../review-verification.md#verification-severity-and-blocking-bar).
 3. **Zero-match fallback:** When no checklist matches the active Implementation
    scope, record `Checklists: none (general review)` and run Discovery and
    Verification directly across correctness, reliability, compatibility,
-   security, ownership, documentation, and tests (scoped under Scoped
+   security, ownership, documentation, and tests (scoped under area-scoped
    Early-Exit to independent non-superseded areas and the three red lines).
 
 ## Internal review checklists

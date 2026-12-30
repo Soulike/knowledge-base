@@ -24,8 +24,10 @@ with GitHub's PR model:
   three-dot comparison (`merge-base(base, head)..head`), whereas PR metadata
   and Actions payloads expose the target branch tip (`baseRefOid` /
   `base.sha`) alongside `headRefOid` / `head.sha`.
-- During [Sensing](../../../references/code-review/stages/sensing.md), fetch
-  minimal immutable revision metadata first—before reading PR prose—such as:
+- During
+  [Sensing](../../../references/code-review/change-review-grounding.md#diff-sensing-and-net-growth-inspection-cue),
+  fetch minimal immutable revision metadata first—before reading PR prose—such
+  as:
   `gh pr view <number> -R <owner/repo> --json baseRefOid,headRefOid,baseRefName,headRefName,state,isDraft,url`.
 - Read comparison-base repository instructions and baseline files from the
   revision matching the review's comparison contract (avoid mixing a
@@ -46,9 +48,8 @@ with GitHub's PR model:
 
 Preserve Sensing code-first discipline: defer reading PR title, body, commit
 prose, issue comments, review summaries, and review threads until
-[Justification](../../../references/code-review/stages/justification.md)—except
-for inspecting a prior review's `commit_id` when checking incremental
-eligibility.
+[Justification](pr-justification.md)—except for inspecting a prior review's
+`commit_id` when checking incremental eligibility.
 
 During Justification, gather complete PR context via `gh` or GitHub MCP:
 
@@ -57,7 +58,7 @@ During Justification, gather complete PR context via `gh` or GitHub MCP:
   and `/comments`), plus thread resolution and outdated status where GraphQL or
   MCP exposes them (checking commenter/reviewer identity and repository role
   such as `author_association` across comments and reviews when assessing
-  [human decision-owner authority](../../../references/code-review/stages/justification.md#human-decision-owner-authority));
+  [human decision-owner authority](pr-justification.md#human-decision-owner-authority));
   and
 - Commit check runs and commit statuses for the exact reviewed `headRefOid`
   (`repos/{owner}/{repo}/commits/{head_sha}/check-runs` and `/status`).
@@ -90,10 +91,8 @@ When the user explicitly authorizes publishing the review to GitHub:
 - **Pin `commit_id` explicitly** to the exact reviewed `headRefOid` so GitHub
   cannot anchor comments onto a newer commit.
 - **Anchor inline comments strictly to lines present in the PR diff hunk:**
-  follow
-  [Code review output](../../../references/code-review/review-output.md#remote-finding-placement)
-  to decide which findings go inline versus in the review body. For inline
-  comments, use `side: "RIGHT"` for added or context lines in `head`
+  follow [PR review output](pr-output.md#remote-finding-placement) to decide
+  which findings go inline versus in the review body. For inline comments, use `side: "RIGHT"` for added or context lines in `head`
   (`side: "LEFT"` for removed lines, and `start_line` + `start_side` with
   `line` + `side` for multi-line ranges contained within one hunk); route any
   finding that GitHub cannot anchor to a single hunk (or any batch overflow) to

@@ -51,21 +51,20 @@ subject or a candidate defect appears in scope.
    solving a materially different problem than authorized or stated).
 3. **Strategy-Level Approach Viability:** Test whether the chosen paradigm or
    high-level mechanism can fundamentally satisfy the goal's invariants
-   independently of local library or tool choices, using three general,
-   falsifiable tests:
-   - **Soundness / False-Negative Test:** Construct a realistic failure of the
+   independently of local library or tool choices:
+   - **Soundness / false negatives:** Construct a realistic failure of the
      claimed goal in the failure domain the mechanism purports to guard (such
      as a runtime state divergence, dynamic path, boundary violation, or
      bypassable input) and test whether the mechanism still passes or misses
      it. A mechanism that cannot observe or enforce the failure class it claims
      to guard is structurally unsound.
-   - **Structure-Insensitivity / False-Positive Test:** Construct a routine,
+   - **Structure-insensitivity / false positives:** Construct a routine,
      behavior-preserving internal change (such as renaming an internal symbol,
      extracting a helper, reordering independent steps, or using valid
      alternate syntax) and test whether it breaks the mechanism or forces
      lockstep edits across unrelated owners. High fragility under valid
      internal evolution signals a change-detector maintenance trap.
-   - **Mechanism-Upgrade Invariance Test:** Whenever a weak local tool or
+   - **Mechanism-upgrade invariance:** Whenever a weak local tool or
      implementation detail draws attention, ask whether replacing that local
      tool or library with the best established option available would still
      leave the fundamental soundness, coupling, or maintenance-ROI defect
@@ -110,9 +109,8 @@ equivalence to a broken premise or unsound paradigm.
   1. **Lead with the direction flaw, not a local repair:** State the rejected
      premise, missing justification, goal–behavior mismatch, unsound strategy,
      or negative ROI directly in the title and opening, backed by concrete
-     code, contract, or counterexample evidence. For strategy rejections, never
-     phrase the recommendation as a local patch, inline diff tweak, or another
-     variant of the rejected heuristic (such as _"check X instead of Y"_).
+     code, contract, or counterexample evidence. Never phrase a strategy
+     rejection as another variant of the rejected heuristic.
   2. **Pair strategy rejections with Mechanism-Upgrade Invariance:** Explain
      why the claimed benefit is unverified, contradicted, or outweighed—and for
      strategy rejections, why replacing the local parser, library, or heuristic

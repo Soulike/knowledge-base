@@ -57,6 +57,15 @@ for maintained docs).
   3. Offer an **illustrative** semantic split boundary without prescribing one
      rigid layout.
 
+**Prune before split:** For large files, especially test files, first assess
+whether speculative defenses, micro-branch defensive tests, or duplicated setup
+drive size; prune or collapse them before split triage. Do not resolve test
+bloat by splitting files plus a heavy custom mock harness when net complexity
+increases. Apply the
+[subtractive simplification carve-out](review-standards.md#grounded-symmetric-verification)
+for speculative guards and their dedicated tests while preserving real
+contracts.
+
 ## Triage split responsibility and severity
 
 **Present-state review:** Grade confirmed low cohesion in a scoped file as
@@ -75,18 +84,14 @@ respected.
   systemic boundary, contract, security, or integrity harm) and must split
   along semantic-owner boundaries.
 - **Existing or relocated file with low cohesion:**
-  1. **Adds a new independent responsibility -> Blocking (`Medium` default):**
-     Scope extraction or placement to the new responsibility, leaving untouched
-     pre-existing responsibilities out of scope.
-  2. **Substantially worsens a touched responsibility -> Blocking (`Medium`
-     default):** Applies when edits substantially expand, fragment, or entangle
-     the touched responsibility—or the task authorizes restructuring it—scoping
-     extraction there. Reserve `Low` for minor, borderline touches that do not
-     materially degrade cohesion.
-  3. **Untouched pre-existing low cohesion with a localized,
-     responsibility-consistent edit -> Advisory (`Low`):** Keep untouched debt
-     non-blocking; emit **at most one consolidated `Low` suggestion** per file
-     meeting the evidence bar.
+  - A new independent responsibility, or substantial expansion/fragmentation
+    of a touched responsibility (including explicitly authorized restructuring),
+    is blocking `Medium`; scope extraction to that responsibility and leave
+    untouched pre-existing owners out of scope.
+  - Minor borderline touches that do not materially degrade cohesion are
+    `Low`; untouched pre-existing low cohesion with a localized,
+    responsibility-consistent edit allows at most one consolidated `Low`
+    suggestion per file, meeting the same evidence bar.
 
 In either mode, apply
 [area-scoped deferral](design-lenses.md#design-blocking-bar-and-protected-obligations)

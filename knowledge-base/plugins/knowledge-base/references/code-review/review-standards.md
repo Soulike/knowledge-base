@@ -104,38 +104,53 @@ violations immediately:
    upstream drift fails silently, or tests mirror the same copy.
 2. **Confirm blocking candidates (`High` or `Medium`):** Judge defects against
    the **owning unit's admitted interface, contract, and domain invariants**
-   per
-   [interface self-containment](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#make-each-module-self-contained-across-its-interface),
-   checking contracts, ADRs, and counterexamples proportionate to impact. Trace
-   callers, inputs, reader journeys, and downstream effects to calibrate
-   severity (`High` vs. `Medium`)—rejecting a candidate only when the unit's
-   own boundary excludes the state or the behavior is the intended contract,
-   never because current callers do not trigger it or outer fallbacks limit
-   blast radius. Hold additive and subtractive requests to the same bar: adding
-   an abstraction, guard, or fallback needs a verified shared reason to change
-   or contract-admitted failure path; removing or simplifying compliant code
-   needs verified contract equivalence, static and dynamic or text-referenced
-   caller reachability, **test-coverage blind spots** checked so weak tests
-   never mask a live edge case, and concrete removal anchors or a simpler
-   contract-equivalent replacement (never a vague `"simplify"` prompt)—whereas
-   direction rejections require concrete proof of unsoundness, mismatch,
-   missing necessity, or negative net carrying cost rather than equivalence to
-   a broken premise. Note uncertainty
-   rather than demanding deletion when evidence suggests a plausible external
-   consumer, dynamic entry point, or unresolved compatibility obligation
-   outside local verification.
+   per the
+   [two-tier boundary doctrine](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#make-each-module-self-contained-across-its-interface)
+   and [defensive boundary ownership](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#admit-defensive-behavior-through-a-reachable-owned-effect).
+   Public, reusable, cross-trust, and privileged effect-owning boundaries must
+   be sound for every admitted input/state; current callers, outer controls,
+   and downstream fallbacks cannot excuse a defect. In a closed application,
+   internal composition or test seams may rely on the real entry's validation
+   or controlled operator configuration only when deployment excludes untrusted
+   local competing actors; `export` alone does not promote a unit. Do not
+   block on deployment-unreachable local threats there. Promotion to a public,
+   reusable, or external-facing boundary immediately requires strict checks.
+   Trace callers, inputs, reader journeys, and effects; reject a state only
+   when its boundary genuinely excludes it or the behavior is the intended
+   contract. Check contracts and counterexamples proportionate to impact.
+   Adding an abstraction, guard, or fallback needs a verified shared reason to
+   change or contract-admitted failure path. Removing compliant code generally
+   needs verified contract equivalence, static/dynamic/text-referenced caller
+   reachability, and test-coverage blind spots checked so weak tests cannot
+   mask a live edge. Name concrete removal anchors or a simpler
+   contract-equivalent replacement; direction rejections need concrete
+   unsoundness, mismatch, missing necessity, or negative carrying cost, not
+   equivalence to a broken premise. Preserve a plausible external consumer,
+   dynamic entry, or unresolved compatibility obligation outside verification
+   instead of demanding deletion.
+
+   **Subtractive simplification carve-out:** For speculative self-authored
+   defenses, heavy custom test harnesses, or micro-branch defensive tests,
+   strict edge-case equivalence to those guards is not required; removing tests
+   dedicated solely to removed guards is neither a coverage blind spot nor test
+   tampering. Both guardrails must hold: (a) **Reachability and contracts:**
+   show that no established external contract requires the targeted defense,
+   subsystem, or test, and no reachable deployment threat or proportional risk
+   justifies it; (b) **Concrete removal:** name exact removal/collapse targets
+   and the core contracts to preserve—never vague `"simplify"`. Preserve real
+   regression protection and unresolved external obligations.
+
 3. **Anti-downgrade invariant:** Before grading any confirmed finding as `Low`
    or `Nit`, check the [Universal severity rubric](#universal-severity-rubric)
-   and active domain blocking floors. Never downgrade a confirmed blocking
-   defect due to a workaround, untriggered callers, an outer fallback or
-   control, a non-default path, small scope, docs/config/test file type, or
-   reluctance to block.
+   and active domain blocking floors. Workarounds, current callers, outer
+   controls, non-default paths, small scopes, artifact types, or reluctance to
+   block cannot downgrade a confirmed blocker.
 4. **Clean-pass falsification:** Before concluding no blocking defects exist,
-   challenge the subject with at least one concrete falsification check against
-   in-scope behavior, contract boundaries, or technical claims (testing a
-   contract-admitted failure counterexample against actual code or contracts,
-   or verifying key claims against primary sources). Emit a clean pass only
-   when the subject **withstands** that check.
+   challenge both for missed concrete defects and unexamined disproportionate
+   implementation, test, or harness weight. Use a contract-admitted failure
+   counterexample or primary-source evidence for technical claims; compare
+   aggregate carrying cost with the simplest sound design and actual deployment
+   stakes. Emit a clean pass only when the subject **withstands both** checks.
 5. **Filter, deduplicate, and elevate shared root causes:** Reject disproved
    false positives, ungrounded speculation, and settled or deferred items;
    merge overlapping findings once at the highest confirmed severity and omit

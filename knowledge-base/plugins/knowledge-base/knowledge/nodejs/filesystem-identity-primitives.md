@@ -2,24 +2,47 @@
 
 ## Scope
 
-This document maps the filesystem identity invariants in [Pathnames and filesystem resource identity](../filesystems/pathnames-and-resource-identity.md) to the documented Node.js `node:fs` and `node:fs/promises` APIs. It owns `FileHandle` use, handle lifetime, open flags, error boundaries, atomic pathname primitives, and the absence of directory-relative APIs in Node.js; the general invariants, operating-system guarantees themselves, and application-specific storage rules are outside its scope.
+This document maps [filesystem identity invariants](../filesystems/pathnames-and-resource-identity.md)
+to documented Node.js `node:fs` and `node:fs/promises` APIs. It owns
+`FileHandle` use and lifetime, open flags, errors, atomic pathname primitives,
+and missing directory-relative APIs; general invariants, operating-system
+guarantees, and application storage rules are outside its scope.
 
 ## When to update
 
-Update this document when a supported Node.js release changes `FileHandle`, explicit resource management, filesystem constants, streams, error behavior, or the availability of directory-relative operations such as `openat`, or when supported operating systems expose materially different behavior through these APIs.
+Update when a supported Node.js release changes handles, resource management,
+flags, streams, errors, or directory-relative operations, or operating systems
+expose materially different behavior through these APIs.
+
+## Competing-actor and namespace-trust gate
+
+When no untrusted or uncoordinated competing actor shares the directory
+namespace, ordinary Node.js reads/writes or straightforward atomic temp-file +
+rename suffice without
+`O_NOFOLLOW`, `O_NONBLOCK`, `O_EXCL`, `handle.stat().isFile()`, or FIFO/symlink
+race suites. This includes a single-user container's private `tmpfs` and an
+exclusive app directory with no untrusted local actors. Retain the hardening
+below and race tests for shared temp directories, multi-user hosts,
+untrusted-path boundaries, and containment roots. Trusted local cooperators
+still need coordination for conflicting operations; a dedicated race suite is
+warranted when a competing actor can reach the namespace.
 
 ## Keep identity-sensitive work on one `FileHandle`
 
-`fsPromises.open()` returns a `FileHandle`, which wraps a numeric file descriptor. Once a file is open, use that handle for every fact or effect that must apply to the same file:
+When identity is sensitive, `fsPromises.open()` returns a `FileHandle` wrapping
+a numeric file descriptor. Use that handle for facts or effects that must apply
+to the same file:
 
 - `filehandle.stat()` instead of a later `stat(path)`;
 - `filehandle.read()`, `filehandle.readFile()`, or `filehandle.createReadStream()` instead of reopening the path;
 - `filehandle.chmod()` instead of `chmod(path)`; and
 - metadata derived from the same handle that will supply the bytes.
 
-Design identity-sensitive interfaces around ownership of the handle. Returning `{handle, metadata}` prevents a downstream caller from accidentally resolving the pathname again; returning `{path, metadata}` makes that regression easy. Document whether the caller must close the handle or transfers it to a stream that will close it.
+Return `{handle, metadata}` rather than `{path, metadata}` that invites another
+lookup. State whether the caller closes the handle or transfers it to a stream
+that closes it.
 
-A minimal ownership pattern is:
+A minimal ownership pattern for a competing-actor boundary is:
 
 ```ts
 import { open } from "node:fs/promises";
@@ -35,17 +58,33 @@ try {
 }
 ```
 
-Where the JavaScript runtime and toolchain support explicit resource management, `await using handle = await open(...)` invokes `filehandle[Symbol.asyncDispose]()` at scope exit. Do not rely on Node.js garbage collection to close a leaked handle. When ownership crosses a scope or enters a stream, make the transfer and the stream's `autoClose` policy explicit.
+With explicit resource management, `await using handle = await open(...)`
+invokes `filehandle[Symbol.asyncDispose]()` at scope exit. Garbage collection
+does not close handles; make ownership transfer and stream `autoClose` policy
+explicit.
 
 ## Select flags and validate after opening
 
-Numeric flags from `fs.constants` expose operating-system facilities; their availability and behavior are platform-specific.
+At a competing-actor boundary, numeric flags from `fs.constants` expose
+operating-system facilities; availability and behavior are platform-specific.
 
-On POSIX systems, `O_NOFOLLOW` refuses a symbolic link only in the final pathname component. Earlier components can still be links, so this flag does not secure a mutable parent directory. `O_NONBLOCK` can prevent an open of a planted FIFO from waiting for another endpoint, but it does not prove that the opened object is a regular file. Inspect `await handle.stat()` and reject directories, devices, and other unexpected kinds before performing content work.
+For shared or untrusted paths on POSIX, use `O_NOFOLLOW` to refuse a final
+symbolic link and `O_NONBLOCK` to avoid waiting on a planted FIFO when
+available; then require `handle.stat().isFile()` before content work to reject
+directories, devices, and other unexpected kinds. `O_NOFOLLOW` applies only to
+the final pathname component; it does not secure mutable parent directories.
+`O_NONBLOCK` does not establish regular-file type, and `handle.stat()` cannot
+replace the flag when opening a FIFO could block. Use `O_EXCL` with `O_CREAT`
+when exclusive creation is the contract, not as a blanket flag for ordinary
+private reads/writes.
 
-Choose the access mode needed by the handle operation rather than by the pathname operation. For example, changing mode through `filehandle.chmod()` is an identity-bound operation even when the handle was opened read-only on a platform that permits it.
+Choose access mode for the handle operation: `filehandle.chmod()` is
+identity-bound even when a platform permits it on a read-only handle.
 
-Opening and validating a handle fixes which object subsequent handle calls address, but does not freeze its content. A `filehandle.stat()` size followed by `filehandle.readFile()` still needs an independent immutability or bounded-read guarantee when concurrent writers are possible. Also remember that `filehandle.readFile()` starts at the handle's current position; prior reads without an explicit position may change what it returns.
+A handle pins the object, not its content: size followed by `readFile()` still
+needs immutability or a bounded-read guarantee with concurrent writers.
+`filehandle.readFile()` starts at the current position; prior reads without an
+explicit position can change its result.
 
 ## Account for the parent-directory gap
 
@@ -55,9 +94,15 @@ On platforms where `dev` and `ino` are meaningful identities, rechecking a paren
 
 ## Use pathname primitives for directory-entry effects
 
-Node.js `link`, `rename`, and `unlink` operate on pathnames because the directory entry is the object being created, moved, or removed. Keep their check/use sequence as small as possible and prefer a primitive whose single operation enforces the needed conflict rule.
+Node.js `link`, `rename`, and `unlink` operate on directory entries. Keep
+their check/use sequence small and prefer a primitive that enforces the conflict
+rule in one operation.
 
-For example, an exclusive `open` using `O_CREAT | O_EXCL` can claim a new pathname, while `fsPromises.link()` can place a hard link and report `EEXIST` when the destination is already occupied on systems with the documented POSIX behavior. Hard links require compatible filesystem and platform support. A JavaScript mutex can serialize cooperating Node.js callers, but it does not protect against another process; keep the filesystem's atomic conflict check even when a mutex also protects quota or other process-local state.
+Exclusive `open` using `O_CREAT | O_EXCL` claims a new pathname;
+`fsPromises.link()` reports `EEXIST` when a destination is occupied on
+supported POSIX systems. Hard links require compatible filesystem/platform
+support. A JavaScript mutex coordinates local callers, not another process;
+retain the filesystem's atomic conflict check for quota or other shared state.
 
 ## Classify filesystem errors narrowly
 

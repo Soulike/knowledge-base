@@ -1,9 +1,8 @@
 # Testing checklist
 
-Evaluate whether in-scope behavior has honest, durable automated protection
-and whether in-scope tests provide independent fault detection at the right
-seam. Treat substantial redundant, duplicate, mislayered, and ineffective tests
-as carrying the same blocking severity as missing coverage.
+Evaluate whether in-scope behavior has honest, durable automated protection at
+the owning seam. Test code itself carries bug risk and ongoing maintenance cost;
+substantial bloat and ineffective tests can block just as missing coverage can.
 
 ## What to inspect
 
@@ -43,6 +42,13 @@ as carrying the same blocking severity as missing coverage.
   post-ownership-shift retests of upstream internals; or isolated tests bound
   solely to retired internal code (while preserving owning-seam unit coverage
   on extracted reusable modules).
+- **Micro-branch test proliferation:** Dozens of boilerplate-heavy outer
+  orchestration cases for closely related assertions or leaf edge cases that a
+  compact contract scenario or direct leaf test would cover.
+- **Over-engineered custom test harnesses / mock routers:** Heavy custom mocks
+  or HTTP-routing frameworks built to force leaf edge cases through an outer
+  orchestrator instead of testing leaf logic directly or using minimal local
+  fakes.
 - **Spent change-verification residue:** Committed tests, assertions,
   old-versus-new comparison checks, or transition-only fixtures/adapters
   verifying only departure from a retired pre-change state with no remaining
@@ -72,8 +78,22 @@ as carrying the same blocking severity as missing coverage.
     coverage, narrower seam, or non-divergent dimension; confirm no local seam
     check is lost; drop only when existing protection covers the fault or the
     retired internal subject has no live obligation, else relocate).
+  - Micro-branch test proliferation or an over-engineered custom harness/mock
+    router that adds material carrying cost without a distinct contract or seam
+    need; name the compact scenario, narrower leaf seam, or minimal fake that
+    would preserve real protection.
   - Over-coupled tests, mocks bypassing tested behavior, unvalidated doubles
     hiding contract mismatches, or execution-trustworthiness defects.
+- **Subtractive simplification carve-out:** Apply
+  [Grounded symmetric verification](../review-standards.md#grounded-symmetric-verification):
+  pruning speculative guards and tests dedicated solely to them is neither
+  `High` test tampering nor a `Medium` coverage blind spot when no established
+  external contract or reachable deployment threat requires them and concrete
+  removal targets and preserved core contracts are named. Real contract
+  regressions and genuine assertion weakening remain blocking; do not apply the
+  carve-out to dropping or weakening assertions on a live external contract
+  (for example, omitting `PATCH` request payload assertions for an external
+  API).
 - **`Low` (optional):** Spent change-verification and pre-change-state
   transition-residue tests, assertions, or transition-only fixtures when
   current live-contract protection for the resulting behavior is otherwise

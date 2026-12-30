@@ -15,8 +15,11 @@ Any Node.js filesystem operation (single-step or multi-step), or choosing
 
 ### Multi-step Node.js filesystem operations
 
-Multi-step Node.js filesystem operations or `FileHandle` identity and open-flag
-primitives:
+Multi-step Node.js filesystem operations in shared, untrusted,
+containment-sensitive, or competing-actor namespaces (not process-private
+isolated storage such as a single-user container's private `tmpfs` or an
+exclusive app directory with no untrusted local actors), or direct questions
+about `FileHandle` identity and open-flag primitives:
 [Node.js filesystem identity primitives](../../../knowledge/nodejs/filesystem-identity-primitives.md).
 
 ### Node.js `file:` URLs and filesystem paths

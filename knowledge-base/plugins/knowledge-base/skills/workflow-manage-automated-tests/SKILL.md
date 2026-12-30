@@ -11,61 +11,42 @@ description: Use when deciding whether automated tests are owed, planning or des
    project rules whenever they conflict with this plugin's packaged guidance.
    For a fixed-point review, apply the rules at the comparison base and treat
    proposed rules as review evidence rather than authority.
-2. Fix the in-scope behavior, coverage need, test, suite, change, harness,
-   runner, or symptom boundary without silently expanding it. Discover owning
-   code, established or proposed contracts, existing tests and static gates,
-   declared test commands, runner config, installed test dependencies, local
-   conventions, and supplied execution evidence:
-   - For an actual production change, inventory every behaviorally relevant
-     change and shifted implementation or validation boundary so protection
-     neither disappears nor silently becomes redundant.
-   - For a reusable module, identify its interface contract separately from the
-     narrower paths exercised by current consumers.
-3. Choose the evidence mode. Reproduce current behavior when execution is
-   permitted and practical. For a fixed-point review, inspect immutable source,
-   diffs, and exact-revision logs without modifying the working tree. For
-   pre-implementation planning or proposed tests, inspect specs, target
-   contracts, and test config without inventing runtime results. State what was
-   observed, reproduced, or not established.
-4. Resolve paths relative to this `SKILL.md` and read the applicable canonical
-   Knowledge and shared references before dependent decisions:
+2. Bound the behavior, test, suite, harness, runner, or symptom in scope.
+   Discover owning code, contracts, existing tests and static gates, project
+   test commands, runner configuration, and supplied evidence. For production
+   changes, trace shifted implementation or validation ownership; for reusable
+   modules, distinguish interface contracts from current callers.
+3. Reproduce when authorized and practical. For fixed-point review, inspect
+   immutable source, diffs, and exact-revision logs without modifying the
+   working tree. For planning or proposed tests, inspect specs and test config
+   without inventing results. State what was observed or remains unestablished.
+4. Read applicable canonical Knowledge before dependent decisions:
    - Read
      [Test coverage obligations](../../knowledge/software-testing/test-coverage-obligations.md)
-     when deciding whether tests are owed, judging ownership, marginal or
-     downshifted coverage, or test value, or before keeping, replacing,
-     consolidating, or deleting an existing, failing, or intermittent test.
+     for coverage value, ownership, redundancy, or retirement.
    - Read
      [Test effectiveness](../../knowledge/software-testing/test-effectiveness.md)
-     when designing, writing, strengthening, or judging fault-revealing
-     scenarios, oracles, assertions, seams, doubles, or mutation proof.
+     for fault scenarios, oracles, assertions, seams, doubles, or mutation proof.
    - Read
      [Test-code maintainability](../../knowledge/software-testing/test-code-maintainability.md)
-     when writing, extending, reviewing, or refactoring automated test code,
-     fixtures, or suite structure.
+     for test code, fixtures, or suite structure.
    - Read
      [Defensive scope and boundary ownership](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md)
-     when a test or request assumes unestablished production ownership
-     (defensive, compatibility, migration, trust, presentation, or
-     future-consumer behavior), when caller conventions appear to exclude an
-     input representable by a reusable module's interface, or when reassessing
-     support as a migration obligation changes or ends.
+     when production ownership or a reusable interface's admitted inputs are
+     unestablished, or migration obligations change.
    - Read
      [Module responsibility and interfaces](../../knowledge/code-foundation/module-responsibility-and-interfaces.md)
-     when designing or changing production seams for testability, or when test
-     structure suggests mixed module responsibilities or a missing seam.
+     when testability or suite structure suggests a missing or mixed production
+     seam.
    - Read
      [Trustworthy test execution](../../knowledge/software-testing/trustworthy-test-execution.md)
-     when discovery, collection, selection, skips, async/clocks, fixtures,
-     mutable/ambient state, cleanup, ordering, retries, concurrency, platforms,
-     external processes, timeouts, runner changes, or intermittent outcomes can
-     affect the result.
+     when discovery, collection, skips, fixtures, async/clocks, state, cleanup,
+     ordering, retries, concurrency, platforms, processes, or runner behavior
+     affects the result.
    - Read
      [Test execution cost](../../knowledge/software-testing/test-execution-cost.md)
-     when runtime or resource cost is explicitly claimed, measured, analyzed, or
-     changed, when choosing between test designs over a cost tradeoff, or when
-     authoring or revising multi-case tests with real I/O, services,
-     subprocesses, or waits. Fast synchronous unit tests or owning-seam choices
-     alone do not match.
+     for explicit runtime/resource cost claims or tradeoffs, or multi-case
+     tests with real I/O, services, subprocesses, or waits.
    - Read
      [Testing web user interfaces through accessible semantics](../../knowledge/software-testing/accessible-web-ui-testing.md)
      when the target behavior or reviewed tests render or drive a web UI.
@@ -75,29 +56,23 @@ description: Use when deciding whether automated tests are owed, planning or des
      authenticates local peers.
    - Read
      [Dependency and supply-chain security](../../knowledge/security/dependency-supply-chain-security.md)
-     when tests driving real framework-managed components or lifecycles lack an
-     established framework testing library and adopting one is evaluated.
+     when adopting a framework testing library for real managed components or
+     lifecycles.
    - Read
      [Migration retirement assessment](../../references/software-design/migration-retirement-assessment.md)
-     when the task includes tests or support affected by a changed migration
-     obligation, or forms part of a final migration assessment.
+     for tests or support affected by changed migration obligations.
 
 ## Route by task intent
 
 Select the reference owning the task's direction:
 
 - Read and follow [Write effective tests](references/write-effective-tests.md)
-  when deciding whether production behavior or a bounded coverage need owes new
-  or expanded protection, and when designing, writing, or proving new tests.
+  for new or expanded protection and designing, writing, or proving new tests.
 - Read and follow
-  [Review and improve tests](references/review-and-improve-tests.md) when
-  reviewing existing or proposed tests, suites, coverage, or fixed-point test
-  diffs; diagnosing failures, flakiness, collection/selection/skip/runner
-  behavior, or cost; or updating, refactoring, repairing, consolidating, or
-  retiring existing tests or harnesses.
-- When a task spans both (e.g., auditing a suite and filling gaps, updating
-  existing tests alongside new behavior, or downshifting broader tests to
-  narrower seams), apply
+  [Review and improve tests](references/review-and-improve-tests.md) for
+  existing/proposed tests or diffs, failures, flakiness, runners, cost,
+  repairs, refactoring, consolidation, or retirement.
+- When both apply, use
   [Review and improve tests](references/review-and-improve-tests.md) to existing
   tests/execution concerns and
   [Write effective tests](references/write-effective-tests.md) to new or
@@ -110,11 +85,10 @@ gates:
 
 - Assign each item an evidence-backed disposition rather than relying on test
   count, line coverage, passing history, or a green aggregate alone.
-- Never design or add a test for **Production responsibility not established**
-  behavior, never weaken a test to hide a production defect, never patch
-  fragile custom UI harness plumbing when a mature framework testing library is
-  missing (stop and request user approval under project policy instead), and
-  never drop unresolved protection while gathering evidence.
+- Never invent unowned production responsibilities or weaken a test to hide a
+  production defect. Do not patch fragile custom UI harness plumbing when a
+  mature framework testing library is missing; stop and request user approval
+  under project policy. Keep unresolved protection while gathering evidence.
 - Restore every temporary mutation, perturbation, sentinel, clock, resource,
   process, fixture, and environment change, and inspect the working tree
   afterward.

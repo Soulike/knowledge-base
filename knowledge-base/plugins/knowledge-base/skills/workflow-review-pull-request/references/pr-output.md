@@ -183,7 +183,7 @@ End every PR review with `---` and format coverage metadata with exact field
 values and zero extra commentary suffixes (such as parenthetical annotations or
 notes about unconfigured custom checklists). Use **7-character short commit
 SHAs** only—**never** publish ephemeral local synthetic tree OIDs such as
-`git merge-tree` outputs (`baseTree`).
+`git merge-tree` outputs.
 
 ### Required fields and values
 
@@ -283,6 +283,6 @@ SHAs** only—**never** publish ephemeral local synthetic tree OIDs such as
   - `Justification: <justification_token> · Design: <design_token> · <N> checklist(s)`,
   - `Justification: <justification_token> · Design: <design_token> · general review`,
   - `Justification: <justification_token> · Design: deferred · checklists deferred`
-    (when Implementation is deferred upfront or withheld via Late Verification
-    elevation), or
+    (on a whole-PR Justification halt—upfront, carried-over still open, or via
+    Late Verification elevation), or
   - `no code delta` when **Inspected** is `no code delta`.

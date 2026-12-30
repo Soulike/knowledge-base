@@ -147,10 +147,15 @@ linear execution flow and delivery contract:
   actually requires, cutting local diff and present-state meta-instruction
   overhead substantially and restoring comfortable headroom below the `8,000`-
   and `20,480`-byte client limits.
-- `review-standards`, `direction-criteria`, `design-lenses`, and
-  `checklist-selection` stay 100% mode-neutral, while diff-only invariants have
-  one authoritative home (`change-review-grounding`) shared strictly by change
-  reviews.
+- [`review-standards`](../../plugins/knowledge-base/references/code-review/review-standards.md),
+  [`direction-criteria`](../../plugins/knowledge-base/references/code-review/direction-criteria.md),
+  [`design-lenses`](../../plugins/knowledge-base/references/code-review/design-lenses.md),
+  and
+  [`checklist-selection`](../../plugins/knowledge-base/references/code-review/checklist-selection.md)
+  stay 100% mode-neutral, while diff-only invariants have one authoritative
+  home
+  ([`change-review-grounding`](../../plugins/knowledge-base/references/code-review/change-review-grounding.md))
+  shared strictly by change reviews.
 - `Soulike/ai-review-workflow` continues invoking
   `workflow-review-pull-request` as an encapsulated black box without required
   code or schema changes.

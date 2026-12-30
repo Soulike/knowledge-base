@@ -69,14 +69,10 @@ Distinguish localized Justification defects from foundational direction flaws:
   justified PR), state the mismatch and request correcting the claim or
   removing the block, then advance to Design across the active scope.
 - **Whole-PR Justification halt (stop before Design and Implementation):**
-  Trigger a whole-PR halt directly on **any** confirmed foundational direction
-  flaw—structurally unsound or brittle strategy, direction- or capability-level
-  purpose–behavior contradiction or phantom implementation, unclear or
-  unsubstantiated purpose (outside evident sound fixes), or negative or
-  disproportionate lifecycle net ROI—**including in a bundled PR** mixing an
-  invalid core with standalone secondary parts. Direction rejection requires
-  concrete proof of the flaw, not contract equivalence to a broken premise or
-  unsound paradigm.
+  Trigger a whole-PR halt directly on **any** confirmed foundational blocking
+  defect under
+  [Direction blocking bar and anti-gatekeeping](../../../references/code-review/direction-criteria.md#direction-blocking-bar-and-anti-gatekeeping)—**including
+  in a bundled PR** mixing an invalid core with standalone secondary parts.
 
 When a whole-PR Justification halt applies:
 
@@ -94,15 +90,12 @@ When a whole-PR Justification halt applies:
    whole-PR Justification halt, route any already observed or verified active
    severe hazard—including an irreversible data or migration hazard—into that
    same brief top-level safety note.)
-3. **Frame neutrally for human decision-owners:** Because reviewers may lack
-   private roadmap, incident, or operational context, apply
-   [direction-level finding framing](../../../references/code-review/direction-criteria.md#direction-blocking-bar-and-anti-gatekeeping)
-   to ask the author or decision-owner to justify or reconsider the PR rather
-   than presenting an unsound premise or strategy as a locally fixable bug.
-   Lead with the direction flaw and Mechanism-Upgrade Invariance rationale,
-   never offer an actionable local patch, inline heuristic tweak, or platform
-   `suggestion` diff fence on a rejected mechanism, and offer concrete PR
-   paths forward:
+3. **Frame neutrally for human decision-owners:** Apply
+   [direction-level finding framing](../../../references/code-review/direction-criteria.md#direction-blocking-bar-and-anti-gatekeeping),
+   asking the author or decision-owner to justify or reconsider the PR. In
+   addition to omitting local patches or heuristic tweaks, never emit a
+   platform `suggestion` diff fence on a rejected mechanism, and translate
+   paths forward to concrete PR actions:
    - supply authoritative justification or requirements context;
    - switch to a fundamentally different viable mechanism;
    - split any independent standalone subset into a focused PR; or

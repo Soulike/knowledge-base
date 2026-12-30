@@ -113,10 +113,9 @@ Select the rerun path:
 - **Pure no-code-delta rerun:** Applies **only** when base active code scope is
   empty (empty `delta_base..current_head` and zero PR-impacting overlap) **and**
   no Justification or Design backfill unlocks after re-verifying open blockers
-  and fragile assumptions. Skip clean untouched files and emit
-  `Inspected: no code delta` (`n/a (no code delta)` for Justification, Design,
-  and Checklists) per [PR output](pr-output.md), keeping the Justification-hold
-  layout if a prior hold stays `still open`.
+  and fragile assumptions. Skip clean untouched files and report the
+  no-code-delta rerun per [PR output](pr-output.md#compact-metadata-footer),
+  keeping the Justification-hold layout if a prior hold stays `still open`.
 
 ## Delta overlay on PR review stages
 
@@ -159,16 +158,16 @@ forward-only with these deltas:
     meets the full justified custom-ownership predicate in
     [design lenses](../../../references/code-review/design-lenses.md#design-blocking-bar-and-protected-obligations)
     (a PR reply alone never replaces missing maintained-artifact rationale).
-  - For each prior Design-deferred (`implementation`) area: keep deferred if
-    `still open`; if cleared (`resolved`, `withdrawn`, or `reclassified`),
-    unlock resulting-unit Design checks and **mandatory full Implementation
-    backfill across `comparison base..current_head`** for that area.
+  - For each prior **Design-deferred area**: keep deferred if `still open`; if
+    cleared (`resolved`, `withdrawn`, or `reclassified`), unlock resulting-unit
+    Design checks and **mandatory full Implementation backfill across
+    `comparison base..current_head`** for that area.
   - Run Design lenses across non-superseded base active code scope, unlocked
     full `Design` backfill (complete affected files, callers, and baseline
     contracts across `comparison base..current_head`), and unlocked Design
-    areas (skip only on a pure no-code-delta rerun; unchanged-head Design-only
-    backfill with no open Justification blockers records Justification
-    `sound`).
+    areas (skip only on a pure no-code-delta rerun; on an unchanged-head
+    Design-only backfill with no open Justification blockers, report cleared
+    Justification per [PR output](pr-output.md#required-fields-and-values)).
 - **`Implementation`:**
   - **Pure no-code-delta rerun:** Skip Discovery, finish verifying open
     blockers and fragile assumptions under
@@ -200,8 +199,8 @@ forward-only with these deltas:
 3. **Account for every prior `High`/`Medium` blocker:** Classify each as
    `resolved`, `reclassified`/`withdrawn` (with evidence), `deferred`
    (superseded by an active whole-PR Justification hold; excluded from active
-   `Findings:` while held), or `still open` (cumulatively blocking). Never drop
-   an open blocker silently.
+   finding counts while held), or `still open` (cumulatively blocking). Never
+   drop an open blocker silently.
 
 ## Non-repetition and storage boundary
 
@@ -214,6 +213,6 @@ forward-only with these deltas:
   `M1`, `prior_reviewed_head`, open blockers (with `path :: symbol/responsibility`
   anchors and whether an open Justification blocker is a hold), and active
   deferred scope (a **whole-PR Justification hold** requiring full
-  `Design + Implementation` backfill once cleared, or area-scoped Design
-  `implementation` deferred anchors `path :: symbol/responsibility`); callers
+  `Design + Implementation` backfill once cleared, or **area-scoped Design
+  deferred anchors** `path :: symbol/responsibility`); callers
   may also precompute `delta_base` and same-file upstream overlaps.

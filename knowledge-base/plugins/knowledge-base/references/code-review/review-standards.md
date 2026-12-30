@@ -118,8 +118,9 @@ violations immediately:
    caller reachability, **test-coverage blind spots** checked so weak tests
    never mask a live edge case, and concrete removal anchors or a simpler
    contract-equivalent replacement (never a vague `"simplify"` prompt)—whereas
-   direction rejections require concrete proof of unsoundness, mismatch, or net
-   carrying cost rather than equivalence to a broken premise. Note uncertainty
+   direction rejections require concrete proof of unsoundness, mismatch,
+   missing necessity, or negative net carrying cost rather than equivalence to
+   a broken premise. Note uncertainty
    rather than demanding deletion when evidence suggests a plausible external
    consumer, dynamic entry point, or unresolved compatibility obligation
    outside local verification.

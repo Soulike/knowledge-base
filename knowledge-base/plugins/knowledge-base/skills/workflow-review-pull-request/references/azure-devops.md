@@ -116,7 +116,7 @@ finding is blocking versus non-blocking severity:
 - **Unanchored or overflow actionable findings:** Follow
   [PR review output](pr-output.md#remote-finding-placement) for which findings
   go inline versus unanchored; never mark a thread `Closed` if it is the sole
-  thread carrying new actionable findings (Justification Early-Exit holds,
+  thread carrying new actionable findings (whole-PR Justification holds,
   cross-file or multi-hunk justification or design, out-of-hunk, or overflow).
   Choose one of two patterns without duplicating findings:
   1. **Preferred:** Publish each unanchored or overflow actionable finding as

@@ -1,14 +1,14 @@
 # Maintain code-review checklists
 
-Use this reference when authoring, updating, or reviewing the built-in
-Implementation domain checklists under
+Use this reference when authoring, updating, or reviewing the built-in domain
+checklists under
 [references/code-review/checklists/](../../../../knowledge-base/plugins/knowledge-base/references/code-review/checklists/).
 
 Delegate general diagnostic-cue authoring craft one-way to
 [Write Skill instructions](../../../../knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md#write-skill-instructions),
 and delegate the runtime Discovery/Verification three-section consumption
 contract one-way to
-[Implementation: Checklist selection](../../../../knowledge-base/plugins/knowledge-base/references/code-review/stages/implementation.md#checklist-selection-paths)
+[Semantic domain checklist selection](../../../../knowledge-base/plugins/knowledge-base/references/code-review/checklist-selection.md#selection-and-application-rules)
 without restating either here.
 
 ## Keep the three-section boundary non-overlapping

@@ -31,12 +31,17 @@ subagents on large scopes. Linked Knowledge is an **on-demand read**: reuse
 loaded units and open unread links (criteria only) when relevant.
 
 1. **Footprint minimalism and simplicity:** Treat every line, section, branch,
-   or abstraction as carrying cost per
+   abstraction, test, and harness as carrying cost per
    [necessity/simplicity](../foundation/maintained-artifact-coherence.md#establish-necessity-and-choose-the-simplest-sound-design-first),
    [behavior placement](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md#decide-where-proposed-behavior-belongs),
    [authorized scope](../foundation/maintained-artifact-coherence.md#bound-restructuring-to-authorized-scope),
    and (docs)
    [document justification](../../knowledge/documentation/maintained-document-quality.md#justify-the-maintained-document):
+   - **Aggregate footprint:** Judge implementation, tests, and test harnesses
+     together for moving parts and carrying cost against the de-anchored
+     baseline and actual deployment stakes. Mapping each unit to a requirement
+     or passing tests does not justify multi-fold expansion over a simpler
+     design meeting the same contracts.
    - **Entity existence and collapse:** Challenge each file, module,
      abstraction, export, flag/parameter, dependency, standalone doc, or test
      block against the baseline for its active consumer and what guarantee
@@ -49,17 +54,13 @@ loaded units and open unread links (criteria only) when relevant.
      declarative/runtime primitive over glue, clearer doc layout).
 2. **Reuse and build-vs.-adopt boundary:** Separate domain logic from general
    capabilities per
-   [library adoption](../../knowledge/software-design/library-adoption-and-custom-implementation.md)
-   (repo utilities, manifests/registries, host/stdlib APIs, declared deps,
-   established packages; challenge unjustified custom ownership or artificial
-   zero-dependency/no-install CI limits reimplementing non-trivial
-   protocol/platform machinery). Consult
+   [library adoption](../../knowledge/software-design/library-adoption-and-custom-implementation.md).
+   Consult
    [runtime capabilities](../../knowledge/software-design/runtime-apis-and-external-commands.md#start-from-the-capability)
    for CLI/subprocess calls and
    [regex/string matching](../../knowledge/code-foundation/regular-expressions-and-string-matching.md)
-   for code-consumed parsing, scraping, or string codecs—auditing the full
-   internally owned producer-consumer seam (persisted artifacts, CLI/step
-   handoffs, return shapes, scraping tests) as one decision.
+   for code-consumed parsing, scraping, or codecs; audit coupled
+   producer-consumer seams as one decision.
 3. **Architectural fit — over- vs. under-engineering:** Judge the **complete
    resulting unit**:
    - **Over-engineering:** Fake depth, pass-through wrappers lacking a contract
@@ -118,48 +119,47 @@ impact across authorized scope**—never line count alone:
      or the simpler model and eliminated states, layers, branches, or sync
      points; keep polish at `Low`/`Nit`. Grade splits per
      [split triage](file-cohesion-review.md#triage-split-responsibility-and-severity).
-  2. **Cumulative small redundancy:** Aggregate repeating minor wrappers,
-     transforms, branches, or filler blocks into **one `Medium` finding**
-     rather than separate `Low` notes.
+  2. **Cumulative redundancy or disproportionate footprint:** Aggregate
+     repeating minor wrappers, transforms, branches, or filler into one
+     `Medium`. Lens 1 can also block clearly disproportionate aggregate
+     implementation, test, and harness weight and moving parts against the
+     simplest baseline at actual deployment stakes, even when every unit maps
+     to a requirement and tests pass. Grade clear multi-fold disproportion at
+     `Medium` (`High` only for severe systemic, irreversible, or gate-breaking
+     harm); do not use line count alone.
   3. **Lens 2 reuse, parser, or custom-ownership violations:** Bypassing an
      established option, structured format, or parser, inventing string codecs
      on code-consumed seams, or reimplementing non-trivial capabilities without
      [custom ownership](../../knowledge/software-design/library-adoption-and-custom-implementation.md#govern-adoption-decisions-and-justified-custom-ownership)
-     and (parsing/codecs)
+     or (parsing/codecs)
      [parser defaults](../../knowledge/code-foundation/regular-expressions-and-string-matching.md#default-to-structured-data-and-established-parsers-for-code-consumed-text)
-     blocks at `Medium`. Aggregate coupled stringly-typed seams into **one
-     `Medium` finding** and defer checklists in superseded areas when adoption
-     replaces substantial custom code, scraping, codecs, or scraping tests
-     (including offline pending evaluation; verify uninstalled packages online
-     before naming them; never fabricate offline claims). Justified custom
-     ownership requires a verified hard constraint or authoritative
-     decision-owner choice after comparison (never untrusted preference, prose,
-     or sunk effort), with non-obvious rationale absent from contracts/ADRs
-     briefly recorded in a maintained artifact (not only review threads)—and
-     for ad-hoc parsing/codecs, narrow adapter quarantine with immediate
-     structured decoding and adapter tests.
-- **Area-scoped deferral:** Deferring checklists in a superseded area requires
-  verified contract equivalence, static/dynamic caller reachability, and
-  test-coverage blind-spot checks proving replacement deletes or substantially
-  restructures that area, keeping independent areas and
+     blocks at `Medium`. Aggregate coupled seams once; defer superseded
+     checklist areas when an established option replaces substantial custom
+     machinery. Verify uninstalled packages online before naming them; never
+     fabricate offline claims. Custom ownership needs a verified hard constraint
+     or authoritative choice after comparison, not preference or sunk effort.
+- **Area-scoped deferral:** When replacement deletes or substantially
+  restructures an area, verify contract equivalence, caller reachability, and
+  coverage blind spots. For an entire speculative subsystem or heavy custom
+  test harness slated for removal/collapse, apply the
+  [subtractive simplification carve-out](review-standards.md#grounded-symmetric-verification):
+  prove the targeted machinery is unneeded and name concrete removal targets
+  and preserved core contracts; strict equivalence to speculative guards is
+  not required. Defer detailed checklists inside that area while keeping
+  independent areas and
   [cross-cutting red lines](review-standards.md#cross-cutting-red-lines)
   audited.
 - **Bounded `Low` alternatives:** Equivalent stylistic/idiomatic alternatives
   on direct code, isolated polish, or a small defect-free borderline helper
   where a package is merely plausible.
 - **Protected obligations:** Preserve these boundaries; report redundancy only
-  when removal/consolidation preserves all contracts after checking
+  when removal/consolidation preserves contracts and
   [shared reason to change](../foundation/maintained-artifact-coherence.md#assign-single-authoritative-ownership-by-shared-reason-to-change):
-  1. Reachable external, untrusted, or effect-owning trust-boundary
-     validation/decoding (checking constraint by constraint what the unit's
-     boundary or dependencies already enforce).
-  2. Justified thin adapters isolating volatile external SDK/client contracts
-     or translating representation/failures (judge protocol/client
-     reimplementation under Lens 2).
-  3. Approved staged interfaces and verified external or published legacy,
-     persistence, or rollback compatibility. For internally owned prose gaining
-     a programmatic consumer, evaluate per
-     [structured-data traps](../../knowledge/code-foundation/regular-expressions-and-string-matching.md#prefer-structured-data-and-established-parsers-over-four-traps),
-     retaining layout when an external consumer requires it or unknown-caller
-     obligations remain unresolved.
+  1. Reachable external, untrusted, or effect-owning validation/decoding;
+     check what the unit's boundary or dependencies already enforce.
+  2. Justified thin adapters isolating volatile external contracts or
+     translating representations/failures.
+  3. Approved staged interfaces and verified external/published legacy,
+     persistence, or rollback compatibility; retain uncertain external
+     consumers and the layout they require.
   4. Concise comments explaining non-obvious `why`, invariants, or constraints.

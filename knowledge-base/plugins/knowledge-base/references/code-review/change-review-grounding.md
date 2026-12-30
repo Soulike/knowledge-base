@@ -78,9 +78,14 @@ Never equate Git `added` status with newly authored responsibility:
   make a narrow fix still grows net content (`+ >= -` or barely shrinks)—use
   that delta strictly as an **inspection trigger** to audit where the added
   lines went (boilerplate, retained legacy paths, duplicated or obsolete tests,
-  padded prose, or tangled edits). Raise a finding only when concrete
-  inspection under direction or structural design criteria exposes unnecessary
-  weight; move on with zero penalty when the additions hold up.
+  padded prose, or tangled edits). When multi-step or multi-commit changes
+  expand a small utility's combined source, test, and harness footprint
+  several-fold, route that delta directly into
+  [Design's aggregate footprint scrutiny](design-lenses.md#five-structural-design-lenses),
+  even if individual hunks align with stated goals. The cue itself is not a
+  direction blocker; continue to Design unless separate evidence invalidates
+  the core goal or approach. Raise a finding only when concrete inspection
+  under direction or structural design criteria exposes unnecessary weight.
 
 ## Diff scope discipline
 

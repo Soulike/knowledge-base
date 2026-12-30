@@ -24,7 +24,10 @@ both apply to multi-step Node.js filesystem work.
 
 ### Multi-step Node.js filesystem operations
 
-Multi-step Node.js filesystem operations:
+Multi-step Node.js filesystem operations in shared, untrusted,
+containment-sensitive, or competing-actor namespaces (not process-private
+isolated storage such as a single-user container's private `tmpfs` or an
+exclusive app directory with no untrusted local actors):
 [Node.js filesystem identity primitives](../../../knowledge/nodejs/filesystem-identity-primitives.md)
 together with the complete [Foundation](#foundation).
 

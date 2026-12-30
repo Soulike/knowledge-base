@@ -2,30 +2,26 @@
 
 ## Scope
 
-This document defines framework-independent principles for structuring,
-factoring, organizing, and iteratively refactoring automated test code, local
-fixture builders, verification helpers, parameterized tables, and test suites as
-first-class maintained code without weakening behavioral protection, oracle
-independence, or per-case isolation. It governs test-side readability,
-deduplication boundaries, and suite organization rather than deciding whether
-coverage is owed or which behavioral faults, seams, or execution guarantees a
-test must establish.
+This document defines how to structure and refactor automated test code,
+fixtures, verification helpers, tables, and suites without weakening
+protection, independent oracles, or per-case isolation. It owns readability,
+deduplication, and suite organization, not coverage or fault selection.
 
 ## When to update
 
-Update this document when real test-maintenance outcomes, refactoring reviews,
-or recurring test-suite defects change the boundaries for test readability,
-verification helpers, fixture builders, parameterized tables, semantic-owner
-suite organization, append-bloat prevention, or distinguishing test-side
-duplication from missing production seams.
+Update when test-maintenance outcomes change readability, helper or fixture
+boundaries, suite organization, append-bloat prevention, or the distinction
+between test-side duplication and missing production seams.
 
 ## Treat automated tests as first-class code
 
-Automated test code is first-class maintained code governed by the same naming,
-decomposition, anti-duplication, semantic-owner organization, and
-iterative-refactoring standards as production code. Relax only non-critical
-runtime or memory micro-optimization for readability when isolation, execution
-trust, behavioral protection, and suite resource limits hold.
+Automated test code is first-class maintained code: faulty doubles can produce
+false positives and false negatives, and tests, fixtures, and helpers carry
+ongoing maintenance liability. Every addition must earn its carrying cost
+against realistic regression risk under
+[Test coverage obligations](test-coverage-obligations.md#protect-behavior-not-inventory).
+Use production naming, decomposition, and semantic-owner standards; relax only
+non-critical runtime/memory optimization when isolation and protection hold.
 
 Keep each test's situation, action, and expected consequence clear: separate
 setup, action, and checking visually without rigid labelled blocks, name
@@ -34,8 +30,7 @@ opaque composite strings.
 
 ## Respect test-specific DRY boundaries
 
-Naive production DRY breaks tests when applied mechanically. Respect four
-test-specific boundaries:
+Production DRY applied mechanically breaks tests. Respect four boundaries:
 
 1. **Independent oracles vs. verification plumbing.** Never extract or call
    production logic to compute expected results
@@ -44,50 +39,42 @@ test-specific boundaries:
    envelopes, invariant shapes, or protocol mechanics) are safe only when each
    test passes independently derived expected values.
 2. **Local override builders vs. hidden defaults and shared mutable state.**
-   Factor repeated valid baselines—domain records, dependency wiring,
-   synchronization barriers, or assertion setups—into small local builders
-   accepting explicit overrides. Keep every fault-relevant dimension (malformed
-   fields, stale state, boundary inputs, forbidden fallbacks, failing
-   collaborators) explicit at the call site rather than in builder defaults:
-   `makeOrder({ status: "expired" })` shows the trigger while eliding valid
-   baseline fields, whereas a default `makeOrder()` silently setting
-   `status: "expired"`, a fallback cache, or a failing stub hides what drives
-   the outcome. Each builder call must create fresh per-case mutable state with
-   owned lifecycle cleanup.
+   Factor repeated valid baselines into small local builders with explicit
+   overrides. Keep fault-relevant dimensions (malformed fields, stale state,
+   boundary inputs, forbidden fallbacks, failing collaborators) visible at the
+   call site: `makeOrder({ status: "expired" })` shows the trigger; a hidden
+   builder default does not. Every call creates fresh mutable state with owned
+   cleanup.
 3. **Production-seam signal before wrapping wiring.** When unrelated
-   collaborators or broad environment wiring keep growing across tests, treat
-   that first as a missing production-seam or mixed-responsibility signal
+   collaborators or broad wiring keep growing, treat it as a missing seam or
+   mixed-responsibility signal
    ([Test at the owning seam](test-effectiveness.md#test-at-the-owning-seam))
-   before wrapping it in a builder. A local wiring builder factors valid
-   defaults around a sound seam (one unit's direct collaborators); it must not
-   conceal an over-coupled interface forcing unrelated subsystems into tests.
-4. **Semantic-owner suites, single-behavior cases, and uniform parameterized
-   tables.** Organize and split test suites by independently changing semantic
-   owners under active-project test layout conventions—never PR-, ticket-, or
-   change-event-themed mega-files. Keep a single-file home for a genuinely
-   shared cross-cutting mechanism (e.g., shared error mapping or telemetry) or
-   a representative end-to-end composed seam whose contract changes together;
-   split when subsystems, collaborators, and setup diverge. Treat the need to
-   copy another component's or subsystem's setup or mounting harness into an
-   unrelated owner's test file as a misplaced-owner signal: move the behavior
-   test into the semantic owner's test file where that harness belongs rather
-   than duplicating heavy harnesses across owner suites. Extend an existing
-   test case only when added assertions complete that same behavior; keep a
-   distinct behavior in a separate case (sharing valid baselines via a local
-   override builder or compact table) and split multi-behavior cases instead of
-   appending unrelated assertions. Limit parameterized tables to uniform,
-   non-redundant matrices where each row tests a distinct equivalence class,
-   boundary, or fault branch—no redundant rows or conditional flags hiding
-   divergent setup.
+   before wrapping it in a builder. A builder factors defaults around one
+   unit's direct collaborators; it must not hide an over-coupled interface.
+4. **Semantic-owner suites and compact cases.** Organize suites by independent
+   semantic owners under project layout conventions. Keep a shared mechanism or
+   representative composed seam together when its contract changes together;
+   split when subsystems and setup diverge. Move a behavior test to the owner
+   whose harness it needs rather than duplicating heavy setup across suites.
+   Single-behavior organization is a readability guideline, not a rigid law:
+   compact scenarios can verify closely related assertions of one contract;
+   test narrower leaf logic directly rather than multiplying boilerplate-heavy
+   outer orchestration cases. Split unrelated behaviors when that improves
+   diagnosis. Parameterized tables suit uniform, non-redundant cases where each
+   row tests a distinct equivalence class, boundary, or fault branch; avoid
+   divergent setup hidden behind flags.
+
+Heavy custom mocking or HTTP-routing frameworks built to force leaf edge cases
+through an outer orchestrator are a design/seam bloat defect, not desirable
+deduplication. Prefer direct leaf tests or minimal local fakes; a representative
+composed test can protect real wiring without reproducing every leaf branch.
 
 ## Refactor iteratively from qualitative clarity signals
 
-Trigger extraction, parameterization, and splitting from qualitative repetition
-and clarity signals—duplicated baselines obscuring the fault delta, divergent
-collaborator setup in one file, or one case diagnosing independent failures—not
-universal line-count caps or mechanical occurrence-count thresholds. Refactor
-helpers, fixtures, and suite layout iteratively as coverage grows while
-preserving independent oracles, fault sensitivity, and per-case isolation.
+Extract, parameterize, or split when repeated baselines hide the fault delta,
+setup diverges, or one case diagnoses independent failures—not because of
+line or occurrence counts. Refactor iteratively while preserving independent
+oracles, fault sensitivity, and per-case isolation.
 
 ## Source for test readability
 

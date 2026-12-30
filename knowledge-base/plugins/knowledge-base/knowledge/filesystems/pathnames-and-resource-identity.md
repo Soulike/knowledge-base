@@ -2,27 +2,60 @@
 
 ## Scope
 
-This document defines language- and runtime-independent invariants for filesystem operations that resolve a pathname and then validate the resolved object, check access to it, inspect or read it, mutate its contents or metadata, create, move, or remove directory entries, or roll back a prior effect while another actor can change the filesystem namespace. It owns the distinction between names and resource identity, handle-bound operations, access checks at the point of use, namespace mutation, coordination, rollback, and race-focused testing; runtime API mappings, filesystem-specific atomicity guarantees, general asynchronous programming, and application storage policy are outside its scope.
+This document defines language- and runtime-independent invariants for
+pathname resolution, access, reads, mutations, rollback, and race testing when
+another actor can change the filesystem namespace. It owns resource identity,
+handle-bound work, access at use, namespace mutation, coordination, and
+rollback; runtime API mappings, filesystem atomicity guarantees, asynchronous
+programming, and application storage policy are outside its scope.
 
 ## When to update
 
-Update this document when broadly available filesystem primitives change the identity or namespace guarantees an application can rely on, or when a real failure exposes an unhandled check/use race, stale path authorization, coordination boundary, rollback hazard, or testing technique within this scope.
+Update when filesystem primitives change identity or namespace guarantees, or
+real failures expose a check/use race, stale authorization, coordination or
+rollback hazard, or testing gap.
+
+## Competing-actor and namespace-trust gate
+
+When no untrusted or uncoordinated competing actor shares the directory
+namespace, plain reads and writes or straightforward atomic temp-file + rename
+suffice for ordinary
+status or private storage; dedicated flags and race suites add no protection.
+For example, a single-user container's private `tmpfs` or an exclusive app
+directory with no untrusted local actors does not need `O_NOFOLLOW`,
+`O_NONBLOCK`, `O_EXCL`, or FIFO/symlink race tests merely because it uses
+multi-step pathname operations; Node.js `handle.stat().isFile()` is likewise
+unneeded there as an adversarial type check. Keep identity hardening and race
+tests when actors share the namespace, including shared temp directories,
+multi-user hosts, untrusted-path boundaries, and containment roots. A trusted
+local cooperator still needs coordination for its own competing operations.
 
 ## A pathname is a lookup, not an identity
 
 A pathname tells the filesystem how to look up an object at the instant an operation resolves it. The same pathname can identify a different object on the next operation because a file, symbolic link, or parent directory was renamed, removed, or replaced. Conversely, an opened object can remain usable after its former name is removed or rebound.
 
-Every pathname-based call performs another lookup. A successful `stat` or `lstat` therefore says what the name identified during that call; it does not prove that a later `read`, `chmod`, `rename`, or `unlink` using the same text will reach the same object. Checking a final component for a symbolic link also does not pin its parent components.
+Every pathname call performs another lookup: `stat` or `lstat` does not pin a
+later `read`, `chmod`, `rename`, or `unlink`. Checking the final component
+for a symbolic link does not pin its parents.
 
-An asynchronous suspension makes such interleavings easy to see, but is not the cause. Another thread, process, tool, or host can change the namespace between two synchronous system calls as well. Define the competing actors before choosing a safeguard.
+An asynchronous suspension makes interleavings easy to see, but another
+thread, process, tool, or host can change the namespace between two synchronous
+calls as well. Define the competing actors before choosing a safeguard.
 
 ## Resolve once, then operate through the opened handle
 
 When correctness requires several observations or effects to concern the same object, open it once, validate it through the resulting descriptor or handle, and keep the dependent work on that handle whenever the platform permits. Typical handle-relative operations include reading, streaming, inspecting metadata, and changing file metadata.
 
-This rule also belongs at API seams. Return an opened handle together with facts measured from that handle rather than returning a pathname and metadata that invite the caller to open the name again. Assign explicit ownership of the handle so exactly one component is responsible for closing or transferring it.
+At API seams, return the opened handle with facts measured from it rather than
+path plus metadata that invite another lookup. Assign one owner for closing
+or transferring the handle.
 
-An opened handle usually pins object identity, not an immutable content snapshot. Another writer that already has access may still change the bytes or length. A strict content or size invariant can additionally require immutability, locking, a snapshot, or a bounded streaming read. The initial open also still resolves a pathname. A directory-handle-relative operation can anchor that lookup to an opened parent; when the parent is a containment boundary, separately require a platform primitive that prevents escape.
+An opened handle pins identity, not immutable content: another writer with
+access can still change bytes or length. Strict content or size may require
+immutability, locking, a snapshot, or bounded streaming. The initial open
+still resolves a pathname; directory-handle-relative operations anchor it to
+an opened parent, but containment separately requires a primitive preventing
+escape.
 
 ## Check access at the point of use
 
@@ -34,9 +67,17 @@ Containment, file type, size, count, and content-classification limits belong at
 
 ## Treat namespace mutation as a separate class of operation
 
-Some effects intentionally operate on a directory entry rather than on the opened object. Creating a name, removing a name, and moving a name cannot in general be replaced with an operation on the file's handle.
+Creating, removing, or moving a directory entry is distinct from mutating the
+opened object and cannot generally use its handle.
 
-Prefer directory-handle-relative APIs such as the POSIX `*at` family when available, because a relative pathname starts from an already-open directory without resolving that directory's former name again. Ordinary `*at` calls are not containment boundaries: an absolute pathname ignores the directory handle, while `..` components or symbolic links can escape it. When resolution must remain beneath a root, use a platform facility that enforces that property, such as Linux [`openat2()`](https://man7.org/linux/man-pages/man2/openat2.2.html) with `RESOLVE_BENEATH` or `RESOLVE_IN_ROOT`. Otherwise use a single kernel operation with the required atomic property, revalidate the parent as close to the mutation as possible, and record any race that remains. A check followed by a pathname mutation is not made atomic merely by shortening the interval between them.
+Prefer directory-handle-relative APIs such as POSIX `*at` when available.
+Ordinary `*at` calls are not containment boundaries: absolute paths ignore
+the handle; `..` or symlinks can escape. For containment use a platform
+facility such as Linux [`openat2()`](https://man7.org/linux/man-pages/man2/openat2.2.html)
+with `RESOLVE_BENEATH` or `RESOLVE_IN_ROOT`. Otherwise use a single kernel
+operation with the needed atomic property, revalidate the parent close to the
+mutation, and record residual races; shortening a check/use gap is not
+atomicity.
 
 Atomicity is operation-, platform-, and filesystem-specific. Exclusive creation, no-replace renames, and hard-link placement have different availability and cross-filesystem behavior. Verify the exact primitive on every supported local or network filesystem instead of transferring a guarantee from another environment.
 
@@ -48,13 +89,19 @@ Use filesystem-enforced atomic operations for conflicts with actors outside the 
 
 ## Make rollback identity-aware
 
-Cleanup and rollback run after the original operation has already failed or lost a race, so the original pathname is especially untrustworthy. Undo through the original handle when possible. If rollback must resolve a name again, carry enough identity and prior-state information to prove that the name still denotes the object changed by the forward operation.
+After failure or a lost race, the original pathname is especially untrustworthy.
+Undo through the original handle when possible. If rollback must resolve a name
+again, retain identity and prior state to prove it still denotes the object
+changed by the forward operation.
 
 Skip the undo when the original object is gone, the parent directory changed, or the name now denotes a replacement. A best-effort cleanup that modifies a replacement is worse than leaving the original side effect in place. Preserve the primary failure as well: cleanup failure should not silently replace the reason the operation was already failing unless the cleanup error is itself the required outcome.
 
 ## Test the interleaving, not its probability
 
-Race regression tests should force the relevant ordering with a barrier, hook, or controlled replacement rather than launching concurrent work and hoping the scheduler exposes the gap. Insert the competing action after the last validation and before the path-based use that is under test.
+When a competing actor can reach the namespace, force the relevant ordering
+with a barrier, hook, or controlled replacement rather than hoping concurrent
+work exposes it. Insert the competing action after the last validation and
+before the path-based use under test.
 
 Exercise at least these distinct cases when they are in scope:
 

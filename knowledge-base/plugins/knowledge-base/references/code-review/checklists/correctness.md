@@ -4,7 +4,7 @@ Evaluate functional correctness and directness across the complete affected
 responsibility without regressions, edge-case gaps, semantic exploration
 residue, roundabout local logic, or runtime and matching defects. (Structural
 design, module boundaries, cross-module reuse, and defensive scope belong to
-[Design: Simplicity, reuse, and boundaries](../stages/design.md).)
+[Structural design lenses](../design-lenses.md).)
 
 ## What to inspect
 

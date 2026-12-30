@@ -10,7 +10,7 @@ publication boundaries, while each individual PR follows
 
 Keep orchestrator duties separate from each per-PR reviewer subagent (and from
 intra-PR
-[Optional read-only helper subagents](../../../references/code-review/review-methodology.md#optional-read-only-helper-subagents)):
+[Optional read-only helper subagents](../../../references/code-review/review-standards.md#optional-read-only-helper-subagents)):
 
 - **Main orchestrator:** Resolves each PR target, prefetches shared-checkout
   Git objects safely when applicable, dispatches one independent subagent per
@@ -22,10 +22,10 @@ intra-PR
   reviewer** for its assigned PR, executing the complete read-only workflow per
   [Review a pull request](../SKILL.md) (the full review pipeline, including
   grounded symmetric verification and the pre-output verdict lock), and
-  [Code review output](../../../references/code-review/review-output.md). Each
-  subagent stays read-only, never publishes remotely, never prompts the user
-  directly, and returns a fail-closed gap report strictly on
-  [Safety and reliability limits](../../../references/code-review/review-methodology.md#safety-and-reliability-limits).
+  [PR review output](pr-output.md). Each subagent stays read-only, never
+  publishes remotely, never prompts the user directly, and returns a
+  fail-closed gap report strictly on
+  [Safety and reliability limits](../../../references/code-review/review-standards.md#safety-and-reliability-limits).
 
 ## Endpoint discovery and concurrent Git safety
 
@@ -39,7 +39,8 @@ intra-PR
    to subagents; otherwise inspect read-only via platform CLI/MCP tools.
 3. Explicitly pass each subagent paths to
    [the PR Skill](../SKILL.md),
-   [Code review methodology](../../../references/code-review/review-methodology.md),
+   [Code review standards](../../../references/code-review/review-standards.md),
+   [Change-review grounding](../../../references/code-review/change-review-grounding.md),
    and the matching read-only review section
    ([GitHub](github.md#read-only-review) or
    [Azure DevOps](azure-devops.md#read-only-review)), along with its immutable
@@ -51,7 +52,7 @@ intra-PR
 - Dispatch one subagent per valid PR in parallel, respecting active concurrency
   limits (batching in waves when needed).
 - Allow nested
-  [Optional read-only helper subagents](../../../references/code-review/review-methodology.md#optional-read-only-helper-subagents)
+  [Optional read-only helper subagents](../../../references/code-review/review-standards.md#optional-read-only-helper-subagents)
   for large/cross-cutting PRs when nesting is supported, degrading smoothly to
   single-context review under depth or concurrency limits.
 - **No-subagent fallback:** When subagent delegation is unavailable, review
@@ -61,7 +62,7 @@ intra-PR
 ## Per-PR fault isolation, output, and publication boundaries
 
 - **Independent fault isolation:** A reliability stop per
-  [Safety and reliability limits](../../../references/code-review/review-methodology.md#safety-and-reliability-limits)
+  [Safety and reliability limits](../../../references/code-review/review-standards.md#safety-and-reliability-limits)
   isolates to the affected PR without discarding completed independent reviews.
 - **Output layout:** Lead with a compact **cross-PR overview table** (PR ID,
   reviewed `head` SHA or stop status, recommended verdict, finding counts by

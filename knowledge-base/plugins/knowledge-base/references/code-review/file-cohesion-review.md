@@ -29,8 +29,9 @@ anti-over-fragmentation checks, or severity calibration.
   config. Exempt generated, lockfile, vendored, and naturally monolithic
   pure-data, lookup-table, or snapshot files. In change reviews, emit
   **no finding** for purely mechanical touches (import-path updates, formatting,
-  typos). Agent Markdown byte budgets belong to Implementation's
-  [`docs-and-agent-guidance`](checklists/docs-and-agent-guidance.md).
+  typos). Agent Markdown byte budgets belong to the
+  [`docs-and-agent-guidance`](checklists/docs-and-agent-guidance.md) domain
+  checklist.
 
 ## Diagnose cohesion and guard against over-fragmentation
 
@@ -63,7 +64,7 @@ blocking (`Medium` by default, `High` for severe systemic harm), applying the
 same split evidence bar above.
 
 **Change review:** Before grading,
-[verify file origin](stages/sensing.md#verify-file-origin-before-assigning-responsibility)
+[verify file origin](change-review-grounding.md#verify-file-origin-before-assigning-responsibility)
 and ground responsibility judgments in **authoritative requirements** and
 **observable diff causal impact** rather than untrusted PR prose or small diff
 size. Verified maintainer-accepted deferrals or linked tracking issues remain
@@ -87,5 +88,8 @@ respected.
      non-blocking; emit **at most one consolidated `Low` suggestion** per file
      meeting the evidence bar.
 
-In either mode, trigger **area-scoped Early-Exit** when a blocking split
-supersedes a substantial in-scope block.
+In either mode, apply
+[area-scoped deferral](design-lenses.md#design-blocking-bar-and-protected-obligations)
+when a blocking split supersedes a substantial in-scope block, keeping
+independent areas and
+[cross-cutting red lines](review-standards.md#cross-cutting-red-lines) audited.

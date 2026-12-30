@@ -23,24 +23,23 @@ Apply
 [Selecting Git change comparison endpoints](../../../knowledge/git/change-comparison-semantics.md)
 with Azure Repos' pull-request model:
 
-- During [Sensing](../../../references/code-review/stages/sensing.md), fetch
-  minimal immutable revision metadata first—before reading PR prose—such as
-  `lastMergeSourceCommit.commitId`, `lastMergeTargetCommit.commitId`, `status`,
-  `isDraft`, `sourceRefName`, and `targetRefName` (and PR iterations when
-  checking diff updates or incremental eligibility).
+- During
+  [Sensing](../../../references/code-review/change-review-grounding.md#diff-sensing-and-net-growth-inspection-cue),
+  fetch minimal immutable revision metadata first—before reading PR prose—such
+  as `lastMergeSourceCommit.commitId`, `lastMergeTargetCommit.commitId`,
+  `status`, `isDraft`, `sourceRefName`, and `targetRefName` (and PR iterations
+  when checking diff updates or incremental eligibility).
 - Read comparison-base repository instructions and baseline files from the
   revision matching the review's comparison contract without switching branches
   or modifying the local working tree.
 - Preserve Sensing code-first discipline: defer reading PR title, description,
   commit prose, linked work items, review threads, and policy/build evaluations
-  until
-  [Justification](../../../references/code-review/stages/justification.md),
-  except inspecting a prior review thread's commit or iteration context when
-  checking incremental eligibility.
+  until [Justification](pr-justification.md), except inspecting a prior review
+  thread's commit or iteration context when checking incremental eligibility.
 - During Justification, inspect PR prose, linked work items, comment threads,
   policy/build evaluations, and PR reviewer records (`reviewers`, including
   reviewer identity, `vote`, and `isRequired` where exposed) when assessing
-  [human decision-owner authority](../../../references/code-review/stages/justification.md#human-decision-owner-authority).
+  [human decision-owner authority](pr-justification.md#human-decision-owner-authority).
 
 ## Publication choices
 
@@ -115,12 +114,11 @@ finding is blocking versus non-blocking severity:
     resolved or withdrawn, or any still-open blockers already have active
     threads.
 - **Unanchored or overflow actionable findings:** Follow
-  [Code review output](../../../references/code-review/review-output.md#remote-finding-placement)
-  for which findings go inline versus unanchored; never mark a thread `Closed`
-  if it is the sole thread carrying new actionable findings (Justification
-  Early-Exit holds, cross-file or multi-hunk justification or design,
-  out-of-hunk, or overflow). Choose
-  one of two patterns without duplicating findings:
+  [PR review output](pr-output.md#remote-finding-placement) for which findings
+  go inline versus unanchored; never mark a thread `Closed` if it is the sole
+  thread carrying new actionable findings (whole-PR Justification holds,
+  cross-file or multi-hunk justification or design, out-of-hunk, or overflow).
+  Choose one of two patterns without duplicating findings:
   1. **Preferred:** Publish each unanchored or overflow actionable finding as
      its own **`Active`** PR-level thread (`threadContext: null`) so the author
      can resolve each item individually, and publish the top-level summary

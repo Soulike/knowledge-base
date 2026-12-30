@@ -59,9 +59,10 @@ try {
 ```
 
 With explicit resource management, `await using handle = await open(...)`
-invokes `filehandle[Symbol.asyncDispose]()` at scope exit. Garbage collection
-does not close handles; make ownership transfer and stream `autoClose` policy
-explicit.
+invokes `filehandle[Symbol.asyncDispose]()` at scope exit. An unclosed handle
+attempts automatic descriptor cleanup and emits a process warning, but this
+fallback is unreliable; explicitly close handles or use `await using`. Make
+ownership transfer and stream `autoClose` policy explicit.
 
 ## Select flags and validate after opening
 

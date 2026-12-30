@@ -40,7 +40,10 @@ subject or a candidate defect appears in scope.
    [Justify the maintained document](../../knowledge/documentation/maintained-document-quality.md#justify-the-maintained-document).
    Flag speculative permanent machinery, duplicate solutions to an
    already-satisfied need or contract, or ungrounded churn lacking a real
-   problem in governing contracts or supplied requirements.
+   problem in governing contracts or supplied requirements. When a real goal
+   and viable approach remain sound, excess implementation, test, or harness
+   choices belong to structural design; machinery alone does not establish
+   missing necessity.
 2. **Purpose–Behavior Alignment:** Whenever a subject targets an authoritative
    requirement, declared contract, or stated goal, verify at the direction and
    capability level that its independently observed behavior actually

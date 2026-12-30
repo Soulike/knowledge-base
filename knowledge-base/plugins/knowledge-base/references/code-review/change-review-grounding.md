@@ -83,8 +83,9 @@ Never equate Git `added` status with newly authored responsibility:
   several-fold, route that delta directly into
   [Design's aggregate footprint scrutiny](design-lenses.md#five-structural-design-lenses),
   even if individual hunks align with stated goals. The cue itself is not a
-  defect; raise a finding only when concrete inspection under direction or
-  structural design criteria exposes unnecessary weight.
+  direction blocker; continue to Design unless separate evidence invalidates
+  the core goal or approach. Raise a finding only when concrete inspection
+  under direction or structural design criteria exposes unnecessary weight.
 
 ## Diff scope discipline
 

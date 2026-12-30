@@ -134,11 +134,12 @@ violations immediately:
    strict edge-case equivalence to those guards is not required; removing tests
    dedicated solely to removed guards is neither a coverage blind spot nor test
    tampering. Both guardrails must hold: (a) **Reachability and contracts:**
-   show that no established external contract requires the targeted defense,
-   subsystem, or test, and no reachable deployment threat or proportional risk
-   justifies it; (b) **Concrete removal:** name exact removal/collapse targets
-   and the core contracts to preserve—never vague `"simplify"`. Preserve real
-   regression protection and unresolved external obligations.
+   show that no established external contract (not a hypothetical future
+   consumer) requires the targeted defense, subsystem, or test, and no
+   reachable deployment threat or proportional risk justifies it; (b)
+   **Concrete removal:** name exact removal/collapse targets and the core
+   contracts to preserve—never vague `"simplify"`. Preserve real regression
+   protection and unresolved external obligations.
 
 3. **Anti-downgrade invariant:** Before grading any confirmed finding as `Low`
    or `Nit`, check the [Universal severity rubric](#universal-severity-rubric)

@@ -63,7 +63,7 @@ blocking (`Medium` by default, `High` for severe systemic harm), applying the
 same split evidence bar above.
 
 **Change review:** Before grading,
-[verify file origin](stages/sensing.md#verify-file-origin-before-assigning-responsibility)
+[verify file origin](change-review-grounding.md#verify-file-origin-before-assigning-responsibility)
 and ground responsibility judgments in **authoritative requirements** and
 **observable diff causal impact** rather than untrusted PR prose or small diff
 size. Verified maintainer-accepted deferrals or linked tracking issues remain

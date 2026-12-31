@@ -73,7 +73,7 @@ Failure diagnostic evidence for checks, jobs, or operations:
 
 ### Async cancellation and timeouts
 
-Asynchronous cancellation, timeouts, or shutdown:
+Asynchronous interface or lifecycle design, cancellation, timeouts, or shutdown:
 [Cancellation of asynchronous operations](../../../knowledge/software-design/asynchronous-operation-cancellation.md).
 
 ### Shared mutable state concurrency

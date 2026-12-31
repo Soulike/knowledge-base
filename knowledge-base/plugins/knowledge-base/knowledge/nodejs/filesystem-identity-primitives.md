@@ -16,28 +16,24 @@ expose materially different behavior through these APIs.
 
 ## Competing-actor and namespace-trust gate
 
-Use the [competing-actor and namespace-trust gate](../filesystems/pathnames-and-resource-identity.md#competing-actor-and-namespace-trust-gate):
-plain Node.js operations suffice for process-private storage (such as a
-single-user private `tmpfs`) with no untrusted or uncoordinated actor; no
-adversarial flags or type checks are needed. Shared temp directories or
-multi-user hosts call for the hardening and race tests below. Trusted
-cooperators still need coordination for conflicting operations.
+[Shared or untrusted namespaces](../filesystems/pathnames-and-resource-identity.md#competing-actor-and-namespace-trust-gate)
+need hardening and race tests; plain Node.js operations suffice for
+process-private storage (e.g. single-user `tmpfs`) with no untrusted or
+uncoordinated actor. No adversarial flags or type checks are needed there;
+trusted cooperators still need coordination.
 
 ## Keep identity-sensitive work on one `FileHandle`
 
 When identity is sensitive, `fsPromises.open()` returns a `FileHandle` wrapping
-a numeric file descriptor. A pathname is a fresh lookup on every call; use the
-handle for facts or effects that must apply to the same file (see
-[pathname lookup and handle-bound work](../filesystems/pathnames-and-resource-identity.md#a-pathname-is-a-lookup-not-an-identity)):
+a numeric file descriptor. Use it for facts or effects that must apply to the
+same file:
 
 - `filehandle.stat()` instead of a later `stat(path)`;
 - `filehandle.read()`, `filehandle.readFile()`, or `filehandle.createReadStream()` instead of reopening the path;
 - `filehandle.chmod()` instead of `chmod(path)`; and
 - metadata derived from the same handle that will supply the bytes.
 
-Return `{handle, metadata}` rather than `{path, metadata}` that invites another
-lookup. State whether the caller closes the handle or transfers it to a stream
-that closes it.
+Return `{handle, metadata}`; assign close or stream-transfer ownership.
 
 A minimal ownership pattern for a competing-actor boundary is:
 
@@ -79,10 +75,9 @@ private reads/writes.
 Choose access mode for the handle operation: `filehandle.chmod()` is
 identity-bound even when a platform permits it on a read-only handle.
 
-A handle pins the object, not its content: size followed by `readFile()` still
-needs immutability or a bounded-read guarantee with concurrent writers.
-`filehandle.readFile()` starts at the current position; prior reads without an
-explicit position can change its result.
+With concurrent writers, size followed by `readFile()` still needs immutability
+or bounded reads. `filehandle.readFile()` starts at the current position; prior
+reads without an explicit position can change its result.
 
 ## Account for the parent-directory gap
 
@@ -99,8 +94,8 @@ rule in one operation.
 Exclusive `open` using `O_CREAT | O_EXCL` claims a new pathname;
 `fsPromises.link()` reports `EEXIST` when a destination is occupied on
 supported POSIX systems. Hard links require compatible filesystem/platform
-support. A JavaScript mutex coordinates local callers, not another process;
-retain the filesystem's atomic conflict check for quota or other shared state.
+support. For quotas or other shared state, retain the filesystem's atomic
+conflict check across processes.
 
 ## Classify filesystem errors narrowly
 

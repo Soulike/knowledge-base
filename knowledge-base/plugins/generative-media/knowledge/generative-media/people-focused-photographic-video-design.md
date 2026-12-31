@@ -18,10 +18,6 @@ exposure, light, or materials within this medium.
 
 ## Establish the photographic situation
 
-Use [image-to-video prompting](image-to-video-prompting.md) for image roles,
-temporal prompting, and diagnosis; this leaf supplies the photographic
-treatment of the shot.
-
 Decide what kind of recorded moment the shot should appear to be. A directed
 dramatic performance, formal portrait in motion, fashion film, documentary
 observation, event recording, publicity shot, street encounter, family video,
@@ -65,9 +61,10 @@ coherent.
 
 ## Preserve perspective through camera and subject motion
 
-Read the initial image for apparent camera height, angle, distance, field of
-view, focus plane, and available movement space. Do not infer an exact lens,
-sensor, aperture, or rig from appearance alone.
+Read a declared [initial frame](image-to-video-prompting.md#understand-image-conditions-before-prompting)
+for the opening camera height, angle, distance, field of view, focus plane, and
+available movement space. Do not infer an exact lens, sensor, aperture, or rig
+from appearance alone.
 
 Distinguish camera behaviors by their visible effect. Rotation redirects
 attention from one position. Camera translation changes parallax and the
@@ -166,6 +163,5 @@ material share the same motion. Deliberate handheld instability, blur,
 stylization, or physical exaggeration can pass when it remains controlled and
 serves the shot.
 
-The photographic treatment is ready when its camera perception, human and
-material mechanics, focus, exposure, light, and motion rendering form one
-physically intelligible or deliberately stylized system throughout the shot.
+The treatment is ready when these choices form one physically intelligible or
+deliberately stylized system throughout the shot.

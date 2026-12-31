@@ -18,10 +18,6 @@ within this medium.
 
 ## Translate the shot into animation decisions
 
-Use [image-to-video prompting](image-to-video-prompting.md) for image roles,
-temporal prompting, and diagnosis; this leaf supplies the animation treatment
-of the shot.
-
 Anime animation is not a still illustration with motion added to every visible
 element. Use the established shot purpose and performance to decide which
 poses, temporal accents, held images, deformations, effects, layers, and camera
@@ -178,8 +174,8 @@ Translate a named work or creator into observable pose design, cadence,
 deformation, effects, line, color, and background treatment rather than using
 the name as a substitute for animation direction. Analyze motion references at
 normal speed and frame by frame when necessary, then express the relevant
-poses, timing, paths, and contacts without leaving the reference video as an
-undeclared dependency.
+poses, timing, paths, and contacts in text. A reference video is not an
+implicit generator input; see [image-to-video input roles](image-to-video-prompting.md#understand-image-conditions-before-prompting).
 
 ## Critique the animation treatment
 
@@ -195,6 +191,4 @@ expressive animation. Deliberate limited motion, graphic discontinuity,
 off-model accents, and impossible planar space can pass when they remain
 controlled and communicative.
 
-The animation treatment is ready when its key poses, acting, timing, cadence,
-supporting motion, drawing and paint systems, layers, parallax, and controlled
-exaggeration form one coherent medium language throughout the shot.
+The treatment is ready when these systems stay coherent throughout the shot.

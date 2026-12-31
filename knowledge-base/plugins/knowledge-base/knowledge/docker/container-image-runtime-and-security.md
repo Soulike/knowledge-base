@@ -72,8 +72,7 @@ initialization before dropping privileges below:
   `RUN chown -R` in a separate layer after `COPY` triggers OverlayFS `copy_up`
   for every touched file, doubling those files' footprint in the image. Apply
   ownership in `COPY --chown=<uid>:<gid>` (or inside the same `RUN` that creates
-  the files); [build layering](dockerfile-architecture-and-buildkit.md#layer-by-change-frequency-and-atomic-lifecycle-not-minimum-layer-count)
-  owns when to group instructions.
+  the files).
 - **Avoid `sudo` inside containers:** `sudo` has unpredictable TTY and signal
   forwarding behavior in containers. When startup genuinely requires temporary
   root privileges to fix mounted-volume ownership before running the service,

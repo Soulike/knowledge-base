@@ -67,11 +67,7 @@ root `Dockerfile` couples independent lifecycles and bloats the build context,
 while copy-pasting nearly identical `Dockerfile.dev`, `Dockerfile.test`, and
 `Dockerfile.prod` files for the same service guarantees configuration drift.
 
-Separate build and runtime stages when a target has a build toolchain; copy
-compiled outputs and runtime dependencies into the runtime target. Expose
-development, test, and debug variants as distinct targets. The
-[runtime surface and debugging strategy](container-image-runtime-and-security.md#separate-build-toolchains-from-minimal-runtime-images)
-determine what the final image needs.
+Separate build and runtime stages when a target has a build toolchain.
 
 ### Coordinate multiple Dockerfiles without duplication
 
@@ -219,8 +215,7 @@ Instead, structure layers around two concrete rules:
    - **No lower-layer debris:** Removing files created
      in an earlier layer writes an OverlayFS whiteout without shrinking the
      lower layer. Clean temporary files inside the same `RUN` that creates
-     them; apply metadata during `COPY` when appropriate (see
-     [runtime ownership](container-image-runtime-and-security.md#run-non-root-with-deterministic-ownership-and-read-only-compatibility)).
+     them.
    - **Layer ceiling awareness:** Consolidate scattered tiny `COPY` calls when a
      build approaches `overlay2`'s 128-lower-layer limit.
 
@@ -246,8 +241,7 @@ version prerequisites where older CI builders may still exist:
   values do not enter BuildKit cache keys. Mounting directly into an environment
   variable (`--mount=type=secret,id=...,env=...`) requires Dockerfile frontend
   `v1.10.0+`; on older frontends, read `/run/secrets/<id>` inside the `RUN`
-  step. Follow [runtime secret hygiene](container-image-runtime-and-security.md#keep-secrets-out-of-layers-build-args-and-attestations)
-  for credential exposure and attestation boundaries.
+  step.
 - **`COPY --link`:** Creates rebaseable layers independent of prior stages,
   allowing base-image updates without rebuilding downstream `COPY` layers. Three
   constraints apply: it does not follow existing symlinks in the destination

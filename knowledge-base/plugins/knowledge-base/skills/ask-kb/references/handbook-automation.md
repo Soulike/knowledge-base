@@ -20,8 +20,8 @@ Failure reporting or diagnostics for automated checks, or post-failure cleanup:
 
 ### GitHub Actions concurrency and cancellation
 
-New GitHub Actions workflows or changes to triggers, `concurrency`,
-cancellation, or `workflow_call`:
+New GitHub Actions workflows, or changes to triggers, `concurrency`,
+cancellation, `workflow_call`, external writes, or supersession behavior:
 [Concurrency and cancellation in GitHub Actions](../../../knowledge/github-actions/concurrency-and-cancellation.md).
 
 ### GitHub Actions permissions

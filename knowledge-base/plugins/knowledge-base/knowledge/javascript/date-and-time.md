@@ -66,7 +66,7 @@ For occurred events, a UTC instant is usually the durable value. For future or r
 
 ## Select targeted behavioral tests
 
-Apply [Test effectiveness](../software-testing/test-effectiveness.md) to name the live contract and realistic date/time fault before adding coverage. Exercise only the dimensions that can change the owning code's result. Relevant cases commonly include:
+Exercise the date/time dimensions that can change the owning code's result:
 
 - the same date-only or instant input under UTC and at least one materially different time zone;
 - a daylight-saving gap or overlap in a named zone when the code converts or calculates local times;

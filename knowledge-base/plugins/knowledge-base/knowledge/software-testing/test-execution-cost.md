@@ -65,10 +65,7 @@ unnecessary compilation, duplicated setup, and idle waits can belong to the
 test system.
 
 Before changing a test, identify the behavior, assertions, real collaborators,
-and isolation boundary that must remain intact. Apply
-[Test coverage obligations](test-coverage-obligations.md) and
-[Test effectiveness](test-effectiveness.md) when a proposed reduction changes
-coverage, ownership, test inventory, assertions, or doubles.
+and isolation boundary that must remain intact.
 
 ## Separate journey phases by their evidence
 
@@ -113,9 +110,7 @@ a representative composed case and exercise the presentation matrix against
 immutable or independently recreated established state. Keep the actual
 renderer and any hydration or lifecycle behavior required by those assertions.
 Repeat an affected transition for dimensions that can change its behavior or
-integration, and retain combinations that expose distinct interaction faults.
-Use [Test effectiveness](test-effectiveness.md) to decide which combinations
-provide independent protection rather than requiring an exhaustive product.
+integration; retain combinations that expose distinct interaction faults.
 
 For example, a response card is checked in two themes and at desktop and mobile
 widths. If those settings cannot alter submission or completion, one composed
@@ -156,10 +151,8 @@ unrelated cases with separate fixtures. Do not introduce an ordering dependency
 between standalone selectable test cases.
 
 Keep cases sequential when concurrency is unsafe or brings no meaningful gain:
-pure in-memory synchronous unit checks, cases lacking private mutable state
-(ephemeral ports, private temp directories, distinct namespaces, isolated
-clocks or mocks, and owned cleanup) or strictly immutable shared fixtures per
-[Trustworthy test execution](trustworthy-test-execution.md#own-execution-inputs),
+pure in-memory synchronous unit checks, cases without
+[private mutable state](trustworthy-test-execution.md#own-execution-inputs),
 CPU-, browser-, or memory-heavy workloads without headroom, or suites whose
 runner hook and fixture model or project conventions make intra-suite
 concurrency counterproductive. Account for cross-file parallelism when bounding
@@ -170,9 +163,8 @@ environment rather than assuming concurrency is always faster or safer.
 
 Compare the same metric and aggregate before and after the change. Report
 separate effects on test-body work, worker time, wall clock, and other measured
-resources when they differ. A valid reduction also preserves the named
-behavioral protection and the completeness, outcome integrity, and controlled
-execution required to trust the result.
+resources when they differ. A valid reduction preserves the named behavioral
+protection.
 
 Removing actions, waits, or repeated transitions establishes which work was
 eliminated. Passing cases support only their exercised protection. Neither

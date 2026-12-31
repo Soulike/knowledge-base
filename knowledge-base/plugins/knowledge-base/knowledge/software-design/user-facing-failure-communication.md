@@ -57,7 +57,9 @@ If the result remains uncertain, tell the user how to inspect or reconcile it be
 
 ## Validate the final presentation
 
-Validate the observable communication rather than only its source string. Apply [Test effectiveness](../software-testing/test-effectiveness.md) to protect branch-specific failure behavior at its owner and add a composed check when the relevant defect is loss or distortion between the producer and presentation. Use the narrowest boundary that can expose the named fault while retaining a representative user-visible case for cross-boundary wiring.
+Validate the observable communication rather than only its source string.
+Add a composed check when the relevant defect is loss or distortion between the
+producer and presentation.
 
 Useful scenarios include:
 

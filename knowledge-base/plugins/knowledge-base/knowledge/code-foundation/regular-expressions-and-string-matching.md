@@ -92,9 +92,9 @@ string codec, check whether it falls into one of four recurring failure modes:
    frontmatter plus Markdown body, or a dedicated JSON metadata artifact
    alongside readable summaries), handling pre-upgrade snapshots via a clean
    one-time fallback or—only when lossless reading of legacy data is genuinely
-   required—a quarantined legacy-migration read shim. When the text is an error
-   message, apply the stricter structured-classification and external-boundary
-   authorization rules in
+   required—a quarantined legacy-migration read shim. Error-message prose is
+   not a programmatic failure signal; use the structured classification and
+   external-boundary authorization rules in
    [Failure signals and handling in code](failure-signals-and-handling.md#classify-failures-through-structured-signals-not-message-strings).
 2. **Hand-rolling parsers or validators for structured or non-regular
    formats:** Regular expressions cannot parse nested, recursive, or

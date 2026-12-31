@@ -10,7 +10,7 @@ Update this document when supported major versions, compiler defaults, ESLint pr
 
 ## Baseline and supported versions
 
-Choose checks for their ability to catch common mistakes at a reasonable cost. [Coding principles](coding-principles.md) owns the underlying rules and safe alternatives, including the requirement for explicit user approval before an Agent uses a diagnostic suppression. Partial static coverage is useful; complete prevention of deliberate bypasses is not a prerequisite for adoption.
+Choose checks for their ability to catch common mistakes at a reasonable cost. [Coding principles](coding-principles.md) owns the underlying rules and safe alternatives, including the requirement for explicit user approval before an Agent uses a diagnostic suppression.
 
 Support the latest two TypeScript majors and ESLint majors, using the latest stable release within each major. Compare defaults against the older supported major and identify newer-major differences. Select rule-plugin versions from their official compatibility ranges rather than assuming every version combination works.
 
@@ -27,7 +27,7 @@ The comparison baseline is `strict: true`, `@eslint/js` recommended, and typescr
 Keep these protections, but do not count them as extra rules:
 
 - **Strict nullability, initialization, implicit any, and catch variables**: The TS strict family provides these checks unless overridden; it does not include exact optional properties, unchecked indexed access, or Promise catch-callback parameters.
-- **Explicit `any` and TS error-suppression comments**: `no-explicit-any` and `ban-ts-comment` are already recommended. The latter bans ts-ignore/ts-nocheck but permits described ts-expect-error by default; tool acceptance does not grant user approval.
+- **Explicit `any` and TS error-suppression comments**: `no-explicit-any` and `ban-ts-comment` are already recommended. The latter bans ts-ignore/ts-nocheck but permits described ts-expect-error by default.
 - **Propagation of `any`**: Typed recommended includes `no-unsafe-assignment`, `no-unsafe-argument`, `no-unsafe-call`, `no-unsafe-member-access`, and `no-unsafe-return`. These do not validate declarations or external data.
 - **Promise mistakes**: Typed recommended includes `no-floating-promises`, `no-misused-promises`, and `await-thenable`. Floating-Promise checking defaults to `ignoreVoid: true`, so `void task()` passes without handling rejections; tightening that option is an optional check below.
 - **Other existing correctness checks**: Recommended presets already cover unsafe optional chaining, accidental switch fallthrough, async Promise executors, unbound methods, invalid plus/template operations, and unnecessary type assertions. The last checks redundancy, not assertion safety.
@@ -52,7 +52,7 @@ For TypeScript, add these to the strict baseline:
 ```
 
 - [`exactOptionalPropertyTypes`](https://www.typescriptlang.org/tsconfig/exactOptionalPropertyTypes.html): Preserves omitted property versus explicitly assigned undefined. Object assembly and dependency types may need correction. It cannot decide whether a field is optional in the domain.
-- [`noUncheckedIndexedAccess`](https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html): Adds undefined to potentially missing array and open-dictionary reads. Prefer checks, element iteration, or precise keys; a general array length test does not always prove a particular access safe.
+- [`noUncheckedIndexedAccess`](https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html): Adds undefined to potentially missing array and open-dictionary reads. A general array length test does not always prove a particular access safe.
 - [`noImplicitReturns`](https://www.typescriptlang.org/tsconfig/noImplicitReturns.html): Finds functions that return results on some paths but omit a return on others. It does not require every function to return a value or prove switch exhaustiveness.
 - [`noImplicitOverride`](https://www.typescriptlang.org/tsconfig/noImplicitOverride.html): Requires explicit override intent so base-class changes reveal lost overrides. It does not prove the overriding implementation is correct.
 - [`allowUnreachableCode: false`](https://www.typescriptlang.org/tsconfig/allowUnreachableCode.html): Makes syntactically unreachable statements compiler errors. This fills a real gap: typescript-eslint disables core no-unreachable for TS, while TS defaults to editor suggestions. It does not prove type-dependent unreachability.
@@ -64,7 +64,7 @@ TS 6 also defaults `noUncheckedSideEffectImports` on; it is not an extra increme
 These additions are relative to typed recommended; each entry notes whether `strictTypeChecked` in 8.72.1 already enables it (none are in the baseline).
 
 - [`switch-exhaustiveness-check`](https://typescript-eslint.io/rules/switch-exhaustiveness-check/) (not in `strictTypeChecked`): Enumerate closed union/enum members. Keep `considerDefaultExhaustiveForUnions: false`; use `allowDefaultCaseForExhaustiveSwitch: false` to reject redundant catch-alls. External values still need validation.
-- [`no-non-null-assertion`](https://typescript-eslint.io/rules/no-non-null-assertion/) (in `strictTypeChecked`): Rejects expression `value!`; it does not cover declaration assertions such as `field!: T` or `let value!: T`. Keep those prohibited in coding and review without requiring a custom rule before adopting this one.
+- [`no-non-null-assertion`](https://typescript-eslint.io/rules/no-non-null-assertion/) (in `strictTypeChecked`): Rejects expression `value!`; it does not cover declaration assertions such as `field!: T` or `let value!: T`.
 - [`no-unsafe-type-assertion`](https://typescript-eslint.io/rules/no-unsafe-type-assertion/) (not in `strictTypeChecked`): Rejects narrowing assertions and common unsafe `as unknown as T`, `as any as T`, and `as never as T` bridges. Allows safe widening; it is not a syntactic ban on every chain. Introduced in 8.15.0.
 - [`strict-boolean-expressions`](https://typescript-eslint.io/rules/strict-boolean-expressions/) (not in `strictTypeChecked`): Use default options: allow ordinary string/number truthiness and nullable-object presence tests, but require explicit treatment of nullable strings/numbers/booleans and any. This avoids conflating absence with meaningful falsy values.
 - [`no-unnecessary-condition`](https://typescript-eslint.io/rules/no-unnecessary-condition/) (in `strictTypeChecked`): Finds conditions or optional chains contradicted by declared types. Use accurate types and unchecked-index checking first; erroneous declarations can otherwise make necessary runtime checks look redundant.
@@ -123,14 +123,17 @@ export default defineConfig({
 
 The selector rejects directly nested ordinary assertions, including angle-bracket forms and `as const as T`, while allowing standalone `as const` and `satisfies`. It does not detect every indirect bridge through other expressions or variables; the unsafe-assertion rule adds useful type-aware coverage. TypeScript's parser already supplies the AST, so no separate parser implementation is needed.
 
-`no-restricted-syntax` is appropriate when the final local layer owns the complete selector list. A later assignment with options replaces its earlier options. If the project already uses this rule, preserve the complete list; for a policy distributed across independently layered configurations, use a separately named rule as described in [Composable ESLint policy rules](../eslint/composable-policy-rules.md). That composition requirement does not make a new plugin necessary for a local final configuration.
+`no-restricted-syntax` can carry the selector list at the final local layer;
+preserve the complete list if the project already uses it. For policy
+distributed across independently layered configurations, use a separately named
+rule per [Composable ESLint policy rules](../eslint/composable-policy-rules.md).
 
 ## Optional stricter or project-dependent checks
 
 - [`consistent-type-assertions`](https://typescript-eslint.io/rules/consistent-type-assertions/) with `assertionStyle: "never"`: Enable when a project wants all ordinary as/angle-bracket assertions to fail by default. It retains const assertions but increases the need for authorized local exceptions. This stronger policy is optional; the recommended unsafe-assertion check remains enabled.
 - [`noPropertyAccessFromIndexSignature`](https://www.typescriptlang.org/tsconfig/noPropertyAccessFromIndexSignature.html): Enable when bracket syntax should signal access accepted only by an open index signature. Misspelled bracket keys remain possible; unchecked indexed access provides the missing-value protection.
 - [`no-unnecessary-type-parameters`](https://typescript-eslint.io/rules/no-unnecessary-type-parameters/): Flag generics that do not express a useful relationship. Public API compatibility and legitimate abstractions may need judgment. Already included in `strictTypeChecked`.
-- [`no-floating-promises`](https://typescript-eslint.io/rules/no-floating-promises/) with `ignoreVoid: false`: Enable when the project wants bare `void task()` rejected so unawaited Promises require `await`, returning responsibility, or attaching a rejection handler (such as `void task().catch(reportError)`). Most valuable in runtimes such as Node.js services or CLIs where an unhandled rejection terminates or destabilizes the process; not enabled in `strictTypeChecked`. Pair it with `allowForKnownSafeCalls` or `allowForKnownSafePromises` for APIs that are safe to float, because enforcing it across UI or framework calls without allowlists can pressure authors into empty `.catch(() => {})` callbacks that hide failures from runtime unhandled-rejection reporting.
+- [`no-floating-promises`](https://typescript-eslint.io/rules/no-floating-promises/) with `ignoreVoid: false`: Rejects bare `void task()` so unawaited Promises require an explicit handling path. Most valuable in runtimes such as Node.js services or CLIs where an unhandled rejection terminates or destabilizes the process; not enabled in `strictTypeChecked`. Pair it with `allowForKnownSafeCalls` or `allowForKnownSafePromises` for APIs that are safe to float.
 - `checkThenables: true` on `no-floating-promises`: Enable when the project uses `PromiseLike`/thenable APIs beyond standard Promise types. Verify their actual contract before choosing allowlists or exceptions.
 - [`noFallthroughCasesInSwitch`](https://www.typescriptlang.org/tsconfig/noFallthroughCasesInSwitch.html): Add compiler-side redundancy for a policy already covered by baseline ESLint `no-fallthrough`. Empty grouped labels remain valid; decide intentional fallthrough explicitly.
 
@@ -147,11 +150,11 @@ The example above deliberately selects TS files; retain a separate matching JS c
 
 ## Keep exceptional suppression authorized and visible
 
-The [coding principles](coding-principles.md#diagnostic-suppressions-require-explicit-user-approval) require an Agent to obtain explicit user approval before adding any diagnostic suppression, including described ts-expect-error in negative type tests. A rule's built-in allowance is not permission. Prefer correcting the model or implementation; only after approval apply the agreed narrow exception and its concrete reason.
+The [coding principles](coding-principles.md#diagnostic-suppressions-require-explicit-user-approval) govern Agent approval for suppressions, including described ts-expect-error in negative type tests.
 
 `reportUnusedDisableDirectives: "error"` detects stale ESLint disable directives. `ban-ts-comment` checks TS directives, not ESLint disable comments; its default described-expect-error allowance does not establish approval or prove a description true. A project may choose additional comment-policy checks when justified, but no custom approval checker is required here.
 
-ESLint bulk suppressions are a separate channel: the default suppressions file can apply without an inline explanation. Keep assertion exceptions local and reviewable; do not use bulk suppressions for the assertion-policy rules. Treat configuration changes or bulk entries that weaken checks as policy changes, not routine error cleanup. Detailed [ESLint rule configuration](https://eslint.org/docs/latest/use/configure/rules) and [bulk suppression behavior](https://eslint.org/docs/latest/use/suppressions) do not replace the human approval boundary.
+ESLint bulk suppressions are a separate channel: the default suppressions file can apply without an inline explanation. Keep assertion exceptions local and reviewable; do not use bulk suppressions for the assertion-policy rules. See [ESLint rule configuration](https://eslint.org/docs/latest/use/configure/rules) and [bulk suppression behavior](https://eslint.org/docs/latest/use/suppressions).
 
 ## Verify the effective enforcement
 

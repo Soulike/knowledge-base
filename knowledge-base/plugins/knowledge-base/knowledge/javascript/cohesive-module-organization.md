@@ -27,11 +27,9 @@ variables.
 
 Establish the unit using
 [Module responsibility and interfaces](../code-foundation/module-responsibility-and-interfaces.md):
-one responsibility means one owned semantic decision, not one method or verb.
-Enqueueing, taking, and cancelling tasks can belong to one queue. An
-independently changing product rule can belong to another module even when the
-queue is its only caller. Calling that other module does not transfer ownership
-of its rule to the queue.
+the aggregate should own one semantic decision. Enqueueing, taking, and
+cancelling tasks can belong to one queue; an independently changing product
+rule belongs to its own module even when the queue is its only caller.
 
 This is a code-organization recommendation for that kind of functional unit,
 not a requirement to turn independent stateless utilities into classes. A
@@ -105,12 +103,10 @@ by default. Being pure, lacking state, or not accessing `this` does not make it
 an independently reusable abstraction. Moving it outside can make a private
 implementation choice look available for unrelated code to adopt.
 
-Extract when a distinct responsibility needs its own owner, or when a confirmed
-sharing need justifies designing a shared interface. Verify that consumers
-share the meaning and contract, not just similar code. Refactoring a large
-method into private methods within the aggregate remains available without
-creating a new module. The queue's normalization helper stays internal because
-it expresses that queue's ID rule, regardless of how short or stateless it is.
+Extract a helper when it has a distinct owner or confirmed sharing need; a
+private method is often enough for decomposition inside the aggregate. The
+queue's normalization helper stays internal because it expresses that queue's
+ID rule, regardless of how short or stateless it is.
 
 ## Choose instance lifetime separately
 
@@ -129,11 +125,8 @@ query strings or fragments can produce separate module instances.
 
 ## Add explicit testing extensions when needed
 
-Start with the supported behavior and observation that the test needs.
-[Test effectiveness](../software-testing/test-effectiveness.md) owns that
-judgment: a test should expose a realistic contract violation while tolerating
-changes the contract permits. Prefer normal production interfaces when they
-can construct and observe the scenario effectively. Add a testing extension
+Prefer normal production interfaces when they can construct and observe the
+test scenario. Add a testing extension
 when a concrete test needs observation, state setup, or process access that
 those interfaces do not adequately provide. Establish a stable testing seam:
 name a semantic testing capability that should survive permitted implementation
@@ -228,9 +221,8 @@ export class ScheduledTaskQueue {
 ```
 
 The testing interface names pending tasks and readiness rather than exposing
-the backing entries or their absolute timestamps. A test applies
-[Trustworthy test execution](../software-testing/trustworthy-test-execution.md)
-by supplying a controlled `now` function, enqueueing work at a fixed instant,
+the backing entries or their absolute timestamps. A test supplies a controlled
+`now` function, enqueueing work at a fixed instant,
 advancing that time, invoking the real scheduling decision once, and asserting
 dispatched output and the remaining task IDs. Normal execution still reaches
 the same private process through the timer callback. When timer registration
@@ -258,8 +250,6 @@ Design the capability for the particular need:
   private and keep normal execution calling it directly. The forwarding method
   need not add logic; its separate name records the testing purpose.
 
-Keep assertions tied to the required behavior or invariant rather than
-incidental field layout. When implementation changes, adapt or remove testing
-extensions with their owning tests as needed. An explicit testing interface
-permits controlled access; it does not make every detail it can reveal a
-production guarantee.
+When implementation changes, adapt or remove testing extensions with their
+owning tests as needed. An explicit testing interface permits controlled access;
+it does not make every detail it can reveal a production guarantee.

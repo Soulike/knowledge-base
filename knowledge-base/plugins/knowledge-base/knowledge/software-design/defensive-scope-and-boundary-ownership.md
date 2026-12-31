@@ -70,17 +70,9 @@ shape. A privileged filesystem mutation, for example, belongs to the module
 that interprets the pathname and performs the effect.
 
 Apply the [two-tier module-boundary doctrine](../code-foundation/module-responsibility-and-interfaces.md#make-each-module-self-contained-across-its-interface):
-
-- **Strict boundaries** include published/reusable interfaces, direct
-  external/untrusted/lower-privilege entries, and privileged effect-owning
-  sinks. Never rely on current callers or outer controls to protect them.
-- **Closed application-internal modules** may rely on the real application
-  entry's validation or controlled operator configuration when the deployment
-  excludes untrusted local competing actors. `export` for composition or
-  testing does not make a unit public. Validate at the real trust/entry
-  boundary once; avoid redundant internal layers and hypothetical
-  local-attacker hardening. A public, reusable, or external-facing promotion
-  immediately requires full self-contained checks.
+strict boundaries own their protection; closed application-internal modules
+can rely on the real entry's validation when their deployment excludes
+untrusted local competing actors.
 
 Defer a guard when its producer is hypothetical, a genuine boundary excludes
 the state, or another module owns the policy. A module's own interface/types,
@@ -118,18 +110,10 @@ changed obligation and affected dependencies.
 
 ## Let tests follow production ownership
 
-First establish whether behavior is required, reachable, and owned at the
-tested seam. A proposed test, fixture, or passing assertion cannot grant
-production a new responsibility. Then apply
-[Test coverage obligations](../software-testing/test-coverage-obligations.md)
-for automated protection and
-[Test effectiveness](../software-testing/test-effectiveness.md) for the seam,
-oracle, layer, and doubles. When ownership shifts to a dependency, static gate,
-or another tested owner, verify equivalence during the change, then reassess
-tests under [Reassess tests after ownership shifts](../software-testing/test-coverage-obligations.md#reassess-tests-after-ownership-shifts).
-Retire internal checks while preserving wiring and locally owned behavior.
-Large setup or unrelated test groups warrant inspecting the production seam,
-not automatically splitting it.
+Establish whether the behavior is required, reachable, and owned at the
+tested seam; a proposed test cannot grant production a new responsibility.
+When ownership shifts, [reassess tests](../software-testing/test-coverage-obligations.md#reassess-tests-after-ownership-shifts)
+for the new owner while preserving wiring and locally owned behavior.
 
 ## Decide where proposed behavior belongs
 

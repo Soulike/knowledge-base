@@ -120,11 +120,6 @@ operations that consume it until they settle, and only then discard resolver
 handles or reset fixture state. Dropping settlement-function references does
 not settle the Promise and can leave later work joined to a pending operation.
 
-Apply
-[Trustworthy test execution](../software-testing/trustworthy-test-execution.md)
-when the barrier participates in a broader asynchronous, timeout, retry, or
-cleanup test design.
-
 ## References
 
 - [ECMAScript: `Promise.all`](https://tc39.es/ecma262/multipage/control-abstraction-objects.html#sec-promise.all)

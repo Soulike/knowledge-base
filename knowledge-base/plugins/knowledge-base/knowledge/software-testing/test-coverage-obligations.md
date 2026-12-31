@@ -14,13 +14,9 @@ justification, supported inputs, marginal protection, or retirement.
 
 ## Protect behavior, not inventory
 
-Automated test code is itself maintained code: faulty doubles can create false
-positives or false negatives, and every test, fixture, and helper carries
-ongoing maintenance liability. Each must earn that carrying cost against
-realistic regression risk. A test earns its place by detecting a realistic
-violation of a supported contract without rejecting permitted changes. Test
-count, line coverage, and proximity to changed code are discovery aids, not
-proof. Identify:
+A test earns its place by detecting a realistic violation of a supported
+contract without rejecting permitted changes. Test count, line coverage, and
+proximity to changed code are discovery aids, not proof. Identify:
 
 1. the production change that should make the test fail;
 2. why that change violates a live contract;
@@ -44,10 +40,9 @@ checked code, but a type annotation on network, database, file, or deserialized
 data is not runtime validation; parsing, normalization, compatibility handling,
 and rejection at those seams can require tests.
 
-Consider a fault-revealing scenario while designing the interface:
-uncontrollable inputs or unobservable effects at the owning seam surface design
-issues. Test-first feedback does not make a transition check permanent
-([Keep change-verification tests temporary](#keep-change-verification-tests-temporary)).
+Uncontrollable inputs or unobservable effects at the owning seam surface
+design issues. A transition check is temporary unless it acquires a live
+obligation ([Keep change-verification tests temporary](#keep-change-verification-tests-temporary)).
 
 ## Establish the owned behavior
 
@@ -104,9 +99,8 @@ Classify candidate inputs before treating them as coverage obligations:
    governed by its contract; judge them against distinct faults and competing
    protection, not caller demand alone.
 
-Apply [Defensive scope and boundary ownership](../software-design/defensive-scope-and-boundary-ownership.md)
-when producer, supported path, invariant, or effect owner is unestablished.
-Tests follow production ownership; they do not create it.
+When the producer, supported path, invariant, or effect owner is unestablished,
+apply [Defensive scope and boundary ownership](../software-design/defensive-scope-and-boundary-ownership.md).
 
 ## Find marginal protection
 

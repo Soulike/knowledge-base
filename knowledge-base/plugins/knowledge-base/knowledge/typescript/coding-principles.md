@@ -28,7 +28,7 @@ Distinguish a presence test from a truthiness test. For a value that may be abse
 
 ### Keep control flow and override intent explicit
 
-Handle every member when dispatching over a statically closed set of variants. [Exhaustive branching](../code-foundation/exhaustive-branching.md) defines the closed-set boundary: list each variant, avoid a catch-all that silently accepts new variants, and validate external values before treating them as members of the closed type.
+Handle every member when dispatching over a statically closed set of variants; [Exhaustive branching](../code-foundation/exhaustive-branching.md) defines when a set is closed and how to keep dispatch exhaustive.
 
 When a function produces a result, return the intended result or fail explicitly on every applicable path. Leave no executable statements after an unconditional exit. Group switch labels deliberately and terminate each implemented case rather than accidentally falling through. In TypeScript classes, mark intentional overrides with `override` so a base-class change exposes a lost override; checked JavaScript can express the intent with JSDoc `@override`.
 
@@ -65,7 +65,9 @@ Prefer these techniques before a type assertion:
 - use `satisfies` to check a value without replacing its inferred type;
 - narrow with control flow, discriminants, type predicates, or assertion functions;
 - validate unknown external data before returning an application type; and
-- redesign an API when its types cannot express initialization or state transitions.
+- redesign an API when its types cannot express initialization or state
+  transitions; [modeling optionality and variants](optionality-and-variant-modeling.md)
+  supplies the TypeScript shapes for independent absence and coupled variants.
 
 ### Establish non-null and initialization facts at runtime
 

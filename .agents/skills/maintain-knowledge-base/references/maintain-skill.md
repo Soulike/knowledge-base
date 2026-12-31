@@ -95,7 +95,11 @@ follow
 and the applicable role in
 [Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references).
 Keep registered Knowledge-plugin Skill names out of Plugin entrypoint and
-Handbook Skill descriptions.
+Handbook Skill descriptions. Apply
+[Foundation and conditional routing](../../../../knowledge-base/AGENTS.md#foundation-and-conditional-routing)
+when modeling or reviewing domain Foundations and multi-file conditional
+packages; evaluate admission and representative routine-task forced reading for
+every addition or expansion.
 
 ## Prove Handbook and Workflow behavior
 

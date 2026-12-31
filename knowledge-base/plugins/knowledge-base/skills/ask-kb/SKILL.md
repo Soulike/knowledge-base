@@ -51,9 +51,7 @@ linked `SKILL.md` directly and follow it.
   dependent work on the domain's primary artifacts.
 - **Focused questions:** For focused read-only questions with no artifact work,
   select only Handbooks whose subject the question directly addresses. Read
-  only matching packages and individual matching foundation units, unless the
-  Handbook marks its foundation indivisible or bundles it with a matching
-  package.
+  only matching packages and individual matching foundation units.
 - **Valid no-match:** Coverage is non-exhaustive. If no Handbook matches, or an
   opened Handbook has no matching foundation or package, continue under the
   applicable Workflow or active-project process without unrelated guidance.
@@ -76,9 +74,10 @@ linked `SKILL.md` directly and follow it.
   builds, `Dockerfile`s, BuildKit or Docker Buildx Bake configs,
   `.dockerignore`, Compose build definitions, or container image hardening and
   entrypoints, excluding cluster orchestration and container networking.
-- **[Filesystems Handbook](references/handbook-filesystems.md):** Software or
-  workflow behavior operating on files, directories, or pathname-based
-  resources.
+- **[Filesystems Handbook](references/handbook-filesystems.md):** Code or
+  automation logic that performs filesystem operations, constructs or transports
+  pathnames, or manages file or directory resources, excluding ordinary editing,
+  searching, or reading of workspace files.
 - **[Frontend-development Handbook](references/handbook-frontend-dev.md):**
   Frontend web applications, UI frameworks, or client-side components and Hooks
   (evaluate Product-experience separately for interface hierarchy, interaction
@@ -92,6 +91,7 @@ linked `SKILL.md` directly and follow it.
   package-manager behavior (evaluate Filesystems separately when filesystem or
   pathname semantics apply).
 - **[Product-experience Handbook](references/handbook-product-experience.md):**
-  Interfaces, websites, interaction flows, and product usability.
+  User interfaces, visual presentation or layout, interaction flows, web
+  accessibility, and product usability.
 - **[Software engineering Handbook](references/handbook-software-engineering.md):**
   Software behavior, architecture, or interfaces.

@@ -24,11 +24,5 @@ Browser and web interfaces (content resilience and baseline accessibility):
 
 ### Usability evaluation
 
-Product usability evaluation, choosing evaluation methods, prioritizing
-improvements from task evidence, or running and interpreting Agent usability
-trials (complete four-file package):
-
-- [User-centered information hierarchy](../../../knowledge/user-interface/user-centered-information-hierarchy.md)
-- [Interaction clarity in user interfaces](../../../knowledge/user-interface/interaction-clarity.md)
-- [Resilient interface layouts](../../../knowledge/user-interface/layout-resilience.md)
-- [Evidence from Agent usability risk probes](../../../knowledge/user-interface/agent-usability-evidence.md)
+Running or interpreting Agent usability risk probes:
+[Evidence from Agent usability risk probes](../../../knowledge/user-interface/agent-usability-evidence.md).

@@ -87,6 +87,22 @@ match; do not duplicate an orthogonal resource into another branch with an
 compose them cleanly (group multiple resources under one condition only when one
 is genuinely required whenever that specialization applies).
 
+## Choose baseline and bundled resources
+
+Default to independent single-resource conditional routes that compose
+cumulatively. Express each trigger as one concise, durable semantic boundary
+observable in the reader's work before a mistake occurs. A baseline is warranted
+when it governs nearly every routine edit, including localized fixes, and the
+baseline is the cleanest concise pre-mistake expression of that coverage. Keep
+baseline units independently selectable by topic for focused questions, and
+manage the cost of legitimate baselines through concise authoring.
+
+Bundle multiple resources when they share one indivisible semantic scene or one
+resource is genuinely incomplete or unsafe without another. Apply heightened
+review to every addition or expansion of a baseline or multi-resource bundle:
+verify the admission criteria and evaluate the incremental forced reading
+footprint on representative routine tasks.
+
 ## Check selection from requests
 
 Scale fresh-reader selection probes to trigger and placement risk per

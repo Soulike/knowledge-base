@@ -2,24 +2,30 @@
 
 ## Foundation
 
-Read all six documents in full for work on production code, automated test
+Read all four documents in full for work on production code, automated test
 code, or developer-facing APIs; for a scoped question on one foundation topic,
 match only the relevant document:
 
 - **Function interfaces, parameters, and decomposition:**
   [Understandable function interfaces and decomposition](../../../knowledge/code-foundation/function-design.md)
-- **Closed-set variant dispatch:**
-  [Exhaustive branching over finite variants](../../../knowledge/code-foundation/exhaustive-branching.md)
 - **Failure representation, classification, propagation, and handling:**
   [Failure signals and handling in code](../../../knowledge/code-foundation/failure-signals-and-handling.md)
 - **Module cohesion, seams, and semantic ownership:**
   [Module responsibility and interfaces](../../../knowledge/code-foundation/module-responsibility-and-interfaces.md)
-- **Regular expressions, ad-hoc string matching, and text parsing:**
-  [Regular expressions and ad-hoc string matching](../../../knowledge/code-foundation/regular-expressions-and-string-matching.md)
 - **Unchecked hardcoding, literal paths or steps, and silent-drift coupling:**
   [Statically unchecked hardcoding](../../../knowledge/code-foundation/statically-unchecked-hardcoding.md)
 
 ## Conditional packages
+
+### Text parsing and string matching
+
+Parsing, extracting data from, or matching text or strings:
+[Regular expressions and ad-hoc string matching](../../../knowledge/code-foundation/regular-expressions-and-string-matching.md).
+
+### Closed-set variant dispatch
+
+Dispatching over a closed set of variants:
+[Exhaustive branching over finite variants](../../../knowledge/code-foundation/exhaustive-branching.md).
 
 ### Defensive scope and external boundaries
 
@@ -44,9 +50,9 @@ data:
 
 ### Third-party dependencies and supply chain
 
-Third-party dependency choices (adoption, upgrades, overrides, or removal),
-package provenance or integrity, dependency resolution or installation, or
-dependency vulnerability findings:
+Third-party package dependency choices (adoption, upgrades, overrides, or
+removal), package provenance or integrity, dependency resolution or
+installation, or dependency vulnerability findings:
 [Dependency and supply-chain security](../../../knowledge/security/dependency-supply-chain-security.md).
 
 ### Application composition
@@ -55,23 +61,30 @@ Application composition, startup assembly, dependency wiring, component
 lifetimes, or shared wrappers/middleware:
 [Application composition](../../../knowledge/software-design/application-composition.md).
 
-### Features and externally observable operations
+### User-facing and API failure responses
 
-User features, APIs, and other externally observable operations. Multi-state,
-failure-prone, or background operations match even when only the happy path is
-described:
+User-facing or API failure responses:
+[Communicating failures to users and API consumers](../../../knowledge/software-design/user-facing-failure-communication.md).
 
-- [Communicating failures to users and API consumers](../../../knowledge/software-design/user-facing-failure-communication.md)
-- [Diagnostic evidence for failed operations](../../../knowledge/software-design/failure-diagnostic-evidence.md)
+### Failure diagnostic evidence
 
-### Asynchronous and concurrent behavior
+Failure diagnostic evidence for checks, jobs, or operations:
+[Diagnostic evidence for failed operations](../../../knowledge/software-design/failure-diagnostic-evidence.md).
 
-Asynchronous or concurrent behavior (lifecycle, coordination, contention,
-retries, cancellation, shared-state invariants, or overlapping mutations):
+### Async cancellation and timeouts
 
-- [Cancellation of asynchronous operations](../../../knowledge/software-design/asynchronous-operation-cancellation.md)
-- [Shared-state concurrency](../../../knowledge/software-design/shared-state-concurrency.md)
-- [Admitting overlapping mutations](../../../knowledge/software-design/overlapping-mutation-admission.md)
+Asynchronous interface or lifecycle design, cancellation, timeouts, or shutdown:
+[Cancellation of asynchronous operations](../../../knowledge/software-design/asynchronous-operation-cancellation.md).
+
+### Shared mutable state concurrency
+
+Concurrent access to shared mutable state:
+[Shared-state concurrency](../../../knowledge/software-design/shared-state-concurrency.md).
+
+### Overlapping mutations
+
+Overlapping mutations targeting the same resource:
+[Admitting overlapping mutations](../../../knowledge/software-design/overlapping-mutation-admission.md).
 
 ### Human authorization
 
@@ -93,18 +106,19 @@ Choosing, allocating, or migrating listening ports or port ranges for local
 HTTP, HTTPS, or WebSocket services, or browser/WHATWG Fetch port blocking:
 [Local HTTP port allocation](../../../knowledge/networking/local-http-port-allocation.md).
 
-### Native programs from PowerShell
+### Native-process arguments from PowerShell
 
-Read both documents in full for PowerShell code or Windows pipe-hang diagnosis
-involving native programs; for a standalone question, match only the relevant
-topic:
+Passing arguments from PowerShell to native executables:
+[Native-process arguments from PowerShell](../../../knowledge/powershell/native-process-arguments.md).
 
-- **Carrying arguments from PowerShell launch interfaces to native programs:**
-  [Native-process arguments from PowerShell](../../../knowledge/powershell/native-process-arguments.md)
-- **Windows native-command handle inheritance and redirected-pipe EOF draining:**
-  [Native-command handle inheritance and redirection in PowerShell](../../../knowledge/powershell/native-command-handles-and-redirection.md)
+### Native-command handle inheritance and redirection in PowerShell
+
+Redirected pipes, handle inheritance, or Windows pipe-hang diagnosis for native
+commands in PowerShell:
+[Native-command handle inheritance and redirection in PowerShell](../../../knowledge/powershell/native-command-handles-and-redirection.md).
 
 ### GitHub API permissions
 
-GitHub API integration and operation permission scopes:
+GitHub API integration or determining permission scopes for GitHub API
+operations:
 [GitHub Actions permissions](../../../knowledge/github-actions/permissions.md).

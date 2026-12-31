@@ -2,17 +2,20 @@
 
 ## Conditional packages
 
-### iOS UI
+### iOS UI architecture
 
-All three topics apply to iOS UI feature work. For focused iOS UI questions or
-reviews without broader feature work, only the matching topics apply:
+New Chromium iOS UI features, or Coordinator–Mediator–Model–UI architecture,
+application-context lifetimes, or command dispatch in Chromium iOS UI:
+[Chromium iOS UI architecture](../../../knowledge/chromium/ios-ui-architecture.md).
 
-- **Coordinator–Mediator–Model–UI roles, application context lifetimes, or
-  command dispatch:**
-  [Chromium iOS UI architecture](../../../knowledge/chromium/ios-ui-architecture.md)
-- **Feature or shared-library directory placement, `ui_bundled/` migration, or
-  `BUILD.gn` and `DEPS` layout boundaries:**
-  [Chromium iOS feature and shared-library layout](../../../knowledge/chromium/ios-feature-layout.md)
-- **Objective-C++ vs Swift UIKit rules, SwiftUI adoption and observable UI
-  state, or fullscreen `ChromeBroadcaster` synchronization:**
-  [Chromium iOS UIKit, SwiftUI, and UI synchronization](../../../knowledge/chromium/ios-ui-frameworks-and-sync.md)
+### iOS feature and shared-library layout
+
+New Chromium iOS UI features, or feature/shared-library directory placement,
+`ui_bundled/` migration, or `BUILD.gn`/`DEPS` boundaries in Chromium iOS:
+[Chromium iOS feature and shared-library layout](../../../knowledge/chromium/ios-feature-layout.md).
+
+### iOS UIKit, SwiftUI, and UI synchronization
+
+New Chromium iOS UI features, or UIKit (Objective-C++/Swift), SwiftUI state, or
+fullscreen `ChromeBroadcaster` synchronization in Chromium iOS:
+[Chromium iOS UIKit, SwiftUI, and UI synchronization](../../../knowledge/chromium/ios-ui-frameworks-and-sync.md).

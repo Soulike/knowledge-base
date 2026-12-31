@@ -27,8 +27,8 @@ packages do not claim to cover every kind of still-image work.
 
 ### AI still-image prompting
 
-Using AI to generate a still image, writing or reviewing its prompt, or
-diagnosing a generated result:
+AI still-image generation, or general prompting and diagnosis for AI-generated
+still images:
 [Natural-language prompting for generated still images](../../knowledge/generative-media/still-image-prompting.md).
 
 ### Photographic or photorealistic images centered on people
@@ -43,8 +43,5 @@ An anime- or manga-influenced still illustration centered on people:
 
 ### Gemini App images centered on people
 
-Using the Gemini App for a still image centered on people (read both files
-in full):
-
-- [Natural-language prompting for generated still images](../../knowledge/generative-media/still-image-prompting.md)
-- [Gemini App people-image prompting](../../knowledge/generative-media/gemini-app-people-image-prompting.md)
+Gemini App-specific prompting or diagnosis for still images centered on people:
+[Gemini App people-image prompting](../../knowledge/generative-media/gemini-app-people-image-prompting.md).

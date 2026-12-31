@@ -227,6 +227,25 @@ leaves routed by their owning Handbook through independent co-selection or
 cumulative directory selection rather than copied into narrow domain Handbooks
 or chained via Knowledge-to-Knowledge links to guarantee loading.
 
+### Foundation and conditional routing
+
+Default domain Handbooks to independent single-leaf conditional packages composed
+cumulatively. Write each trigger as one concise, durable semantic boundary
+observable before a mistake occurs. Apply
+[Design selection triggers](plugins/knowledge-base/references/agents/selection-triggers.md#choose-baseline-and-bundled-resources)
+for the generalizable trigger and bundling principles.
+
+Admit a Knowledge leaf to a domain `Foundation` only when it governs nearly
+every routine edit in that domain, including localized fixes, and the
+domain-wide baseline is the cleanest concise pre-mistake expression of its
+coverage. Keep every `Foundation` splittable by topic for focused
+questions; manage the cost of legitimate baselines through concise authoring.
+Use multi-file conditional packages when the leaves share one indivisible
+semantic scene or one leaf is genuinely incomplete or unsafe without another.
+Give every addition or expansion of a domain `Foundation` or multi-file
+conditional package heightened review: verify admission and evaluate the
+incremental forced reading footprint on representative routine tasks.
+
 ## Agent document size limits
 
 Every installed Skill entrypoint (`plugins/<plugin-name>/skills/<skill-name>/SKILL.md`)

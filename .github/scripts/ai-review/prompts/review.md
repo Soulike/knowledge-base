@@ -36,6 +36,11 @@ description or package conditions, apply
 [Choose the Skill responsibility](.agents/skills/maintain-knowledge-base/references/maintain-skill.md#choose-the-skill-responsibility),
 [Handbook and Workflow selection triggers](.agents/skills/maintain-knowledge-base/references/maintain-skill.md#handbook-and-workflow-selection-triggers),
 and [plugin Skills and references](knowledge-base/AGENTS.md#skills-and-references).
+For every addition or expansion of a domain `Foundation` or multi-file
+conditional package, apply
+[Foundation and conditional routing](knowledge-base/AGENTS.md#foundation-and-conditional-routing)
+and verify admission plus incremental forced reading on representative routine
+tasks.
 
 For changes to content claim scope or organization, apply
 [Assess contribution scope](knowledge-base/plugins/knowledge-base/references/agents/contribution-scope-assessment.md).

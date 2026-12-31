@@ -17,10 +17,9 @@ run does not by itself establish that a test protects locally owned behavior.
    for supported inputs, downshifting, ownership shifts, and temporary
    transition checks; record unowned tests and unprotected live behaviors.
 2. Apply [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md)
-   for fault-revealing scenarios, oracles, seams, and doubles; apply
-   [Test-code maintainability](../../../knowledge/software-testing/test-code-maintainability.md)
-   for test-side defects. Report a missing production seam separately rather
-   than hiding it in mocks or builders.
+   for fault-revealing scenarios, independent oracles, seams, doubles, and
+   test-side defects. Report a missing production seam separately rather than
+   hiding it in mocks or builders.
 3. For a changed migration obligation, apply
    [Migration retirement assessment](../../../references/software-design/migration-retirement-assessment.md).
    For runtime/resource claims, apply
@@ -57,7 +56,7 @@ run does not by itself establish that a test protects locally owned behavior.
    the same fault, no live contract remains, or verified ownership transfer
    places enforcement on a dependency, static/schema gate, or tested owner
    while focused wiring stays covered. Apply
-   [Respect test-specific DRY boundaries](../../../knowledge/software-testing/test-code-maintainability.md#respect-test-specific-dry-boundaries).
+   [Test at the owning seam](../../../knowledge/software-testing/test-effectiveness.md#test-at-the-owning-seam).
 3. Repair reliability at the diagnosed owner. When tests for real managed
    components rely on custom mounting, interaction, shim, or cleanup plumbing
    without a mature framework library, evaluate adoption under

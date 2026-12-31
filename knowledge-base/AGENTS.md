@@ -81,6 +81,25 @@ it. Do not add `Related Knowledge`, `See also`, or similar leaf indexes. When a
 claim actually depends on another leaf, link it inline where the dependency is
 applied and state the necessary context there.
 
+### Frontier-model default admission gate
+
+Alongside the independent reading reason and semantic ownership checks, apply
+this frontier-model default (no-op) admission check to every proposed or
+existing leaf:
+
+1. **Reject or retire:** frontier coding Agents already apply the guidance
+   reliably without prompting, the subject is outside target Agent work (for
+   example, offline work requiring a human operator), or it duplicates an
+   existing leaf that owns the same subject responsibility.
+2. **Known by frontier models when quizzed, but frequently forgotten or violated
+   during real execution:** eligible at its own semantic owner; keep it concise
+   as a reminder rather than paraphrasing a textbook or official guide.
+3. **Non-obvious empirical, platform, protocol, or post-cutoff fact not reliably
+   known from model defaults:** eligible for substantive Knowledge coverage.
+
+For borderline claims, use evidence from real execution: knowing an answer when
+quizzed does not establish that it is applied reliably without prompting.
+
 ## Skills and references
 
 Each plugin's `skills/` directory (such as the base plugin's

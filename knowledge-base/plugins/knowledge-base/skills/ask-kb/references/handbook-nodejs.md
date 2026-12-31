@@ -2,11 +2,6 @@
 
 ## Conditional packages
 
-### npm clean installation
-
-Lockfile-driven clean installation (`npm ci`) or cache reuse with the npm CLI:
-[npm clean-install cache reuse](../../../knowledge/npm/clean-install-cache.md).
-
 ### Node.js asynchronous and synchronous filesystem APIs
 
 Any Node.js filesystem operation (single-step or multi-step), or choosing

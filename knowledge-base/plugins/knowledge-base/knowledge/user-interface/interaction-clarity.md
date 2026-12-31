@@ -145,8 +145,7 @@ multi-step operations.
 For a multi-step or delayed action, keep consequential feedback attached to the
 affected work and available until the person can understand the result and act.
 Reflect completed, failed, pending, and unconfirmed parts distinctly when the
-[operation outcome](../software-design/operation-failure-and-recovery.md#distinguish-outcomes-by-consequence)
-requires it. Match the feedback's interruption and persistence to the
+operation distinguishes them. Match the feedback's interruption and persistence to the
 consequence rather than putting every failure in the same notification.
 [Carbon's notification guidance](https://carbondesignsystem.com/patterns/notification-pattern/)
 distinguishes brief feedback from critical messages that need continuing

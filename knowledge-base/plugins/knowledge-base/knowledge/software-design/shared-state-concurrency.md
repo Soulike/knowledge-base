@@ -179,10 +179,8 @@ hold and wait does not prove fairness or sufficient capacity; retries can still
 cause starvation or livelock and increase contention.
 
 Releasing resources does not undo an earlier external effect. Before restarting an
-attempt that may have written data, use the
-[operation's outcome and recovery contract](operation-failure-and-recovery.md#make-recovery-a-supported-path)
-to check whether repetition is safe and reconcile uncertain effects when
-needed. The component controlling the resource must also support any proposed
+attempt that may have written data, check whether repetition is safe and
+reconcile uncertain effects when needed. The component controlling the resource must also support any proposed
 cancellation or reclamation; taking a resource away while its previous owner
 can still use it can replace a progress problem with a safety violation.
 

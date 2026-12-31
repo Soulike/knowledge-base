@@ -42,8 +42,8 @@ subsumes the work of an older one:
   mid-flight. Enable `cancel-in-progress: true` on a state-changing workflow
   only when partial interruption cannot leave inconsistent external state and a
   newer run reconciles or subsumes all pending mutations; when an external write
-  is interrupted or left unconfirmed, follow [operation failure and recovery](../software-design/operation-failure-and-recovery.md#make-recovery-a-supported-path)
-  before retrying.
+  is interrupted or left unconfirmed, reconcile uncertain effects and verify
+  that repetition is safe before retrying.
 - **Check `pending`-run superseding semantics:** Under GitHub Actions' default
   `cancel-in-progress: false` behavior, a new queued run cancels and replaces
   an existing `pending` run in the same group while letting the active run

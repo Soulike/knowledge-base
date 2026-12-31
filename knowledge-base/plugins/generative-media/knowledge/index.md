@@ -16,8 +16,6 @@ Update this catalog when a leaf Knowledge document is added, removed, renamed, m
 | [knowledge/generative-media/image-to-video-prompting.md](generative-media/image-to-video-prompting.md)                                 | time-sensitive |
 | [knowledge/generative-media/people-focused-anime-animation-design.md](generative-media/people-focused-anime-animation-design.md)       | evergreen      |
 | [knowledge/generative-media/people-focused-anime-illustration-design.md](generative-media/people-focused-anime-illustration-design.md) | evergreen      |
-| [knowledge/generative-media/people-focused-continuous-shot-design.md](generative-media/people-focused-continuous-shot-design.md)       | evergreen      |
 | [knowledge/generative-media/people-focused-photographic-image-design.md](generative-media/people-focused-photographic-image-design.md) | evergreen      |
 | [knowledge/generative-media/people-focused-photographic-video-design.md](generative-media/people-focused-photographic-video-design.md) | evergreen      |
-| [knowledge/generative-media/people-focused-still-image-design.md](generative-media/people-focused-still-image-design.md)               | evergreen      |
 | [knowledge/generative-media/still-image-prompting.md](generative-media/still-image-prompting.md)                                       | time-sensitive |

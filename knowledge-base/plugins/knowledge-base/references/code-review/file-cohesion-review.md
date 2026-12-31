@@ -40,7 +40,7 @@ Inspect the complete resulting file using
 and
 [Diagnose cohesion before splitting](../../knowledge/code-foundation/module-responsibility-and-interfaces.md#diagnose-cohesion-before-splitting)
 (plus
-[Respect test-specific DRY boundaries](../../knowledge/software-testing/test-code-maintainability.md#respect-test-specific-dry-boundaries)
+[Test at the owning seam](../../knowledge/software-testing/test-effectiveness.md#test-at-the-owning-seam)
 for tests and
 [Keep revisions coherent](../../knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent)
 for maintained docs).

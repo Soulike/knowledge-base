@@ -53,9 +53,7 @@ and translate their relevant properties into text.
 
 ## Critique and diagnose the attempt
 
-Read [People-focused continuous-shot
-design](../../knowledge/generative-media/people-focused-continuous-shot-design.md)
-and [Natural-language prompting for image-to-video
+Read [Natural-language prompting for image-to-video
 generation](../../knowledge/generative-media/image-to-video-prompting.md) in
 full before critique and dependent decisions. When the production medium is
 known, read every matching medium-specific document before dependent critique or

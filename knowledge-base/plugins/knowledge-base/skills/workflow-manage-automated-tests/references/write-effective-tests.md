@@ -31,9 +31,9 @@ Do not implement a test until a concrete protection gap is established.
    the owning seam, independent oracle, observable failure, fixture, and
    project-declared command. Use the narrowest seam that exercises the
    behavior. Apply [Test effectiveness](../../../knowledge/software-testing/test-effectiveness.md)
-   and [Test-code maintainability](../../../knowledge/software-testing/test-code-maintainability.md)
-   for compact contract scenarios, minimal doubles, and semantic-owner
-   placement; prefer direct leaf tests to heavy outer-orchestrator harnesses.
+   for independent oracles, compact contract scenarios, minimal doubles, and
+   semantic-owner placement; prefer direct leaf tests to heavy outer-orchestrator
+   harnesses.
 2. Apply [Trustworthy test execution](../../../knowledge/software-testing/trustworthy-test-execution.md)
    for isolation, async/clocks, cleanup, platforms, and external processes.
    For real I/O, services, subprocesses, waits, or explicit cost tradeoffs,

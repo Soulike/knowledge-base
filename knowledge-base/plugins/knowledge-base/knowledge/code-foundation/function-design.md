@@ -50,7 +50,7 @@ Repeated dispatch over the same discriminator, the value or field identifying wh
 
 Make the successful sequence recognizable, and give substantial recovery or translation logic its own coherent helper when that improves the account. An exception boundary can coordinate normal work and recovery without forcing callers to inspect their details.
 
-The failure contract determines what must propagate or be handled; function formatting does not. Neither a rule that every `try` must occupy the entire function nor a preference for exceptions over all result types establishes correct failure behavior. In an externally observable operation, preserve its [outcomes and recovery contract](../software-design/operation-failure-and-recovery.md#distinguish-outcomes-by-consequence) through any extraction: logging alone does not necessarily make a failure handled, and an earlier effect may survive a later failure.
+The failure contract determines what must propagate or be handled; function formatting does not. Neither a rule that every `try` must occupy the entire function nor a preference for exceptions over all result types establishes correct failure behavior. Preserve the operation's promised outcomes and recovery through any extraction: [handle a failure where a meaningful response is owned](failure-signals-and-handling.md#handle-a-failure-where-a-meaningful-response-is-owned), since logging alone does not necessarily make it handled and an earlier effect may survive a later failure.
 
 ## Refine structure without changing the promised behavior
 

@@ -42,9 +42,7 @@ final shot design and prompt construction.
 
 ## Research the shot
 
-Read [People-focused continuous-shot
-design](../../knowledge/generative-media/people-focused-continuous-shot-design.md)
-and [Natural-language prompting for image-to-video
+Read [Natural-language prompting for image-to-video
 generation](../../knowledge/generative-media/image-to-video-prompting.md) in
 full before research and dependent decisions. When the production medium is
 known, read every matching medium-specific document before dependent work:

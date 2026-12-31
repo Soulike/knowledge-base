@@ -55,7 +55,8 @@ Review every applicable repository-specific dimension:
    and
    [Documentation and Agent guidance checklist](knowledge-base/plugins/knowledge-base/references/code-review/checklists/docs-and-agent-guidance.md)
    for stale caches, rule duplication, verifiable no-ops, and low-signal
-   filler.
+   filler. For every added or expanded Knowledge leaf, enforce the
+   [frontier-model default admission gate](knowledge-base/AGENTS.md#frontier-model-default-admission-gate).
 3. Content clarity, hidden prerequisites, omitted reasoning, boundary
    ambiguity, and suitability for intended readers using
    [Maintained document quality](knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#validate-the-result)

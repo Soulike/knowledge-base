@@ -30,10 +30,12 @@ except commands explicitly run from the repository root.
 4. Apply
    [Assess contribution scope](../../../../knowledge-base/plugins/knowledge-base/references/agents/contribution-scope-assessment.md)
    and complete the
-   [ownership and retrieval assessment](#ownership-and-generalization) before
-   selecting a destination or operation. When a contribution, maintenance
-   proposal, or review finding would change an existing leaf from `evergreen`
-   to `time-sensitive` (including correcting an existing label), complete
+   [ownership and retrieval assessment](#ownership-and-generalization) and the
+   [frontier-model default admission gate](../../../../knowledge-base/AGENTS.md#frontier-model-default-admission-gate)
+   for every proposed or existing leaf before selecting a destination or
+   operation. When a contribution, maintenance proposal, or review finding
+   would change an existing leaf from `evergreen` to `time-sensitive`
+   (including correcting an existing label), complete
    [Review an evergreen-to-time-sensitive transition](review-knowledge-type-transition.md)
    within that assessment. Return evidence and proposed disposition to the
    parent for assessment-only work; resume below only when edits are

@@ -36,9 +36,7 @@ predictably:
   without spaces or commas. Tool names are unique only within one server;
   aggregating clients often prefix tools across servers (and `serverInfo.name`
   is not guaranteed globally unique), so keep names concise around domain
-  resources and actions rather than duplicating redundant server branding,
-  applying the naming and description principles in
-  [agent tool interface design](../agents/tool-interface-design.md).
+  resources and actions rather than duplicating redundant server branding.
 
 ## Write strict JSON Schema input contracts
 
@@ -71,8 +69,9 @@ client host application:
 
 - **Model-facing prompt surface:** `description`, parameter descriptions in
   `inputSchema`, and field descriptions in `outputSchema` guide the LLM's tool
-  choice and arguments; author them using
-  [agent tool interface design](../agents/tool-interface-design.md).
+  choice and arguments; follow
+  [model-facing descriptions](../agents/tool-interface-design.md#write-descriptions-to-route-and-onboard-the-model)
+  for intent, boundaries, and missing capabilities.
 - **Client-facing display and risk hints:** `title` (display precedence:
   `title`, then `annotations.title`, then `name`) and `annotations`
   (`ToolAnnotations`) inform host UIs, confirmation dialogs, and session policy
@@ -109,24 +108,16 @@ Tool results carry unstructured blocks in `content` (`text`, `image`, `audio`,
   include a `TextContent` block containing the serialized JSON (or a concise,
   equivalent text rendering), while avoiding unnecessary boilerplate wrappers.
 - **Bound `content` and `structuredContent` together:** When a tool declares
-  `outputSchema` and caps or truncates oversized results, apply the bound
-  consistently to both `content` and `structuredContent` while keeping
-  `structuredContent` valid against `outputSchema` (for example, slicing arrays
-  or truncating string fields in place before rendering or serializing
-  `TextContent`). Truncating only `TextContent` leaves the unbounded payload in
-  `structuredContent`, defeating context protection; conversely, replacing
-  schema-incompatible types or values with plain-text error or truncation
-  strings—or adding undeclared truncation fields when the schema forbids
-  additional properties—breaks schema validation (while overwriting valid
-  string fields with truncation banners instead of truncated content produces
-  semantically invalid result data). Place truncation notices in `content` (as a
-  concise text rendering or a separate `TextContent` block so any
-  serialized-JSON `TextContent` block remains valid JSON) unless `outputSchema`
-  explicitly declares metadata fields for them.
+  `outputSchema`, apply [model-facing payload bounds](../agents/tool-interface-design.md#return-high-signal-context-efficient-payloads)
+  to both representations: cap `content` and `structuredContent` together and
+  keep `structuredContent` valid against `outputSchema`. Slice arrays or
+  truncate string fields in place before rendering or serializing `TextContent`;
+  preserve schema-compatible types and avoid undeclared truncation fields.
+  Place truncation notices in `content` (as a concise text rendering or a
+  separate `TextContent` block so serialized-JSON `TextContent` remains valid
+  JSON) unless `outputSchema` explicitly declares metadata fields for them.
 - **Document output meanings in `outputSchema`:** Describe units, numeric score
-  ranges, and legacy sentinel values directly on `outputSchema` properties while
-  applying the high-signal payload rules in
-  [agent tool interface design](../agents/tool-interface-design.md).
+  ranges, and legacy sentinel values directly on `outputSchema` properties.
 - **Reference large or subscribable data with links:** Prefer returning a
   `resource_link` block over inlining oversized payloads into `content` when
   clients can fetch or subscribe to the referenced resource on demand.
@@ -164,9 +155,9 @@ MCP defines two distinct error channels with different recovery paths:
   failures originating inside tool execution that the model should see—invalid
   argument semantics (such as a past date or bad query filter), business-rule
   rejections, expired handles, and upstream API failures. Clients should pass
-  `isError: true` results to the language model so it can self-correct or stop
-  with clear user guidance according to
-  [agent tool interface design](../agents/tool-interface-design.md).
+  `isError: true` results to the language model; give it
+  [actionable recovery guidance](../agents/tool-interface-design.md#return-actionable-honest-tool-execution-errors)
+  for failures it can resolve and clear stopping guidance for those it cannot.
 
 ## References
 

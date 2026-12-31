@@ -126,15 +126,14 @@ Analyze references through observable properties:
 
 Use creator-owned illustrations, official model sheets, production art, layout
 or animation materials, and direct examples of the relevant form where
-available. Do not copy unrelated subject matter from a style reference. If the
-request depends on anatomy, strong foreshortening, combat, dance, sport,
+available. A style reference controls declared visual properties, not unrelated
+subject matter; see [image-reference roles](still-image-prompting.md#treat-every-image-input-as-an-explicit-semantic-contract).
+If the request depends on anatomy, strong foreshortening, combat, dance, sport,
 physical contact, costume construction, or an exact setting, research those
 facts separately rather than expecting a style reference to answer them.
 
-The medium design is ready when the intended artifact, abstraction,
-proportions, line system, value and color structure, rendering, effects, and
-background relationship form one compatible visual language and every named
-reference has been translated into the properties that matter for this image.
+The design is ready when these choices form one compatible visual language and
+named references resolve to observable properties.
 
 ## Sources
 

@@ -22,9 +22,8 @@ review work exposes a missing failure mode or false-positive boundary.
 
 ## Separate build toolchains from minimal runtime images
 
-Keep build-time toolchains strictly out of final runtime images by copying only
-compiled binaries, runtime assets, and production dependencies into a minimal
-runtime stage (`scratch`, distroless, or hardened slim base images). Exclude
+Keep only compiled binaries, runtime assets, and production dependencies in
+final runtime images (`scratch`, distroless, or hardened slim bases). Exclude
 compilers, package managers, development or test dependencies, `.git` metadata,
 and remote-access daemons such as SSH from production targets.
 

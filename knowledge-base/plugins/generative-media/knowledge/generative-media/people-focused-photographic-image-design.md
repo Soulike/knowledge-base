@@ -140,16 +140,14 @@ or props, documentary conditions, or demanding body mechanics. Prefer optics
 and camera sources for physical capture behavior, primary records for the
 depicted subject, and direct examples from the requested photographic genre.
 
-When researching a reference photograph, separate its subject matter from its
-photographic choices. Analyze viewpoint, distance, crop, focus plane, motion,
-source direction and hardness, exposure, color, posing, staging, material
-response, and environmental context. Reproduce only the properties that serve
-the new image.
+For generated images, a pose reference need not control identity; declare its
+[image-reference role](still-image-prompting.md#treat-every-image-input-as-an-explicit-semantic-contract).
+Separate subject matter from viewpoint, distance, crop, focus plane, motion,
+light direction and hardness, exposure, color, posing, staging, material
+response, and environmental context. Reproduce only properties the new image needs.
 
-The medium design is ready when the genre, degree of direction, viewpoint,
-framing, focus, lighting, exposure, motion, pose, and material behavior describe
-one plausible photographic event and the requested technical terms correspond
-to visible effects rather than unsupported metadata.
+The design is ready when these choices describe one plausible photographic event
+and technical terms correspond to visible effects.
 
 ## Sources
 

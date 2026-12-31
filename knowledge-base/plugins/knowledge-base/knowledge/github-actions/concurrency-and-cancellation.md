@@ -89,10 +89,9 @@ the workflow:
 
 ## Preserve gate integrity across cancellation
 
-When a final required status gate uses `if: ${{ always() }}` (or inspects
-`needs.<job>.result`) to aggregate upstream checks, keep `cancelled`
-prerequisites explicitly failing the gate—require positive `success` outcomes
-rather than only checking `!= 'failure'`—and coordinate PR-level concurrency
-cancellation with [workflow outcome integrity](../automation/workflow-outcome-integrity.md#separate-protected-work-from-status-reporting)
-so cancellation supersedes obsolete commits cleanly without turning a
-cancelled upstream job into a passing gate on the current head commit.
+Apply [workflow gate integrity](../automation/workflow-outcome-integrity.md#separate-protected-work-from-status-reporting)
+when a final required status job uses `if: ${{ always() }}` or inspects
+`needs.<job>.result`: make `cancelled` prerequisites explicitly fail the gate
+and require positive `success` outcomes rather than checking only
+`!= 'failure'`. PR-level cancellation must not make a cancelled upstream job
+pass on the current head commit.

@@ -15,11 +15,10 @@ choice, pathname transfer, or its limits.
 
 ## Select the filesystem operation
 
-Apply [Runtime APIs and external commands](../software-design/runtime-apis-and-external-commands.md)
-to the required filesystem effect: prefer the runtime operation when its
-semantics fit the supported hosts. A structured pathname argument avoids
-utility-option interpretation while leaving filesystem behavior dependent on
-the operation and platform.
+Choose an API by semantic fit for the filesystem effect under
+[Runtime APIs and external commands](../software-design/runtime-apis-and-external-commands.md#start-from-the-capability).
+A structured pathname argument avoids utility-option interpretation; it does
+not remove the operation's platform-specific behavior.
 
 For example, Node.js offers [`fsPromises.chmod(path, mode)` and
 `filehandle.chmod(mode)`](https://nodejs.org/api/fs.html) for changing file
@@ -31,11 +30,11 @@ and verify availability and permission semantics on the supported hosts.
 
 ## Verify a retained native utility
 
-When retaining a native filesystem utility, verify its exact pathname grammar,
-metadata effect, and error behavior on each supported host. A flag or option
-terminator accepted by one implementation may have a different position or
-meaning in another; an option-like pathname must still reach the intended
-filesystem object as an operand.
+If a native filesystem utility is retained, use the
+[command-verification boundary](../software-design/runtime-apis-and-external-commands.md#verify-the-selected-semantics)
+to check its pathname grammar, metadata effect, and errors on each supported
+host. An option-like pathname must reach the intended filesystem object as an
+operand; flag and option-terminator conventions can differ.
 
 ## Preserve pathname data between consumers
 
@@ -85,7 +84,4 @@ handle-bound and namespace safeguards described in
 Likewise, changing permissions after writing sensitive bytes does not protect
 their earlier exposure, and a later permission failure does not undo the
 write. Establish creation, rewrite, and failure behavior from the application's
-storage contract. When compatibility depends on host behavior, use the real
-platform evidence required by
-[Trustworthy test execution](../software-testing/trustworthy-test-execution.md);
-an unavailable platform remains unverified.
+storage contract.

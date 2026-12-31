@@ -72,30 +72,23 @@ grooming. Do not append a generic defect list such as "no missing nails," rely
 on vague phrases such as "perfect hands and feet," or require bare feet merely
 to make toenails visible.
 
-The App-specific observation decides when to include this sentence; the
-sentence itself should describe only the intended visible image. Do not mention
-Gemini, Nano Banana, product controls, or unavailable model details inside the
-copyable prompt. This keeps the prompt semantically complete and usable by
-another image model even though an App-specific risk caused the detail to be
-made explicit.
+Use [still-image prompting](still-image-prompting.md#write-a-visible-contract)
+for the visible prompt contract. Do not mention Gemini, Nano Banana, product
+controls, or unavailable model details inside the copyable prompt; the
+App-specific risk can inform a detail that remains usable by another model.
 
 ## Diagnose the next result from the evidence
 
-Use the distinction between specification and generator execution in
-[Natural-language prompting for generated still images](still-image-prompting.md#separate-the-picture-its-specification-and-its-execution).
-Assess the intended anatomy and style, the complete meaning of the prompt, and
-the declared image inputs before assigning a cause. An anatomically accurate
-photographic hand or an authoritative character-design reference can already
-require visible nails without a separate nail sentence. Their absence from an
-enumerated description alone does not establish a specification gap.
+Use [still-image diagnosis](still-image-prompting.md#diagnose-before-rewriting)
+to distinguish a specification gap from an execution failure. An anatomically
+accurate photographic hand or an authoritative character-design reference can
+already require visible nails; an absent nail sentence alone does not
+establish a specification gap.
 
-When visibly relevant nails are genuinely unspecified or ambiguous in that
-complete contract, clarify them with the positive requirement above. When the
-contract already establishes them but the result omits them, report the observed
-rendering failure and the limits of the causal evidence. Making the detail
-explicit can still be a useful model-facing mitigation without proving that the
-earlier specification was defective. Avoid repeatedly inflating an already
-clear requirement.
+When the complete contract leaves visibly relevant nails unspecified or
+ambiguous, clarify them with the positive requirement above. When it already
+requires them but the result omits them, report a rendering failure without
+attributing it to the earlier wording or repeatedly inflating that requirement.
 
 For a recurring execution failure, preserve the coherent prompt and compare
 another generation through the same Gemini App surface and App-visible mode

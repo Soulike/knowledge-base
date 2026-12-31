@@ -18,6 +18,10 @@ medium-specific research responsibility.
 
 ## Specify the intended illustration form
 
+Use [still-image prompting](still-image-prompting.md) for the prompt contract,
+image-reference roles, and diagnosis; this leaf supplies the illustration's
+visual language.
+
 "Anime" does not determine a complete visual result. First identify the kind of
 artifact and viewing experience the image should resemble: a polished key
 visual, animation-like frame, light-novel illustration, manga panel, character

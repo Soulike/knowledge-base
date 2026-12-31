@@ -18,6 +18,10 @@ within this medium.
 
 ## Translate the shot into animation decisions
 
+Use [image-to-video prompting](image-to-video-prompting.md) for image roles,
+temporal prompting, and diagnosis; this leaf supplies the animation treatment
+of the shot.
+
 Anime animation is not a still illustration with motion added to every visible
 element. Use the established shot purpose and performance to decide which
 poses, temporal accents, held images, deformations, effects, layers, and camera

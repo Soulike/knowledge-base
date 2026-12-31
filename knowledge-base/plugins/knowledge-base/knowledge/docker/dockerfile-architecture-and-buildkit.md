@@ -67,6 +67,12 @@ root `Dockerfile` couples independent lifecycles and bloats the build context,
 while copy-pasting nearly identical `Dockerfile.dev`, `Dockerfile.test`, and
 `Dockerfile.prod` files for the same service guarantees configuration drift.
 
+Separate build and runtime stages when a target has a build toolchain; copy
+compiled outputs and runtime dependencies into the runtime target. Expose
+development, test, and debug variants as distinct targets. The
+[runtime surface and debugging strategy](container-image-runtime-and-security.md#separate-build-toolchains-from-minimal-runtime-images)
+determine what the final image needs.
+
 ### Coordinate multiple Dockerfiles without duplication
 
 When a repository genuinely needs multiple `Dockerfile`s, coordinate them with
@@ -166,10 +172,9 @@ Deliver build-time and runtime scripts differently:
   while BuildKit still checksums the bound source for accurate cache
   invalidation.
 - **Runtime entrypoint scripts (`COPY --chmod=755`):** Copy executable scripts
-  with permissions applied directly instead of following `COPY` with
-  `RUN chmod +x` (which triggers OverlayFS `copy_up`). Prefer octal permissions
-  (`755`) for broad compatibility; symbolic modes (`+x`, `u=rwX,go=rX`) require
-  Dockerfile frontend `1.14+`.
+  with permissions applied directly. Prefer octal permissions (`755`) for broad
+  compatibility; symbolic modes (`+x`, `u=rwX,go=rX`) require Dockerfile
+  frontend `1.14+`.
 
 ## Make shell instructions fail closed
 
@@ -211,12 +216,11 @@ Instead, structure layers around two concrete rules:
    - **Cache consistency:** Keep `apt-get update` and `apt-get install` in the
      same `RUN`; splitting them lets a cached stale index break later package
      changes.
-   - **No lower-layer debris or `copy_up` duplication:** Removing files created
+   - **No lower-layer debris:** Removing files created
      in an earlier layer writes an OverlayFS whiteout without shrinking the
-     lower layer, and modifying metadata (`chmod`/`chown`) on files from an
-     earlier layer copies entire files up into the new layer. Clean temporary
-     files inside the same `RUN` that creates them, and apply ownership or mode
-     during `COPY --chown` / `COPY --chmod`.
+     lower layer. Clean temporary files inside the same `RUN` that creates
+     them; apply metadata during `COPY` when appropriate (see
+     [runtime ownership](container-image-runtime-and-security.md#run-non-root-with-deterministic-ownership-and-read-only-compatibility)).
    - **Layer ceiling awareness:** Consolidate scattered tiny `COPY` calls when a
      build approaches `overlay2`'s 128-lower-layer limit.
 
@@ -237,13 +241,13 @@ version prerequisites where older CI builders may still exist:
 - **`RUN --mount=type=bind`:** Mount lockfiles, manifests, source trees, or
   scripts temporarily for one `RUN` without creating intermediate `COPY` layers
   (even with `rw`, writes are discarded after the step finishes).
-- **`RUN --mount=type=secret` and `type=ssh`:** Mount build-time credentials
-  without persisting them into layers or metadata. Set `required=true` whenever
+- **`RUN --mount=type=secret` and `type=ssh`:** Set `required=true` whenever
   a missing secret must fail the build, and account for the fact that secret
   values do not enter BuildKit cache keys. Mounting directly into an environment
   variable (`--mount=type=secret,id=...,env=...`) requires Dockerfile frontend
   `v1.10.0+`; on older frontends, read `/run/secrets/<id>` inside the `RUN`
-  step.
+  step. Follow [runtime secret hygiene](container-image-runtime-and-security.md#keep-secrets-out-of-layers-build-args-and-attestations)
+  for credential exposure and attestation boundaries.
 - **`COPY --link`:** Creates rebaseable layers independent of prior stages,
   allowing base-image updates without rebuilding downstream `COPY` layers. Three
   constraints apply: it does not follow existing symlinks in the destination

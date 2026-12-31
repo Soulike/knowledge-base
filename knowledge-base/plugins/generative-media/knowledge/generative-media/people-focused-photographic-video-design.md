@@ -18,6 +18,10 @@ exposure, light, or materials within this medium.
 
 ## Establish the photographic situation
 
+Use [image-to-video prompting](image-to-video-prompting.md) for image roles,
+temporal prompting, and diagnosis; this leaf supplies the photographic
+treatment of the shot.
+
 Decide what kind of recorded moment the shot should appear to be. A directed
 dramatic performance, formal portrait in motion, fashion film, documentary
 observation, event recording, publicity shot, street encounter, family video,

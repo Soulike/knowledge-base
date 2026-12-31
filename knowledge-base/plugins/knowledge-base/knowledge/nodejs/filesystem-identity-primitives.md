@@ -16,22 +16,19 @@ expose materially different behavior through these APIs.
 
 ## Competing-actor and namespace-trust gate
 
-When no untrusted or uncoordinated competing actor shares the directory
-namespace, ordinary Node.js reads/writes or straightforward atomic temp-file +
-rename suffice without
-`O_NOFOLLOW`, `O_NONBLOCK`, `O_EXCL`, `handle.stat().isFile()`, or FIFO/symlink
-race suites. This includes a single-user container's private `tmpfs` and an
-exclusive app directory with no untrusted local actors. Retain the hardening
-below and race tests for shared temp directories, multi-user hosts,
-untrusted-path boundaries, and containment roots. Trusted local cooperators
-still need coordination for conflicting operations; a dedicated race suite is
-warranted when a competing actor can reach the namespace.
+Use the [competing-actor and namespace-trust gate](../filesystems/pathnames-and-resource-identity.md#competing-actor-and-namespace-trust-gate):
+plain Node.js operations suffice for process-private storage (such as a
+single-user private `tmpfs`) with no untrusted or uncoordinated actor; no
+adversarial flags or type checks are needed. Shared temp directories or
+multi-user hosts call for the hardening and race tests below. Trusted
+cooperators still need coordination for conflicting operations.
 
 ## Keep identity-sensitive work on one `FileHandle`
 
 When identity is sensitive, `fsPromises.open()` returns a `FileHandle` wrapping
-a numeric file descriptor. Use that handle for facts or effects that must apply
-to the same file:
+a numeric file descriptor. A pathname is a fresh lookup on every call; use the
+handle for facts or effects that must apply to the same file (see
+[pathname lookup and handle-bound work](../filesystems/pathnames-and-resource-identity.md#a-pathname-is-a-lookup-not-an-identity)):
 
 - `filehandle.stat()` instead of a later `stat(path)`;
 - `filehandle.read()`, `filehandle.readFile()`, or `filehandle.createReadStream()` instead of reopening the path;

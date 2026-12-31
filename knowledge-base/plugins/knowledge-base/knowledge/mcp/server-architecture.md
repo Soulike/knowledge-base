@@ -105,9 +105,8 @@ hardcoded version strings.
 ## Slice tools by feature and register deterministically
 
 Centralize registration in `tools/index.ts` and invoke each tool or cohesive
-domain module (`tools/<tool>.ts`) in a fixed order so `tools/list` preserves
-the deterministic ordering required by
-[Model Context Protocol tool contracts](tool-contracts.md#keep-tool-discovery-deterministic-and-collision-aware).
+domain module (`tools/<tool>.ts`) in a fixed order to preserve
+[MCP tool discovery and caching](tool-contracts.md#keep-tool-discovery-deterministic-and-collision-aware).
 
 Give each tool module a `registerXxxTool(server, deps)` function that owns its
 input and output schemas, `title`, `description`, `annotations`, and a thin

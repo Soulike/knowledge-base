@@ -18,6 +18,10 @@ research responsibility.
 
 ## Choose the photographic situation
 
+Use [still-image prompting](still-image-prompting.md) for the prompt contract,
+image-reference roles, and diagnosis; this leaf supplies the photographic
+design decisions that those instructions express.
+
 Decide what kind of photograph the image should appear to be before selecting
 camera language. A formal studio portrait, environmental portrait, fashion or
 editorial image, documentary observation, event photograph, publicity still,

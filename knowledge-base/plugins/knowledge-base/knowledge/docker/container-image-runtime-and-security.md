@@ -22,9 +22,8 @@ review work exposes a missing failure mode or false-positive boundary.
 
 ## Separate build toolchains from minimal runtime images
 
-Keep build-time toolchains strictly out of final runtime images by copying only
-compiled binaries, runtime assets, and production dependencies into a minimal
-runtime stage (`scratch`, distroless, or hardened slim base images). Exclude
+Keep only compiled binaries, runtime assets, and production dependencies in
+final runtime images (`scratch`, distroless, or hardened slim bases). Exclude
 compilers, package managers, development or test dependencies, `.git` metadata,
 and remote-access daemons such as SSH from production targets.
 
@@ -73,7 +72,8 @@ initialization before dropping privileges below:
   `RUN chown -R` in a separate layer after `COPY` triggers OverlayFS `copy_up`
   for every touched file, doubling those files' footprint in the image. Apply
   ownership in `COPY --chown=<uid>:<gid>` (or inside the same `RUN` that creates
-  the files).
+  the files); [build layering](dockerfile-architecture-and-buildkit.md#layer-by-change-frequency-and-atomic-lifecycle-not-minimum-layer-count)
+  owns when to group instructions.
 - **Avoid `sudo` inside containers:** `sudo` has unpredictable TTY and signal
   forwarding behavior in containers. When startup genuinely requires temporary
   root privileges to fix mounted-volume ownership before running the service,

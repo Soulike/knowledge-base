@@ -16,12 +16,11 @@ or the evidence needed to verify them.
 
 ## Choose browser display and text conditions
 
-Content, available space, and text presentation form the
-[joint state of a resilient layout](../user-interface/layout-resilience.md#treat-content-space-and-text-presentation-as-joint-state).
-In a browser, preserve access to necessary information and controls as each
-changes. Pair difficult valid text or collection size with constrained space
-and relevant text settings; separately passing each dimension does not establish
-their combination.
+Browser layouts must preserve access to information and controls when valid
+content, available space, and text presentation change together; apply the
+[cross-platform joint-state model](../user-interface/layout-resilience.md#treat-content-space-and-text-presentation-as-joint-state).
+Pair difficult valid content, such as long filenames or large collections, with
+constrained space and relevant text settings.
 
 Use available CSS viewport width and height rather than physical pixels or a
 device name. Include narrow, wide, tall, and short presentations relevant to the
@@ -127,10 +126,11 @@ different responsive layout, as illustrated by
 
 ## Constrain CSS boundaries and preserve information access
 
-Trace viewport or owning-surface space through the panel, row or track, control,
-adjacent actions, and text. Inspect both size and placement, especially for
-popups and fixed or sticky regions. In small or zoomed viewports, persistent
-chrome may consume the space needed by the task; the
+Preserve access through the composed surface, including adjacent actions and
+overflow regions, using the
+[whole-surface and collection-access model](../user-interface/layout-resilience.md#adapt-the-whole-surface-and-preserve-the-task).
+In small or zoomed viewports, persistent chrome may consume the space needed by
+the task; the
 [Reflow guidance](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
 recommends adapting those regions, such as using normal flow or an accessible
 way to change their display.
@@ -156,14 +156,10 @@ separates that rendering from layout. Choose the outer size and placement,
 allow appropriate descendants to shrink, and use wrapping, restructuring,
 truncation, or scrolling that preserves the required information and actions.
 
-For growing collections, select a presentation that supports the task and keeps
-the represented scope and any promised complete set accessible, applying the
-[information-access model](../user-interface/layout-resilience.md#adapt-the-whole-surface-and-preserve-the-task).
-For a deliberately bounded Web preview, establish which items inform the user's
-current decision through
-[user-centered information hierarchy](../user-interface/user-centered-information-hierarchy.md).
-An accurate total and a usable route to remaining items preserve the preview's
-promise. Use [pagination](https://design-system.service.gov.uk/components/pagination/)
+For a bounded Web preview, select items through
+[user-centered information hierarchy](../user-interface/user-centered-information-hierarchy.md);
+show an accurate total and a usable route to remaining items. Use
+[pagination](https://design-system.service.gov.uk/components/pagination/)
 when dividing the set improves usability or performance. For expand/collapse,
 preserve state and follow the WAI-ARIA
 [disclosure pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/).
@@ -176,8 +172,7 @@ overriding naming source can change it. Follow
 and retain visible label wording as required by
 [Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name).
 
-Sighted keyboard and touch users also need a usable way to inspect essential
-visually shortened values. The HTML
+For essential visually shortened values, the HTML
 [`title` attribute](https://html.spec.whatwg.org/multipage/dom.html#the-title-attribute)
 is advisory and may supplement access, but a pointing-only title or tooltip
 cannot be the sole carrier of essential information. Check discoverability and
@@ -185,18 +180,15 @@ operation on the required input and assistive-technology paths.
 
 ## Verify browser rendering and the actual task
 
-Carry display and text conditions through design, testing, and review. In
-design, establish how the page adapts and preserves required information and
-controls. Test the chosen layouts and transitions with ordinary and adverse
-valid content, constrained widths and heights, and relevant settings. In review,
-compare the promised conditions with observed rendering and task results;
-identify uncovered settings and environments before making a completion claim.
+Use [layout-stage and evidence criteria](../user-interface/layout-resilience.md#carry-the-model-through-design-testing-and-review)
+to assess what browser evidence supports each claim. Check ordinary and adverse
+valid content at layout transitions and in constrained widths and heights.
 
-A semantic or component test can verify names, totals, ordering, roles, states,
-disclosure, and a route to the complete set. Intrinsic sizing, fonts, composed
-height, scrolling, clipping, popup placement, and responsive layout need a real
-rendering engine. A component test can run in a browser; add an application
-journey when wiring or surrounding presentation participates in the fault.
+A DOM/ARIA or component test can verify names and roles; intrinsic sizing,
+fonts, composed height, scrolling, clipping, popup placement, and responsive
+layout need a real rendering engine. A component test can run in a browser;
+add an application journey when wiring or surrounding presentation participates
+in the fault.
 
 Use a supported browser setting or isolated profile for font-preference tests,
 with a control showing that the preference actually took effect. Measure text
@@ -209,16 +201,11 @@ Check relevant full bounds against the owning surface, placement, adjacent
 controls, and the intended overflow policy. Partial viewport intersection does
 not establish containment or operation. Client and scroll dimensions can detect
 unintended overflow, but a deliberately truncated label can legitimately have
-scroll width larger than client width. For bounded collections, verify totals,
-initial bounds and ordering, represented scope, complete-set access, and state
-after disclosure, filtering, paging, or scrolling.
+scroll width larger than client width.
 
-Use screenshots for appearance, geometry for specific bounds, and semantic and
-interaction assertions for names and successful actions. Account for test-tool
-automatic scrolling when investigating pointer reachability: establish whether
-the user's supported path can expose and operate the control. An attribute or
-browser accessibility-tree snapshot does not establish actual
-assistive-technology behavior. Record browser and platform, CSS dimensions,
-content, text and zoom settings, input paths, emulation, observed outcomes, and
-coverage gaps. A default desktop screenshot or one successful setting cannot
-establish the rest of the supported presentation.
+Account for test-tool automatic scrolling when investigating pointer
+reachability: establish whether the user's supported path can expose and
+operate the control. A browser accessibility-tree snapshot does not establish
+actual assistive-technology behavior. Record browser and platform, CSS
+dimensions, content, text and zoom settings, input paths, emulation, observed
+outcomes, and coverage gaps.

@@ -10,7 +10,9 @@ Update this document when a real multi-stage, safe-output, publication, or rerun
 
 ## Define one run contract
 
-Treat the Agent invocation and every consumer of its decisions as participants in one run contract. Before launching the Agent, establish:
+Apply [workflow outcome integrity](../automation/workflow-outcome-integrity.md#define-what-completion-must-prove)
+to the final accepted result; bind the Agent invocation and its consumers to
+one run contract. Before launching the Agent, establish:
 
 - the immutable identity of the subject being inspected;
 - the execution identity of the concrete invocation, including the rerun

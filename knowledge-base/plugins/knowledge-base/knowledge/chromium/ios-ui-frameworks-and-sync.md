@@ -16,13 +16,24 @@ Swift is a language; UIKit and SwiftUI are UI frameworks. A UIKit view controlle
 
 Chromium's default language for UIKit UI, coordinators, mediators, and inter-layer protocols is Objective-C++ (`.mm`). Swift may replace Objective-C++ for isolated `UIView` and `UIViewController` subclasses where C++ interoperability permits. Coordinate with Chromium's iOS owners before introducing Swift into a new target because it affects build time and binary size. These are upstream adoption rules, not a requirement for every Chromium-derived browser to use the same approval process.
 
-A view controller renders UI-ready values and translates gestures into calls on its protocol-typed collaborators. It must not import model types, locate services, or create and coordinate concrete feature peers. Keep consumer, mutator, and command interfaces narrow: their methods express UI state or user intent rather than exposing a mediator's internal API.
+A UIKit view controller renders UI-ready values and forwards gestures through
+protocols under [UI-layer ownership](ios-ui-architecture.md#core-objects-and-interfaces).
+Consumer, mutator, and command interfaces express UI state or user intent
+rather than exposing a mediator's internal API.
 
-The view controller remains the UIKit composition primitive: a container view controller may place children supplied to it. The coordinator is the feature's **composition root**, meaning the object that chooses the concrete children, connects their dependencies, and owns their lifecycle. UIKit work and consumer updates belong on the main thread.
+The view controller remains the UIKit composition primitive: a container view
+controller may place children supplied to it; the
+[coordinator owns their composition](ios-ui-architecture.md#coordinators).
+UIKit work and consumer updates belong on the main thread.
 
 ### Specialized UI-property synchronization
 
-Ordinary model observation and UI updates travel from the mediator through a consumer protocol or observable UI state. `ChromeBroadcaster` serves a narrower role: synchronizing a defined set of UI-layer properties while hiding the identity of the object producing each value. Its observer protocol restricts participating properties; it is not a general-purpose observation or notification bus, and it does not carry commands or model events.
+Ordinary model observation uses [mediator-to-UI state delivery](ios-ui-architecture.md#core-objects-and-interfaces).
+`ChromeBroadcaster` serves a narrower role: synchronizing a defined set of
+UI-layer properties while hiding the identity of the object producing each
+value. Its observer protocol restricts participating properties; it is not a
+general-purpose observation or notification bus, and it does not carry commands
+or model events.
 
 #### Fullscreen availability and access
 
@@ -40,29 +51,30 @@ In the inspected `BrowserViewController` implementation, enabling fullscreen ref
 
 ### Supported scope
 
-Chromium uses SwiftUI where system frameworks require it, such as WidgetKit. Within the main app, upstream permits simple, self-contained UI surfaces without complex cross-feature interactions and requires coordination with iOS owners before starting. Its best-practices guide also timeboxes an intractable SwiftUI framework bug: after 1–2 engineer-days without a resolution, rebuild that view in UIKit. These upstream constraints bound adoption; using SwiftUI does not replace the coordinator–mediator architecture.
+Chromium uses SwiftUI where system frameworks require it, such as WidgetKit. Within the main app, upstream permits simple, self-contained UI surfaces without complex cross-feature interactions and requires coordination with iOS owners before starting. Its best-practices guide also timeboxes an intractable SwiftUI framework bug: after 1–2 engineer-days without a resolution, rebuild that view in UIKit. These upstream constraints bound adoption; [architecture ownership](ios-ui-architecture.md#core-objects-and-interfaces) still applies.
 
 ### Observable UI state
 
-SwiftUI views observe a UI-layer state object, using `ObservableObject` or `@Observable`. Define it in the [feature's active UI location](ios-feature-layout.md#build-boundaries-before-directory-names): `ui/` for migrated UI, or alongside the existing UI code in a legacy layout when migration is out of scope. The mediator holds a reference to that object and updates its properties on the main sequence as model events arrive. This replaces imperative consumer-method calls for state delivery:
+SwiftUI views observe a UI-layer state object, using `ObservableObject` or `@Observable`. Define it in the [feature's active UI location](ios-feature-layout.md#build-boundaries-before-directory-names): `ui/` for migrated UI, or alongside the existing UI code in a legacy layout when migration is out of scope. The mediator holds a reference to that object and updates its properties on the main sequence as model events arrive. State delivery differs between frameworks:
 
 | Implementation | State-update path                                                                      |
 | -------------- | -------------------------------------------------------------------------------------- |
 | UIKit          | Model event → mediator → consumer method → view controller renders values.             |
 | SwiftUI        | Model event → mediator → observable UI state properties → SwiftUI views render values. |
 
-The observable object is presentation state, such as titles, item identifiers, or whether a button is enabled. Although SwiftUI terminology may call it a model, it is distinct from Chromium's domain model and services. It contains only UI-ready data and has no knowledge of the mediator or model services. Model observation, service access, and model-dependent decisions remain in the mediator; assembly, presentation, and feature teardown remain with the coordinator.
+The observable object is presentation state, such as titles, item identifiers,
+or whether a button is enabled. Although SwiftUI terminology may call it a
+model, it is distinct from Chromium's domain model and services. It contains
+only UI-ready data and has no knowledge of the mediator or model services.
 
 ### Actions and a concrete state cycle
 
-Apply the [shared action decision](ios-ui-architecture.md#decide-from-the-action) to SwiftUI interactions as well:
-
-- If carrying out the action mutates model state or needs model data resolved before acting (such as looking up a record from a displayed identifier), send it through the UI-facing mutator contract to the mediator.
-- If the UI can specify the entire UI request without consulting the model, call a command handler directly—the feature's own injected coordinator for local UI work, or a shared command via `CommandDispatcher` across feature boundaries.
-
-Keep those action relationships separate from the observable data object, which does not know the mediator.
-
-For example, a SwiftUI bookmark list can observe an array of display items containing identifiers and titles. On Delete, the view sends the selected identifier through the mutator. The mediator asks the bookmark service to delete it, observes the resulting model change, and updates the observable display items on the main sequence; SwiftUI then redraws the list. Closing the panel needs no bookmark lookup, so the view instead invokes its injected local command handler and the coordinator dismisses it. These are illustrative paths, not a description of Bookmarks' existing implementation.
+Model-dependent actions use a mutator; UI-only work uses a command handler
+(see [the action decision](ios-ui-architecture.md#decide-from-the-action)).
+The observable data object does not know the mediator.
+For example, in a SwiftUI bookmark list, Delete passes the selected identifier
+through the mutator; the mediator observes deletion and updates the observable
+display items on the main sequence, and SwiftUI redraws the list.
 
 ## Implementation decision and failure signals
 
@@ -70,7 +82,6 @@ Use `ChromeBroadcaster` from the attached `FullscreenController` only to synchro
 
 Reconsider an implementation when:
 
-- a view controller or SwiftUI view imports model types, fetches services, or creates concrete feature peers;
 - a SwiftUI observable state object exposes domain model objects, takes over service access, or holds a reference to its mediator;
 - `ChromeBroadcaster` is used for model events, commands, or arbitrary notifications, or UI participants fail to stop broadcasts and remove observations on disconnect; or
 - code assumes `FullscreenController::FromBrowser(browser)` provides a broadcaster on inactive or temporary browsers, or ignores an active `FullscreenBrowserAgent` path.

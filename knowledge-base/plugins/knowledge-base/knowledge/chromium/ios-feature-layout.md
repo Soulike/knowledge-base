@@ -14,23 +14,31 @@ Directory names help locate responsibilities, but each feature's `BUILD.gn` and 
 
 ## Current feature layout
 
-Current Chromium refactors replace the aggregate `ui_bundled/` directory with directories that expose ownership at the feature root, under `ios/chrome/browser/<feature>/`:
+Current Chromium refactors replace the aggregate `ui_bundled/` directory with
+directories that expose [architectural ownership](ios-ui-architecture.md#core-objects-and-interfaces)
+at the feature root, under `ios/chrome/browser/<feature>/`:
 
 | Directory      | Responsibility and representative example                                                                                                                                                                                                                  |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `model/`       | Non-UI state, services, factories, persistence, rules, and model-facing utilities. In Manual Fill, this includes feature value and adapter types such as `manual_fill_address.*` and helpers such as `manual_fill_injection_handler.*`.                    |
-| `coordinator/` | Coordinators, mediators, and private protocols or bridges: composition, presentation lifecycle, model observation, and model/UI adaptation. Manual Fill places `address_coordinator.*` and `manual_fill_*_mediator.*` here.                                |
+| `coordinator/` | Coordinators, mediators, and private protocols or bridges. Manual Fill places `address_coordinator.*` and `manual_fill_*_mediator.*` here.                                                                                                                 |
 | `ui/`          | UIKit or SwiftUI presentation code, observable UI state, and UI-facing protocols such as consumers and mutators. Their interfaces use UI-ready values. Manual Fill's `address_view_controller.*` and consumer protocols illustrate the UIKit variant.      |
 | `public/`      | The deliberately exposed API needed outside a private implementation directory or across feature boundaries. Manual Fill exposes a small surface including `manual_fill_content_injector.h`; implementation convenience alone does not justify public API. |
 | `test/`        | Integration or end-to-end tests and test-only support outside production API. Manual Fill includes EarlGrey feature tests and matchers here. Unit tests may remain beside the code they cover, and some features retain `eg_tests/`.                       |
 
-A mediator belongs in `coordinator/` because it adapts between model and UI, even though its consumer and mutator protocols belong in `ui/` so UI code can use them without importing the mediator implementation. These directory names do not establish one global dependency graph; consult the local `BUILD.gn` and `DEPS` declarations.
+Consumer and mutator protocols belong in `ui/` so UI code can use them without
+importing the mediator implementation from `coordinator/`. These directory
+names do not establish one global dependency graph; consult the local
+`BUILD.gn` and `DEPS` declarations.
 
 ## Reading a legacy layout
 
 A legacy feature commonly separates `model/` from an aggregate `ui_bundled/`. The latter can contain coordinators, mediators, view controllers, views, UI-facing protocols, resources, and tests together. Bookmarks illustrates this: its model factories and observers live in `model/`, while its home coordinator, mediator, view controller, and consumer protocol live under `ui_bundled/home/`.
 
-This coarse layout does not change object roles. A view controller in `ui_bundled/` still must not fetch model services, and sharing a directory does not transfer composition or adaptation responsibilities between objects. Legacy features can also have additional feature-specific directories; this is a convention, not an exhaustive directory inventory.
+Legacy paths do not move model access into the UI; follow
+[object roles](ios-ui-architecture.md#core-objects-and-interfaces). Features can
+also have additional feature-specific directories; this is a convention, not an
+exhaustive directory inventory.
 
 ## Cross-feature shared code
 
@@ -52,7 +60,7 @@ Reconsider a placement change when:
 - code is moved into `shared/public/` only to bypass a `DEPS` boundary;
 - a feature helper is extracted into `shared/` before multiple features share the abstraction;
 - an unrelated behavior change is bundled with a partial `ui_bundled/` migration; or
-- a view controller placed inside `ui_bundled/` imports model types or locates services on the assumption that a shared directory relaxes layer boundaries.
+- placement inside `ui_bundled/` is assumed to relax a `DEPS` boundary.
 
 ## Sources and version boundaries
 

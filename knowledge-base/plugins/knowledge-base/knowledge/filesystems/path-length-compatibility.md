@@ -95,21 +95,12 @@ boundary, including required prefix and suffix growth. Cover:
 - cleanup and rollback after a later stage fails, including any independently
   configured cleanup consumer.
 
-Assertions should observe the required outcome and resulting filesystem state.
-Apply [Test effectiveness](../software-testing/test-effectiveness.md): a
-regression test should detect a realistic loss of compatibility, such as a
-missing required option, incorrect root construction, or incompatible cleanup.
-An option-forwarding test can protect the application's invocation contract,
-while successful native path handling requires evidence beyond the argument
-list.
-
-For host- or tool-dependent claims, apply
-[Trustworthy test execution](../software-testing/trustworthy-test-execution.md):
-exercise the production integration with the real component on the supported
-platform. Record the platform, relevant tool versions, pathname form, root,
-and exercised lifecycle. A simulated Windows value or a passing run elsewhere
-does not establish Windows behavior. Report unavailable platform evidence as
-unverified.
+Assert the required outcome and resulting filesystem state for a missing
+required option, incorrect root construction, or incompatible cleanup. An
+option-forwarding test protects the application's invocation contract; native
+path handling requires the real component on each supported platform. Record
+the platform, tool versions, pathname form, root, and exercised lifecycle;
+report unavailable platform evidence as unverified.
 
 For example, an updater's checkout works beneath a short root, while its
 temporary worktree adds enough prefix to cross a Git for Windows default path

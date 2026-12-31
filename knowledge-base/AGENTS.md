@@ -77,9 +77,14 @@ nested `SKILL.md` entrypoints inside `skills/*/references/`.
 
 Each leaf must supply enough context for its independent reading responsibility
 and for every complete-file or context-sufficient-section route that selects
-it. Do not add `Related Knowledge`, `See also`, or similar leaf indexes. When a
-claim actually depends on another leaf, link it inline where the dependency is
-applied and state the necessary context there.
+it. Do not add `Related Knowledge`, `See also`, or similar leaf indexes. For a
+claim that depends on another leaf, state the relied-upon conclusion as a
+brief local premise with an inline link where the dependency is applied. Give
+focused readers the condition that determines the specialized choice; the target
+owns its full rule, rationale, and examples. Keep the premise when a Handbook
+co-selects the owner. A context-sufficient section supplies it where it applies
+the dependency, so a reader entering that section can make the specialized
+choice.
 
 ### Frontier-model default admission gate
 

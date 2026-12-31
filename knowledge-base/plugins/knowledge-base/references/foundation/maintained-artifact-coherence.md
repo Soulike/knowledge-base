@@ -30,22 +30,18 @@ clear finding are valid.
 
 Keep domain decisions at their semantic owner. Prefer existing utilities,
 built-in primitives, directly declared dependencies, or established external
-solutions for general-purpose capabilities; custom non-trivial implementation
-needs explicit justified constraints, while narrow trivial helpers remain
-ceremony-free. Evaluate this before freezing packaging, zero-dependency, or
-automation-install boundaries, and reopen it when incremental fixes turn a
-local helper into infrastructure.
+solutions for general-purpose capabilities. Justify non-trivial custom
+implementation explicitly; narrow trivial helpers stay ceremony-free.
 
 Justify new files, modules, exports, parameters, configuration, dependencies,
 standalone documents, or test blocks with a current requirement, concrete
 consumer, or explicitly approved stage. Retain reachable external trust-boundary
 validation, thin adapters isolating volatile external contracts, and rationale
-explaining non-obvious `why`; omit speculative future hooks and cached facts
-cheap to read from their authority. Replace superseded paths cleanly rather
-than stacking workarounds or unrequested compatibility layers. If evidence
-suggests a plausible external consumer, dynamic reference, or unresolved
+explaining non-obvious `why`. Replace superseded paths cleanly; omit
+speculative future hooks and cached facts cheap to read from their authority.
+If evidence suggests an external consumer, dynamic reference, or unresolved
 compatibility obligation outside local verification, preserve the uncertain
-path and report it rather than deleting by guesswork.
+path and report it.
 
 Surface ambiguity that blocks correctness, security, or an owned choice to the
 decision owner. For a minor, non-blocking ambiguity with a direct valid
@@ -54,26 +50,21 @@ assumption rather than encoding parallel hedges. Report unrelated defects or
 cleanup separately.
 
 Before delivery, inspect the full resulting diff and net additions versus
-deletions against the goal, especially when a simplification still grows.
-Remove abandoned branches, flags or helpers left wired, debug scaffolding,
-change-verification tests tied only to pre-change state, unrequested edits,
-redundant prose, and intermediate layers. Verify contract equivalence,
-reachability, and test-coverage blind spots directly; green checks alone miss
-uncovered paths.
+deletions against the goal. Remove abandoned wiring, debug scaffolding,
+unrequested edits, redundant prose, and intermediate layers. Verify contract
+equivalence, reachability, and coverage blind spots directly.
 
 ### Audit the whole-system footprint
 
 Across multi-step, multi-ticket, and multi-round changes, assess the aggregate
 resulting footprint across **production code, tests, and test harnesses
 together** against the target deployment model and operational stakes. Include
-unchanged supporting artifacts and the cumulative effect of locally defensible
-increments: custom mocks, duplicated setup, wiring, state, branches, and
-coordination can compound into disproportionate maintenance. Compare with the
-simplest coherent design that meets current requirements and live contracts;
-accepted issue criteria or passing tests do not justify aggregate bloat.
-When optional additions are proposed, disclose their cumulative implementation
-and maintenance cost. Revisit the design when that audit shows a simpler
-contract-preserving alternative or a speculative subsystem to collapse.
+unchanged supporting artifacts and the cumulative effect of local increments:
+duplicated setup, wiring, and coordination can compound into disproportionate
+maintenance. Compare with the simplest coherent design that meets current
+requirements and live contracts; judge aggregate cost independently of accepted
+criteria or passing tests. Revisit the design when the audit shows a simpler
+contract-preserving alternative.
 
 ## Judge changes by the resulting unit, not diff size
 
@@ -91,19 +82,17 @@ an unsuitable internal structure.
 Keep one authoritative home for each rule, invariant, calculation, baseline
 setup, or explanation that must change together. Reference or invoke that owner
 rather than maintaining hand-copied duplicates. Consolidate by **shared reason
-to change**, not textual or syntactic similarity: two paths enforcing one
-billing rounding rule share an owner; a request timeout and a cache lifetime
-can both equal 30 seconds yet obey independent policies and must stay separate.
-Likewise, a reusable policy shared by workflows belongs at one linked owner,
-while distinct procedures with independent stopping contracts stay separate.
+to change**: paths enforcing one billing rounding rule share an owner, while a
+request timeout and a cache lifetime obey independent policies. A reusable
+policy shared by workflows belongs at one linked owner; distinct procedures
+with independent stopping contracts stay separate.
 
 ## Organize by independently changing semantic owners
 
 Place content with the module, suite, document, workflow, or configuration
-whose contract owns it and changes for the same reasons—not by ticket, release
-wave, change event, or catch-all topic. A shared cross-cutting mechanism or
-representative integration boundary can have its own semantic owner; no
-arbitrary consumer count determines placement.
+whose contract owns it and changes for the same reasons. A shared cross-cutting
+mechanism or representative integration boundary can have its own semantic
+owner.
 
 Keep process and change history (review discussions, superseded designs,
 temporary rollout status, task checklists, ticket context) in event records
@@ -120,8 +109,7 @@ that overturns an earlier statement. Distinguish what the artifact guarantees
 from what callers, upstream contracts, or configuration own.
 
 Define artifacts from their own contracts and non-obvious invariants. Keep
-volatile paths, layouts, steps, keys, schema fields, peer names, tool names,
-and inventories at their authoritative owner; prefer static bindings,
+volatile details at their authoritative owner; prefer static bindings,
 synchronization checks, or runtime discovery. Hardcode external or runtime
 details only when omission prevents fulfilling the contract, at the narrowest
 owning boundary.

@@ -83,6 +83,8 @@ Review every applicable repository-specific dimension:
    [historical dispositions](GLOSSARY.md#historical-disposition), including
    their recorded premises and recheck triggers.
 
-For every added or materially changed inline link between Knowledge leaves,
-apply the
-[inline-dependency test](.agents/skills/maintain-knowledge-base/references/maintain-knowledge.md#admit-inline-knowledge-dependencies).
+For Knowledge self-containment and ownership, including every added or
+materially changed inline link between Knowledge leaves, apply the
+[plugin Knowledge rules](knowledge-base/AGENTS.md#knowledge),
+[inline-dependency test](.agents/skills/maintain-knowledge-base/references/maintain-knowledge.md#admit-inline-knowledge-dependencies),
+and [ownership and generalization](.agents/skills/maintain-knowledge-base/references/maintain-knowledge.md#ownership-and-generalization).

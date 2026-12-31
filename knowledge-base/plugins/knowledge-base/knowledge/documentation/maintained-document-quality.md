@@ -7,8 +7,8 @@ explanatory, and instructional documents whose value depends on reliable
 information, understanding, retrieval, or correct action. It covers why a
 document should exist, what it may authoritatively own, how its form should fit
 its readers' use, and how to keep and validate it through its useful life. It
-does not define the artistic or rhetorical quality of creative writing or pure
-persuasion.
+covers maintained information; creative writing and pure persuasion have their
+own artistic and rhetorical quality models.
 
 ## When to update
 
@@ -27,18 +27,14 @@ reader outcome it supports.
 
 Prefer no new document when a current authoritative source already satisfies
 the need. Otherwise choose the lightest maintained form that makes the needed
-information reliable and usable. Every added section, paragraph, caveat, or
-restatement inside an existing document carries the same ongoing cost—taxing
-reader attention and creating another surface that must stay accurate as
-reality evolves—so include material only when it earns that cost for a concrete
-reader decision, not merely because it is available.
+information reliable and usable. Include sections, paragraphs, and caveats when
+they earn their reader-attention and maintenance cost for a concrete reader
+decision.
 
-Document form follows purpose. A tutorial supports learning through a guided
-experience, a how-to guide supports completion of a known goal, reference
-supports authoritative lookup, and explanation supports understanding concepts
-and relationships. These responsibilities may coexist in a larger publication,
-but each section should retain a clear reader purpose rather than blending every
-form into one undifferentiated account.
+Document form follows purpose. Tutorials guide learning; how-to guides support
+a known goal; reference supports authoritative lookup; explanations build
+understanding of concepts and relationships. Each section in a larger
+publication should retain a clear reader purpose.
 
 ## Establish authority and evidence
 
@@ -69,6 +65,21 @@ uncertainty, and preference. When readers must evaluate an analytical result,
 expose the material evidence, assumptions, method, limitations, and uncertainty
 needed to judge it. Scale subject-matter and evidence review to the information's
 importance, volatility, and consequences.
+
+## Layered single ownership and concise premises
+
+General, cross-platform, and foundation documents own shared invariants,
+decision gates, and rationale. Specialized layers—platforms, runtimes,
+protocols, frameworks, tools, or media—own their concrete delta: primitives,
+standards, thresholds, failure modes, exceptions, and mappings.
+
+When a specialized claim relies on an upstream invariant, state the relied-upon
+conclusion as a **brief local premise** with an **inline link** to the
+authoritative owner where the claim is applied. Give the focused reader the
+conclusion and the condition that determines the specialized choice, so they
+can apply the delta from that local text. The linked owner carries the full
+explanation, taxonomy, applicability gate, and examples. Keep the local premise
+when a reading route also selects the upstream owner.
 
 ## Design for reader use
 
@@ -106,13 +117,11 @@ familiar concepts and concrete context; a chain of unexplained abstract nouns
 leaves the original knowledge gap unresolved. Familiar technical terms need
 explanation only when the intended readers or the document's usage require it.
 
-Give business terms and other example-specific concepts enough context to
-identify the objects and decisions involved. An example about subscription
-software can explain "product eligibility" as "whether a customer whose
-subscription has expired may download a report." Readers can then tell which
-decision the rule concerns. Readers may already have context from an earlier
-step or an entry document; provide the explanation their actual reading path
-requires.
+Give business terms and example-specific concepts enough context to identify
+the objects and decisions involved. An example about subscription software can
+explain "product eligibility" as "whether a customer whose subscription has
+expired may download a report." Provide the explanation the actual reading path
+requires, accounting for context from an earlier step or entry document.
 
 Use lists, tables, diagrams, and other structures when they make the information
 easier to understand or apply; no format is a quality requirement by itself.
@@ -156,24 +165,18 @@ navigation routes, not just the heading hierarchy or the paragraph receiving
 new text.
 
 Restructure documentation when it concretely reduces reader comprehension,
-lookup, or maintenance cost—even if the previous wording remained technically
-accurate—such as when readers must assemble scattered conditions into one
-decision, reconcile repeated prose rules, or backtrack past later
-qualifications that overturn earlier instructions. Several changed files,
-greater length, or a preference for a neater layout do not justify
-restructuring; clear claim ownership with explicit links can keep multi-file
-documentation coherent.
+lookup, or maintenance cost, such as when readers must assemble scattered
+conditions into one decision, reconcile repeated prose rules, or backtrack past
+later qualifications that overturn earlier instructions. Clear claim ownership
+and explicit links can keep multi-file documentation coherent.
 
-A substantive revision needs a brief, reviewable structural judgment when
-proposing the revision, before selecting insertion points: the complete
-intended content and reader use, whether the existing structure supports that
-result, and the reason to retain or change it. A request to update existing
-content identifies a responsibility to maintain; it does not establish that its
-organization will still fit after the update. Keep this evidence in the
-authoring work record, without requiring a separate maintained document,
-diagram, or template. Reassess the cumulative revision when new requirements,
-feedback, or the composed result invalidate the judgment. Purely mechanical
-edits need only confirm that meaning and structure are unchanged.
+A substantive revision needs a brief, reviewable structural judgment before
+selecting insertion points: the complete intended content and reader use,
+whether the existing structure supports that result, and the reason to retain
+or change it. Keep this evidence in the authoring work record and reassess it
+when requirements, feedback, or the composed result invalidate the judgment.
+Purely mechanical edits need only confirm that meaning and structure are
+unchanged.
 
 Give maintained documentation an owner or update path, observable change
 triggers, applicable versions or conditions, and a way to revise, consolidate,
@@ -188,22 +191,19 @@ Evaluate a proposal's intended result and a delivered revision's actual result;
 the pre-edit structural judgment is a design hypothesis to check against the
 composed content.
 
-Start the suitability review from the reader's task and final content, including
-the routes needed to use the affected responsibility. For explanations, follow
-the concepts and prerequisites needed to understand the answer; for procedures,
-trace applicable decisions, actions, and completion from realistic starting
-states; for references, find the answer and its authority from the lookup need.
-Identify concrete places where readers must assemble scattered conditions,
-filter instructions for another path, parse revision-contrast residue or leaked
-review context, or revise an earlier understanding to apply a later
-qualification. Judge those costs against a clearer organization within the
-authorized responsibility boundary. Retain a compact single file
-when it serves the task, and consolidate fragmentation that adds lookup cost.
-Record the task, relevant locations, and result of the review in the work record.
-When reviewing a change, then compare the trusted pre-change content and
-accepted requirements to establish semantic changes and attribute defects to
-the revision. Resolve an unsuitable result and repeat the affected review
-before claiming delivery complete.
+Start from the reader's task and final content, including the routes needed to
+use the affected responsibility. For explanations, follow the concepts and
+prerequisites needed to understand the answer; for procedures, trace decisions,
+actions, and completion from realistic starting states; for references, find
+the answer and its authority from the lookup need. Identify where readers must
+assemble scattered conditions, filter unrelated instructions, parse
+revision-contrast residue or leaked review context, or revise an earlier
+understanding to apply a later qualification. Judge those costs against a
+clearer organization within the authorized responsibility boundary. Record the
+task, relevant locations, and result in the work record. When reviewing a
+change, compare the trusted pre-change content and accepted requirements to
+establish semantic changes and attribute defects to the revision. Resolve an
+unsuitable result and repeat the affected review.
 
 Validate the quality claim with evidence capable of supporting it. Author and
 peer review can find many low-risk defects, but they do not by themselves prove

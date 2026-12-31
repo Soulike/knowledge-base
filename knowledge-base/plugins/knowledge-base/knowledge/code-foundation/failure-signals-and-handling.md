@@ -14,10 +14,9 @@ A failure signal is the mechanism through which code tells its caller that
 the requested operation did not produce its promised result. An exception,
 an explicit result value, or another language-supported mechanism can carry
 that meaning. The mechanism does not decide which outcomes are meaningful.
-For externally observable work, the [operation's outcome and recovery
-contract](../software-design/operation-failure-and-recovery.md#distinguish-outcomes-by-consequence)
-establishes which results, partial effects, uncertainties, and safe next actions
-must remain distinct. Carry those distinctions through the code.
+For externally observable work, preserve the operation's promised results,
+partial effects, uncertainties, and safe next actions as distinct where the
+contract requires it. Carry those distinctions through the code.
 
 For example, a configuration lookup can have no configured value, an unreadable
 store, or an invalid stored value. A missing optional value can permit an agreed

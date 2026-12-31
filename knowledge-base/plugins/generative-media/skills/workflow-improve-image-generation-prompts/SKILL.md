@@ -52,9 +52,7 @@ an image model.
 
 ## Critique and diagnose the attempt
 
-Read [People-focused still-image
-design](../../knowledge/generative-media/people-focused-still-image-design.md)
-and [Natural-language prompting for generated still
+Read [Natural-language prompting for generated still
 images](../../knowledge/generative-media/still-image-prompting.md) in full before
 critique and dependent decisions. When the intended medium is known, read every
 matching medium-specific document before dependent critique or redesign:

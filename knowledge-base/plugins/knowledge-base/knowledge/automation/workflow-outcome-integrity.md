@@ -115,10 +115,8 @@ validation does not apply follows its separately declared path.
 A supported retry or recovery may eventually establish the required evidence.
 It must do so through successful work, not by relabeling or discarding an
 unsuccessful attempt. When earlier work may have produced partial or uncertain
-effects, [operation failure and recovery](../software-design/operation-failure-and-recovery.md#make-recovery-a-supported-path)
-governs the safe continuation: establish the earlier effects and the conditions
-that make retry, reconciliation, or repair safe before using recovery to reach
-completion.
+effects, establish those effects and the conditions that make retry,
+reconciliation, or repair safe before using recovery to reach completion.
 
 ## Verify the producer and the consumed result
 

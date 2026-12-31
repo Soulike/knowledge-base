@@ -96,4 +96,4 @@ semantic owners per
 [Organize by independently changing semantic owners](../foundation/maintained-artifact-coherence.md#organize-by-independently-changing-semantic-owners),
 [Bound restructuring to authorized scope](../foundation/maintained-artifact-coherence.md#bound-restructuring-to-authorized-scope),
 and (for tests)
-[Respect test-specific DRY boundaries](../../knowledge/software-testing/test-code-maintainability.md#respect-test-specific-dry-boundaries).
+[Test at the owning seam](../../knowledge/software-testing/test-effectiveness.md#test-at-the-owning-seam).

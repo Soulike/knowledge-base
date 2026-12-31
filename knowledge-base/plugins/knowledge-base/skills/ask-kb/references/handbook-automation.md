@@ -2,7 +2,7 @@
 
 ## Foundation
 
-Read all three documents in full for primary automation work (CI/CD pipelines,
+Read both documents in full for primary automation work (CI/CD pipelines,
 GitHub Actions or gh-aw workflows, scheduled jobs, or multi-step automated
 workflows); for a scoped question with no concrete automation artifact, match
 only the relevant topic(s):
@@ -11,10 +11,6 @@ only the relevant topic(s):
   applicability decisions, skips, and missing check results):
   [Outcome integrity in automated
   workflows](../../../knowledge/automation/workflow-outcome-integrity.md)
-- **Non-success effects and recovery** (partial or unconfirmed external effects,
-  retained work, safe retry, continuation, reconciliation, or repair):
-  [Failure and recovery in externally observable
-  operations](../../../knowledge/software-design/operation-failure-and-recovery.md)
 - **Diagnostic evidence preservation** (evidence an automated check or workflow
   must preserve for later investigation):
   [Evidence for investigating check findings and

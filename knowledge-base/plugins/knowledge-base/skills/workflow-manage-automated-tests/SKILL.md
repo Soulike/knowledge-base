@@ -26,10 +26,8 @@ description: Use when deciding whether automated tests are owed, planning or des
      for coverage value, ownership, redundancy, or retirement.
    - Read
      [Test effectiveness](../../knowledge/software-testing/test-effectiveness.md)
-     for fault scenarios, oracles, assertions, seams, doubles, or mutation proof.
-   - Read
-     [Test-code maintainability](../../knowledge/software-testing/test-code-maintainability.md)
-     for test code, fixtures, or suite structure.
+     for fault scenarios, independent oracles, assertions, seams, doubles,
+     test structure, or mutation proof.
    - Read
      [Defensive scope and boundary ownership](../../knowledge/software-design/defensive-scope-and-boundary-ownership.md)
      when production ownership or a reusable interface's admitted inputs are

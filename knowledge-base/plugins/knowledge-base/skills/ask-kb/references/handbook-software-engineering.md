@@ -2,16 +2,12 @@
 
 ## Foundation
 
-Read all eight documents in full for work on production code, automated test
+Read all six documents in full for work on production code, automated test
 code, or developer-facing APIs; for a scoped question on one foundation topic,
 match only the relevant document:
 
-- **Identifier naming:**
-  [Meaningful names in code](../../../knowledge/code-foundation/meaningful-naming.md)
 - **Function interfaces, parameters, and decomposition:**
   [Understandable function interfaces and decomposition](../../../knowledge/code-foundation/function-design.md)
-- **Visual grouping, proximity, and reading order:**
-  [Source-code layout for reading](../../../knowledge/code-foundation/source-code-layout.md)
 - **Closed-set variant dispatch:**
   [Exhaustive branching over finite variants](../../../knowledge/code-foundation/exhaustive-branching.md)
 - **Failure representation, classification, propagation, and handling:**
@@ -65,7 +61,6 @@ User features, APIs, and other externally observable operations. Multi-state,
 failure-prone, or background operations match even when only the happy path is
 described:
 
-- [Failure and recovery in externally observable operations](../../../knowledge/software-design/operation-failure-and-recovery.md)
 - [Communicating failures to users and API consumers](../../../knowledge/software-design/user-facing-failure-communication.md)
 - [Diagnostic evidence for failed operations](../../../knowledge/software-design/failure-diagnostic-evidence.md)
 

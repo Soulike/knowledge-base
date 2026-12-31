@@ -45,9 +45,7 @@ inferring what an image should control or whether the model will receive it.
 
 ## Research the image
 
-Read [People-focused still-image
-design](../../knowledge/generative-media/people-focused-still-image-design.md)
-and [Natural-language prompting for generated still
+Read [Natural-language prompting for generated still
 images](../../knowledge/generative-media/still-image-prompting.md) in full before
 research and dependent decisions. When the intended medium is known, read every
 matching medium-specific document before dependent research or design:

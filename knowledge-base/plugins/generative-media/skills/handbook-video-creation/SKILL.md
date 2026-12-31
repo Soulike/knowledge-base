@@ -31,24 +31,12 @@ Source images conditioning video generation, writing or reviewing that prompt,
 or diagnosing an image-to-video result:
 [Natural-language prompting for image-to-video generation](../../knowledge/generative-media/image-to-video-prompting.md).
 
-### Continuous shots centered on people
-
-One continuous shot centered on one or more people (filmed, animated, or
-generated):
-[People-focused continuous-shot design](../../knowledge/generative-media/people-focused-continuous-shot-design.md).
-
 ### Live-action or photorealistic continuous shots centered on people
 
-A live-action or photorealistic continuous shot centered on people (read both
-files in full):
-
-- [People-focused continuous-shot design](../../knowledge/generative-media/people-focused-continuous-shot-design.md)
-- [People-focused photographic-video design](../../knowledge/generative-media/people-focused-photographic-video-design.md)
+A live-action or photorealistic continuous shot centered on people:
+[People-focused photographic-video design](../../knowledge/generative-media/people-focused-photographic-video-design.md).
 
 ### Anime- or manga-influenced continuous shots centered on people
 
-An anime- or manga-influenced continuous shot centered on people (read both
-files in full):
-
-- [People-focused continuous-shot design](../../knowledge/generative-media/people-focused-continuous-shot-design.md)
-- [People-focused anime-animation design](../../knowledge/generative-media/people-focused-anime-animation-design.md)
+An anime- or manga-influenced continuous shot centered on people:
+[People-focused anime-animation design](../../knowledge/generative-media/people-focused-anime-animation-design.md).

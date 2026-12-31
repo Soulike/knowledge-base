@@ -31,33 +31,20 @@ Using AI to generate a still image, writing or reviewing its prompt, or
 diagnosing a generated result:
 [Natural-language prompting for generated still images](../../knowledge/generative-media/still-image-prompting.md).
 
-### Images centered on people
-
-A still image in which one or more people are the visual focus (photographed,
-illustrated, or generated):
-[People-focused still-image design](../../knowledge/generative-media/people-focused-still-image-design.md).
-
 ### Photographic or photorealistic images centered on people
 
-A photographic or photorealistic still image centered on people (read both files
-in full):
-
-- [People-focused still-image design](../../knowledge/generative-media/people-focused-still-image-design.md)
-- [People-focused photographic-image design](../../knowledge/generative-media/people-focused-photographic-image-design.md)
+A photographic or photorealistic still image centered on people:
+[People-focused photographic-image design](../../knowledge/generative-media/people-focused-photographic-image-design.md).
 
 ### Anime- or manga-influenced images centered on people
 
-An anime- or manga-influenced still illustration centered on people (read both
-files in full):
-
-- [People-focused still-image design](../../knowledge/generative-media/people-focused-still-image-design.md)
-- [People-focused anime illustration design](../../knowledge/generative-media/people-focused-anime-illustration-design.md)
+An anime- or manga-influenced still illustration centered on people:
+[People-focused anime illustration design](../../knowledge/generative-media/people-focused-anime-illustration-design.md).
 
 ### Gemini App images centered on people
 
-Using the Gemini App for a still image centered on people (read all three files
+Using the Gemini App for a still image centered on people (read both files
 in full):
 
-- [People-focused still-image design](../../knowledge/generative-media/people-focused-still-image-design.md)
 - [Natural-language prompting for generated still images](../../knowledge/generative-media/still-image-prompting.md)
 - [Gemini App people-image prompting](../../knowledge/generative-media/gemini-app-people-image-prompting.md)

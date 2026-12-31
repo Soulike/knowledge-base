@@ -180,11 +180,8 @@ follows the mutation, observe that the generation has already advanced before
 verification begins.
 
 For JavaScript and TypeScript barriers, apply [JavaScript Promise coordination](../javascript/promises.md).
-Apply [Test effectiveness](../software-testing/test-effectiveness.md) to select
-the fault-revealing cases and [Trustworthy test execution](../software-testing/trustworthy-test-execution.md)
-to establish ordering and completion without sleeps. A forced interleaving
-proves the represented overlap; it does not prove every process failure or
-distributed partition.
+A forced interleaving proves the represented overlap; it does not prove every
+process failure or distributed partition.
 
 ## References
 

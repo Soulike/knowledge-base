@@ -15,7 +15,7 @@ injection, or fail-fast boundary parsing.
 ## When to update
 
 Update this document when evidence from production regressions, build or
-automation drift, test-oracle failures, or language and tooling capabilities
+automation drift, mirrored-snapshot failures, or language and tooling capabilities
 changes the classification of statically unchecked literal coupling, the
 boundary between legitimate literals and silent-drift copies, or the
 shift-left mechanisms that prevent silent breakage.
@@ -55,9 +55,8 @@ changing code, scripts, build pipelines, or tests:
   incomplete.
 - **Mirrored test snapshots and internal-layout assertions:** Tests that copy
   the same upstream path table, step list, or key inventory as production code
-  (keeping both green when the upstream authority drifts), or that assert
-  private file layouts, exact internal step sequences, fixed ports, or host
-  paths instead of observable contracts.
+  or assert private file layouts, exact internal step sequences, fixed ports,
+  or host paths instead of observable contracts.
 - **Implicit host and environment assumptions:** Hardcoded OS paths (`/tmp`,
   drive letters), fixed binary locations, literal default branch names,
   hardcoded runner directories, or fixed locale and timezone assumptions
@@ -121,19 +120,16 @@ fail-fast load when drift must not pass silently.
 
 ## Keep tests and automation resilient to drift
 
-Automation scripts and tests frequently suffer from the same unchecked literals
-as production code, with two amplified failure modes:
+Automation scripts and tests share unchecked literal coupling with production
+code, with two distinct failure modes:
 
 - **Empty or partial silent passes in automation:** A build script, linter
   wrapper, or CI step that hardcodes a target list or glob can silently stop
   checking renamed or newly added files while exiting `0`. Derive targets from
   the authoritative manifest or convention-based discovery, and fail closed
   when an expected target set resolves to empty or omits registered entries.
-- **Mirrored hardcoding between production and tests:** When both production
-  code and a test independently copy the same upstream path list, step order,
-  or field inventory, a local edit to production fails the test—creating the
-  illusion of protection—yet an upstream rename or addition leaves both green
-  while production breaks. Anchor tests to observable contracts, shared
-  authoritative schemas, or independent contract fixtures, and keep internal
-  file layouts and private step sequences out of test assertions so permitted
-  refactors do not shatter the suite.
+- **Mirrored hardcoding between production and tests:** Independent copies of
+  the same upstream inventory make a local production edit fail the test while
+  an upstream rename or addition leaves both green. Bind production and tests
+  to an authoritative schema or independent contract fixture so upstream drift
+  is observable.

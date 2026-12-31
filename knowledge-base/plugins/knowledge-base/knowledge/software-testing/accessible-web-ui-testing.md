@@ -88,9 +88,9 @@ verify specific DOM and semantic guarantees, not the complete user experience:
     Those require dedicated keyboard-driven browser exercises and testing with
     relevant assistive technologies.
 
-Report green semantic or component tests accurately as verifying behavior and
-exposed accessible semantics, while keeping layout, pointer reachability,
-keyboard navigation, and assistive-technology conformance as separate checks.
+Report semantic or component tests as evidence for behavior and exposed
+accessible semantics; rendered and assistive-technology outcomes need separate
+checks.
 
 ## Example: semantic queries versus structural hooks
 

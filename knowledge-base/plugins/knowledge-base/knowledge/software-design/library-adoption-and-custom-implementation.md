@@ -27,8 +27,8 @@ owned test expectations) from **general-purpose technical capabilities**
 validation, external integrations—including clients or SDKs targeting a single
 external platform—and non-trivial test harnesses that mount, drive, or observe
 framework-managed components or lifecycles). Keep domain decisions at their
-semantic owner while evaluating established solutions for the technical
-capability.
+[semantic owner](../code-foundation/module-responsibility-and-interfaces.md#organize-a-module-around-owned-meaning)
+while evaluating established solutions for the technical capability.
 
 Surface build-versus-adopt decisions during design and proposal discussions
 **before** freezing packaging, zero-dependency, or no-install CI boundaries.
@@ -37,8 +37,7 @@ comparison rather than acting as unquestioned premises that force hand-rolling
 external protocols or platform machinery.
 
 Keep narrow, self-contained trivial helpers with no external-specification or
-cross-platform edge-case surface—as well as pure domain logic and isolated
-mocked unit tests requiring no custom harness plumbing—ceremony-free.
+cross-platform edge-case surface ceremony-free.
 
 Reopen the ownership choice using current evidence—independent of effort or
 patch rounds already spent—whenever a helper that started small grows to absorb
@@ -103,7 +102,7 @@ package, official SDK, or third-party library:
    built-in API or a third-party utility executed inside that host), verify the
    exact required operation and observable result with a minimal local probe
    against the installed host version before adopting or rejecting it. Keep
-   exploratory probes separate from permanent test suites per
+   exploratory probes separate from permanent protection per
    [Defensive scope and boundary ownership](defensive-scope-and-boundary-ownership.md#rely-on-the-supported-contract-and-establish-uncertain-assumptions).
 3. **Respect offline and restricted-lookup limits:** Verify existing repository
    utilities, standard-library or host APIs, and directly declared dependencies

@@ -80,11 +80,8 @@ system's existence as the command's justification.
 
 ## Keep retained execution with its owner
 
-Keep command translation at the seam that owns the external contract. Use an
-existing suitable boundary; introduce an adapter when it isolates a live
-translation or source of change, following
+Keep command translation at the seam that owns the external contract; apply
 [Defensive scope and boundary ownership](defensive-scope-and-boundary-ownership.md#keep-translation-and-policy-with-their-owners).
-A separate wrapper for each invocation is not evidence of useful isolation.
 
 Make executable availability, supported versions and hosts, argument and output
 interpretation, relevant exit statuses, and diagnostic preservation explicit
@@ -135,9 +132,7 @@ Preserve relevant diagnostics and test the required failure, cancellation, and
 cleanup outcomes as well as success. When a preflight, version, or read-only
 check invokes a daemon-backed CLI, verify that it does not leave an unowned
 background daemon running, lock temporary directories, or mutate ambient daemon
-state. When a compatibility claim depends on host command or interpreter
-behavior, apply
-[Trustworthy test execution](../software-testing/trustworthy-test-execution.md):
+state. When a compatibility claim depends on host command or interpreter behavior,
 exercise the real supported integration on that platform and report unavailable
 platform evidence as unverified.
 

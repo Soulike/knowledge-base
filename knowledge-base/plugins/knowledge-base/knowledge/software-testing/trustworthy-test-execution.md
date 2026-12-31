@@ -93,9 +93,8 @@ Before replacing a fixed wait or eventual poll, identify the production
 completion path the existing test actually reaches, since a primary event,
 timeout, polling loop, watchdog, or fallback can reach the same end state.
 Changing synchronization to force another path can keep the assertion green
-while discarding the old path's protection; apply
-[Test coverage obligations](test-coverage-obligations.md) to give independently
-implemented completion paths separate coverage dispositions.
+while discarding the old path's protection; independently implemented
+completion paths need separate [coverage dispositions](test-coverage-obligations.md#find-marginal-protection).
 
 Synchronize each retained path on path-specific evidence: for contractual timer
 thresholds under safe clock control, advance the clock across the boundary; use
@@ -134,9 +133,8 @@ timeout handler, and protect default selection or the original duration
 separately when required. Pick the shorter duration via bounded focused and
 aggregate runs under realistic concurrency and load with margin for the I/O
 phase, propagation, settlement, and cleanup; no single duration fits all
-suites. Apply [Test execution cost](test-execution-cost.md) to comparable
-duration claims—shortening one case does not establish a suite-wide wall-clock
-speedup.
+suites. Apply [comparable cost measurement](test-execution-cost.md#require-comparable-evidence)
+before claiming a suite-wide wall-clock speedup.
 
 Assert evidence specific to the timeout path, outcome, required attempt count,
 and forbidden retries or side effects. Neither a timeout result nor a
@@ -173,11 +171,7 @@ result. Account for the complete fan-out, including command lookup, interpreter
 startup, subprocesses launched by doubles, environment or repository setup, and
 cleanup. A double placed at an external seam should not start another
 interpreter, service, or remote operation unless that behavior participates in
-the protected contract. Apply [Test effectiveness](test-effectiveness.md) to
-decide which detailed cases must cross the external seam and which
-representative seam cases add distinct protection. Apply
-[Test execution cost](test-execution-cost.md) when measuring or reducing the
-resulting runtime or resource cost.
+the protected contract.
 
 Before deleting or reusing mutable state, stop, cancel, or await every owned
 writer, watcher, socket, request, timer, and child process that can still use it.
@@ -324,8 +318,6 @@ protected contract, retain a representative case with an operation-level
 enforceable bound, or isolate it behind a worker or process that an independent
 watchdog can terminate before the test confirms settlement.
 
-A deliberately enforced performance deadline is a separate behavior contract.
-Establish its requirement through
-[Test coverage obligations](test-coverage-obligations.md) and apply
-[Test execution cost](test-execution-cost.md) to its measurements and
-comparisons instead of treating it as diagnostic margin.
+A deliberately enforced performance deadline is a separate behavior contract;
+apply [Test execution cost](test-execution-cost.md#require-comparable-evidence)
+to its measurements and comparisons.

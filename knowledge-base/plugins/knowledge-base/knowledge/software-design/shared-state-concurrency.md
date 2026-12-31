@@ -203,12 +203,8 @@ that would violate the invariant if coordination were wrong, and assert the
 preserved state invariant (such as exact final state, consistent snapshots, or
 absence of lost updates) at its owner; merely verifying that concurrent calls
 completed without throwing can let silent corruption and symptom-masking retries
-pass undetected. [Test effectiveness](../software-testing/test-effectiveness.md#test-at-the-owning-seam)
-owns the choice of protected fault and evidence; this schedule must represent
-production-permitted interference rather than an impossible fixture state.
+pass undetected. The schedule must represent production-permitted interference.
 
-Use barriers or acknowledgements to establish the required phases, following
-[trustworthy test execution](../software-testing/trustworthy-test-execution.md#synchronize-on-evidence).
 Place a test barrier where the competing execution can actually reach it;
 holding an exclusive lock while waiting for another actor to acquire that lock
 can manufacture a test deadlock. A diagnostic timeout on a test wait can expose lack of progress in a
@@ -216,8 +212,6 @@ represented scenario. Bounded real-concurrency runs against the real seam—stil
 asserting state invariants—can help surface unanticipated runtime, storage, or
 scheduling races, but stress passes or added sleeps do not replace deterministic
 interleavings or prove every allowed execution is safe.
-Retain an intermittent failure as evidence to investigate even when a later run
-passes.
 
 ## Sources
 

@@ -137,15 +137,11 @@ WCAG requirement or a guarantee that an Agent can complete a task.
 
 ## Verify the rendered task, not only the markup
 
-Use automated checks to locate detectable omissions, then manually exercise
-the actual task path with keyboard focus, text enlargement and reflow, form
-errors, dynamic feedback, and relevant assistive technology. W3C notes that
-[no automated tool alone can determine
-conformance](https://www.w3.org/WAI/test-evaluate/tools/selecting/). An
-accessible component library or template can help, but the finished content
-and composed interactions still need testing; the [U.S. Web Design System's
+Exercise the actual task path with keyboard focus, text enlargement and
+reflow, form errors, dynamic feedback, and relevant assistive technology. The
+[U.S. Web Design System's
 accessibility guidance](https://designsystem.digital.gov/documentation/accessibility/)
-also assigns product teams responsibility for evaluating their own use.
+assigns product teams responsibility for evaluating their own use.
 
 When the consequences of a barrier matter, observe disabled people attempting
 representative tasks as well as checking standards. Record the supported

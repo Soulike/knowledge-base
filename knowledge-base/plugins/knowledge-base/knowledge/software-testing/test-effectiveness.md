@@ -4,8 +4,7 @@
 
 This document defines how owed automated tests detect realistic faults:
 scenarios and scale, independent oracles, owning seams and doubles, external
-contracts, and mutation-based verification. Coverage decisions belong to
-[Test coverage obligations](test-coverage-obligations.md).
+contracts, and mutation-based verification.
 
 ## When to update
 
@@ -72,9 +71,7 @@ not diagnostic timeouts.
 
 Derive expected results independently: calling production logic on both sides,
 importing the tested constant, reimplementing the algorithm, or comparing
-unverified artifacts mirrors defects. Do not mirror a volatile upstream
-snapshot in both production and tests; anchor it to the authoritative schema,
-manifest, or external contract. Reusable verification plumbing stays
+unverified artifacts mirrors defects. Reusable verification plumbing stays
 independent when each test passes independently derived expected values.
 
 For snapshots, equality, and text matching, establish why a supported consumer
@@ -118,9 +115,7 @@ Place doubles at slow, nondeterministic, or external seams while keeping
 reviewed behavior real; a double above a depended-on side effect removes its
 subject. Reject unexpected inputs and model relevant responses and failures.
 When mock setup exceeds isolated behavior, use a real collaborator at the next
-stable seam or the narrower leaf. Apply
-[Trustworthy test execution](trustworthy-test-execution.md) when fixture
-ownership, ambient state, time, ordering, or cleanup affects the result.
+stable seam or the narrower leaf.
 
 ### Stay within external dependencies' public contracts
 

@@ -108,10 +108,7 @@ it or that its referenced records survive teardown.
 Check that the intended investigator can find the affected operation and take
 the selected next step using the delivered evidence. Include supported limits,
 missing evidence, and diagnostic failure paths when they can change that
-decision or conceal the primary result. Where automated protection is useful,
-apply [test effectiveness](../software-testing/test-effectiveness.md) to protect
-the necessary information and delivery behavior while allowing incidental
-wording and formatting to change.
+decision or conceal the primary result.
 
 Completion means the available evidence supports the intended investigation
 step and makes material gaps explicit. It does not require a known root cause

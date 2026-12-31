@@ -100,17 +100,15 @@ Tests with supplied substitutes can exercise a component's own rules without
 starting the entire application. They cannot establish that startup supplies the
 right production dependency or that entry points reach required mechanisms.
 Protect meaningful assembly faults through the actual relevant configuration and
-call path, with observable results that distinguish incorrect wiring. Apply
-[test effectiveness](../software-testing/test-effectiveness.md#test-at-the-owning-seam)
-to choose the cases and evidence; registering a component or asserting that a mock
-was called does not itself establish the required effect.
+call path, with observable results that distinguish incorrect wiring.
+Registering a component or asserting that a mock was called does not itself
+establish the required effect.
 
 An assembly check need not start every external service for every component test.
 Choose the real connections needed to expose the fault being protected against,
 and keep the evidence's scope explicit. Recheck affected paths when changing
 instance selection, lifetime, entry points, or mechanism order. Local component
-tests and assembly checks answer different questions, and a passing case proves
-only the behavior it exercises.
+tests and assembly checks answer different questions.
 
 ## Sources
 

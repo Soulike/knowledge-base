@@ -58,9 +58,8 @@ one contract.
 
 Shared fields need a lifetime reason: keep per-call values local or pass a
 coherent value group unless the object owns the state across that lifetime.
-Moving values to fields merely to shorten parameter lists introduces hidden
-initialization order and interference. Assess a split by the caller concepts
-and coordination it removes and introduces, not class or method counts.
+Assess a split by the caller concepts and coordination it removes and
+introduces, not class or method counts.
 
 ## Choose what an interface exposes
 
@@ -133,11 +132,10 @@ owned effects or a real path that bypasses it.
 
 Give state, derived values, and side effects clear owners; trace what crosses
 each interface. Putting code in one file does not create locality if callers
-depend on hidden state or update order. Exercise required behavior at the
-owning seam with controllable inputs and dependencies. If tests coordinate
-unrelated global state or reach through callers into private implementation,
-inspect ownership and dependency direction. Testability does not require
-making every helper public.
+depend on hidden state or update order. A test that must coordinate unrelated
+global state or reach through callers into private implementation exposes a
+module boundary worth inspecting; testability does not require making every
+helper public.
 
 Dependency inversion can express a capability that a policy module needs while
 concrete dependencies supply it. A rate calculation can depend on a provider

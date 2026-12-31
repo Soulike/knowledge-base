@@ -96,11 +96,11 @@ discriminators, and field coupling across the whole type:
 - **Patch, creation, and fixture types:** Do not accept or pass `Partial<T>`
   merely to let callers or tests omit fields that the operation still requires.
   Define an explicit input type using `Pick`, `Omit`, or a dedicated interface.
-- **Exhaustive closed-union tables:** When every member of a closed union must
-  have an entry, use `Record<Status, Handler>` rather than
-  `Partial<Record<Status, Handler>>`. Making the map `Partial` hides missing
-  entries when a new variant is added and forces callers to handle an artificial
-  `undefined` lookup result.
+- **Exhaustive closed-union tables:** When every member of a
+  [closed variant set](../code-foundation/exhaustive-branching.md) needs a
+  handler, TypeScript's `Record<Status, Handler>` requires an entry for each
+  member; applying `Partial` permits missing handlers and makes lookup results
+  `undefined`.
 
 ### Split optional contract methods when capabilities differ
 

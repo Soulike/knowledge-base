@@ -87,8 +87,7 @@ commands alone does not stop work already in progress.
 
 ## Verify authorization binding
 
-Apply [Test effectiveness](../software-testing/test-effectiveness.md#select-fault-revealing-scenarios)
-with a supersession fixture: create decision A, replace it with B under the
+Use a supersession fixture: create decision A, replace it with B under the
 same stable request and logical action identifiers with changed
 approval-relevant content (different request IDs miss the substitution fault),
 submit a schema-valid stale command for A through the supported path, and assert

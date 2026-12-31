@@ -79,9 +79,9 @@ except commands explicitly run from the repository root.
 
 An inline link between Knowledge leaves records that a source claim depends on
 the target's canonical responsibility; it does not make the target prerequisite
-reading or replace a Handbook's direct route. The source must still state enough
-context to serve its independent responsibility. Apply this deletion test
-before adding or retaining a link:
+reading or replace a Handbook's direct route. The source supplies a brief local
+premise for its independent responsibility. Apply this deletion test before
+adding or retaining a link:
 
 First fix the comparison boundary for both leaves. For an existing leaf, use
 its trusted pre-edit Scope, responsibility, installed reading routes, and
@@ -95,8 +95,12 @@ boundary.
    application would change. If no source claim depends on the target, omit the
    link.
 2. Confirm that the target's comparison boundary owns the premise, decision,
-   or mapping on which that source claim relies. State the context needed to
-   apply the dependency locally without duplicating the target's responsibility.
+   or mapping on which that source claim relies. State the relied-upon
+   conclusion as a brief local premise with an inline link where the claim is
+   applied, including the condition that determines the specialized choice.
+   Keep the premise in the source leaf when a Handbook co-selects the target;
+   the target owns its full rule, rationale, taxonomy, decision gate, and
+   examples.
 3. Confirm that the dependency belongs to the source's comparison boundary. A
    sentence or branch whose only contribution is related reading, an optional
    technique, or an independently retrievable language-, platform-, product-,
@@ -161,8 +165,9 @@ when requirements change):
 - Split a general principle from a domain-, product-, or platform-specific
   mapping only when each has a distinct canonical responsibility, an
   independently useful reading need, an independent `When to update` trigger,
-  and enough substance to stand alone (linking rather than restating the
-  principle).
+  and enough substance to stand alone. When the specialized leaf relies on the
+  general owner, give it a brief local premise and inline link; the general
+  owner holds the principle.
 - Merge Knowledge documents when their pre-edit `Scope`s and reading needs
   express the same responsibility and keeping both preserves competing
   authority; preserve separate documents when responsibilities, reading needs, or
@@ -214,15 +219,15 @@ the target exists.
 declared Scope:
 
 - **Time-sensitive Knowledge** depends on external state that is expected to
-  evolve, so changes outside the document can make its substantive claims no
-  longer correct. External state includes implementations, rules, policies,
+  evolve, so changes outside the document can make its substantive claims
+  incorrect. External state includes implementations, rules, policies,
   standards, data, capabilities, environments, and professional consensus.
 - **Evergreen Knowledge** remains correct across ordinary changes to external
   state within its declared Scope. It may still require revision when its
   underlying principles, mechanisms, evidence, or Scope change.
 
 Ask: while the declared Scope stays fixed, could ordinary evolution of the
-external state make the document's substantive claims no longer correct even
+external state make the document's substantive claims incorrect even
 if the document itself does not change? Classify `time-sensitive` when the
 answer is yes and `evergreen` when the answer is no. Classify the claims the
 document makes, not the subject it discusses: a method for finding a current

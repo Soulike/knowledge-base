@@ -18,9 +18,10 @@ response, decision history, or software-change impact.
 
 ## Assign authority by claim facet
 
-No artifact is the universal source of truth for every software claim. First
-identify the exact facet a reader depends on, then establish which source owns
-the intended claim and which evidence can show whether it currently holds.
+Identify the exact software claim facet a reader depends on, then establish
+which source owns it and which evidence can show whether it currently holds.
+[Maintained document quality](maintained-document-quality.md#establish-authority-and-evidence)
+owns the general authority and evidence model.
 
 | Artifact                                           | What it can establish                                                                                         | What it does not establish by itself                                                     |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -29,7 +30,7 @@ the intended claim and which evidence can show whether it currently holds.
 | Type or interface declaration                      | Names, signatures, types, and represented structure                                                           | Rationale, temporal behavior, side effects, operational limits, or many relationships    |
 | Enforced schema or configuration                   | Constraints and defaults the consuming system actually validates or applies                                   | Meaning or behavior not enforced by that consumer                                        |
 | Parser metadata and derived CLI help               | Options, operands, usage, and defaults generated from the parser's owned data                                 | Goal-oriented choice, interactions, or operational consequences omitted by the generator |
-| Generated reference                                | A mechanically derived view of its inputs at generation time                                                  | Independent authority for missing semantics or unsuitable exposed detail                 |
+| Generated reference                                | A mechanically derived view of its inputs at generation time                                                  | Missing semantics or unsuitable exposed detail                                           |
 | Test or executable example                         | Evidence for the exercised cases and environment                                                              | The complete intended contract, unsupported cases, or rationale                          |
 | Maintained prose                                   | Concepts, intent, decisions, task guidance, failure models, and relationships assigned to it                  | Automatic synchronization with executable behavior                                       |
 
@@ -56,14 +57,10 @@ to maintained explanation.
 
 ### Point to authorities instead of hand-copying volatile snapshots
 
-Avoid embedding unchecked secondary copies of volatile file-path tables,
-directory trees, workflow step inventories, configuration-key rosters, or
-component lists into maintained prose, architecture explanations, or
-specifications when another artifact already owns them. Unverified prose
-snapshots carry two compounding hazards: they silently drift whenever the
-codebase evolves, and readers—especially coding Agents—frequently copy concrete
-paths, step arrays, or key inventories from specifications straight into code
-as statically unchecked literals.
+Point maintained prose, architecture explanations, and specifications to the
+owner of volatile file-path tables, directory trees, workflow steps,
+configuration keys, or component lists. Readers, including coding Agents, can
+copy stale paths or keys from specifications into statically unchecked code.
 
 Express specifications, READMEs, and architectural explanations through:
 
@@ -135,7 +132,7 @@ needs that declaration's caller-facing contract.
 Treat TODOs as outstanding work, not evidence that a missing capability exists.
 State the unresolved condition and enough context to find its tracked decision
 when one exists. Revisit the TODO when that condition changes; remove or update
-it when the work is completed or no longer required. A comment about a possible
+it when the work is completed or unnecessary. A comment about a possible
 future improvement does not authorize speculative behavior today.
 
 Remove commented-out abandoned implementations when version history preserves
@@ -155,28 +152,26 @@ claims, misleading timing or failure descriptions, and lost local context.
 ## Derive and test documentation carefully
 
 Generate reference facts from declarations, schemas, interface descriptions,
-parser metadata, or other executable sources only when those inputs really own
-the represented facts and generation is part of their update path. Review the
-generated result separately for omitted semantics, misleading organization,
-unsafe examples, and internal detail that should not become public.
+parser metadata, or other executable sources when those inputs own the facts
+and generation is part of their update path. Review the generated result for
+omitted semantics, misleading organization, unsafe examples, and internal
+detail that should not become public.
 
-Validate an executable example when the cost of drift or reader reuse justifies
-it. Check its described facts against their respective authorities while
-preserving choices that the contract permits. Editorial review also checks
-whether the example is representative, safe, and comprehensible.
+Validate executable examples when drift or reader reuse carries a meaningful
+cost. Preserve choices the contract permits and check that the example is
+representative, safe, and comprehensible.
+[Maintained document quality](maintained-document-quality.md#validate-the-result)
+owns general reader and document validation.
 
-Before enforcing equality between artifacts, establish why their synchronization
-is required. A generation relationship, compatibility commitment, or deliberate
-promise to publish a matching example can justify it. Evaluate that promise's
-reader or product value before retaining it; current equality or an author's
-claim that the check prevents drift does not establish the need. Update the
-promise and its validation together when that need changes.
+Enforce equality between artifacts when a generation relationship,
+compatibility commitment, or deliberate promise to publish a matching example
+gives it reader or product value. Update the promise and its validation
+together when that need changes.
 
 Treat tests as evidence for their exercised cases and asserted relationships.
-Establish expected behavior independently: artifacts can agree while sharing a
-defect. A justified equality check protects synchronization; compilation,
-execution, and output comparisons provide only the protection their cases and
-assertions establish. None supplies the complete intended contract.
+An equality check protects a justified synchronization promise; compilation,
+execution, and output comparisons establish only their exercised cases and
+assertions.
 
 ## Give operational and decision records distinct jobs
 

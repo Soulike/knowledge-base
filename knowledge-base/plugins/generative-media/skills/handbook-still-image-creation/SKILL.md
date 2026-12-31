@@ -27,8 +27,9 @@ packages do not claim to cover every kind of still-image work.
 
 ### AI still-image prompting
 
-Actual AI still-image generation or prompt-authoring work, or general
-cross-surface questions about prompting or diagnosing AI-generated still images:
+Actual AI still-image generation or prompt-authoring work, review or diagnosis
+of an existing still-image prompt or generated result, or general cross-surface
+questions about still-image prompting:
 [Natural-language prompting for generated still images](../../knowledge/generative-media/still-image-prompting.md).
 
 ### Photographic or photorealistic images centered on people

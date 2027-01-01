@@ -2,143 +2,68 @@
 
 ## Scope
 
-This document defines project-independent correctness principles for writing, modifying, and reviewing TypeScript and JavaScript code. It explains how to preserve uncertainty, establish runtime facts, make control flow and asynchronous responsibility explicit, and handle exceptional type assertions and diagnostic suppressions. TypeScript-specific syntax and modeling are identified separately from principles shared with JavaScript.
+This document defines project-independent correctness reminders for writing, modifying, and reviewing TypeScript and JavaScript code, separating runtime and control-flow principles shared with JavaScript from TypeScript-specific type modeling and diagnostic-suppression authorization.
 
 ## When to update
 
-Update this document when language semantics change the behavior of narrowing, assertions, initialization, control flow, or Promises, or when recurring failures reveal a missing distinction, safer modeling technique, or exception boundary.
+Update this document when language semantics change narrowing, assertions, initialization, control flow, or Promises, or when recurring defects reveal a missing distinction, safer modeling technique, or exception boundary.
 
 ## Principles shared with JavaScript
 
-Apply these principles while writing code, even when the project has not enabled the corresponding checks. Compiler and lint settings provide a second line of protection; [the enforcement reference](enforcing-coding-principles.md) owns their coverage, configuration, and limitations. Prefer practical checks for common mistakes and explicit modeling over attempts to make the entire program statically provable.
-
-JavaScript can use runtime validation and explicit control flow directly. Later sections use TypeScript-only annotation, `satisfies`, and assertion syntax. JavaScript can express some of the same type models with JSDoc, with the checking limits described in [JavaScript applicability](enforcing-coding-principles.md#javascript-applicability).
+Apply these principles even without static checks; [the enforcement reference](enforcing-coding-principles.md) owns compiler and lint coverage, configuration, and limits. Prefer practical checks and explicit modeling over trying to prove the whole program statically. JavaScript applies runtime validation and explicit control flow directly, and can express parts of the TypeScript models below via [JSDoc](https://www.typescriptlang.org/docs/handbook/type-checking-javascript-files.html) within [JavaScript applicability](enforcing-coding-principles.md#javascript-applicability).
 
 ### Make runtime evidence visible
 
-A type annotation cannot make an unchecked runtime value safe. Validate external data before treating it as a trusted application value. In TypeScript, receive uncertain inputs as `unknown` and narrow them; avoid explicit `any` and propagation of `any` from parsers or dependency declarations. JavaScript still needs the runtime validation even when its tooling cannot detect a missing check.
+Type annotations emit no runtime checks. Parse and validate external inputs at entry (JavaScript requires the same check without static detection). In TypeScript, type uncertain inputs as `unknown` and narrow; avoid explicit `any` and `any` propagation from parsers or declarations.
 
-A type predicate or assertion function is only as sound as its implementation. Its runtime checks must establish every property promised by its signature, and tests should exercise both accepted and rejected values. A generic return type such as `decode<T>(input): T` supplies no evidence that the input actually has the caller's chosen shape.
+Type predicates and [assertion functions](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-7.html#assertion-functions) are only as sound as their bodies: establish every promised property at runtime and test accepted and rejected inputs. Unvalidated generic returns (`decode<T>(input): T`) supply no runtime evidence for `T`.
 
 ### Preserve missing values and meaningful falsy values
 
-An array or open dictionary lookup may return `undefined`. Check the value before using it, or use an iteration or data model that establishes its presence. Prefer `for...of` when the task needs array elements rather than an index. Do not invent a default merely to silence a missing-value error when the domain requires failure.
+Array and open-dictionary lookups can yield `undefined`: guard before use, or prefer `for...of` or presence-establishing models. Fail explicitly when absence violates the domain contract rather than inventing a silent default.
 
-Distinguish a presence test from a truthiness test. For a value that may be absent, `if (count)` excludes both absence and zero. Use `count !== undefined` when zero is valid, an explicit nullish check when both `null` and `undefined` are possible, and `enabled === true` when only true should enable behavior. Truthiness of an ordinary string or number remains appropriate when empty string or zero intentionally means false.
+Separate presence from truthiness: `if (count)` conflates absence with `0`. Use `count !== undefined` when `0` is valid, `!= null` when both `null` and `undefined` are valid, and `enabled === true` when only `true` enables behavior; reserve truthiness for ordinary strings or numbers where `""` or `0` intentionally means false.
 
 ### Keep control flow and override intent explicit
 
-Handle every member when dispatching over a statically closed set of variants; [Exhaustive branching](../code-foundation/exhaustive-branching.md) defines when a set is closed and how to keep dispatch exhaustive.
-
-When a function produces a result, return the intended result or fail explicitly on every applicable path. Leave no executable statements after an unconditional exit. Group switch labels deliberately and terminate each implemented case rather than accidentally falling through. In TypeScript classes, mark intentional overrides with `override` so a base-class change exposes a lost override; checked JavaScript can express the intent with JSDoc `@override`.
+Handle every member when dispatching over a statically closed variant set ([Exhaustive branching](../code-foundation/exhaustive-branching.md) owns closed-set criteria and exhaustiveness). On value-returning functions, return or fail explicitly on every path, leave no statements after unconditional exits, and terminate each implemented `switch` case (grouping empty labels deliberately). Mark intentional class overrides with `override` (checked JS: JSDoc `@override`) so base-class changes surface lost overrides.
 
 ### Give each Promise a responsible caller or failure handler
 
-Await a Promise, return it to a caller that owns its outcome, or attach a rejection handler at an intentional background-work boundary. `void doWork()` does not handle a rejection. A deliberate background call can use `void doWork().catch(reportError)` when `reportError` owns the failure response; a catch that does nothing merely hides the failure.
+Await every Promise, return it to an owning caller, or attach a real rejection handler at an intentional background boundary. `void doWork()` drops rejections; fire-and-forget work needs `void doWork().catch(reportError)` with a real failure owner (an empty `.catch` hides failures). Never use a Promise as a condition or pass an `async` callback where synchronous `void` is expected unless the consumer handles async rejections; wrap with a rejection-handling adapter.
 
-Do not pass a Promise as a condition or put an asynchronous function into a callback whose consumer expects a synchronous `void` result unless that consumer actually manages asynchronous failures. Use an adapter that handles rejection when integrating such an API.
+Inside `try`/`catch` or when `finally` owns post-settlement cleanup, use `return await` ([`return-await`](https://typescript-eslint.io/rules/return-await/))—returning an unawaited Promise exits `try`/`catch` before rejection and runs `finally` early (identical in JavaScript). Direct return is valid outside those scopes.
 
-When the current `try`/`catch` must handle an asynchronous rejection, await before leaving that scope:
-
-```ts
-async function loadWithFallback() {
-  try {
-    return await loadPrimary();
-  } catch (error: unknown) {
-    reportError(error);
-    return loadFallback();
-  }
-}
-```
-
-Returning `loadPrimary()` without awaiting it would leave this catch unable to handle a later rejection. The await can also matter when `finally` owns cleanup that must follow settlement. Outside such an error-handling or resource-lifetime requirement, returning a Promise directly is valid. In JavaScript, omit the `: unknown` annotation; the runtime ordering is the same.
-
-Treat caught and rejected values as unknown until checked: a rejection need not be an `Error`. TypeScript's strict catch-variable checking does not by itself type the parameter of `promise.catch(...)`; annotate that callback parameter as `unknown` and narrow it as needed.
+Treat caught and rejected values as `unknown` (a rejection need not be an `Error`). TypeScript's strict catch checking does not type `promise.catch(...)` callback parameters; annotate them `unknown` and narrow.
 
 ## TypeScript type modeling
 
 ### Prefer checked construction and narrowing
 
-Prefer these techniques before a type assertion:
-
-- declare the intended type at the value's construction boundary;
-- use `satisfies` to check a value without replacing its inferred type;
-- narrow with control flow, discriminants, type predicates, or assertion functions;
-- validate unknown external data before returning an application type; and
-- redesign an API when its types cannot express initialization or state
-  transitions; [modeling optionality and variants](optionality-and-variant-modeling.md)
-  supplies the TypeScript shapes for independent absence and coupled variants.
+Before any type assertion, exhaust construction-boundary annotations, [`satisfies`](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html#the-satisfies-operator) (validates shape while keeping inferred literals), control-flow/discriminant/predicate/assertion [narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html), runtime validation of `unknown`, and API redesign—using [modeling optionality and variants](optionality-and-variant-modeling.md) for independent absence versus coupled variants.
 
 ### Establish non-null and initialization facts at runtime
 
-Do not use the postfix non-null assertion in an expression:
+Avoid postfix `!` (`session.account!.id`): it erases `null`/`undefined` statically without emitting a runtime check. Establish presence where required (explicit `=== undefined`—and `null` when permitted—with a diagnostic throw, `node:assert`, or validator) so invalid state fails early and TypeScript narrows naturally.
 
-```ts
-const accountId = session.account!.id;
-```
-
-The `!` removes `null` and `undefined` from the static type but emits no runtime check. Establish the invariant where the value becomes required. Use the mechanism appropriate to the environment, such as `node:assert`, an explicit check followed by a throw, or an existing validator. The check must execute, stop invalid state before use, provide useful diagnostic context, and let TypeScript retain the established fact:
-
-```ts
-const account = session.account;
-if (account === undefined) {
-  throw new Error("Expected the session to contain an account");
-}
-
-const accountId = account.id;
-```
-
-This example assumes the declared missing state is `undefined`; check `null` too when the contract permits it.
-
-Do not use a definite-assignment assertion on a class field or variable to suppress initialization analysis:
-
-```ts
-class Client {
-  private connection!: Connection;
-}
-```
-
-Initialize the field in the constructor, represent the uninitialized state in its type, or redesign the lifecycle so code cannot observe an invalid object.
+Avoid definite-assignment `!` (`private connection!: Connection`): initialize in the constructor, model uninitialized state in the type, or redesign the lifecycle.
 
 ### Do not chain assertions to escape a type disagreement
 
-Do not write consecutive ordinary type assertions or use assertion bridges between incompatible types:
-
-```ts
-const request = input as unknown as Request;
-const response = input as never as Response;
-```
-
-The intermediate type supplies no runtime evidence. The same objection applies to any intermediate type and to an equivalent bridge stored in a variable or hidden in a helper. Correct the model, translate through an adapter, validate the value, or change the boundary contract. Keep `as const` as a standalone const assertion, optionally followed by `satisfies`, rather than using another assertion to replace its result type.
+Never chain assertions or bridge incompatible types through any intermediate type (`input as unknown as Request`, `input as never as Response`, or an equivalent bridge split across variables or helpers). Fix the model, adapt, validate at runtime, or revise the boundary contract. Keep `as const` standalone (optionally with `satisfies`), never followed by `as T`.
 
 ### Treat an ordinary assertion as a proof obligation
 
-A single `value as T` follows TypeScript's assertion compatibility rules but still performs no runtime validation. Avoid it unless the program already establishes an invariant that TypeScript cannot express and safer designs have been considered.
+A single `value as T` performs no runtime check; use it only after checked alternatives fail for an invariant the program already guarantees:
 
-An exceptional assertion must satisfy all of these conditions:
+- confine it to the smallest invariant-owning boundary;
+- identify the concrete runtime guarantee and its source; and
+- pair it with a failing-when-broken test—or, when untestable, a local comment recording the invariant, evidence, type-system limit, and why safer designs do not fit.
 
-1. Annotations, `satisfies`, narrowing, runtime validation, and API redesign do not adequately express the result.
-2. The assertion is confined to the smallest boundary that owns the invariant.
-3. The invariant is concrete: identify what makes the runtime value satisfy the asserted type and where that guarantee comes from.
-4. Prefer an executable test that would fail if the invariant stopped holding. When a useful test cannot be written, record the invariant, its evidence, the type-system limitation, and why no safer design fits beside the assertion.
-
-A test or comment makes the safety argument reviewable; it does not make an assertion safe by itself. When the assertion also requires suppressing a diagnostic, the [user-approval rule](#diagnostic-suppressions-require-explicit-user-approval) applies. A lint rule's acceptance does not prove that the underlying invariant is true.
-
-`as const` retains literal information and readonly structure; it does not claim that a runtime value has an unrelated shape. `satisfies` also performs no runtime validation, so neither substitutes for validating external data.
+Tests, comments, and lint acceptance make the argument reviewable without proving soundness. If suppression is also needed, the [user-approval rule](#diagnostic-suppressions-require-explicit-user-approval) applies. Neither `as const` nor `satisfies` validates runtime data.
 
 ## Diagnostic suppressions require explicit user approval
 
-Suppression mechanisms are available but strongly discouraged. An Agent must not add `eslint-disable`, `@ts-ignore`, `@ts-nocheck`, `@ts-expect-error`, bulk suppression entries, or equivalent diagnostic bypasses on its own. This includes negative type tests: a legitimate testing purpose does not itself authorize a directive.
+An Agent must obtain explicit user approval before adding `eslint-disable`, `@ts-ignore`, `@ts-nocheck`, `@ts-expect-error`, bulk suppressions, or equivalent bypasses—including in negative type tests—and must not weaken or disable checks elsewhere to sidestep this gate.
 
-First attempt to fix the implementation, model, or boundary. If a suppression remains necessary, explain the exact diagnostic and location, the invariant and evidence, the alternatives considered, and the proposed scope. Obtain the user's explicit agreement before applying it. General permission to implement a feature, a comment claiming safety, and a passing test are not approval for the suppression. Do not turn off a check elsewhere to avoid this decision.
-
-An approved exception must stay as narrow as agreed and include a concrete reason. Ordinary assertion exceptions still need the [proof obligation](#treat-an-ordinary-assertion-as-a-proof-obligation). An exception cannot supply missing runtime evidence or turn a chained assertion into validation. Tool configuration can detect many mistakes and stale directives; it cannot establish that the user approved an exception.
-
-## References
-
-- [TypeScript: Type assertions and non-null assertions](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-assertions)
-- [TypeScript: Narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)
-- [TypeScript: Assertion functions](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-7.html#assertion-functions)
-- [TypeScript: `satisfies`](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html#the-satisfies-operator)
-- [TypeScript: JavaScript checking and JSDoc](https://www.typescriptlang.org/docs/handbook/type-checking-javascript-files.html)
-- [typescript-eslint: `return-await`](https://typescript-eslint.io/rules/return-await/)
+Fix the code, model, or boundary first. If a suppression remains necessary, present the exact diagnostic, location, invariant and evidence, alternatives considered, and narrowest scope for explicit agreement (general task permission, safety comments, and passing tests are not approval). Keep approved suppressions minimal with a concrete reason, retain the [proof obligation](#treat-an-ordinary-assertion-as-a-proof-obligation) for ordinary assertions, and remember suppressions neither validate runtime data nor chained assertions; tooling detects stale directives, not approval.

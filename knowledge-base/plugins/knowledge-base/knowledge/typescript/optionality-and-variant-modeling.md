@@ -2,293 +2,80 @@
 
 ## Scope
 
-This document defines project-independent principles for modeling optionality
-and variant shapes in TypeScript and JSDoc-checked JavaScript. It explains when
-optional syntax (`?`, `| undefined`, `Partial<...>`, and `?.`) preserves
-independent domain absence versus when it weakens required invariants across
-object fields, utility types, function and callback parameters, tuple elements,
-generic signatures, contract methods, and member access, and how to choose
-discriminated unions, function overloads, separate operations, or explicit types
-instead.
+This document defines project-independent reminders for distinguishing independent domain absence from coupled variant shapes in TypeScript and JSDoc-checked JavaScript, guiding when optional syntax (`?`, `| undefined`, `Partial<...>`, `?.`) fits and when unions, overloads, separate operations, or explicit types preserve invariants.
 
 ## When to update
 
-Update this document when TypeScript or JSDoc semantics change the behavior of
-optional properties, `exactOptionalPropertyTypes`, discriminated unions,
-function overloads, conditional tuple arguments, or optional chaining, or when
-recurring defects reveal a missing optionality-bypass pattern or safer modeling
-alternative.
+Update this document when TypeScript or JSDoc semantics change optional properties, `exactOptionalPropertyTypes`, discriminated unions, function overloads, conditional tuple arguments, or optional chaining, or when recurring defects reveal a missing optionality-bypass trap or modeling alternative.
 
 ## Use optionality only for independent domain absence
 
-Optionality—whether declared with `?`, `| undefined`, or `Partial<...>`, or
-consumed with `?.`—is valid only when absence is independently permitted by the
-domain contract. Never introduce optionality merely to make a call site compile,
-defer initialization, simplify a test fixture, share an implementation signature,
-or silence a type error.
+Optionality (`?`, `| undefined`, `Partial<...>`, `?.`) applies strictly when absence is independently permitted by the domain contract—never to satisfy a call site, defer initialization, simplify a test fixture, share an implementation signature, or silence a type error.
 
-TypeScript and linters check consistency against the types you declare, not
-whether those types express the real invariant. Once an author weakens a type to
-optional, rules such as `@typescript-eslint/no-unnecessary-condition` treat
-`undefined` as expected and stop catching missing-value assumptions, turning
-domain violations into silent bugs or defensive fallbacks.
-
-Checked JavaScript using JSDoc type annotations follows the same principles
-with `[param]`, optional `@property` tags, union `@typedef` types, and
-`/** @overload */` blocks, subject to the checking limits described in
-[JavaScript applicability](enforcing-coding-principles.md#javascript-applicability).
+TypeScript and linters verify consistency against declared types, not domain truth: weakening a required type to optional makes rules like `@typescript-eslint/no-unnecessary-condition` treat `undefined` as expected, converting invariant violations into silent bugs or defensive fallbacks. Checked JavaScript (`[param]`, optional `@property`, union `@typedef`, [`/** @overload */`](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-0.html#overload-support-in-jsdoc)) follows the same rules within [JavaScript applicability](enforcing-coding-principles.md#javascript-applicability).
 
 ## Object fields and utility-type shortcuts
 
 ### Use optional only for independently optional fields
 
-Use an optional property when omitting that field remains valid independently of
-the object's other fields:
+Reserve `field?: T` for fields valid to omit independently of sibling fields (`caseSensitive?: boolean`). When one field governs another's presence (`status` gating `value` or `error`), use a **discriminated union** (`{ status: "loading" } | { status: "ready"; value: T } | { status: "failed"; error: Error }`) so narrowing exposes only valid state fields.
 
-```ts
-interface SearchOptions {
-  caseSensitive?: boolean;
-}
-```
-
-When another field determines whether a property must exist, an optional
-property erases that relationship:
-
-```ts
-interface LoadState<T> {
-  status: "loading" | "ready" | "failed";
-  value?: T;
-  error?: Error;
-}
-```
-
-This permits a ready state without a value and a loading state with a result.
-Represent mutually exclusive states with a discriminated union:
-
-```ts
-type LoadState<T> =
-  | { status: "loading" }
-  | { status: "ready"; value: T }
-  | { status: "failed"; error: Error };
-```
-
-Each member now declares that state's required fields, and narrowing exposes
-only fields available in the selected state. Do not make a required property
-optional to defer initialization or silence an assignment error.
-
-`property?: T` allows the property to be absent. `property: T | undefined`
-requires its presence while allowing an undefined value. Property presence is
-observable through the `in` operator, `Object.keys()`, and object spread. A
-serializer preserves the distinction only if its format records presence:
-`JSON.stringify` omits undefined object properties, so it produces the same
-output for those two absence cases.
-
-`exactOptionalPropertyTypes` preserves this assignment distinction: an optional
-property accepts an explicitly assigned `undefined` only when its value type
-includes it. The domain distinction matters even when the compiler does not
-enforce it.
+`prop?: T` permits key omission, whereas `prop: T | undefined` requires key presence while permitting `undefined`—observable via `in`, `Object.keys()`, and object spread (`JSON.stringify` drops `undefined` keys, collapsing both). [`exactOptionalPropertyTypes`](https://www.typescriptlang.org/tsconfig/exactOptionalPropertyTypes.html) rejects assigning explicit `undefined` to `prop?: T` unless `| undefined` is declared, and the domain distinction holds even without that flag.
 
 ### Avoid `Partial<T>` on required contracts and closed mappings
 
-`Partial<T>` marks every property optional, erasing required identifiers,
-discriminators, and field coupling across the whole type:
+`Partial<T>` erases required IDs, discriminators, and cross-field coupling:
 
-- **Patch, creation, and fixture types:** Do not accept or pass `Partial<T>`
-  merely to let callers or tests omit fields that the operation still requires.
-  Define an explicit input type using `Pick`, `Omit`, or a dedicated interface.
-- **Exhaustive closed-union tables:** When every member of a
-  [closed variant set](../code-foundation/exhaustive-branching.md) needs a
-  handler, TypeScript's `Record<Status, Handler>` requires an entry for each
-  member; applying `Partial` permits missing handlers and makes lookup results
-  `undefined`.
+- **Patch, creation, and fixture inputs:** Build explicit input types (`Pick`, `Omit`, or dedicated interfaces) rather than using `Partial<T>` when fields remain required.
+- **Exhaustive closed-union tables:** Use `Record<Status, Handler>` over a [closed variant set](../code-foundation/exhaustive-branching.md); `Partial` allows missing handlers and `undefined` lookups.
 
 ### Split optional contract methods when capabilities differ
 
-Do not mark a method optional on a contract interface (`dispose?(): void`,
-`validate?(): boolean`) merely so some implementations or test doubles can omit
-it. Callers end up invoking `adapter.dispose?.()`, turning a missing required
-capability into a silent no-op. Split separate capability interfaces or model
-explicit capability variants instead.
+Avoid optional interface methods (`dispose?(): void`) so implementations or test doubles can omit them: callers resort to `adapter.dispose?.()`, converting a missing capability into a silent no-op. Split capability interfaces or model explicit capability variants.
 
 ## Function parameters and overloads
 
 ### Use optional parameters only for independent arguments
 
-Use an optional parameter (`param?: T`, or a default value when omission
-substitutes a valid independent value) only when omitting that argument remains
-valid independently of the function's other parameters and return contract. Do
-not make a parameter optional merely to satisfy a call site, share an
-implementation signature across distinct shapes, or silence a type error.
+Reserve `param?: T` (or default parameters) for independently optional arguments. For coupled arguments or shape-dependent return types, pick the simplest invariant-preserving form:
 
-When one parameter controls whether another is required or valid, or when
-distinct parameter shapes produce different return types, optional parameters
-erase those rules:
+- **Separate named functions** for distinct intents (`previewPublish()` / `applyPublish(target)`).
+- **Discriminated union object parameter** for one shared return contract (`publish(req: { mode: "dry" } | { mode: "apply"; target: string })`), letting callers store and forward union-typed variables without overload-resolution failures.
+- **[Function overloads](https://www.typescriptlang.org/docs/handbook/2/functions.html#function-overloads)** for distinct positional arities (1 or 3 args, never 2), coupled positional arguments, or narrower per-shape return types.
 
-```ts
-// Avoid: permits publish("apply") without target and publish("dry", "prod"),
-// and forces every caller to narrow DryReport | PublishResult
-function publish(
-  mode: "dry" | "apply",
-  target?: string,
-): DryReport | PublishResult {
-  // ...
-}
-```
+Overload resolution traps ([Declaration Do's and Don'ts](https://www.typescriptlang.org/docs/handbook/declaration-files/do-s-and-don-ts.html#function-overloads)):
 
-Model distinct or coupled parameter shapes with the simplest mechanism that
-preserves those invariants:
+- Write **at least two overload signatures** above the implementation signature (callers never see the implementation signature; narrow combined parameters in the body with runtime guards, never `!`).
+- **Collapse trailing optionals and single-position unions** sharing a return type (`diff(a: string, b?: string): number`, `formatId(id: string | number): string`): TypeScript resolves each call to one overload and does not distribute union arguments across overloads (exception: separate object-type overloads specifically required for excess property checking).
+- **Order specific overloads before general ones** (first match wins).
 
-- **Separate named functions** when different parameter shapes correspond to
-  distinct operations or caller intents (such as `previewPublish()` and
-  `applyPublish(target)` instead of one mode-switched function).
-- **A discriminated union parameter** when one operation's inputs fit in a
-  single object whose fields depend on one another.
-- **Function overloads** when one conceptual operation needs distinct
-  positional arities (for example, accepting 1 or 3 arguments, never 2),
-  multiple coupled positional parameters, or argument shapes that determine
-  different return types (rather than varying only one parameter's type with the
-  same return type).
-
-When callers pass an options object with a shared return contract, prefer a
-discriminated union parameter over function overloads: callers can also hold
-and forward a variable typed as `PublishRequest` without failing overload
-resolution:
-
-```ts
-type PublishRequest = { mode: "dry" } | { mode: "apply"; target: string };
-
-function publish(request: PublishRequest): DryReport | PublishResult {
-  // ...
-}
-```
-
-Use function overloads when one function keeps positional parameters or returns
-a narrower result type per input shape:
-
-```ts
-function publish(mode: "dry"): DryReport;
-function publish(mode: "apply", target: string): PublishResult;
-function publish(
-  mode: "dry" | "apply",
-  target?: string,
-): DryReport | PublishResult {
-  if (mode === "dry") {
-    return buildDryReport();
-  }
-  if (target === undefined) {
-    throw new Error("Expected target when publishing in apply mode");
-  }
-  return applyPublish(target);
-}
-```
-
-When using function overloads, account for TypeScript's resolution rules:
-
-- **Write at least two overload signatures above the implementation
-  signature.** External callers see only the overload signatures, never the
-  implementation signature. Inside the implementation body, narrow combined
-  optional or union parameters safely (as with the `target === undefined` guard
-  above) rather than asserting them non-null.
-- **Collapse single-position unions and trailing optionals into one
-  signature.** Do not write separate overloads that differ only in trailing
-  optional parameters with the same return type (replace
-  `diff(a: string): number; diff(a: string, b: string): number;` with
-  `diff(a: string, b?: string): number`), or only in one parameter's type with
-  the same return type (replace
-  `formatId(id: string): string; formatId(id: number): string;` with
-  `formatId(id: string | number): string`), unless separate object-type
-  overloads are specifically required for excess property checking. TypeScript
-  resolves each call to a single overload and will not distribute a union
-  argument across separate overloads.
-- **Order specific overloads before general ones.** TypeScript picks the first
-  overload signature whose parameters match the call.
-
-In checked JavaScript, do not mark coupled JSDoc `[param]` tags optional to
-pass type checking; use separate functions, union `@typedef` parameter objects,
-or `/** @overload */` blocks instead.
+In checked JS, avoid optional `[param]` for coupled arguments; use separate functions, union `@typedef` objects, or `/** @overload */`.
 
 ## Callbacks, tuples, and generic arguments
 
 ### Keep callback parameters required when always supplied
 
-In a callback type, an optional parameter means the invoker may call the
-callback _without_ that argument—not that the callback implementation may ignore
-it:
+In a callback type, `(item: T, index?: number) => void` means the _invoker_ may omit `index` (forcing callbacks to guard against `undefined`), not that callbacks may ignore it—TypeScript already accepts callbacks taking fewer parameters. Declare always-supplied callback parameters required. Avoid dual-optional error-first callbacks `(err?: Error, data?: T) => void` (admits neither or both); use a discriminated result or separate success/failure callbacks.
 
-```ts
-// Avoid: forces callbacks to guard against undefined even when index is always passed
-function forEachItem<T>(
-  items: readonly T[],
-  callback: (item: T, index?: number) => void,
-): void {
-  // ...
-}
-```
+### Use union tuples for restricted or paired tuple shapes
 
-Because TypeScript already permits passing a callback that accepts fewer
-parameters, declare every always-supplied callback parameter as required
-(`(item: T, index: number) => void`). Likewise, avoid dual-optional error-first
-callbacks such as `(err?: Error, data?: T) => void`, which allow neither or
-both arguments; pass a single discriminated result or separate success and
-failure callbacks instead.
-
-### Use union tuples instead of coupled optional tuple elements
-
-Do not use optional tuple elements (`[number, number?, number?]` or
-`[tag: string, payload?: Payload]`) when only specific lengths or paired
-variants are valid. Express the valid positional shapes as a union of fixed
-tuples (`[number] | [number, number, number]` or
-`["ping"] | ["upload", Uint8Array]`).
+Avoid optional tuple elements (`[number, number?, number?]`, `[tag: string, payload?: Payload]`) when only specific arities or paired variants are valid; use a union of fixed tuples (`[number] | [number, number, number]`, `["ping"] | ["upload", Uint8Array]`).
 
 ### Avoid optional generic parameters when keys dictate requirement
 
-When a generic key determines whether an accompanying payload is required or
-absent, marking the parameter optional lets callers omit required payloads.
-Keeping `event: K` outside a conditional rest parameter
-(`...args: Events[K] extends void ? [] : [payload: Events[K]]`) also breaks
-when `K` is a union such as `keyof Events`, because `Events[K]` becomes
-`void | Payload` and lets callers pair `"ping"` with a payload or `"created"`
-with `undefined`. Model the entire argument list as a discriminated union of
-tuples instead:
+When a generic key governs payload presence, neither `payload?: Events[K]` nor keeping `event: K` outside a conditional rest parameter (`...args: Events[K] extends void ? [] : [payload: Events[K]]`) stays sound for union keys (`K = keyof Events`), because `Events[K]` collapses to `void | Payload` and admits invalid pairings (`("ping", payload)` or `("created", undefined)`). Model the full argument list as a distributive mapped union of tuples—or accept one discriminated union object when callers construct and forward events:
 
 ```ts
 type Events = { ping: void; created: { id: string } };
-
-// Avoid: permits emit("created") without a payload
-function emitBad<K extends keyof Events>(event: K, payload?: Events[K]): void {
-  // ...
-}
-
 type EventArgs = {
   [K in keyof Events]: Events[K] extends void
     ? [event: K]
     : [event: K, payload: Events[K]];
 }[keyof Events];
 
-// Prefer: keeps event and payload coupled across literal and union keys
-function emit(...args: EventArgs): void {
-  // ...
-}
+function emit(...args: EventArgs): void {}
 ```
-
-Alternatively, pass a single discriminated union object (`{ type: "ping" } | { type: "created"; id: string }`) when callers construct and forward event values.
 
 ## Optional chaining on required values
 
-Do not use optional chaining (`session.account?.id`, `onCommit?.()`)—with or
-without a fallback `??`—to silence `strictNullChecks` or
-`noUncheckedIndexedAccess` when the value or callback is required by the
-contract. Turning a missing required invariant into `undefined` or a silent
-no-op hides defects instead of failing where the invariant broke. Validate
-presence explicitly and throw or return an explicit failure when missing; reserve
-`?.` for contracts where absence is legitimately valid and skipping the access
-is the intended outcome.
-
-## References
-
-- [TypeScript: Optional properties](https://www.typescriptlang.org/docs/handbook/2/objects.html#optional-properties)
-- [TypeScript: Utility types (`Partial`, `Pick`, `Omit`, `Record`)](https://www.typescriptlang.org/docs/handbook/utility-types.html)
-- [TypeScript: More on functions — overloads and callbacks](https://www.typescriptlang.org/docs/handbook/2/functions.html#function-overloads)
-- [TypeScript: Declaration Do's and Don'ts](https://www.typescriptlang.org/docs/handbook/declaration-files/do-s-and-don-ts.html#function-overloads)
-- [TypeScript: JavaScript checking and JSDoc](https://www.typescriptlang.org/docs/handbook/type-checking-javascript-files.html)
-- [TypeScript: `@overload` in JSDoc](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-0.html#overload-support-in-jsdoc)
+Never use `?.` (`session.account?.id`, `onCommit?.()`), with or without `??`, to silence `strictNullChecks` or `noUncheckedIndexedAccess` when the contract requires the value or callback. Validate presence and fail explicitly; reserve `?.` for valid absence where skipping the access is the intended outcome.

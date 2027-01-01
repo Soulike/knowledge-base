@@ -149,10 +149,13 @@ it does not starve task space.
   sources can alter it ([AccName 1.2](https://www.w3.org/TR/accname-1.2/#computation-steps)).
   Preserve visible label wording per
   [Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name).
-- The HTML [`title` attribute](https://html.spec.whatwg.org/multipage/dom.html#the-title-attribute)
-  is advisory and pointer-only—never use it as the sole carrier for essential
-  visually shortened values; verify discoverability and operation across
-  supported input and assistive-technology paths.
+- The HTML
+  [`title` attribute](https://html.spec.whatwg.org/multipage/dom.html#the-title-attribute)
+  is advisory and its tooltip presentation is browser- and input-dependent
+  (often unavailable on keyboard-only or touch paths); never rely on `title` or
+  a pointer-only tooltip as the sole carrier for essential visually shortened
+  values, and verify discoverability and operation across supported input and
+  assistive-technology paths.
 
 ## Verify browser rendering and the actual task
 
@@ -160,10 +163,12 @@ Apply
 [layout-stage and evidence criteria](../user-interface/layout-resilience.md#carry-the-model-through-design-testing-and-review)
 with browser-specific measurement boundaries:
 
-- **Renderer boundary:** DOM/ARIA tests prove names and roles only; intrinsic
-  sizing, fonts, composed height, scrolling, clipping, popup placement, and
-  responsive layout require a real rendering engine (plus an application journey
-  when wiring or surrounding chrome participates).
+- **Renderer boundary:** DOM/ARIA and component tests establish exposed
+  semantics (such as names, roles, states, content, ordering, and disclosure)
+  and exercised behavior, while intrinsic sizing, fonts, composed height,
+  scrolling, clipping, popup placement, and responsive layout require a real
+  rendering engine (plus an application journey when wiring or surrounding
+  chrome participates).
 - **Real browser preferences vs. substitutes:** Test font preferences through a
   supported browser setting or isolated profile with a control confirming the
   setting took effect—changing author CSS does not test UA default- or

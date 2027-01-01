@@ -3,196 +3,142 @@
 ## Scope
 
 This document defines semantic module ownership, interface and seam design,
-cohesion, caller leverage, and safe symbol retirement. It distinguishes
-strictly self-contained boundaries from application-internal composition so
-modules stay understandable, testable, and replaceable without imposing
-unreachable threats or prescribing a module size.
+cohesion, two-tier boundary self-containment, caller-leverage depth, and safe
+symbol retirement without imposing deployment-unreachable threats or arbitrary
+size rules.
 
 ## When to update
 
-Update this document when real module decompositions, interface failures,
-boundary changes, cohesion reviews, or component replacements change how
-ownership, interface exposure, trust, change locality, or caller leverage
-should guide design.
+Update this document when module decompositions, interface failures, boundary
+changes, cohesion reviews, or component replacements change how ownership,
+interface exposure, trust tiers, change locality, or caller leverage guide
+design.
 
 ## Organize a module around owned meaning
 
-A module owns a semantic decision its callers can rely on. Group behavior
-whose correctness is governed by the same meaning and whose changes belong to
-the same authority. A feature name, domain noun, file, or data type can
-suggest related code but does not establish one responsibility. Split or move
-behavior when an independent product rule, trust decision, migration policy,
-presentation choice, compatibility commitment, or external contract can change
-without changing the module's meaning.
+Apply Parnas **information hiding**: group behavior governed by one semantic
+decision and one authority to change, placing new logic in the module whose
+contract owns the decision and whose consumers depend on it—never by shared
+feature label, domain noun, file, data type, or whichever module is open for
+editing. Split or relocate behavior when an independent product rule, trust
+decision, migration policy, presentation choice, compatibility commitment, or
+external contract can evolve separately; correctness fixes, performance work,
+and platform adaptations do not themselves change responsibility.
 
-Put behavior with the module whose contract states the decision and whose
-consumers depend on it, not whichever module already handles a related noun or
-is being edited. A module can receive correctness fixes, performance work, or
-platform adaptations without changing responsibility.
-
-## Distinguish the module, interface, seam, and adapter
-
-- A **module** presents an interface and hides an implementation; it can be a
-  function, class, package, process, or subsystem.
-- An **interface** is what callers must know: operations, values, invariants,
-  ordering, failures, side effects, and material performance constraints.
-- An **implementation** is the behavior hidden behind an interface.
-- A **seam** is an interaction point where one side can vary, be substituted,
-  or be isolated without understanding the other side's implementation.
-- An **adapter** translates between an interface and an external technology or
-  contract at a seam. A single production implementation can still justify it
-  when it isolates a real source of change.
-
-A module can expose several purpose-specific interfaces; no physical shape or
-minimum adapter depth follows from these definitions.
+Treat a module's **interface** as everything callers rely on—operations,
+values, invariants, ordering, failures, side effects, and material performance
+constraints—not signatures alone. A module may expose multiple purpose-specific
+interfaces; an **adapter** isolating a real source of change at a seam is
+justified even with a single production implementation, with no required
+physical shape or minimum adapter depth.
 
 ## Diagnose cohesion before splitting
 
-Cohesion is the extent to which operations and state support one meaning.
-Inspect which methods need which fields and why. Operations can maintain one
-valid state without each method touching every field; disjoint fields can also
-represent legitimate phases of one operation. Trace rules and reasons to change
-before splitting. A small class can mix calculation, presentation, and
-destination policy; a larger class can remain coherent when its operations serve
-one contract.
-
-Shared fields need a lifetime reason: keep per-call values local or pass a
-coherent value group unless the object owns the state across that lifetime.
-Assess a split by the caller concepts and coordination it removes and
-introduces, not class or method counts.
+Cohesion measures how tightly operations and state support one contract:
+methods need not touch every field (disjoint fields can reflect valid lifecycle
+phases), while a small class can still mix calculation, presentation, and
+destination policy. Shared fields require an object-lifetime reason—keep
+per-call values local or pass a cohesive value group unless the module owns
+that state across its lifetime. Judge splits by caller concepts and
+coordination removed versus introduced, not class or method counts.
 
 ## Choose what an interface exposes
 
-A behavior-owning object offers operations that let callers use its meaning
-without coordinating its representation. A data record exposes an agreed shape
-for inspection, transfer, or transformation; choose by contract, not syntax.
-Private fields and getters do not hide representation if callers must know
-which values to read and which setters to sequence. Offer an operation when
-several values must satisfy one invariant; an accessor is appropriate when its
-fact is promised, including a computed value. State transitions still need an
-implementation that preserves synchronization where promised.
+Distinguish behavior-owning objects (operations preserving invariants without
+leaking representation) from data records (agreed shapes for inspection,
+transfer, or transformation) by contract, not syntax. Private fields with raw
+getters and sequenced setters still leak representation: expose an operation
+when multiple values share an invariant, expose an accessor (including computed
+values) when that fact is promised, and preserve promised synchronization on
+state transitions.
 
-An inventory object can own reservations and report availability; a transfer
-record can expose snapshot quantities without owning live inventory policy.
-When evaluating extension, compare adding value kinds with adding operations
-over existing kinds. Each arrangement can move coordination to a different
-axis; choose from actual extension needs and inspect affected callers rather
-than treating a pattern name as proof of either cheap extension or a defect.
+For extensibility, weigh the **Expression Problem** tradeoff (adding value
+variants vs. adding operations over existing variants) against actual change
+axes and affected callers; pattern names prove neither cheap extension nor
+defect.
 
 ### Keep internal navigation out of callers' responsibilities
 
-If a caller traverses an object's collaborators to assemble a result, it can
-become coupled to hidden topology. Ask which capability the caller needs and
-which module owns the traversal. Count dependencies on hidden relationships,
-not dots in an expression; splitting a call chain into variables does not
-remove them. An intentionally exposed data record or documented fluent API
-does not inherently expose hidden internals: judge the relationships the
-contract promises. Inspect combined data and behavior when callers can bypass
-the invariants the behavior claims to own.
+Apply the **Law of Demeter** by counting dependencies on hidden collaborator
+topology, not literal dots: splitting a chain into variables preserves the
+coupling, whereas intentionally exposed data records and documented fluent APIs
+do not inherently leak internals. Inspect hybrid data-plus-behavior types
+whenever direct data access can bypass invariants the behavior claims to own.
 
 ### Make each module self-contained across its interface
 
-Use publication/reuse and actual trust boundaries, not whether a symbol is
-`export`ed, to choose the applicable standard:
+Choose the boundary tier by publication, reuse, and actual trust boundaries—
+never by whether a symbol is `export`ed:
 
-- **Strict self-contained boundaries:** Published or cross-package reusable
+- **Strict self-contained boundaries:** published or cross-package reusable
   interfaces, direct trust entries handling external, untrusted, or
-  lower-privilege inputs (network, users, third-party APIs, or shared/multi-user
-  filesystems), and privileged effect-owning sinks. The boundary must stand
-  soundly for every input and state it admits; never rely on current callers,
-  outer controls, downstream fallbacks, or current callers happening to
-  pre-validate inputs. New callers and downstream handling can change
-  independently. A sink owns its checks even when an earlier caller validates
-  for user feedback.
-- **Application-internal modules inside one closed deployment and trust
-  boundary:** Internal units of a single closed application, including
-  `export`ed composition or test seams, may rely on inputs validated at the
-  application's real entry boundary or supplied by controlled operator
-  configuration. The deployment must exclude untrusted local competing actors;
-  a single-user private container is one example. Validate once at the real
-  entry or sink boundary; do not repeat checks internally or add hypothetical
-  local-attacker hardening. An internal unit promoted to a public, reusable,
-  or external-facing boundary must immediately acquire full self-contained
-  checks for that new contract.
+  lower-privilege inputs (network, users, third-party APIs, shared/multi-user
+  filesystems), and privileged effect-owning sinks. Must be sound for every
+  admitted input and state—never rely on current callers, outer controls,
+  caller pre-validation (sinks own their checks even when an earlier caller
+  validates for user feedback), downstream fallbacks, hidden ordering rules, or
+  unwritten input taboos.
+- **Application-internal modules (closed deployment and trust boundary):**
+  internal units of a single closed application (including `export`ed
+  composition or test seams) may rely on validation at the real entry boundary
+  or controlled operator configuration only when deployment excludes untrusted
+  local competing actors (e.g., a single-user private container). Validate once
+  at the real entry or sink boundary; omit duplicate internal checks and
+  deployment-unreachable local-attacker hardening. **Hard gate:** promoting an
+  internal unit to a public, reusable, or external-facing boundary immediately
+  requires full strict self-contained checks.
 
-At either tier, state material prerequisites and invariants. At strict
-boundaries, callers must be able to invoke supported operations without hidden
-ordering rules, unwritten input taboos, or downstream safeguards needed to
-avoid a local defect. An invalid state can be excluded only when a
-non-bypassable boundary genuinely prevents it: the module's own interface or
-type system cannot admit it (for example an opaque type constructed only by an
-owning parser); module-internal encapsulation gates every path through its own
-validating entrypoint; or an invoked runtime/dependency enforces the invariant
-before unsafe interpretation or effect and surfaces a failure the module
-translates cleanly. For application-internal modules, the real application
-entry boundary can also establish that exclusion; retain local checks for
-owned effects or a real path that bypasses it.
+At both tiers, make material prerequisites and invariants explicit, and exclude
+an invalid state only via a non-bypassable guarantee: (1) the interface/type
+system cannot admit it (e.g., an opaque type constructed only by an owning
+parser), (2) module-internal encapsulation gates every path through its own
+validating entrypoint, (3) an invoked runtime/dependency enforces it before
+unsafe interpretation or effect and surfaces a failure translated cleanly, or
+(4) for application-internal modules only, the real entry boundary enforces it
+while retaining local checks for owned effects and any bypassing path.
 
 ## Design for local change, testability, and replacement
 
-Give state, derived values, and side effects clear owners; trace what crosses
-each interface. Putting code in one file does not create locality if callers
-depend on hidden state or update order. A test that must coordinate unrelated
-global state or reach through callers into private implementation exposes a
-module boundary worth inspecting; testability does not require making every
-helper public.
+Assign clear owners to state, derived values, and side effects; co-location in
+one file does not create locality when callers rely on hidden state or update
+order. A test forced to coordinate unrelated global state or reach through
+callers into private internals signals a seam defect; testability does not
+require exporting private helpers.
 
-Dependency inversion can express a capability that a policy module needs while
-concrete dependencies supply it. A rate calculation can depend on a provider
-contract and exercise controlled rates; the real adapter needs separate
-relevant verification. The seam earns its place by isolating an established
-source of change or unpredictable input, not by putting an interface on every
-method.
-
-An implementation is replaceable when actual consumers can rely on the same
-contract while it changes. Walk through a plausible rewrite and check callers,
-persisted data, observable failures, and material performance constraints. Good
-boundaries do not excuse incomprehensible code or known correctness, data,
-performance, or platform-contract defects. Treat rough edges as bounded
-tradeoffs only after checking their effects.
+Use **dependency inversion** to isolate an established source of change or
+unpredictable input (verifying real adapters separately), not to wrap every
+method in an interface. Check replaceability by tracing a plausible rewrite
+against callers, persisted data, observable failures, and material performance
+constraints. Clean seams never excuse known correctness, data, performance, or
+platform-contract defects; accept rough edges only as verified, bounded
+tradeoffs.
 
 ## Measure depth by caller leverage
 
-A useful module gives callers meaningful capability while reducing concepts,
-coordination, policy, and failure handling they carry. It hides complexity that
-would otherwise repeat across callers. Depth is the relationship between caller
-value and interface burden, not implementation lines divided by interface lines.
-Extra states, configuration, exports, or policy that callers must also learn
-without receiving a current capability create fake depth.
+Design **deep modules** where depth measures caller capability gained relative
+to interface burden (concepts, coordination, policy, and failure handling
+hidden from callers), not implementation-to-interface line ratio. Extra states,
+configuration, exports, or policy callers must learn without new capability
+create **fake depth**.
 
-Assess extractions and splits across affected modules, types, exports, wiring,
-and call sites together: shrinking one file does not reduce system complexity
-if it moves equal or greater burden onto callers. Imagine deleting the module:
-if required knowledge and coordination would spread across callers, it
-concentrates useful complexity. If no caller loses a current capability, it may
-be pass-through or speculative. A thin adapter can still earn its place by
-isolating an external contract, translating failures or representations, or
-keeping technology volatility out of a deeper domain module.
+Audit splits across modules, types, exports, wiring, and call sites together
+using the deletion test: if deleting the module scatters required knowledge and
+coordination across callers, it holds useful complexity; if no caller loses a
+capability, it is pass-through or speculative—except thin adapters isolating an
+external contract, translating representations/failures, or shielding deeper
+domain modules from technology volatility.
 
 ## Retire obsolete symbols and paths safely
 
-Migrate all in-scope callers and delete superseded symbols, modules, or
-branches cleanly rather than leaving unrequested shims, pass-through re-exports,
-or live fallback wrappers. Establish reachability in two layers:
+Migrate all in-scope callers and delete superseded symbols, modules, and
+branches cleanly, leaving zero unrequested shims, pass-through re-exports, or
+live fallback wrappers. Verify reachability across both (1) static graphs
+(compiler/typechecker, LSP references, unused-symbol tools) and (2) repository
+text (dynamic lookups, reflection, string keys, config, scripts, templates,
+docs).
 
-1. Use compiler/typechecker diagnostics, LSP references, or deterministic
-   unused-symbol tools when available.
-2. Search repository text for dynamic lookups, reflection, string keys,
-   configuration, scripts, templates, and documentation outside static graphs.
-
-Verify contract equivalence across reachable paths and test-coverage blind
-spots; a green suite alone does not prove deletion is safe. If a public
-contract, exported package surface, discovered dynamic reference, or documented
-compatibility suggests a plausible external or runtime consumer outside local
-verification, preserve the uncertain path and report the obligation rather than
-deleting by guesswork.
-
-## References
-
-- Robert C. Martin, “Objects and Data Structures” and “Classes,” chapters 6
-  and 10 in _Clean Code: A Handbook of Agile Software Craftsmanship_, ISBN
-  978-0-13-235088-4.
-- [Philip Wadler, “The Expression Problem”](https://homepages.inf.ed.ac.uk/wadler/papers/expression/expression.txt)
-- [David L. Parnas, “On the Criteria To Be Used in Decomposing Systems into Modules”](https://doi.org/10.1145/361598.361623)
-- [John Ousterhout, _A Philosophy of Software Design_](https://web.stanford.edu/~ouster/cgi-bin/book.php)
-- [underreacted, “slop lasagna”](https://underreacted.leaflet.pub/3mdjygm2p5s2c)
+Confirm contract equivalence across reachable paths and test-coverage blind
+spots—a green test suite alone never proves deletion safe. **Hard gate:** when
+a public contract, exported package surface, dynamic reference, or documented
+compatibility indicates a plausible external or runtime consumer outside local
+verification, preserve the uncertain path and report the obligation.

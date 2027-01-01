@@ -2,52 +2,40 @@
 
 ## Scope
 
-Use this reference when forming a contribution candidate or assessing existing
-content. It supports workflow decisions about evidence-backed claim scope,
-reader needs, and organization across domains.
+Evidence-backed claim scope, independent reader needs, and cross-domain
+organization for contribution formation and existing-content reviews.
 
 ## When to update
 
-Update this reference when a contribution or review case exposes a missing
-distinction between source circumstances, supported claims, independent reader
-needs, or appropriate organization.
+Update when a contribution or review case exposes a missing distinction across
+source context, claims, reader needs, or organization.
 
 ## Assess each responsibility
 
-Treat the source scenario as the origin of evidence. It does not predetermine
-the claim's applicable range, readers, or final home. For each responsibility:
+Treat the source scenario strictly as evidence origin—it predetermines neither
+claim range, readers, nor home:
 
-1. Separate concrete observations, the explanation or invariant supporting
-   them, conditions necessary for that explanation to hold, and incidental
-   circumstances of the source. Keep necessary conditions in the claim.
-2. Actively investigate whether the explanation supports reader tasks outside
-   the source scenario. Identify what those readers must understand or decide,
-   their available context, and plausible existing owners. Test the proposed
-   range using applicable authoritative sources, established mechanisms, and
-   representative evidence. Similarity between scenarios alone establishes
-   only a hypothesis; missing evidence does not establish generality.
-3. Distinguish a supported broader claim, a claim that must retain its source
-   qualifiers, and an unverified extension. Broaden only as far as the evidence
-   supports, preserving applicability conditions and material uncertainty.
-   Reject unsupported extensions as contribution claims without discarding a
-   supported narrower responsibility.
-4. Compare the supported reader needs with existing content and routes. Decide
-   whether to retain, extend, split, merge, or move content from actual
-   responsibilities, independently useful reading needs, and maintenance
-   lifecycles. Broader applicability does not automatically require a general
-   document or separation of general and specific material. Possible future
-   reuse alone does not justify either operation.
+1. Separate observations, supporting mechanism/invariant, necessary holding
+   conditions (kept in claim), and incidental source details.
+2. Test applicability outside the source scenario: map external reader
+   decisions, context, and plausible owners; verify range via authoritative
+   sources, mechanisms, and representative evidence (similarity is only a
+   hypothesis; absent evidence never proves generality).
+3. Separate supported broader claims, source-qualified claims, and unverified
+   extensions: broaden strictly within evidence, keep holding conditions and
+   uncertainty, and reject unsupported extensions while keeping supported
+   narrower claims.
+4. Match supported reader needs to existing content/routes to retain, extend,
+   split, merge, or move by responsibility, independent reading need, and
+   lifecycle; broader applicability or speculative reuse alone never mandates a
+   split or new doc.
 
-When reviewing existing content, actively test whether its Scope, installed
-reading routes and consumers, body, and source-specific limits conceal an
-independently needed responsibility or impose an unsupported restriction. Use
-them as comparison evidence, not as a ceiling on the analysis. Scope/body
-agreement alone does not establish appropriate organization. Report an
-organizational defect only with a concrete reader need, supporting evidence,
-and coherent remedy; an analogous scenario or speculative reuse is
-insufficient.
+In existing-content reviews, test whether Scope, routes/consumers, body, and
+source limits hide an independent responsibility or impose an unsupported
+restriction (comparison evidence, never a ceiling; Scope/body agreement alone
+never proves organization). Report organizational defects only with concrete
+reader need, evidence, and coherent remedy.
 
-Finish with the supported scope and conditions, evidence for retaining or
-changing the organization, and unresolved hypotheses clearly distinguished.
-These analytical conclusions do not expand the consuming workflow's authority
-to edit, publish, or select review targets.
+Return supported scope/conditions, organizational evidence, and separated
+unresolved hypotheses; conclusions never expand workflow edit, publish, or
+target-selection authority.

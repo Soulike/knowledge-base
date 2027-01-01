@@ -16,196 +16,173 @@ or the evidence needed to verify them.
 
 ## Choose browser display and text conditions
 
-Browser layouts must preserve access to information and controls when valid
-content, available space, and text presentation change together; apply the
-[cross-platform joint-state model](../user-interface/layout-resilience.md#treat-content-space-and-text-presentation-as-joint-state).
-Pair difficult valid content, such as long filenames or large collections, with
-constrained space and relevant text settings.
+Browser layouts must preserve information and control access when valid content,
+available space, and text presentation change together; apply the
+[cross-platform joint-state model](../user-interface/layout-resilience.md#treat-content-space-and-text-presentation-as-joint-state)
+by pairing adverse valid content (such as long filenames or large collections)
+with constrained viewports and supported text settings.
 
-Use available CSS viewport width and height rather than physical pixels or a
-device name. Include narrow, wide, tall, and short presentations relevant to the
-interface: desktop windows and portrait monitors, phones and tablets in both
-orientations, and resized or split windows can supply different space. Choose
-breakpoints from the layout's needs and test immediately around each meaningful
-transition. Exercise resizing and orientation changes during a task, checking
+Size from CSS viewport width and height—never physical pixels or device
+names—covering narrow, wide, tall, and short presentations (desktop windows,
+portrait monitors, phones and tablets in both orientations, split and resized
+windows). Derive breakpoints from layout needs, test immediately around each
+transition, and verify that mid-task resizing and orientation changes preserve
 input, selection, focus, and access to the next action.
 
-Treat the following mechanisms separately:
+Treat browser and OS text-scaling mechanisms separately—passing one does not
+establish another:
 
-| Mechanism                 | Relevant effect and verification                                                                                                                                                                        |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Browser default font size | Changes the user-agent font-size baseline. Author-specified root or text sizes can prevent it from influencing the page. Check that representative text responds to the supported preference.           |
-| Browser minimum font size | Can enlarge smaller text without scaling all text or font-relative container dimensions proportionally. Check the rendered text and surrounding layout together.                                        |
-| Text-only resizing        | Enlarges text through a browser-specific facility while available layout space may remain different from full-page zoom. Exercise that facility where supported.                                        |
-| Full-page zoom            | Changes presentation scale and the effective CSS space used for layout. Check text enlargement, reflow, breakpoints, and composed tasks at actual browser zoom settings.                                |
-| OS text preferences       | Browser and platform support determine whether and how they affect Web content. Verify the supported mechanism on the target environment rather than assuming a system setting always changes the page. |
-
-[Chrome's settings guidance](https://support.google.com/chrome/answer/96810?hl=en&co=GENIE.Platform%3DDesktop)
-distinguishes font preferences and page zoom, and notes that some sites prevent
-font preferences from taking effect.
-[W3C's Resize Text guidance](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)
-identifies text-only resizing as a user-agent scaling mechanism. Safari's
-[website-size control](https://support.apple.com/guide/iphone/customize-your-safari-settings-iphb3100d149/ios)
-is documented as Page Zoom. These controls are evidence of distinct browser
-facilities, not proof that the page honors every user preference.
+- **Browser default font size:** Shifts the user-agent baseline; author-fixed
+  root or text sizes block it. Verify representative text responds.
+- **Browser minimum font size:** Enlarges smaller text without scaling all text
+  or font-relative container sizes proportionally. Verify text and surrounding
+  layout together.
+- **Text-only resizing:** Enlarges text via a browser facility while available
+  layout space differs from full-page zoom. Exercise directly where supported.
+- **Full-page zoom:** Changes both presentation scale and effective CSS layout
+  space. Check enlargement, reflow, breakpoints, and composed tasks at actual
+  zoom settings.
+- **OS text preferences:** Browser and platform support determine whether and
+  how OS settings reach Web content; verify on the target environment rather
+  than assuming pass-through.
 
 ## Preserve the user's text-size baseline
 
-Prefer typography derived from the user's default size: preserve the root's
-default font size, use suitable relative sizes, and allow text-bearing regions
-to wrap or grow. Explicitly fixing the root to `16px` also fixes the basis of
-`rem`; using `rem` elsewhere then does not restore the user's default. The
-[font-size definition](https://www.w3.org/TR/css-fonts-3/#font-size-prop)
-and [font-relative lengths](https://www.w3.org/TR/css-values-4/#font-relative-lengths)
-explain these relationships. Inspect form-control fonts as well as surrounding
-text; inheritance can be appropriate when controls should share the page's
-type scale.
-
-Font-relative dimensions help express relationships, but content must still
-have room to grow. The
-[font-relative sizing rules](https://www.w3.org/TR/css-values-4/#font-relative-lengths)
-apply minimum-font restrictions to used sizes without changing the resolution
-of font-relative lengths in properties. A container
-with a fixed `rem` height can therefore clip text even when both use relative
-units. Prefer content-driven heights or an intentional, usable scrolling region
-and check the actual result.
-
-Fluid typography needs a user-relative baseline and verification of its effective
-enlargement. Pure viewport units can counteract zoom; W3C's
-[F94](https://www.w3.org/WAI/WCAG22/Techniques/failures/F94) describes this failure
-and its conditions. A mixed formula can respond to default font preferences
-without increasing proportionally:
-
-```css
-.heading {
-  font-size: clamp(1rem, 0.75rem + 1vw, 2rem);
-}
-```
-
-At a fixed 800 CSS px width, root sizes of 16px and 32px yield 20px and 32px
-for this example. The relative component is useful, but the formula alone does
-not establish 200% text enlargement. Check bounds, media-query overrides, and
-actual scaling throughout the supported range.
-
-For OS text settings, evaluate supported mechanisms and their fallback.
-[Chrome's OS text-scale guidance](https://developer.chrome.com/docs/modern-web-guidance/guides/accessibility/respect-os-text-scale)
-describes opting in with `<meta name="text-scale" content="scale">`.
-Its semantics are defined in the work-in-progress
-[CSS Fonts Level 5](https://www.w3.org/TR/css-fonts-5/), and
-[MDN's reference](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/text-scale)
-explains changes to existing automatic text-sizing behavior. Check current
-target-browser support and the maximum effective setting before adopting it.
-On unsupported environments, continued manual zoom access does not establish
-that the OS preference is being honored.
+- **User-relative root:** Preserve the root's default font size, use relative
+  sizes, and let text-bearing regions wrap or grow. Pinning root font size
+  (such as `html { font-size: 16px }`) fixes `rem` so `rem` elsewhere cannot
+  restore the user's default
+  ([CSS Fonts 3](https://www.w3.org/TR/css-fonts-3/#font-size-prop),
+  [CSS Values 4](https://www.w3.org/TR/css-values-4/#font-relative-lengths)).
+  Check form-control font inheritance alongside body copy.
+- **Minimum-font vs. `rem` trap:** Per
+  [CSS Values 4](https://www.w3.org/TR/css-values-4/#font-relative-lengths),
+  minimum-font limits apply to _used_ sizes without changing how `rem` or `em`
+  resolve on container properties, so a fixed `rem` height container can still
+  clip enlarged text. Use content-driven heights or an intentional usable
+  scrolling region.
+- **Fluid typography traps:** Pure viewport units counteract zoom
+  ([WCAG F94](https://www.w3.org/WAI/WCAG22/Techniques/failures/F94)). Even a
+  mixed formula such as `font-size: clamp(1rem, 0.75rem + 1vw, 2rem)` can fall
+  short of 200% enlargement: at 800 CSS px width, root sizes of 16px and 32px
+  yield 20px and 32px (160%). Verify bounds, media-query overrides, and actual
+  scaling across the supported range.
+- **OS text-scale opt-in:** `<meta name="text-scale" content="scale">`
+  ([Chrome guidance](https://developer.chrome.com/docs/modern-web-guidance/guides/accessibility/respect-os-text-scale),
+  [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/text-scale),
+  work-in-progress [CSS Fonts 5](https://www.w3.org/TR/css-fonts-5/)) alters
+  automatic text-sizing behavior. Check current target-browser support and the
+  maximum effective setting before adopting; continued manual zoom access on
+  unsupported browsers does not establish OS-preference support.
 
 ## Apply the display criteria separately
 
-Use the relevant WCAG 2.2 AA criteria as a baseline, keeping their conditions and
-exceptions distinct from broader engineering recommendations:
+Treat these WCAG 2.2 AA criteria as independent baseline outcomes (distinct from
+broader engineering support for every browser text setting):
 
-| Criterion                                                                             | Required outcome                                                                                                                                                                                                                                                                                                                             |
-| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Resize Text, 1.4.4](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)    | Text can be enlarged without assistive technology up to 200% without loss of content or functionality, except captions and images of text. At least one supported scaling mechanism can satisfy this criterion; that does not establish support for every user text setting.                                                                 |
-| [Reflow, 1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)             | Ordinary vertically scrolling content works at an equivalent width of 320 CSS px, and horizontally scrolling content at an equivalent height of 256 CSS px, without loss or required scrolling in two dimensions. Content whose meaning or use requires a two-dimensional layout has an exception.                                           |
-| [Orientation, 1.3.4](https://www.w3.org/WAI/WCAG22/Understanding/orientation.html)    | Viewing and operation are not restricted to one orientation unless that orientation is essential. Independently check usable layout at the resulting width and height.                                                                                                                                                                       |
-| [Text Spacing, 1.4.12](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) | Without changing other styles, overriding line height to 1.5 times font size, paragraph-after spacing to 2 times, letter spacing to 0.12 times, and word spacing to 0.16 times preserves content and functionality. Apply the relevant properties for the language and script. These are override conditions, not prescribed default styles. |
+- **[Resize Text, 1.4.4](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html):**
+  Enlarge text up to **200%** without assistive technology and without losing
+  content or function; **exceptions:** captions and images of text. Satisfying
+  via one scaling mechanism does not prove support for every text preference.
+- **[Reflow, 1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html):**
+  Vertical-scroll content works at **320 CSS px** equivalent width and
+  horizontal-scroll content at **256 CSS px** equivalent height without loss or
+  2D scrolling; **exception:** content requiring 2D layout for usage or meaning
+  (such as maps or data tables).
+- **[Orientation, 1.3.4](https://www.w3.org/WAI/WCAG22/Understanding/orientation.html):**
+  Do not lock to one orientation unless essential; independently verify usable
+  layout at both resulting width and height combinations.
+- **[Text Spacing, 1.4.12](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html):**
+  Override-only check (never prescribed defaults): line height **1.5×**,
+  paragraph-after **2×**, letter spacing **0.12×**, word spacing **0.16×** font
+  size (relevant properties for the language/script) without losing content or
+  function.
 
-The Reflow conditions are not a universal 320 by 256 test rectangle. A viewport
-starting at 1280 CSS px wide becomes equivalent to 320 CSS px at 400% page zoom;
-text enlargement is a separate requirement. Maps or data tables can require
-two-dimensional scrolling, but the exception does not automatically cover the
-rest of the page or ordinary content within individual table cells. Keep such
-scrolling local where practical and check surrounding content's reflow.
+**Display-criteria traps:**
 
-Respect relevant supported text preferences as an engineering goal in addition
-to these minimum criteria. A narrow viewport does not replace a text-setting
-test, and a successful zoom test does not establish default- or minimum-font
-behavior. Apply spacing overrides simultaneously and to each materially
-different responsive layout, as illustrated by
-[C36](https://www.w3.org/WAI/WCAG22/Techniques/css/C36).
+- Reflow is **not** a universal 320×256 test rectangle: a 1280 CSS px viewport
+  at 400% page zoom equals 320 CSS px wide, and text enlargement stays a
+  separate check.
+- Reflow's 2D-layout exception does not exempt surrounding page regions or
+  ordinary content inside individual table cells; keep 2D scrolling local where
+  practical and verify surrounding reflow.
+- Apply Text Spacing overrides **simultaneously** across every materially
+  different responsive layout ([WCAG C36](https://www.w3.org/WAI/WCAG22/Techniques/css/C36)).
+- A narrow viewport never substitutes for a text-setting test, and a passing
+  zoom test never establishes default- or minimum-font behavior.
 
 ## Constrain CSS boundaries and preserve information access
 
-Preserve access through the composed surface, including adjacent actions and
-overflow regions, using the
-[whole-surface and collection-access model](../user-interface/layout-resilience.md#adapt-the-whole-surface-and-preserve-the-task).
-In small or zoomed viewports, persistent chrome may consume the space needed by
-the task; the
-[Reflow guidance](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
-recommends adapting those regions, such as using normal flow or an accessible
-way to change their display.
+Apply the
+[whole-surface and collection-access model](../user-interface/layout-resilience.md#adapt-the-whole-surface-and-preserve-the-task)
+through composed DOM and CSS boundaries. In small or zoomed viewports, adapt
+persistent chrome (for example, normal flow or an accessible display toggle) so
+it does not starve task space.
 
-Several CSS mechanisms can make a locally plausible repair incomplete:
+**CSS containment traps:**
 
-- A flex item's automatic minimum can be content-based on its main axis,
-  depending on overflow and other constraints. An explicit zero minimum on the
-  axis that must shrink, such as `min-inline-size: 0` for a row label, is one
-  possible remedy. It does not decide how remaining content is presented. See
-  [Flexbox automatic minimum sizing](https://www.w3.org/TR/css-flexbox-1/#min-size-auto).
-- A bare `1fr` grid track has an automatic minimum. An intentional
-  `minmax(0, 1fr)` can remove that floor; the item minimum and content overflow
-  still matter. See [grid track sizing](https://www.w3.org/TR/css-grid-2/#track-sizes).
-- A popup needs room for its label, padding, indentation, icons, and actions.
-  A child maximum or ellipsis does not cap the composed popup or keep its anchor
+- **Flex automatic minimum:** Flex items default to a content-based minimum on
+  the main axis ([CSS Flexbox 1](https://www.w3.org/TR/css-flexbox-1/#min-size-auto)).
+  Setting `min-inline-size: 0` (or the shrinking axis equivalent) allows
+  shrinking without itself choosing how overflow is presented.
+- **Grid `1fr` floor:** Bare `1fr` carries an automatic content minimum
+  ([CSS Grid 2](https://www.w3.org/TR/css-grid-2/#track-sizes)). `minmax(0, 1fr)`
+  removes the track floor, while item minimums and content overflow still apply.
+- **Composed popups:** A child max-width or ellipsis neither caps the composed
+  popup (including padding, indentation, icons, and actions) nor keeps anchor
   placement inside the viewport.
+- **`text-overflow: ellipsis`:** Affects rendering only inside a block container
+  whose overflow is not `visible`
+  ([CSS Overflow 3](https://www.w3.org/TR/css-overflow-3/#text-overflow)); it
+  does not constrain ancestors or prevent wrapping.
 
-`text-overflow: ellipsis` affects rendering in a block container whose overflow
-is not visible. It does not itself constrain ancestors or prevent wrapping;
-the [overflow specification](https://www.w3.org/TR/css-overflow-3/#text-overflow)
-separates that rendering from layout. Choose the outer size and placement,
-allow appropriate descendants to shrink, and use wrapping, restructuring,
-truncation, or scrolling that preserves the required information and actions.
+**Web previews, disclosure, and accessible names:**
 
-For a bounded Web preview, select items through
-[user-centered information hierarchy](../user-interface/user-centered-information-hierarchy.md);
-show an accurate total and a usable route to remaining items. Use
-[pagination](https://design-system.service.gov.uk/components/pagination/)
-when dividing the set improves usability or performance. For expand/collapse,
-preserve state and follow the WAI-ARIA
-[disclosure pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/).
-
-Preserve the complete accessible name when it identifies an item's action or
-destination. CSS-only ellipsis normally retains the full name when that name
-comes from unchanged DOM text, but role-specific rules, hidden content, or an
-overriding naming source can change it. Follow
-[accessible-name computation](https://www.w3.org/TR/accname-1.2/#computation-steps)
-and retain visible label wording as required by
-[Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name).
-
-For essential visually shortened values, the HTML
-[`title` attribute](https://html.spec.whatwg.org/multipage/dom.html#the-title-attribute)
-is advisory and may supplement access, but a pointing-only title or tooltip
-cannot be the sole carrier of essential information. Check discoverability and
-operation on the required input and assistive-technology paths.
+- Select bounded preview items via
+  [user-centered information hierarchy](../user-interface/user-centered-information-hierarchy.md),
+  displaying an accurate total and a usable route to remaining items. Use
+  pagination when dividing the set improves usability or performance, and follow
+  the [WAI-ARIA disclosure pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/)
+  with preserved state for expand/collapse.
+- CSS-only ellipsis usually keeps full unchanged DOM text in the accessible
+  name, **except** role-specific rules, hidden content, or overriding naming
+  sources can alter it ([AccName 1.2](https://www.w3.org/TR/accname-1.2/#computation-steps)).
+  Preserve visible label wording per
+  [Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name).
+- The HTML
+  [`title` attribute](https://html.spec.whatwg.org/multipage/dom.html#the-title-attribute)
+  is advisory and its tooltip presentation is browser- and input-dependent
+  (often unavailable on keyboard-only or touch paths); never rely on `title` or
+  a pointer-only tooltip as the sole carrier for essential visually shortened
+  values, and verify discoverability and operation across supported input and
+  assistive-technology paths.
 
 ## Verify browser rendering and the actual task
 
-Use [layout-stage and evidence criteria](../user-interface/layout-resilience.md#carry-the-model-through-design-testing-and-review)
-to assess what browser evidence supports each claim. Check ordinary and adverse
-valid content at layout transitions and in constrained widths and heights.
+Apply
+[layout-stage and evidence criteria](../user-interface/layout-resilience.md#carry-the-model-through-design-testing-and-review)
+with browser-specific measurement boundaries:
 
-A DOM/ARIA or component test can verify names and roles; intrinsic sizing,
-fonts, composed height, scrolling, clipping, popup placement, and responsive
-layout need a real rendering engine. A component test can run in a browser;
-add an application journey when wiring or surrounding presentation participates
-in the fault.
-
-Use a supported browser setting or isolated profile for font-preference tests,
-with a control showing that the preference actually took effect. Measure text
-and containers; changing an author CSS value alone does not test the browser's
-default- or minimum-font mechanism. Exercise actual zoom facilities where they
-are the subject of the claim. A resized viewport, CSS zoom, or changed device
-pixel ratio supplies different evidence and must be identified as such.
-
-Check relevant full bounds against the owning surface, placement, adjacent
-controls, and the intended overflow policy. Partial viewport intersection does
-not establish containment or operation. Client and scroll dimensions can detect
-unintended overflow, but a deliberately truncated label can legitimately have
-scroll width larger than client width.
-
-Account for test-tool automatic scrolling when investigating pointer
-reachability: establish whether the user's supported path can expose and
-operate the control. A browser accessibility-tree snapshot does not establish
-actual assistive-technology behavior. Record browser and platform, CSS
-dimensions, content, text and zoom settings, input paths, emulation, observed
-outcomes, and coverage gaps.
+- **Renderer boundary:** DOM/ARIA and component tests establish exposed
+  semantics (such as names, roles, states, content, ordering, and disclosure)
+  and exercised behavior, while intrinsic sizing, fonts, composed height,
+  scrolling, clipping, popup placement, and responsive layout require a real
+  rendering engine (plus an application journey when wiring or surrounding
+  chrome participates).
+- **Real browser preferences vs. substitutes:** Test font preferences through a
+  supported browser setting or isolated profile with a control confirming the
+  setting took effect—changing author CSS does not test UA default- or
+  minimum-font mechanisms. Exercise actual browser zoom when claiming zoom
+  support; viewport resizing, CSS `zoom`, and device pixel ratio changes supply
+  different evidence and must be identified separately.
+- **Geometry and overflow traps:** Check full bounds against the owning surface
+  and adjacent controls (partial viewport intersection proves neither
+  containment nor operability). Interpret `scrollWidth > clientWidth` against
+  intended policy, since deliberately truncated labels legitimately have hidden
+  overflow.
+- **Automation and AT limits:** Account for test-tool automatic scrolling when
+  evaluating pointer reachability—confirm the user's real supported path exposes
+  and operates the control. Browser accessibility-tree snapshots do not
+  establish real assistive-technology behavior. Record browser and platform, CSS
+  dimensions, content, text and zoom settings, input paths, emulation, observed
+  outcomes, and coverage gaps.

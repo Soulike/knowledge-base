@@ -51,32 +51,37 @@ Review every applicable repository-specific dimension:
    boundaries, symmetric downstream-project independence and domain-model
    neutrality, product-interface isolation, and the dependency-boundary and
    one-way delegation rule for repository-maintenance workflows.
-2. Artifact necessity, consolidation, and context-budget discipline for every
-   added or expanded Knowledge leaf, Skill, Skill reference, or repository
-   instruction—verifying independent ownership versus consolidation into an
-   existing owner and applying
+2. Artifact necessity, consolidation, information density, non-procedural
+   reference/Knowledge form, selective external linking, and context-budget
+   discipline for every added or expanded Knowledge leaf, Skill, Skill
+   reference, or repository instruction—verifying independent ownership versus
+   consolidation into an existing owner and applying
    [Establish necessity and choose the simplest sound design first](knowledge-base/plugins/knowledge-base/references/foundation/maintained-artifact-coherence.md#establish-necessity-and-choose-the-simplest-sound-design-first),
    [Justify the maintained document](knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#justify-the-maintained-document),
+   [Calibrate information density](knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#calibrate-information-density),
+   [Establish authority and evidence](knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#establish-authority-and-evidence),
    and
-   [Documentation and Agent guidance checklist](knowledge-base/plugins/knowledge-base/references/code-review/checklists/docs-and-agent-guidance.md)
-   for stale caches, rule duplication, verifiable no-ops, and low-signal
-   filler. For every added or expanded Knowledge leaf, enforce the
-   [frontier-model default admission gate](knowledge-base/AGENTS.md#frontier-model-default-admission-gate).
-3. Content clarity, hidden prerequisites, omitted reasoning, boundary
+   [Documentation and Agent guidance checklist](knowledge-base/plugins/knowledge-base/references/code-review/checklists/docs-and-agent-guidance.md).
+   For every added or revised Knowledge leaf, enforce the
+   [frontier-model default admission gate](knowledge-base/AGENTS.md#frontier-model-default-admission-gate)
+   and [plugin Knowledge rules](knowledge-base/AGENTS.md#knowledge).
+3. Content clarity, non-standard prerequisites, omitted reasoning, boundary
    ambiguity, and suitability for intended readers using
-   [Maintained document quality](knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#validate-the-result)
-   and, for Skills,
+   [Maintained document quality](knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#validate-the-result),
+   [Reader understanding](knowledge-base/AGENTS.md#reader-understanding), and,
+   for Skills,
    [review the composed bundle](knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md#review-the-composed-bundle)
    alongside
    [Prove Handbook and Workflow behavior](.agents/skills/maintain-knowledge-base/references/maintain-skill.md#prove-handbook-and-workflow-behavior)
    for Knowledge-plugin Knowledge reading and package traces.
 4. Independent probe-coverage evaluation under the shared standard in
-   [Verify reader understanding](knowledge-base/plugins/knowledge-base/references/agents/reader-understanding.md):
+   [Verify reader understanding](knowledge-base/plugins/knowledge-base/references/agents/reader-understanding.md)
+   and [Reader understanding](knowledge-base/AGENTS.md#reader-understanding):
    skip extra probe requests for clear, low-risk, or adequately probed diffs,
    and avoid boilerplate probe demands. Request a targeted probe only when the
    diff exhibits a concrete trigger ambiguity or an unverified
-   implicit-premise blind spot, identifying that exact scenario or passage
-   rather than requesting a broad multi-scenario test suite.
+   implicit-premise or boundary blind spot, identifying that exact scenario or
+   passage rather than requesting a broad multi-scenario test suite.
 5. Packaging and delivery completeness across affected plugin, marketplace,
    manifest, version, reference, installation, and automation paths.
 6. Applicable

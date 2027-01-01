@@ -41,9 +41,19 @@ except commands explicitly run from the repository root.
    parent for assessment-only work; resume below only when edits are
    authorized.
 5. Apply the parent-selected disposition to each affected responsibility unit in
-   `knowledge/`, delegating revision coherence, in-place replacement, and
-   reader-facing clarity one-way to
-   [Maintained document quality](../../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent).
+   `knowledge/`, delegating information-density calibration, selective
+   on-demand external linking, authoring-provenance separation, in-place
+   revision coherence, and reader-facing clarity one-way to
+   [Calibrate information density](../../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#calibrate-information-density),
+   [Establish authority and evidence](../../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#establish-authority-and-evidence),
+   and
+   [Keep revisions coherent](../../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent),
+   and applying
+   [plugin Knowledge authoring rules](../../../../knowledge-base/AGENTS.md#knowledge)
+   and the
+   [frontier-model default admission gate](../../../../knowledge-base/AGENTS.md#frontier-model-default-admission-gate)
+   for Tier 2 reminder form, Tier 3 empirical/protocol precision, and
+   non-procedural Knowledge boundaries.
 6. Give every Markdown document under `knowledge/`, including
    `knowledge/index.md`,
    the preface defined in [Knowledge document preface](#knowledge-document-preface).
@@ -236,7 +246,12 @@ version can be evergreen even though version availability changes frequently.
 For a source index, treat each question-to-source mapping, including its link,
 as a substantive claim. Classify the index as `time-sensitive` when ordinary
 external changes can move, replace, or invalidate those sources, even if the
-method of consulting current authoritative sources is durable.
+method of consulting current authoritative sources is durable. Naming canonical
+concepts or citing selective on-demand authoritative links inside an
+`evergreen` leaf keeps it `evergreen` whenever its own substantive claims
+remain durable across ordinary external change; classify as a `time-sensitive`
+source index only when question-to-source mapping is itself a substantive claim
+of the leaf.
 
 ## Handbook routes
 

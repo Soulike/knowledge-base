@@ -30,19 +30,20 @@ under `.agents/`, delegating one-way to general-purpose craft in
 ## Reader understanding
 
 Write Knowledge, Workflow Skills, Handbook Skills, and Skill references for
-both humans and Agents with different background knowledge and comprehension
-abilities. Assume readers have the subject's stated prerequisites, but have not
-participated in authoring and do not know internal terminology. Supply the
-context they need using
-[Maintained document quality](plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#design-for-reader-use).
-The author's ability to understand a passage does not establish that its readers
-can understand or apply it.
+humans and Agents with varied comprehension abilities. Treat established
+discipline fundamentals and widely recognized canonical concepts for the
+subject's audience as stated reader prerequisites, while assuming readers did
+not participate in authoring and do not know internal terminology. Supply
+non-obvious boundaries and context via
+[Maintained document quality](plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#design-for-reader-use);
+author comprehension alone never proves reader usability.
 
-Assess whether a change warrants a weak-model or blind probe using
-[Verify reader understanding](plugins/knowledge-base/references/agents/reader-understanding.md)
-to catch hidden prerequisites, ambiguous boundaries, or trigger confusion before
-pull-request review. Low-risk edits skip probing; final suitability and
-semantic review happens in pull-request AI review.
+Assess probe risk with
+[Verify reader understanding](plugins/knowledge-base/references/agents/reader-understanding.md),
+focusing weak-model or blind probes on non-obvious boundaries, applicability
+conditions, exceptions, traps, or trigger confusion before pull-request review.
+Low-risk edits skip probing; pull-request AI review owns final suitability and
+semantic checks.
 
 ## Knowledge
 
@@ -50,60 +51,70 @@ Each plugin's `knowledge/` directory (starting with the base plugin's
 [knowledge/](plugins/knowledge-base/knowledge/)) contains canonical Knowledge
 organized by domain. A leaf's concrete reading need must follow from the user's
 work, subject, or current material before a Workflow Skill makes the decisions
-that the understanding informs. Removing every consuming Workflow or Handbook
-must not remove that reason to read it.
+that the understanding informs; removing every consuming Workflow or Handbook
+must preserve that reading reason.
+
+Canonical Knowledge supplies non-procedural understanding—judgment criteria,
+invariants, applicability boundaries, hard gates (safety, security,
+trust-boundary, or explicit-user-approval gates), and failure modes—leaving
+step-by-step execution workflows to Workflow Skills and Agent judgment.
+Calibrate exposition density and keep external links selective for on-demand
+lookup or required provenance per
+[Calibrate information density](plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#calibrate-information-density)
+and
+[Establish authority and evidence](plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#establish-authority-and-evidence).
 
 Keep each plugin's `knowledge/index.md` (such as the base plugin's
 [knowledge/index.md](plugins/knowledge-base/knowledge/index.md)) as that
-plugin's complete maintenance inventory of Knowledge. List every leaf directly
-with its `time-sensitive` or `evergreen` Knowledge Type. Catalog link labels use
-plugin-root-relative paths; their targets resolve relative to the catalog file.
-Use subdirectories for organization rather than nested catalogs. An optional
-Skill-only plugin with no Knowledge leaves (such as
+plugin's complete maintenance inventory of Knowledge, listing every leaf
+directly with its `time-sensitive` or `evergreen` Knowledge Type (plugin-root-relative
+link labels, catalog-relative targets, domain subdirectories without nested
+catalogs). An optional Skill-only plugin with no Knowledge leaves (such as
 [`utilities`](plugins/utilities/README.md)) may omit `knowledge/` and its
-catalog while still passing Skills-directory and isolation validation.
+catalog.
 
 Every leaf must remain reachable from at least one installed Plugin entrypoint,
-Workflow Skill, or Handbook Skill in the same plugin package through direct
-package-local Markdown links and eligible packaged references (including
-packaged domain Handbooks in a Plugin entrypoint's or multi-domain Handbook
-Skill's local `references/` directory). Runtime
-traversal stops at Knowledge; Catalog membership, repository-maintenance
-content, tests, research, README files, sibling plugins, and links between
-Knowledge leaves do not establish an installed reading route. The required
-`pnpm knowledge:check` command enforces this contract across every
-marketplace-registered plugin, and also rejects unlinked Markdown files and
-nested `SKILL.md` entrypoints inside `skills/*/references/`.
+Workflow Skill, or Handbook Skill in the same plugin package via package-local
+Markdown links and eligible packaged references (including packaged domain
+Handbooks in `skills/<entrypoint>/references/`). Runtime traversal stops at
+Knowledge; Catalog membership, repository-maintenance content, tests, research,
+READMEs, sibling plugins, and Knowledge-to-Knowledge links do not establish an
+installed reading route. `pnpm knowledge:check` enforces this contract across
+marketplace plugins and rejects unlinked Markdown files and nested `SKILL.md`
+entrypoints inside `skills/*/references/`.
 
 Each leaf must supply enough context for its independent reading responsibility
-and for every complete-file or context-sufficient-section route that selects
-it. Do not add `Related Knowledge`, `See also`, or similar leaf indexes. For a
-claim that depends on another leaf, state the relied-upon conclusion as a
-brief local premise with an inline link where the dependency is applied. Give
-focused readers the condition that determines the specialized choice; the target
-owns its full rule, rationale, and examples. Keep the premise when a Handbook
-co-selects the owner. A context-sufficient section supplies it where it applies
-the dependency, so a reader entering that section can make the specialized
-choice.
+and every complete-file or context-sufficient-section route selecting it. Omit
+`Related Knowledge`, `See also`, or leaf indexes. When a claim depends on
+another leaf, state the relied-upon conclusion and the condition determining
+the specialized choice as a brief local premise with an inline link where
+applied; the target owns its full rule, rationale, and examples. Keep the
+premise even when a Handbook co-selects the owner, and supply it in any
+context-sufficient section applying the dependency.
 
 ### Frontier-model default admission gate
 
-Alongside the independent reading reason and semantic ownership checks, apply
-this frontier-model default (no-op) admission check to every proposed or
-existing leaf:
+Apply this frontier-model default (no-op) admission check alongside independent
+reading reason and semantic ownership to every proposed or existing leaf:
 
-1. **Reject or retire:** frontier coding Agents already apply the guidance
-   reliably without prompting, the subject is outside target Agent work (for
-   example, offline work requiring a human operator), or it duplicates an
-   existing leaf that owns the same subject responsibility.
-2. **Known by frontier models when quizzed, but frequently forgotten or violated
-   during real execution:** eligible at its own semantic owner; keep it concise
-   as a reminder rather than paraphrasing a textbook or official guide.
-3. **Non-obvious empirical, platform, protocol, or post-cutoff fact not reliably
-   known from model defaults:** eligible for substantive Knowledge coverage.
+1. **Reject or retire:** frontier coding Agents apply the guidance reliably
+   without prompting, the subject falls outside target Agent work (such as
+   offline human-operator work), or it duplicates an existing semantic owner.
+2. **Tier 2 — reminder form (known when quizzed, frequently forgotten or
+   violated during execution):** eligible at its semantic owner as a
+   high-density reminder—concise decision heuristics, applicability boundaries,
+   execution traps, and failure modes naming canonical concepts and linking
+   selectively on demand when lookup replaces lengthy exposition.
+3. **Tier 3 — empirical/protocol form (non-obvious empirical, platform,
+   runtime, protocol, version, or post-cutoff fact):** eligible for
+   full-precision coverage retaining every quirk, threshold, error distinction,
+   version caveat, and evidence boundary in tight prose, with selective links
+   to primary sources for on-demand lookup or required provenance.
 
-For borderline claims, use evidence from real execution: knowing an answer when
-quizzed does not establish that it is applied reliably without prompting.
+Mixed leaves pair reminder density in conceptual principle sections with full
+precision in empirical, platform, runtime, or protocol sections. For borderline
+claims, use real-execution evidence: quiz recall does not establish reliable
+unprompted application.
 
 ## Skills and references
 

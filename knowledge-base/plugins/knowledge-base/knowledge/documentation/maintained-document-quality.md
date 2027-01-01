@@ -2,232 +2,169 @@
 
 ## Scope
 
-This document defines the durable quality model for maintained factual,
-explanatory, and instructional documents whose value depends on reliable
-information, understanding, retrieval, or correct action. It covers why a
-document should exist, what it may authoritatively own, how its form should fit
-its readers' use, and how to keep and validate it through its useful life. It
-covers maintained information; creative writing and pure persuasion have their
-own artistic and rhetorical quality models.
+Durable quality model for maintained factual, explanatory, and instructional
+documents whose value depends on reliable information, understanding,
+retrieval, or correct action: existence justification, authoritative ownership,
+information density, reader-use design, revision coherence, and reader
+validation (creative writing and pure persuasion have separate models).
 
 ## When to update
 
-Update this document when evidence changes the durable relationship among
-reader needs, document purpose, authority and evidence, information
-architecture, maintenance lifecycle, or reader validation within this scope.
+Update when evidence changes durable relationships among reader needs, document
+purpose, authority and evidence, information density, information architecture,
+maintenance lifecycle, or reader validation.
 
 ## Justify the maintained document
 
-A maintained document is justified by a recurring reader and use, information
-the reader cannot recover reliably from existing sources, and a meaningful
-mistake, misunderstanding, or blocked action the document can prevent. Define
-the reader by their goal, prior knowledge, context, and constraints rather than
-by a role label alone. State or make evident what the document covers and which
-reader outcome it supports.
+Justify a document by a recurring reader and use, information not reliably
+recoverable from existing sources, and a concrete mistake, misunderstanding, or
+blocked action prevented. Define readers by goal, prior knowledge, context, and
+constraints beyond a role label, surfacing scope and supported outcomes early.
 
-Prefer no new document when a current authoritative source already satisfies
-the need. Otherwise choose the lightest maintained form that makes the needed
-information reliable and usable. Include sections, paragraphs, and caveats when
-they earn their reader-attention and maintenance cost for a concrete reader
-decision.
-
-Document form follows purpose. Tutorials guide learning; how-to guides support
-a known goal; reference supports authoritative lookup; explanations build
-understanding of concepts and relationships. Each section in a larger
-publication should retain a clear reader purpose.
+Skip creating a document when a current authority already meets the need;
+otherwise choose the lightest reliable maintained form. Every section,
+paragraph, and caveat earns its attention and maintenance cost by adding
+decision or recall value beyond stated reader prerequisites. Match form to
+purpose (Diátaxis: tutorial, how-to, reference, explanation); sections in
+larger publications keep distinct reader purposes.
 
 ## Establish authority and evidence
 
-Every material fact, rule, decision, or explanation needs an appropriate
-authority: direct observation, a controlled source, primary evidence, an
-applicable rule, or qualified subject judgment. Determine which source should
-change when the information changes. Let the document state a claim only when
-it owns that claim; otherwise link readers to the authoritative source.
+Back every material fact, rule, decision, or explanation with an authority
+(observation, controlled source, primary evidence, applicable rule, or
+qualified judgment). Identify which source changes when a fact changes; own
+claims only where authoritative, and link external authorities otherwise.
 
-A generated view can project facts from another source when generation is part
-of the same update path. It remains evidence of that source at generation time,
-not independent authority for missing or editorially unsuitable information. A
-source index similarly owns question-to-source routing while the linked sources
-own the answers.
-
-Authoring evidence and reader-facing content have different responsibilities.
-Research, source collection, review evidence, rejected alternatives, drafts,
-one-time plans, rollout status, investigations, and task history may justify
-what an author writes without belonging in the maintained document. Promote
-only durable conclusions or constraints into reader-facing documentation unless
-the intended reader needs specific provenance to find, understand, judge,
-maintain, or act on the document's content. When traceability is itself part of
-the document's responsibility, include only the provenance needed for that use
-rather than reproducing the research process.
-
-Distinguish established facts and requirements from interpretation, examples,
-uncertainty, and preference. When readers must evaluate an analytical result,
-expose the material evidence, assumptions, method, limitations, and uncertainty
-needed to judge it. Scale subject-matter and evidence review to the information's
-importance, volatility, and consequences.
+- **Generated views and source indexes:** Generated views project source facts
+  when generation shares the update path—generation-time evidence, never
+  independent authority for omitted semantics or unsuitable detail. Source
+  indexes own question-to-source routing while linked sources own the answers.
+- **Authoring provenance vs. reader-facing references:** Research notes, source
+  logs, review threads, rejected alternatives, drafts, plans, rollout status,
+  and task history justify authoring without belonging in maintained prose;
+  promote only durable conclusions and constraints. Keep external links
+  selective for direct reader utility: on-demand lookup replacing lengthy
+  inline paraphrase of authoritative references, or traceability owned by the
+  document's responsibility—excluding authoring-research bibliographies.
+- **Fact vs. judgment:** Separate facts and requirements from interpretation,
+  examples, uncertainty, and preference. Expose material evidence, assumptions,
+  method, limitations, and uncertainty for analytical claims, scaling review to
+  importance, volatility, and stakes.
 
 ## Layered single ownership and concise premises
 
 General, cross-platform, and foundation documents own shared invariants,
-decision gates, and rationale. Specialized layers—platforms, runtimes,
-protocols, frameworks, tools, or media—own their concrete delta: primitives,
-standards, thresholds, failure modes, exceptions, and mappings.
+decision gates, and rationale; specialized layers (platforms, runtimes,
+protocols, frameworks, tools, media) own their concrete delta (primitives,
+standards, thresholds, failure modes, exceptions, mappings).
 
 When a specialized claim relies on an upstream invariant, state the relied-upon
-conclusion as a **brief local premise** with an **inline link** to the
-authoritative owner where the claim is applied. Give the focused reader the
-conclusion and the condition that determines the specialized choice, so they
-can apply the delta from that local text. The linked owner carries the full
-explanation, taxonomy, applicability gate, and examples. Keep the local premise
-when a reading route also selects the upstream owner.
+conclusion and the condition determining the specialized choice as a **brief
+local premise** with an **inline link** to the owner where applied. The linked
+owner carries full explanation, taxonomy, gate, and examples. Keep the local
+premise even when a reading route co-selects the upstream owner.
 
 ## Design for reader use
 
-Put the document's purpose or main message where readers can recognize it
-early. Group related information, give headings and sections distinct jobs,
-order prerequisites before dependent explanations or actions, and make needed
-answers discoverable without requiring a complete linear read.
+Front-load purpose and main message, group related material, assign headings
+distinct jobs, order prerequisites before dependent material, and support
+direct lookup without linear reading.
 
-Build instructional guidance around the desired outcome, the direction that
-achieves it, and criteria readers can apply to new cases. Use examples and
-necessary boundaries to clarify that positive model; a list of prohibitions
-or a closed menu of exemptions alone leaves readers without a general basis for
-judgment.
+### Calibrate information density
 
-Explain the main idea through concrete subjects, actions, and causal
-relationships. State current facts, rules, and behaviors positively in the
-present tense so a fresh reader without edit history can apply the document
-directly. Reserve explicit contrast or prohibition for cases where a fresh
-reader genuinely needs to know what does not apply: hard safety, correctness,
-or irreversible-effect guardrails; widespread external misconceptions or
-default assumptions; paired matching and non-matching examples that resolve a
-real boundary ambiguity; or change-oriented document forms (changelogs, release
-notes, migration guides, deprecation notices, and architectural decision
-records) whose purpose is recording change or comparing alternatives over time.
-Give readers the background and reasoning needed to connect a rule to its
-conditions and consequences. Retain necessary technical meaning and
-constraints, allowing more space when explanation improves understanding. Judge
-length by the reader's need, while removing repetition and irrelevant detail.
+Match exposition density to reader prior knowledge and execution stakes, guided
+by reader value:
 
-Use familiar words and consistent terms. Explain a term the intended readers
-may not know before relying on it, usually at its first use. When several core
-terms recur or depend on one another, put their definitions in an early section
-that readers can reach before the dependent explanation. Define them through
-familiar concepts and concrete context; a chain of unexplained abstract nouns
-leaves the original knowledge gap unresolved. Familiar technical terms need
-explanation only when the intended readers or the document's usage require it.
+- **Mature principles and fundamentals:** Express established principles and
+  heuristics as high-density, decision-oriented reminders centered on
+  applicability boundaries, recurring execution traps, and failure modes. Name
+  canonical concepts, patterns, and works—linking selectively to primary
+  authorities for on-demand lookup—leaving textbook recaps and official-guide
+  paraphrases to those authorities.
+- **Non-obvious mechanisms, empirical facts, and boundaries:** Keep full
+  precision for non-obvious causal mechanisms, empirical or
+  platform/runtime/protocol quirks, version thresholds, error distinctions,
+  edge-case exceptions, and evidence boundaries readers cannot reconstruct from
+  general background knowledge.
+- **Mixed documents:** Pair reminder density in conceptual principle sections
+  with full precision in empirical, protocol, or edge-case sections.
+- **Reference and conceptual guidance vs. procedures:** Focus reference and
+  explanatory guidance on judgment criteria, invariants, hard safety or
+  authority gates, applicability conditions, and failure modes so readers adapt
+  cleanly to context; reserve ordered execution sequences for dedicated
+  procedures and workflows.
 
-Give business terms and example-specific concepts enough context to identify
-the objects and decisions involved. An example about subscription software can
-explain "product eligibility" as "whether a customer whose subscription has
-expired may download a report." Provide the explanation the actual reading path
-requires, accounting for context from an earlier step or entry document.
+Frame instructional guidance positively around desired outcomes, direction, and
+generalizable criteria in the present tense through concrete subjects, actions,
+and causal links so fresh readers without edit history can apply it directly.
+Reserve explicit contrast or prohibition for fresh-reader needs: hard safety,
+correctness, or irreversible-effect guardrails; widespread external
+misconceptions or default assumptions; paired matching and non-matching
+boundary examples; or change-oriented forms (changelogs, release notes,
+migration guides, deprecation notices, ADRs).
 
-Use lists, tables, diagrams, and other structures when they make the information
-easier to understand or apply; no format is a quality requirement by itself.
+Use familiar, consistent terms. Treat established discipline fundamentals and
+widely recognized canonical concepts for the target audience as stated reader
+prerequisites. Define unfamiliar, locally specialized, business, or
+example-specific terms—identifying concrete objects and decisions—before
+relying on them (at first use, or early when core terms recur) via familiar
+concepts and context fitting the reader's entry path.
 
-Use an example only when it resolves a real comprehension or application
-problem. An abstract rule benefits from one when it permits several plausible
-applications or when readers must distinguish a boundary that prose alone
-leaves ambiguous. Do not add an example to a self-evident declaration, a simple
-fact, or a rule with only one practical interpretation.
-
-State the general rule before the example. Make the example accurate,
-representative, small enough to understand, and explicit about the choice or
-result it demonstrates; retain only the context needed to understand that
-choice. When a boundary matters, place a matching example beside a non-matching
-example when the contrast materially clarifies it. Keep every example
-illustrative: it must not silently narrow the rule, impose a technology-specific
-requirement, or turn one incident into universal guidance.
+Use lists, tables, or diagrams when they improve lookup; no format is
+mandatory. Add an example only to resolve real comprehension or boundary
+ambiguity on a rule admitting multiple plausible interpretations: state the
+general rule first, keep examples accurate, minimal, representative, and
+explicit about the demonstrated choice, pair matching and non-matching cases
+when contrast clarifies a boundary, and keep examples illustrative so they
+preserve contract-permitted choices.
 
 ## Keep revisions coherent
 
-Revise documentation by superseding obsolete prose in place so the document
-reads as one coherent current account at both section and sentence level.
-Rewrite affected statements directly into the current rule or behavior: tighten
-or replace the existing passage when clarifying, updating, or simplifying
-rather than appending parallel restatements, stacked qualifications, or recap
-summaries alongside old prose, and omit revision notes, addenda, temporal
-framing anchored to prior edits, contrastive negations of superseded wording,
-and defensive disavowals or justifications carried over from conversation or
-review threads. Keep only contrasts or prohibitions justified for a fresh reader without edit history per
-[Design for reader use](#design-for-reader-use). Preserve an existing document
-organization when it still serves the revised reader task; reshape the affected
-documentation unit when that produces a clearer path for the reader, while
-preserving unchanged meaning outside the accepted semantic change.
+Supersede obsolete prose in place at section and sentence level so the document
+reads as one coherent current account. Tighten or replace passages directly,
+omitting parallel restatements, stacked qualifications, recaps, revision notes,
+addenda, edit-anchored temporal framing, contrastive negations of superseded
+wording, and review-thread defenses; keep only contrasts justified for a fresh
+reader per [Design for reader use](#design-for-reader-use).
 
-Document structure follows the relationships the reader needs to understand or
-use. Explanations need concepts and prerequisites in a comprehensible order;
-procedures need clear decision ownership, branch entry and return points, and
-completion conditions; references need predictable lookup and unambiguous claim
-ownership. Assess those relationships across the affected documentation and its
-navigation routes, not just the heading hierarchy or the paragraph receiving
-new text.
+Match structure to reader relationships across affected documents and routes
+(ordered prerequisites for explanations; decision ownership, branches, and
+completion for procedures; predictable lookup and claim ownership for
+references). Keep fitting structure; restructure when it lowers comprehension,
+lookup, or maintenance cost (scattered conditions, repeated rules,
+contradicting late caveats) while preserving unchanged meaning outside the
+accepted semantic change.
 
-Restructure documentation when it concretely reduces reader comprehension,
-lookup, or maintenance cost, such as when readers must assemble scattered
-conditions into one decision, reconcile repeated prose rules, or backtrack past
-later qualifications that overturn earlier instructions. Clear claim ownership
-and explicit links can keep multi-file documentation coherent.
-
-A substantive revision needs a brief, reviewable structural judgment before
-selecting insertion points: the complete intended content and reader use,
-whether the existing structure supports that result, and the reason to retain
-or change it. Keep this evidence in the authoring work record and reassess it
-when requirements, feedback, or the composed result invalidate the judgment.
-Purely mechanical edits need only confirm that meaning and structure are
-unchanged.
-
-Give maintained documentation an owner or update path, observable change
-triggers, applicable versions or conditions, and a way to revise, consolidate,
-redirect, archive, or retire it.
+Record a brief pre-edit structural judgment in the work record for substantive
+revisions (intended content and reader use, structural fit, rationale to retain
+or reshape) and reassess if invalidated; mechanical edits confirm unchanged
+meaning and structure. Give maintained documents an owner or update path,
+observable change triggers, applicable versions or conditions, and a lifecycle
+path (revise, consolidate, redirect, archive, retire).
 
 ## Validate the result
 
-Establish semantic correctness and suitability for reader use as distinct
-conclusions. Correct individual edits and preservation of intended meaning do
-not establish that the complete resulting content is appropriately organized.
-Evaluate a proposal's intended result and a delivered revision's actual result;
-the pre-edit structural judgment is a design hypothesis to check against the
-composed content.
+Judge semantic correctness and reader suitability separately, checking both the
+proposal and delivered composed result against the pre-edit structural
+hypothesis.
 
-Start from the reader's task and final content, including the routes needed to
-use the affected responsibility. For explanations, follow the concepts and
-prerequisites needed to understand the answer; for procedures, trace decisions,
-actions, and completion from realistic starting states; for references, find
-the answer and its authority from the lookup need. Identify where readers must
-assemble scattered conditions, filter unrelated instructions, parse
-revision-contrast residue or leaked review context, or revise an earlier
-understanding to apply a later qualification. Judge those costs against a
-clearer organization within the authorized responsibility boundary. Record the
-task, relevant locations, and result in the work record. When reviewing a
-change, compare the trusted pre-change content and accepted requirements to
-establish semantic changes and attribute defects to the revision. Resolve an
-unsuitable result and repeat the affected review.
+Trace final content from reader tasks and entry routes (concepts/prerequisites
+for explanations; starting states/decisions/completion for procedures;
+lookup/authority for references) to catch scattered conditions, unrelated
+noise, revision-contrast residue or leaked review context, and contradicting
+late caveats. In change reviews, compare against trusted pre-change content
+and accepted requirements; repair unsuitable results and repeat affected
+review.
 
-Validate the quality claim with evidence capable of supporting it. Author and
-peer review can find many low-risk defects, but they do not by themselves prove
-that intended readers can find, understand, or use the information. Depending
-on risk, useful evidence may include a fresh reader's paraphrase, a realistic
-find-and-use task, execution of an example, or observation of task completion.
-Use neutral tasks and avoid coaching the expected answer.
-
-For Agent readers, a knowledgeable model can fill gaps that another model's
-background knowledge or comprehension does not cover. Assess the context
-available to the intended reader, including justified prerequisites. A reader's
-restatement and application of a rule provide evidence beyond a claim that the
-text is clear. Specific reports of confusion, ambiguity, or guessed meaning
-help locate a problem; compare them with the content and task before deciding
-whether the cause is missing explanation, misleading wording, or a reader
-capability limit.
-
-When a reader's difficulty exposes a document defect, put the necessary
-explanation into the maintained content and validate the revised result.
-An explanation given only in a review reply does not repair the document that
-later readers receive. Use a fresh reading context to check the correction
-without relying on coaching from the author.
-
-Choose validation in proportion to the document's claims, frequency of use,
-rate of change, and cost of misleading a reader. When the needed evidence is
-unavailable, disclose the validation boundary instead of presenting author
-confidence as demonstrated reader success.
+Scale validation evidence to claims, usage frequency, volatility, and error
+cost. Author and peer review catch low-risk defects without proving
+unfamiliar-reader comprehension; higher-risk changes call for neutral,
+uncoached evidence (fresh-reader paraphrase, find-and-use tasks, example
+execution, or task observation). For Agent readers, a more knowledgeable model
+can silently bridge gaps another model's background or comprehension misses:
+evaluate against intended reader context and justified prerequisites via
+restatement and boundary application beyond self-reported clarity, separating
+missing explanation, misleading wording, and capability limits. Apply confirmed
+repairs to the authoritative document (never only in review replies),
+re-validate in a fresh context, and disclose validation limits when evidence is
+unavailable.

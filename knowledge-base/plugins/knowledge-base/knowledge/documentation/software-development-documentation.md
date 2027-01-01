@@ -100,13 +100,14 @@ implementation boundary supplying context and invalidation:
 - **Separate local comments from public references:** Repeating a declaration
   adds noise locally even when systematic public reference docs need its full
   caller contract.
-- **Bound TODOs and hygiene:** State unresolved condition and tracking link in
-  TODOs (neither proof of capability nor license for speculative behavior) and
-  revisit/remove when conditions change. Keep obsolete code, edit history, and
-  authorship in VCS; drop commented-out code, banners, closing-brace labels,
-  and repeated signatures while preserving required notices and tool-consumed
-  annotations per contract. Match consumer-supported markup, verify source and
-  rendered views, and audit associated comments as a whole on code changes.
+- **Bound TODOs and hygiene:** State the unresolved condition (and context to
+  find its tracked decision when one exists) in TODOs (neither proof of
+  capability nor license for speculative behavior) and revisit or remove them
+  when conditions change. Keep obsolete code, edit history, and authorship in
+  VCS; drop commented-out code, banners, closing-brace labels, and repeated
+  signatures while preserving required notices and tool-consumed annotations
+  per contract. Match consumer-supported markup, verify source and rendered
+  views, and audit associated comments as a whole on code changes.
 
 ## Derive and test documentation carefully
 
@@ -127,8 +128,9 @@ exercised cases and assertions.
 - **Runbooks/playbooks:** Own concrete operational response—trigger, affected
   system/impact, prerequisites/access, safe diagnostics, mitigation, recovery,
   verification, escalation, stop conditions. Reassess on alert, topology,
-  dependency, permission, command, or behavior change; automate repeated
-  deterministic procedures while keeping judgment and failure handling.
+  dependency, permission, command, or behavior change; consider automating
+  repeated deterministic procedures while keeping judgment and failure
+  handling.
 - **Architectural decision records:** Own historical decision context,
   alternatives, and consequences; mark rejection or supersession to preserve
   history, leaving the coherent present model to current architecture docs.

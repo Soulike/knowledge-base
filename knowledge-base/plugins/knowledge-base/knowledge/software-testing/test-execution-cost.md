@@ -29,10 +29,11 @@ environment, shard, or phase—test count alone hides hotspots.
 
 ## Require comparable evidence
 
-- **Matched protocol:** Control and candidate runs must match exact revisions,
-  dependencies, toolchains, runner config, concurrency, hardware class, and
-  relevant environment, with warm-up, sample count, stopping rule, and aggregate
-  chosen beforehand for noisy work.
+- **Matched protocol:** Pin each arm's exact source revision, hold non-treatment
+  inputs comparable (dependencies, toolchains, runner config, concurrency,
+  hardware class, relevant environment), record the evaluated revision or
+  configuration difference explicitly, and choose warm-up, sample count,
+  stopping rule, and aggregate beforehand for noisy work.
 - **Drift control and stability:** Interleave or randomize control and candidate
   runs against drift, reporting distributions or repeated aggregates (never one
   favorable run). Nondeterministic runs must satisfy

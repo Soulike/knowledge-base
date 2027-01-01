@@ -40,8 +40,10 @@ Evaluate parameters by caller roles and relationships, not a fixed count cap:
 - Keep dependencies and per-call inputs explicit;
   [module state lifetime](module-responsibility-and-interfaces.md#diagnose-cohesion-before-splitting)
   determines when shared fields are justified.
-- Use variadic parameters only for one homogeneous conceptual collection, not a
-  disguised positional tuple of distinct roles.
+- Judge variadic parameters by role clarity: a homogeneous collection,
+  explicitly typed rest tuple, or forwarded argument list keeps caller roles
+  clear, whereas packing unrelated positional roles behind one variadic list
+  hides interface complexity.
 
 Distinguish a genuine boolean value (enabling a setting) from a mode-selecting
 **Flag Argument**. When a boolean chooses between distinct caller-selected

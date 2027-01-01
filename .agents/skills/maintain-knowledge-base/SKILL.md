@@ -100,9 +100,10 @@ paths relative to this `SKILL.md` (`../../..` is repo root).
 
 ## Completion criteria
 
-- **Assessment-only:** Phases 1–2 finished internally (gates and Knowledge fit
-  resolved or surfaced open) and decision-first report delivered with zero
-  edits.
+- **Assessment-only:** Phases 1–2 finished internally with architecture gates
+  and Knowledge ownership/retrieval fit supported (unsupported fit stays
+  incomplete/provisional) and a decision-first report delivered with zero
+  edits, surfacing any open maintainer decisions and evidence.
 - **Authorized delivery:** Single authoritative home per unit passing
   architecture and package-isolation rules
   ([`knowledge-base/AGENTS.md`](../../../knowledge-base/AGENTS.md)); routes

@@ -94,9 +94,10 @@ aids recovery without stopping in-flight work.
 Bind each local generation to **one semantic precondition** and advance it only
 when an event invalidates that assumption:
 
-- Cache eviction, refresh, recomputation, or changes to independently owned
-  cached data must not advance an authority generation; split invalidation or
-  use separate generations when one reset spans independent domains.
+- Cache eviction, refresh requests, recomputation, or changes to independently
+  owned cached data must not advance an authority generation unless they
+  invalidate that same assumption; split invalidation or use separate
+  generations when one reset spans independent domains.
 - Advance the generation at the **confirmed authority-changing mutation
   boundary** _before_ operation-owned verification or reconciliation can
   overlap pre-mutation work.

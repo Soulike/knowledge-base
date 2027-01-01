@@ -89,8 +89,8 @@ legitimately outlive the direct child:
     capture through a temporary pipe that will be destroyed.
   - _Safe pipe abandonment (descendants write elsewhere, never write inherited
     handles post-exit, or explicitly tolerate broken pipes):_ Use `spawn` with
-    piped `stdout`/`stderr` (`stdin: 'ignore'` unless writing input) and
-    **bounded post-exit stdio draining**:
+    `stdio: ['ignore', 'pipe', 'pipe']` (using `'pipe'` at index 0 only when
+    writing `stdin`) and **bounded post-exit stdio draining**:
     - Cap buffered `stdout`/`stderr` bytes explicitly (replacing `execFile`'s
       `maxBuffer`) and handle `'error'` (spawn failures emit `'error'` without
       `'exit'`).

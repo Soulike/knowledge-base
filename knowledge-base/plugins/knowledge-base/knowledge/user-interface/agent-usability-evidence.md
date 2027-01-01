@@ -10,18 +10,51 @@ Update when evidence about Agent-to-human behavioral correspondence, available m
 
 ## Treat an Agent run as a probe
 
-An Agent's action trace can show that a particular interface state gave that model, task context, and observation channel a plausible route, an ambiguous choice, or a barrier. It can nominate a design risk for investigation. Completion does not establish that people will find the route, and failure does not by itself establish that people will fail. The [UXAgent study](https://arxiv.org/abs/2504.09407) frames simulated runs as preparation for human research; a separate [comparison with real shopping sessions](https://aclanthology.org/2026.acl-long.2034/) found substantial gaps in step-by-step human-action imitation. That comparison measures behavior imitation in one domain, not the sensitivity of Agent probes to usability defects.
+An Agent's action trace shows whether a specific model, task context, and
+observation channel found a plausible route, an ambiguous choice, or a barrier,
+nominating design risks for investigation. Agent completion does not establish
+human discoverability, and Agent failure does not prove humans will fail:
+[UXAgent](https://arxiv.org/abs/2504.09407) frames simulated runs as preparation
+for human research, and an
+[empirical shopping-session comparison](https://aclanthology.org/2026.acl-long.2034/)
+found substantial gaps in step-by-step human-action imitation (measuring
+imitation in one domain rather than usability-defect sensitivity).
 
-Use tasks grounded in user goals, requirements, or use evidence. Mark an Agent-proposed task without such support as a hypothesis. Give the tester only the goal and minimum relevant background, including domain familiarity, device, necessary prerequisites, and test credentials. Design rationale, source code, and a prescribed click path would turn an interface-discovery probe into a check of the designer's instructions.
+Ground tasks in user goals, requirements, or use evidence, flagging ungrounded
+Agent-proposed tasks as hypotheses. Supply only the goal and minimum relevant
+background (domain familiarity, device, prerequisites, test credentials);
+withhold design rationale, source code, and prescribed click paths so the run
+probes interface discovery rather than instruction-following.
 
 ## Separate observation channels and model effects
 
-A visual run chooses from rendered screens. A semantic run can use accessible names and roles; [Playwright's ARIA snapshots](https://playwright.dev/docs/aria-snapshots), for example, expose an accessibility-tree representation. A control found through that representation has not thereby been shown easy to notice visually. Clicking an accessible node does not establish that keyboard navigation works, either. Report the screen, semantic, and keyboard operations actually used. A semantic or keyboard run can identify an accessibility risk, but it is not a substitute for evaluation with disabled people using their own assistive technologies; the [W3C guidance on involving users](https://www.w3.org/WAI/test-evaluate/involving-users/) describes the distinct value of that evidence.
+Visual runs act from rendered screens; semantic runs act from accessible names
+and roles (such as [Playwright ARIA snapshots](https://playwright.dev/docs/aria-snapshots)).
+Finding a control semantically does not prove visual noticeability, and clicking
+an accessible node does not prove keyboard operability. Report the exact screen,
+semantic, and keyboard operations exercised. Semantic or keyboard runs can flag
+accessibility risks without replacing evaluation with disabled people using
+their own assistive technologies ([W3C guidance on involving users](https://www.w3.org/WAI/test-evaluate/involving-users/)).
 
-Use a browser-capable reliable model as a baseline and a less capable model with the required tools and modalities as a stress condition. Compare runs with equivalent tasks and starting states. A failure isolated to the less capable model is a model or tool lead until a visible or semantic interface condition corroborates it. Do not call the weaker model an ordinary user or infer a human problem rate from the number of Agent failures.
+Pair a reliable browser-capable baseline model with a less capable stress model
+that still has the required tools and modalities on equivalent tasks and
+starting states. Treat failures isolated to the weaker model as model or tool
+leads until corroborated by a visible or semantic interface condition. Never
+equate the weaker model to an ordinary user or infer a human problem rate from
+Agent failure counts.
 
 ## Check the result independently
 
-Define observable completion evidence before the run. An evaluator should inspect the resulting page or system state and relevant action trace against that evidence rather than accept the tester's declaration of success. A confirmation message may be evidence of the displayed feedback while a persisted booking, sent message, or saved record requires a separately checkable result. Keep a short pre-action prediction distinct from the action and observed response; generated explanations are not direct evidence of a person's thoughts.
+Declare observable completion evidence before the run, and verify the resulting
+page or system state and action trace independently rather than accepting the
+tester's self-reported success—a displayed confirmation message does not prove a
+persisted booking, sent message, or saved record. Keep brief pre-action
+predictions distinct from actions and observed responses; generated explanations
+are not direct evidence of human thought.
 
-Attribute a suspected problem only as far as the record permits. Preserve tool errors, missing permissions, model misunderstandings, and unsupported observation channels as separate limitations. Rank credible risks by task impact, error consequence, recovery cost, and evidence quality. When consequences or unresolved uncertainty warrant it, seek real-user evidence; the Agent probe itself does not set a universal release threshold.
+Attribute suspected problems only as far as the record supports, preserving tool
+errors, missing permissions, model misunderstandings, and unsupported
+observation channels as separate limitations. Rank credible risks by task
+impact, error consequence, recovery cost, and evidence quality, seeking
+real-user evidence when consequences or uncertainty warrant it; Agent probes do
+not set a universal release threshold.

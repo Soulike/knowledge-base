@@ -69,8 +69,9 @@ specs.
 
 - **Dynamic focus:** Specify which subject, eye, object, or plane stays sharp
   through motion (follow, rack/transfer, anticipation hold, deliberate
-  softness); extreme shallow focus breaks readability in moving groups or
-  interactions.
+  softness); extreme shallow focus can make a moving group or interaction
+  unreadable when required faces or actions move outside the intended focus
+  range.
 - **Causal lighting and exposure:** Keep faces, cast/contact shadows,
   highlights, reflections, and practicals aligned to the same light geometry.
   Any mid-shot lighting shift requires a physical cause (moving past a source,

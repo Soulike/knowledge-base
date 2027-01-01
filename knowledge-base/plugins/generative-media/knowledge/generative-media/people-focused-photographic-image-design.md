@@ -29,7 +29,8 @@ subject awareness, polish, light, framing, and context.
   produces none of them.
 - **Groups:** Resolve height, spacing, depth, overlap, gaze, contact, and shared
   focus across formal groups, interactions, and environmental scenes. A solo
-  portrait's tight crop or shallow focus plane makes a group unreadable.
+  portrait's tight crop or shallow focus plane can make a group unreadable when
+  required faces or interactions fall outside the crop or intended focus range.
 
 ## Describe viewpoint before equipment
 

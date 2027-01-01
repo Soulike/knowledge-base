@@ -3,10 +3,10 @@
 ## Scope
 
 This document maps [filesystem identity invariants](../filesystems/pathnames-and-resource-identity.md)
-to documented Node.js `node:fs` and `node:fs/promises` APIs. It owns
-`FileHandle` use and lifetime, open flags, errors, atomic pathname primitives,
-and missing directory-relative APIs; general invariants, operating-system
-guarantees, and application storage rules are outside its scope.
+to documented Node.js `node:fs` and `node:fs/promises` APIs: `FileHandle`
+binding and lifetime, open flags, errors, atomic pathname primitives, and
+missing directory-relative `*at` APIs. General invariants, OS guarantees, and
+application storage rules are outside its scope.
 
 ## When to update
 
@@ -17,96 +17,68 @@ expose materially different behavior through these APIs.
 ## Competing-actor and namespace-trust gate
 
 [Shared or untrusted namespaces](../filesystems/pathnames-and-resource-identity.md#competing-actor-and-namespace-trust-gate)
-need hardening and race tests; plain Node.js operations suffice for
-process-private storage (e.g. single-user `tmpfs`) with no untrusted or
-uncoordinated actor. No adversarial flags or type checks are needed there;
-trusted cooperators still need coordination.
+require hardening and race tests; plain Node.js operations suffice for
+process-private storage (e.g., single-user `tmpfs`) without untrusted or
+uncoordinated actors. Skip adversarial flags and type checks there; trusted
+cooperators still need coordination.
 
 ## Keep identity-sensitive work on one `FileHandle`
 
-When identity is sensitive, `fsPromises.open()` returns a `FileHandle` wrapping
-a numeric file descriptor. Use it for facts or effects that must apply to the
-same file:
+At identity-sensitive boundaries,
+[`fsPromises.open()`](https://nodejs.org/api/fs.html#fspromisesopenpath-flags-mode)
+returns a [`FileHandle`](https://nodejs.org/api/fs.html#class-filehandle)
+wrapping a numeric fd. Keep same-object metadata and I/O on that handle
+(`stat()`, `read()`, `readFile()`, `createReadStream()`, `chmod()`), return
+`{handle, metadata}` across seams, and assign explicit close or stream
+`autoClose` transfer ownership.
 
-- `filehandle.stat()` instead of a later `stat(path)`;
-- `filehandle.read()`, `filehandle.readFile()`, or `filehandle.createReadStream()` instead of reopening the path;
-- `filehandle.chmod()` instead of `chmod(path)`; and
-- metadata derived from the same handle that will supply the bytes.
-
-Return `{handle, metadata}`; assign close or stream-transfer ownership.
-
-A minimal ownership pattern for a competing-actor boundary is:
-
-```ts
-import { open } from "node:fs/promises";
-
-const handle = await open(candidatePath, flagsForTheTargetPlatform);
-try {
-  const stats = await handle.stat();
-  if (!stats.isFile()) throw new Error("expected a regular file");
-  const bytes = await handle.readFile();
-  // Use facts and bytes from this handle.
-} finally {
-  await handle.close();
-}
-```
-
-With explicit resource management, `await using handle = await open(...)`
-invokes `filehandle[Symbol.asyncDispose]()` at scope exit. An unclosed handle
-attempts automatic descriptor cleanup and emits a process warning, but this
-fallback is unreliable; explicitly close handles or use `await using`. Make
-ownership transfer and stream `autoClose` policy explicit.
+- **Explicit close:** Close via `try`/`finally` (`await handle.close()`) or
+  `await using`
+  ([`Symbol.asyncDispose`](https://nodejs.org/api/fs.html#filehandlesymbolasyncdispose));
+  unclosed handles emit a process warning and rely on unreliable GC cleanup.
+- **Offset and concurrent-writer traps:** `handle.readFile()` starts at the
+  current file offset (prior positionless reads shift it); with concurrent
+  writers, `stat().size` before `readFile()` still requires immutability or
+  bounded reads.
+- **`chmod()` mode:** `handle.chmod()` stays identity-bound even on platforms
+  permitting it on read-only handles; pick an access mode matching the required
+  handle operations.
 
 ## Select flags and validate after opening
 
-At a competing-actor boundary, numeric flags from `fs.constants` expose
-operating-system facilities; availability and behavior are platform-specific.
-
-For shared or untrusted paths on POSIX, use `O_NOFOLLOW` to refuse a final
-symbolic link and `O_NONBLOCK` to avoid waiting on a planted FIFO when
-available; then require `handle.stat().isFile()` before content work to reject
-directories, devices, and other unexpected kinds. `O_NOFOLLOW` applies only to
-the final pathname component; it does not secure mutable parent directories.
-`O_NONBLOCK` does not establish regular-file type, and `handle.stat()` cannot
-replace the flag when opening a FIFO could block. Use `O_EXCL` with `O_CREAT`
-when exclusive creation is the contract, not as a blanket flag for ordinary
-private reads/writes.
-
-Choose access mode for the handle operation: `filehandle.chmod()` is
-identity-bound even when a platform permits it on a read-only handle.
-
-With concurrent writers, size followed by `readFile()` still needs immutability
-or bounded reads. `filehandle.readFile()` starts at the current position; prior
-reads without an explicit position can change its result.
+Numeric [`fs.constants`](https://nodejs.org/api/fs.html#file-open-constants)
+flags vary in availability and behavior by OS. On POSIX shared/untrusted paths,
+combine `O_NOFOLLOW` (refuses a final symlink only—does **not** protect mutable
+parent dirs) and `O_NONBLOCK` (avoids blocking on a planted FIFO—does **not**
+prove regular-file type), then require `handle.stat().isFile()` to reject dirs,
+devices, and other kinds (`stat()` cannot replace `O_NONBLOCK` when opening a
+FIFO blocks). Reserve `O_CREAT | O_EXCL` for exclusive-creation contracts,
+never as a blanket flag on ordinary private reads/writes.
 
 ## Account for the parent-directory gap
 
-As of the Node.js v26.7.0 API documentation, `node:fs` does not expose POSIX `openat`, `fstatat`, `renameat`, `linkat`, or `unlinkat` equivalents. On supporting POSIX platforms, Node.js can therefore open a full pathname with `O_NOFOLLOW`, but it cannot pin a directory handle and resolve the final name relative to that directory through the documented API.
-
-On platforms where `dev` and `ino` are meaningful identities, rechecking a parent before and after opening a child can detect a replacement that persists, but it only narrows the race: a parent can be swapped for the open and restored before the recheck. State this residual explicitly. If the security boundary requires closing it, use a platform facility exposed through another trusted component or redesign so untrusted actors cannot mutate the parent namespace.
+As of Node.js v26.7.0 docs, [`node:fs`](https://nodejs.org/api/fs.html) exposes
+no POSIX `openat`, `fstatat`, `renameat`, `linkat`, or `unlinkat` equivalents:
+Node.js can pass `O_NOFOLLOW` on a full path, not pin a directory handle for
+relative final-name resolution. Rechecking parent `dev`/`ino` before and after
+`open()` detects persistent swaps where `dev`/`ino` identify directories, but
+only narrows the race against a swap-and-restore; document this residual, or
+delegate to a trusted component exposing platform containment / remove
+untrusted write access to parent dirs.
 
 ## Use pathname primitives for directory-entry effects
 
-Node.js `link`, `rename`, and `unlink` operate on directory entries. Keep
-their check/use sequence small and prefer a primitive that enforces the conflict
-rule in one operation.
-
-Exclusive `open` using `O_CREAT | O_EXCL` claims a new pathname;
-`fsPromises.link()` reports `EEXIST` when a destination is occupied on
-supported POSIX systems. Hard links require compatible filesystem/platform
-support. For quotas or other shared state, retain the filesystem's atomic
-conflict check across processes.
+`link`, `rename`, and `unlink` operate on directory entries; keep check/use
+windows small and prefer single-op conflict enforcement—`open` with
+`O_CREAT | O_EXCL` claims a new name, and `fsPromises.link()` reports `EEXIST`
+when occupied on supported POSIX filesystems (hard links require compatible
+filesystem/platform support). Retain filesystem atomic conflict checks across
+processes for quotas or shared state.
 
 ## Classify filesystem errors narrowly
 
-Node.js surfaces operating-system failures through error objects whose `code` values vary by operation and platform. Map only codes that the application has defined as an expected outcome. `ENOENT` can represent an absent path and `EEXIST` a naming conflict; failures such as `EACCES`, `EIO`, or an unsupported flag should normally remain operational errors rather than being laundered into “missing.”
-
-The error from refusing a final symlink is also platform-dependent. Do not assume one code without verifying every supported operating system, and keep error classification separate from the post-open `stats.isFile()` type check.
-
-## References
-
-- [Node.js file system documentation](https://nodejs.org/api/fs.html)
-- [Node.js `FileHandle`](https://nodejs.org/api/fs.html#class-filehandle)
-- [Node.js file open constants](https://nodejs.org/api/fs.html#file-open-constants)
-- [Node.js `fsPromises.open()`](https://nodejs.org/api/fs.html#fspromisesopenpath-flags-mode)
-- [Node.js `filehandle[Symbol.asyncDispose]()`](https://nodejs.org/api/fs.html#filehandlesymbolasyncdispose)
+`err.code` varies by operation and platform: map only defined expected outcomes
+(`ENOENT` absent, `EEXIST` conflict), leaving operational errors (`EACCES`,
+`EIO`, unsupported flags) intact rather than laundering them into "missing."
+Final-symlink refusal codes are OS-dependent—verify per supported platform and
+keep open-error classification separate from post-open `stats.isFile()`.

@@ -2,111 +2,78 @@
 
 ## Scope
 
-This document defines how to assess and test path-length compatibility for
-pathname-based filesystem operations across supported platforms and consumers.
-It owns complete-path and component limits, path growth across roots and output
-layouts, operation-scoped compatibility settings, and evidence for successful
-operation, deliberate rejection, and cleanup.
+This document defines path-length compatibility boundaries, consumer opt-in
+limits, operation-scoped settings, cleanup constraints, and platform evidence
+requirements for pathname-based filesystem operations across supported hosts
+and tools.
 
 ## When to update
 
 Update this document when supported operating systems, filesystems, runtimes,
 or tools change their path-length limits, accepted pathname forms, or long-path
-opt-ins, or when an observed failure exposes an unhandled path-growth,
-consumer-compatibility, cleanup, or verification case.
+opt-ins, or when an observed failure exposes a new path-growth, consumer,
+cleanup, or verification trap.
 
-## Assess long-path behavior for every pathname-based operation
+## Evaluate complete paths and component limits
 
-Whenever an operation creates, opens, inspects, copies, moves, extracts, or
-removes filesystem entries through pathnames, assess path-length compatibility
-and protect the required behavior with tests. This assessment belongs in design
-and review before a long-path failure has been reported.
+Assess and protect path-length compatibility during design and review for every
+pathname operation at the boundary owning path construction, admission, or
+compatibility policy. Paths within the supported contract must complete; paths
+outside it require deliberate rejection and cleanup.
 
-Define the admitted pathname inputs, supported environments, participating
-consumers, and required outcomes. Paths within the supported contract must
-complete the required operation; paths outside it need deliberate rejection
-and the required cleanup. Place regression protection at the boundary that owns
-path construction, admission, or compatibility policy so its callers share the
-same protection.
-
-## Evaluate the complete paths delivered to each consumer
-
-A relative pathname or a successful operation beneath a short root does not
-establish that the same entry remains usable elsewhere. Account for the actual
-root, separators, temporary and staging directories, nested outputs, generated
-names, backup suffixes, and rollback locations at every materialization point.
-When targeting another revision or payload, inspect its admitted paths rather
-than using the current checkout as the inventory. Dependency installation and
-build steps can introduce additional paths beyond that inventory.
-
-Check both whole-path and component limits using the representation and units
-the consumer actually accepts. A shorter root can reduce total path length but
-cannot repair an overlong filename component. Treat length calculations as
-preflight evidence; they do not prove that the real consumer can use the path.
+- **Hidden path growth:** Relative paths and short roots mask final length.
+  Account for actual root, separators, temp/staging dirs, nested outputs,
+  generated names, backup suffixes, and rollback locations at every
+  materialization point. For another revision or payload, inspect its admitted
+  paths rather than the current checkout; dependency installation and builds
+  add deeper paths beyond that inventory.
+- **Whole-path vs. component limits:** Check both in the representation and
+  units each consumer accepts; a shorter root cuts total length but cannot fix
+  an overlong filename component.
+- **Preflight vs. proof:** String-length math is preflight evidence only, never
+  proof that the real consumer accepts the path.
 
 ## Verify every participating consumer
 
-Operating-system APIs, language runtimes, version-control tools, shells,
-package managers, archive libraries, native programs, and cleanup utilities
-can have different pathname capabilities on one machine. Establish each
-required consumer's supported path forms, limits, and opt-ins. One consumer's
-successful operation does not transfer its capabilities to the next.
+OS APIs, runtimes, VCS tools, shells, package managers, archive libraries,
+native programs, and cleanup utilities on one machine have independent limits
+and opt-ins; one consumer's success never transfers to the next.
 
-For example, [Microsoft's Windows path-length documentation](https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation)
-describes traditional `MAX_PATH` limits, extended-length pathname forms, and
-the system configuration and application opt-in required to remove that limit
-for affected Win32 functions. Component limits remain relevant, and the shell
-can differ from filesystem APIs. There is no universal compatibility check
-equivalent to comparing a language string's length with 260.
-
-[Git for Windows](https://gitforwindows.org/git-cannot-create-a-file-or-directory-with-a-long-path.html)
-documents that long-path support is disabled by default and that
-`core.longpaths` enables it for C-based Git commands; scripted commands can
-still fail. That option establishes no compatibility promise for a package
-manager, build tool, runtime, or separate cleanup utility.
+- **Windows:** [Microsoft's Windows path-length documentation](https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation)
+  covers `MAX_PATH`, extended-length forms, and both the system setting and
+  application opt-in needed to lift `MAX_PATH` on affected Win32 APIs.
+  Component limits still apply, and the shell can differ from filesystem APIs;
+  no universal check equals comparing a language string's length to 260.
+- **Git for Windows:** [Git for Windows](https://gitforwindows.org/git-cannot-create-a-file-or-directory-with-a-long-path.html)
+  disables long paths by default. `core.longpaths` enables them for C-based Git
+  commands, while scripted commands can still fail, and it grants zero
+  compatibility to package managers, build tools, runtimes, or separate cleanup
+  utilities.
 
 ## Carry compatibility policy through cleanup and rollback
 
-Scope application-owned compatibility options to the operation instead of
-requiring changes to global user or machine configuration. Git's
-[`-c <name>=<value>` option](https://git-scm.com/docs/git#Documentation/git.txt--cnamevalue)
-supplies configuration for one invocation. When an application relies on
-`git -c core.longpaths=true`, apply that policy to every owned Git invocation
-that needs it, including creation and removal.
+Scope compatibility options to the operation rather than mutating global
+user/machine config—e.g., pass
+[`git -c core.longpaths=true`](https://git-scm.com/docs/git#Documentation/git.txt--cnamevalue)
+to every owned Git invocation that needs it, including creation and removal.
 
-When any required consumer remains incompatible, select a supported shorter
-root owned by the application or reject the operation before publishing
-partial state as the result. Preflight known constraints before materializing
-paths; later dependency or generated-output failures still require cleanup of
-operation-owned staging state. Verify the cleanup path's compatibility too.
-Preserve the failing stage and underlying diagnostic so a path failure can be
-attributed to its actual consumer.
+When a required consumer remains incompatible, use an application-owned shorter
+root or reject before publishing partial state. Preflight known limits before
+materialization, and keep staging cleanup compatible on later dependency or
+output failures. Preserve the failing stage and underlying diagnostic to
+attribute failures to the actual consumer.
 
-## Protect the compatibility contract with tests
+## Ground compatibility claims in platform evidence
 
-Select cases from the supported inputs, root policy, consumers, and failure
-behavior. Exercise representative long paths near the relevant supported
-boundary, including required prefix and suffix growth. Cover:
+Cover near-boundary paths (with prefix/suffix growth), root changes lengthening
+unchanged relative paths, rejection or shorter-root fallback for incompatible
+consumers, and post-failure cleanup/rollback (including independently
+configured cleanup consumers), asserting required outcomes and filesystem state
+against missing options, wrong root construction, or incompatible cleanup.
 
-- successful creation, access, and removal through the owning operation;
-- a root change that makes an otherwise unchanged relative path longer;
-- deliberate rejection or a supported shorter-root choice when a required
-  consumer cannot accept the path; and
-- cleanup and rollback after a later stage fails, including any independently
-  configured cleanup consumer.
-
-Assert the required outcome and resulting filesystem state for a missing
-required option, incorrect root construction, or incompatible cleanup. An
-option-forwarding test protects the application's invocation contract; native
-path handling requires the real component on each supported platform. Record
-the platform, tool versions, pathname form, root, and exercised lifecycle;
-report unavailable platform evidence as unverified.
-
-For example, an updater's checkout works beneath a short root, while its
-temporary worktree adds enough prefix to cross a Git for Windows default path
-limit. Its tests should exercise the target paths beneath the actual staging
-root, verify required Git options at the owned invocation boundary, and obtain
-Windows evidence for real worktree creation, required use, and removal. A
-forced later-stage failure should also verify cleanup. Each subsequent package
-or build tool needs its own applicable compatibility evidence before the
-updater can claim that the complete workflow supports those paths.
+An option-forwarding test proves only the invocation contract; native path
+handling requires exercising the real component on each supported platform
+(e.g., real Windows worktree creation, use, removal, plus each downstream
+package/build tool before claiming end-to-end support). Record platform, tool
+versions, pathname form, root, and exercised lifecycle; report unavailable
+platform evidence as unverified.

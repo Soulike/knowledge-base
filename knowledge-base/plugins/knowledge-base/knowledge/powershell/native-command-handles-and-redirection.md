@@ -82,10 +82,14 @@ Redirection triggers:
 
 **Guardrail boundary:** Avoiding unnecessary script capture or redirection
 around daemon-spawning commands prevents stalling `pwsh` **only** when `pwsh`
-has an attached console and neither implicit trigger applies. Otherwise,
-preventing the EOF hang requires an attached console, a native tool that
-prevents inheriting standard handles into detached descendants, or launching the
-detached process outside PowerShell's redirected native-command pipeline.
+has an attached console and neither implicit trigger applies. When missing a
+console is the only implicit trigger (`AlwaysCaptureApplicationIO = true`),
+providing an attached console removes forced capture; whenever PowerShell still
+forces redirection (headless Windows Desktop, server-side remoting, or
+non-screen-scraped transcription), preventing the EOF hang requires a native
+tool that prevents inheriting standard handles into detached descendants or
+launching the detached process outside PowerShell's redirected native-command
+pipeline.
 
 ## Verify behavior on supported Windows hosts
 

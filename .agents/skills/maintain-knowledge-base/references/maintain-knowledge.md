@@ -1,191 +1,163 @@
 # Maintain Knowledge
 
-All content paths in this workflow are relative to the owning plugin under
-`knowledge-base/plugins/<plugin-name>/` (such as the base
-[knowledge-base plugin](../../../../knowledge-base/plugins/knowledge-base/)),
-except commands explicitly run from the repository root.
+Paths are relative to `knowledge-base/plugins/<plugin-name>/` (e.g., base
+[knowledge-base](../../../../knowledge-base/plugins/knowledge-base/)); commands
+run at repo root.
 
-1. Read the owning plugin's `knowledge/index.md` (such as the base plugin's
-   [`knowledge/index.md`](../../../../knowledge-base/plugins/knowledge-base/knowledge/index.md)),
-   [Design selection triggers](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md),
-   and the installed Plugin entrypoints, Workflow Skills, and Handbook Skills
-   (including any packaged domain Handbooks under
-   `skills/<entrypoint>/references/`) in
-   [`knowledge-base/plugins/knowledge-base/skills/`](../../../../knowledge-base/plugins/knowledge-base/skills/)
-   (or the owning plugin's `skills/`) that can route the affected user work. When assessing or maintaining Knowledge
-   about user interfaces, also read [Maintain UI Knowledge](ui-knowledge.md).
-   Search the `knowledge/` tree across plugins and compare affected responsibilities
-   with existing document Scopes, actual Handbook and Workflow reading routes
-   and consumers, and reading scenes without treating those bundles as
-   Knowledge ownership.
-2. Work only from the Knowledge parts identified during classification; return
-   remaining material to the parent workflow.
-3. Reapply the boundary tests in
-   [Classifying Knowledge and Skill material](../../../../knowledge-base/plugins/knowledge-base/references/agents/knowledge-and-skills.md)
-   and the downstream-project-independence gate in
-   [`AGENTS.md`](../../../../AGENTS.md#repository-architecture) before editing
-   `knowledge/`. Return material that belongs in a Plugin entrypoint, Workflow,
-   Handbook, or Skill reference, or whose meaning depends on a source project,
-   to the parent workflow.
-4. Apply
-   [Assess contribution scope](../../../../knowledge-base/plugins/knowledge-base/references/agents/contribution-scope-assessment.md)
-   and complete the
-   [ownership and retrieval assessment](#ownership-and-generalization) and the
-   [frontier-model default admission gate](../../../../knowledge-base/AGENTS.md#frontier-model-default-admission-gate)
-   for every proposed or existing leaf before selecting a destination or
-   operation. When a contribution, maintenance proposal, or review finding
-   would change an existing leaf from `evergreen` to `time-sensitive`
-   (including correcting an existing label), complete
-   [Review an evergreen-to-time-sensitive transition](review-knowledge-type-transition.md)
-   within that assessment. Return evidence and proposed disposition to the
-   parent for assessment-only work; resume below only when edits are
-   authorized.
-5. Apply the parent-selected disposition to each affected responsibility unit in
-   `knowledge/`, delegating information-density calibration, selective
-   on-demand external linking, authoring-provenance separation, in-place
-   revision coherence, and reader-facing clarity one-way to
-   [Calibrate information density](../../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#calibrate-information-density),
-   [Establish authority and evidence](../../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#establish-authority-and-evidence),
-   and
-   [Keep revisions coherent](../../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent),
-   and applying
-   [plugin Knowledge authoring rules](../../../../knowledge-base/AGENTS.md#knowledge)
-   and the
-   [frontier-model default admission gate](../../../../knowledge-base/AGENTS.md#frontier-model-default-admission-gate)
-   for Tier 2 reminder form, Tier 3 empirical/protocol precision, and
-   non-procedural Knowledge boundaries.
-6. Give every Markdown document under `knowledge/`, including
-   `knowledge/index.md`,
-   the preface defined in [Knowledge document preface](#knowledge-document-preface).
-7. Keep the plugin's `knowledge/index.md`
-   as its complete maintenance inventory in domain subdirectories without
-   nested catalogs or leaf-level `Related Knowledge` / `See also` appendices
-   ([Knowledge](../../../../knowledge-base/AGENTS.md#knowledge)). Before adding
-   or retaining an inline link between Knowledge leaves, pass the
-   [inline-dependency test](#admit-inline-knowledge-dependencies).
-8. Apply [Catalog fields](#catalog-fields) and
-   [Handbook routes](#handbook-routes). Evaluate Skill descriptions and package
-   selections against natural requests using
-   [Design selection triggers](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md#check-selection-from-requests)
-   and
-   [Handbook and Workflow selection triggers](maintain-skill.md#handbook-and-workflow-selection-triggers).
-   Repair affected Catalog links, inline dependencies, and routes that do not
-   need another branch. Pass repairs that do, such as a justified new Handbook,
-   to the owning branch.
-9. Check that the owning plugin's Catalog lists each remaining leaf once with
-   a valid Knowledge Type, removed leaves and their Catalog entries are gone,
-   and affected inline links pass
-   [Admit inline Knowledge dependencies](#admit-inline-knowledge-dependencies).
-10. If a later branch still needs to create or repair a route (such as a new
-    leaf's first Handbook route), hand back the deferred checks and the
-    required repair to [maintain-knowledge-base](../SKILL.md) for step 11.
-    For routes that are ready, check installed reachability through
-    complete-file or context-sufficient-section routes, relative-link
-    resolution, and removal of obsolete routes under the
-    [Knowledge contract](../../../../knowledge-base/AGENTS.md#knowledge).
-    Return the branch results to the parent.
+## Branch flow
+
+1. **Analysis:** Read the owning plugin's `knowledge/index.md` (base
+   [`knowledge/index.md`](../../../../knowledge-base/plugins/knowledge-base/knowledge/index.md))
+   and routing Skills/packaged Handbooks; search `knowledge/` across plugins to
+   compare `Scope`s, routes, and scenes (never treating bundles as ownership).
+   Reapply
+   [boundary tests](../../../../knowledge-base/plugins/knowledge-base/references/agents/knowledge-and-skills.md#boundary)
+   and [`AGENTS.md`](../../../../AGENTS.md#repository-architecture)
+   downstream-project independence, returning non-Knowledge or
+   source-project-only parts to the parent. Run
+   [Ownership and generalization](#ownership-and-generalization),
+   [Frontier-model default admission gate](#frontier-model-default-admission-gate),
+   and—for any `evergreen`→`time-sensitive` change or mislabel fix—[Review an evergreen-to-time-sensitive transition](review-knowledge-type-transition.md).
+   Return evidence and disposition for assessment-only work.
+2. **Execution and checks:** Apply the contracts below (delegating density,
+   selective linking, provenance, and in-place coherence one-way to
+   [Maintained document quality](../../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md)).
+   Reconcile Catalog entries, inline links, and same-branch routes; reconcile
+   Handbook routes separately via
+   [Model a Handbook Skill](maintain-skill.md#model-a-handbook-skill) (passing
+   Skill-branch repairs such as new Handbooks to the parent). Verify Catalog
+   uniqueness/types, deleted-leaf cleanup, inline-dependency compliance, and
+   ready reachability/links/obsolete-route removal; hand deferred checks to
+   [maintain-knowledge-base](../SKILL.md).
+
+## Knowledge authoring contract
+
+- **Non-procedural understanding and independent reading reason:**
+  Domain-organized `knowledge/` leaves own non-procedural understanding—judgment
+  criteria, invariants, applicability boundaries, hard gates (safety, security,
+  trust-boundary, explicit-user-approval), and failure modes—whose reading need
+  arises from user work, subject, or material before any Workflow decides and
+  survives removing every Workflow and Handbook (leaving step-by-step execution
+  to Workflows and Agent judgment). Calibrate exposition density and keep
+  external links selective for on-demand lookup or required provenance per
+  [Calibrate information density](../../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#calibrate-information-density)
+  and
+  [Establish authority and evidence](../../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#establish-authority-and-evidence).
+- **Knowledge Catalog (`knowledge/index.md`):** Complete inventory listing each
+  leaf directly once with its `time-sensitive` or `evergreen` type in domain
+  subdirectories without nested catalogs ([Catalog fields](#catalog-fields)).
+  Skill-only plugins shipping no Knowledge (e.g.,
+  [`utilities`](../../../../knowledge-base/plugins/utilities/README.md)) may
+  omit `knowledge/` and its catalog.
+- **Installed reachability (`pnpm knowledge:check`):** Every leaf must be
+  reachable from a same-plugin Plugin entrypoint, Workflow Skill, or Handbook
+  Skill via package-local links and eligible packaged references (including
+  packaged domain Handbooks in `skills/<entrypoint>/references/`). Traversal
+  stops at Knowledge: Catalogs, repository-maintenance content, tests,
+  research, READMEs, sibling plugins, and Knowledge-to-Knowledge links
+  establish no route. `pnpm knowledge:check` enforces this across marketplace
+  plugins and rejects unlinked Markdown files and nested `SKILL.md` files in
+  `skills/*/references/`.
+- **Self-containment:** Supply enough context for the leaf's independent
+  responsibility and every complete-file or context-sufficient-section route.
+  Omit `Related Knowledge`, `See also`, and leaf indexes; express cross-leaf
+  reliance strictly via
+  [Admit inline Knowledge dependencies](#admit-inline-knowledge-dependencies).
+- **UI Knowledge placement:** Place cross-platform UI understanding under
+  [`knowledge/user-interface/`](../../../../knowledge-base/plugins/knowledge-base/knowledge/user-interface/)
+  (e.g.,
+  [`layout-resilience.md`](../../../../knowledge-base/plugins/knowledge-base/knowledge/user-interface/layout-resilience.md)
+  owns adaptation to valid content, available space, and supported text
+  presentation); place platform APIs, rendering semantics, standards, and
+  verification mappings in the owning platform or product domain. Evaluate
+  other UI topics via
+  [Ownership and generalization](#ownership-and-generalization), preserving
+  distinct subject boundaries within a shared UI setting.
+
+## Frontier-model default admission gate
+
+Apply alongside independent reading reason and semantic ownership to every
+proposed or existing leaf:
+
+1. **Reject or retire:** Frontier coding Agents apply it reliably unprompted,
+   the subject sits outside target Agent work (e.g., offline human-operator
+   work), or an existing semantic owner covers it.
+2. **Tier 2 — reminder form (known on quiz, often missed in execution):**
+   High-density reminder at its semantic owner—decision heuristics,
+   applicability boundaries, execution traps, and failure modes naming
+   canonical concepts with selective on-demand links replacing exposition.
+3. **Tier 3 — empirical/protocol form (non-obvious empirical, platform,
+   runtime, protocol, version, or post-cutoff fact):** Full-precision coverage
+   keeping every quirk, threshold, error distinction, version caveat, and
+   evidence boundary in tight prose, with selective primary-source links for
+   lookup or provenance.
+
+Mixed leaves pair reminder density in principle sections with full precision in
+empirical/protocol sections. Judge borderline cases from real-execution
+evidence; quiz recall never proves unprompted application.
 
 ## Admit inline Knowledge dependencies
 
-An inline link between Knowledge leaves records that a source claim depends on
-the target's canonical responsibility; it does not make the target prerequisite
-reading or replace a Handbook's direct route. The source supplies a brief local
-premise for its independent responsibility. Apply this deletion test before
-adding or retaining a link:
+An inline link records that a source claim relies on the target's canonical
+responsibility—never prerequisite reading or a Handbook route substitute. Fix
+comparison boundaries first (trusted pre-edit `Scope`/routes/consumers for
+existing leaves; classification-established responsibility/need/lifecycle for
+new leaves, with proposed `Scope` expressing that boundary), then pass all
+three checks:
 
-First fix the comparison boundary for both leaves. For an existing leaf, use
-its trusted pre-edit Scope, responsibility, installed reading routes, and
-consumers. For a new leaf, use the responsibility, reading need, consumers, and
-maintenance lifecycle established by classification before its content or
-links are drafted; its proposed Scope must express rather than widen that
-boundary.
-
-1. Remove the link and its asserted dependency while preserving the source's
-   local explanation. Name the exact claim whose correctness, authority, or
-   application would change. If no source claim depends on the target, omit the
-   link.
-2. Confirm that the target's comparison boundary owns the premise, decision,
-   or mapping on which that source claim relies. State the relied-upon
-   conclusion as a brief local premise with an inline link where the claim is
-   applied, including the condition that determines the specialized choice.
-   Keep the premise in the source leaf when a Handbook co-selects the target;
-   the target owns its full rule, rationale, taxonomy, decision gate, and
-   examples.
-3. Confirm that the dependency belongs to the source's comparison boundary. A
-   sentence or branch whose only contribution is related reading, an optional
-   technique, or an independently retrievable language-, platform-, product-,
-   or implementation-specific specialization fails this check and should rely
-   on the target's independent Handbook or Workflow route.
-
-Keep the link only when all three checks establish a dependency within the
-source responsibility. Related reading, optional techniques, and independently
-retrievable specializations remain separate Knowledge routes.
+1. **Deletion test:** Remove the link and dependency while keeping local
+   explanation; omit unless an exact source claim loses correctness, authority,
+   or valid application.
+2. **Target ownership and local premise:** Confirm the target owns the
+   relied-upon premise, decision, or mapping. State the relied-upon conclusion
+   and specialized-choice condition as a brief local premise with an inline
+   link where applied (target owns full rule, rationale, taxonomy, gate, and
+   examples), retaining it even when co-selected by a Handbook and in every
+   context-sufficient section applying it.
+3. **Source boundary fit:** Confirm the dependency fits the source boundary;
+   keep related reading, optional techniques, and independently retrievable
+   language-, platform-, product-, or implementation-specific specializations
+   on separate Handbook/Workflow routes.
 
 ## Ownership and generalization
 
-Use the supported claim scopes, applicability conditions, and reader needs
-established by
-[Assess contribution scope](../../../../knowledge-base/plugins/knowledge-base/references/agents/contribution-scope-assessment.md)
-to determine canonical Knowledge ownership in `knowledge/` separately from
-installed Handbook and Workflow reading routes:
+Determine canonical Knowledge ownership separately from reading routes using
+[Assess contribution scope](../../../../knowledge-base/plugins/knowledge-base/references/agents/contribution-scope-assessment.md):
 
-1. State the concrete reader tasks, subject-specific decisions, and explanatory
-   model the material must support, together with the context available before
-   reading it, and locate candidate owners in `knowledge/`. Compare each
-   candidate's existing question with the question the proposed material must
-   answer, framed around the choice the reader must make and its conditions.
-2. Read each candidate's pre-edit content alongside its `Scope`, `When to update`
-   trigger, and installed Handbook/Workflow routes and consumers. Confirm they
-   express one coherent subject responsibility, then map each required reader
-   decision or explanation to its pre-edit location: already satisfied, needs a
-   correction or clarification within the same responsibility, or introduces an
-   independently needed responsibility (for example, assessing access control as
-   a backend-selection cost vs explaining how to grant, expire, and revoke
-   permissions after a backend is chosen). Do not infer ownership from shared
-   vocabulary, broad `Scope` labels, or shared Handbook/Workflow bundles.
-3. Form natural requests and evaluate Skill descriptions and Handbook package
-   coverage. Run blind selection probes when placement, new responsibilities,
-   or revised route boundaries create selection risk per
+1. **Reader questions:** State reader tasks, subject decisions, explanatory
+   model, and pre-reading context; compare each candidate's decision question
+   against the proposed one.
+2. **Pre-edit baseline:** Read candidates' trusted pre-edit body, `Scope`,
+   `When to update`, and routes/consumers. Map each decision—covered, fix
+   within that responsibility, or independent responsibility (e.g., access
+   control as backend-selection cost vs. granting, expiring, and revoking
+   permissions). Never infer ownership from shared vocabulary, broad `Scope`
+   labels, or shared reading bundles.
+3. **Retrieval check:** Test natural requests against Skill descriptions and
+   Handbook packages, running blind probes on risky placement/route boundaries
+   per
    [Check selection from requests](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md#check-selection-from-requests)
    and
    [Handbook and Workflow selection triggers](maintain-skill.md#handbook-and-workflow-selection-triggers).
-   Distinguish a route defect (retain the Knowledge owner and fix the route)
-   from a distinct subject responsibility (separate Knowledge owner when
-   independent reading and maintenance needs justify it).
+   Distinguish route defects (keep owner, fix route) from separate subjects.
 
-Keep a reviewable ownership and retrieval account in the work record: reader
-questions, candidate coverage and gaps with pre-edit source locations, rationale
-for retaining or separating responsibilities, expected Workflow, Handbook, and
-package selections (plus observed probe results when selection risk warranted a
-blind check), and resulting ownership and route dispositions. Unexamined
-required decisions—or missing blind-selection observations when placement or
-route boundaries are genuinely ambiguous—leave fit unresolved (supporting at
-most an explicitly provisional proposal, not a settled owner or no-route-change
-conclusion). Keep this account complete in your internal assessment; for
-assessment-only replies, surface only decision-relevant conclusions, exceptions,
-and unresolved fit per [Assessment report](assess-and-design.md#assessment-report),
-expanding the full candidate comparison when placement or routing is non-obvious
-or the maintainer asks.
+Record a reviewable ownership/retrieval account (questions, candidate
+coverage/gaps with pre-edit locations, rationale, expected/probed picks,
+dispositions). Unexamined required decisions—or missing blind probes on genuine
+ambiguity—leave fit unresolved (at most provisional). Surface only
+decision-relevant conclusions and unresolved fit in assessment-only replies
+([Assessment report](assess-and-design.md#assessment-report)).
 
-Use trusted pre-edit `Scope`, reading routes, and body as the comparison
-baseline (reassessing per
-[Maintained document quality](../../../../knowledge-base/plugins/knowledge-base/knowledge/documentation/maintained-document-quality.md#keep-revisions-coherent)
-when requirements change):
-
-- Split a general principle from a domain-, product-, or platform-specific
-  mapping only when each has a distinct canonical responsibility, an
-  independently useful reading need, an independent `When to update` trigger,
-  and enough substance to stand alone. When the specialized leaf relies on the
-  general owner, give it a brief local premise and inline link; the general
-  owner holds the principle.
-- Merge Knowledge documents when their pre-edit `Scope`s and reading needs
-  express the same responsibility and keeping both preserves competing
-  authority; preserve separate documents when responsibilities, reading needs, or
-  maintenance lifecycles remain distinct even when co-selected by one Handbook.
+Split a general principle from a domain-, product-, or platform-specific
+mapping only when each has distinct canonical responsibility, independent
+reading need, independent `When to update` trigger, and standalone substance
+(specialized leaf carries brief local premise + inline link). Merge when
+pre-edit `Scope`s and needs share one responsibility with competing authority;
+keep distinct responsibilities or lifecycles separate even when co-selected.
 
 ## Knowledge document preface
 
-Begin every `knowledge/**/*.md` file with this structure:
+Start every `knowledge/**/*.md` file (including `knowledge/index.md`) with:
 
 ```markdown
 # Descriptive title
@@ -199,66 +171,26 @@ One cohesive prose paragraph.
 One cohesive prose paragraph.
 ```
 
-**Scope.** Define the document's ownership boundary, purpose, and intended
-level of detail through a positive statement of the responsibility it owns.
-Add only the smallest qualification needed to resolve a real ownership
-ambiguity that the positive boundary cannot resolve. Write one cohesive
-paragraph; do not inventory neighboring documents, headings, topics, or
-table-of-contents entries.
-
-**When to update.** Name observable changes that would make the document stale
-or incomplete, such as changes to its source material, supported behavior,
-policy, or coverage boundary. These are maintenance triggers, distinct from the
-tasks and decisions that cause an Agent to read the document. Write one
-cohesive paragraph; avoid vague phrases such as “update as needed” and avoid
-lists of editing steps.
+- **Scope:** One cohesive paragraph positively stating ownership boundary,
+  purpose, and detail level, with minimal qualification only for real
+  ambiguity; omit neighbor, heading, topic, or TOC inventories.
+- **When to update:** One cohesive paragraph naming observable maintenance
+  triggers (source, behavior, policy, or coverage changes), distinct from
+  reading tasks; omit vague phrases ("update as needed") and editing steps.
 
 ## Catalog fields
 
-The Catalog owns file identity and Knowledge Type as maintenance metadata. It
-does not own runtime selection or reading conditions.
+Maintenance metadata only, never runtime selection.
 
-**File Path.** Use the plugin-root-relative path as the link text and a
-relative Markdown link from the plugin's `knowledge/index.md` (such as
-[`knowledge/index.md`](../../../../knowledge-base/plugins/knowledge-base/knowledge/index.md)) as its target. Point
-directly to a leaf Knowledge document, list it exactly once, and confirm that
-the target exists.
-
-**Knowledge Type.** Classify each leaf document as `time-sensitive` or
-`evergreen` according to the correctness of its substantive claims within its
-declared Scope:
-
-- **Time-sensitive Knowledge** depends on external state that is expected to
-  evolve, so changes outside the document can make its substantive claims
-  incorrect. External state includes implementations, rules, policies,
-  standards, data, capabilities, environments, and professional consensus.
-- **Evergreen Knowledge** remains correct across ordinary changes to external
-  state within its declared Scope. It may still require revision when its
-  underlying principles, mechanisms, evidence, or Scope change.
-
-Ask: while the declared Scope stays fixed, could ordinary evolution of the
-external state make the document's substantive claims incorrect even
-if the document itself does not change? Classify `time-sensitive` when the
-answer is yes and `evergreen` when the answer is no. Classify the claims the
-document makes, not the subject it discusses: a method for finding a current
-version can be evergreen even though version availability changes frequently.
-
-For a source index, treat each question-to-source mapping, including its link,
-as a substantive claim. Classify the index as `time-sensitive` when ordinary
-external changes can move, replace, or invalidate those sources, even if the
-method of consulting current authoritative sources is durable. Naming canonical
-concepts or citing selective on-demand authoritative links inside an
-`evergreen` leaf keeps it `evergreen` whenever its own substantive claims
-remain durable across ordinary external change; classify as a `time-sensitive`
-source index only when question-to-source mapping is itself a substantive claim
-of the leaf.
-
-## Handbook routes
-
-After choosing the Knowledge owner, reconcile repository reading routes
-separately from subject ownership by applying
-[Model a Handbook Skill](maintain-skill.md#model-a-handbook-skill)
-and
-[Skills and references](../../../../knowledge-base/AGENTS.md#skills-and-references)
-for Handbook modeling, package structure, sparse-domain admission, and direct
-canonical links.
+- **File Path:** Plugin-root-relative link text, catalog-relative target from
+  `knowledge/index.md`, pointing directly to one existing leaf listed once.
+- **Knowledge Type:** Classify `time-sensitive` vs. `evergreen` by whether
+  ordinary external-state evolution (implementations, rules, policies,
+  standards, data, capabilities, environments, consensus) could invalidate
+  substantive claims while `Scope` stays fixed (`yes` → `time-sensitive`, `no`
+  → `evergreen`; evergreen still updates when principles, mechanisms, evidence,
+  or `Scope` change). Classify claims, not subjects (a version-lookup method
+  can be `evergreen`). Source-index question-to-source mappings and links are
+  substantive claims (`time-sensitive` when sources can move or expire);
+  canonical concept names or selective on-demand links inside an `evergreen`
+  leaf keep it `evergreen` when its own claims stay durable.

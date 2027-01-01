@@ -1,65 +1,67 @@
 # Maintain a Skill reference
 
-1. Work only from the Skill-reference parts identified during classification.
-   Return independently retrievable understanding, Plugin-entrypoint routing
-   (including packaged domain Handbooks and script-synced Workflow
-   directories), Handbook reading routes, or task execution to the parent as
-   Knowledge or Skill content.
-2. Identify the complete repository consumer set, the exact Skill step that
-   selects the material for each consumer, its maintenance lifecycle, and the
-   package boundary shared by those consumers. Read the entire reference and
-   every consumer needed to judge those relationships.
-3. Read
-   [Agent Skill authoring](../../../../knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md)
-   and
-   [Design selection triggers](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md),
-   and delegate all general bundle-organization, cohesive-support,
-   selection-timing, progressive-disclosure, and split-or-merge decisions to
-   those authorities without restating them here. When assessing or maintaining
-   built-in code-review checklists under
-   [references/code-review/checklists/](../../../../knowledge-base/plugins/knowledge-base/references/code-review/checklists/),
-   also read [Maintain code-review checklists](code-review-checklists.md). Apply
-   [Assign Knowledge, references, and bundle ownership](maintain-skill.md#assign-knowledge-references-and-bundle-ownership)
-   for Knowledge-plugin Knowledge, Plugin entrypoint, Workflow Skill, Handbook
-   Skill, and reference boundary separation.
-4. Apply the dependency-boundary, domain-model-neutrality,
-   product-interface-isolation, and package-placement rules in
-   [`AGENTS.md`](../../../../AGENTS.md#repository-architecture):
-   - Keep generalizable Skill references in `knowledge-base/plugins/<plugin-name>/`
-     (using `knowledge-base/plugins/knowledge-base/` for cross-domain shared
-     references), inside the owning Skill's `references/`
-     directory when used by one Skill or `references/<domain>/` when shared
-     across Skills in the same plugin, preserving symmetric
-     downstream-project independence and domain-model neutrality and avoiding
-     dependencies on or routes to product-interface contracts.
-   - Keep only repository-coupled or product-architecture-specific references
-     under `.agents/` (inside the consuming workflow's `references/` directory
-     or `.agents/references/` when shared across repository-maintenance
-     workflows), delegating one-way to `knowledge-base/plugins/knowledge-base/`.
-   - Record the complete consumer set and chosen boundary; reconsider package
-     ownership instead of creating cross-package or repository-global routing.
-5. Apply the parent-selected disposition to each affected responsibility unit.
-   For references under `knowledge-base/plugins/*/`, verify package isolation
-   ([knowledge-base/AGENTS.md](../../../../knowledge-base/AGENTS.md)).
-6. After adding, rewriting, splitting, merging, moving, or removing a
-   reference, reconcile every affected repository consumer—Skills, manifests,
-   `.github/` prompts and workflows, and documentation—and delete obsolete
-   routes, files, and unreferenced copies. For references under
-   `knowledge-base/plugins/*/`, verify Knowledge Catalog reachability and
-   Skill-local reference hygiene (`pnpm knowledge:check`), noting that only
-   step-selected or Handbook-directory-routed eligible packaged references
-   participate in reachability and that `pnpm knowledge:check` rejects unlinked
-   eligible Markdown files and nested `SKILL.md` entrypoints inside
-   `skills/*/references/`.
-7. Return to [maintain-knowledge-base](../SKILL.md) with the chosen package
-   boundary, reconciled consumer set, and any probe-risk inputs so the parent
-   workflow owns the single final composed-bundle suitability review, global
-   validation stage, risk-based probes, and PR or handoff summary after all
-   dependent branches complete.
+## Branch flow
 
-Complete this branch only when the reference has one authoritative home at the
-smallest valid package boundary, satisfies branch-specific package-isolation
-and Catalog-reachability contracts, has a complete and reconciled repository
-consumer set with obsolete routes and copies removed, and returns to
-[maintain-knowledge-base](../SKILL.md) for parent-owned final validation and
-delivery.
+1. **Analysis:** Work only from classified Skill-reference parts; return
+   subject understanding, Plugin-entrypoint routing (packaged Handbooks,
+   Workflow directories), Handbook routes, or task execution to the parent. Map
+   all consumers, selecting steps, lifecycle, and shared package boundary; read
+   the reference and needed consumers whole. For built-in checklists under
+   [`references/code-review/checklists/`](../../../../knowledge-base/plugins/knowledge-base/references/code-review/checklists/),
+   also read [Maintain code-review checklists](code-review-checklists.md).
+2. **Execution and handoff:** Apply the sections below and
+   [Assign Knowledge, references, and bundle ownership](maintain-skill.md#assign-knowledge-references-and-bundle-ownership).
+   Reconcile consumers (Skills, manifests, prompts, workflows, docs) and delete
+   obsolete routes, files, and copies. Verify package isolation
+   ([`knowledge-base/AGENTS.md`](../../../../knowledge-base/AGENTS.md)) and
+   [installed reachability](maintain-knowledge.md#knowledge-authoring-contract)
+   (eligible step-selected/Handbook-routed references only; `pnpm knowledge:check`
+   rejects unlinked Markdown and nested `SKILL.md` in `skills/*/references/`).
+   Return package boundary, consumers, and probe inputs to
+   [maintain-knowledge-base](../SKILL.md).
+
+## Placement and package boundaries
+
+Enforce [`AGENTS.md`](../../../../AGENTS.md#repository-architecture):
+
+- **Skill-local (`skills/<skill>/references/`):** Single-Skill step-selected
+  support (packaged Handbooks and Workflow directories also sit here under
+  their Skill-branch role).
+- **Plugin-shared (`references/<domain>/`):** Non-indexed support shared across
+  Skills in one plugin (including base references read one-way by
+  repository-maintenance workflows). Sharing never creates Knowledge; route
+  directly from consuming steps without reference indexes, and reconsider
+  package ownership over cross-plugin or repository-global routes.
+- **Universal working charter
+  ([`references/foundation/`](../../../../knowledge-base/plugins/knowledge-base/references/foundation/)):**
+  Cross-domain working-charter rules (collaboration, reading lifecycle,
+  maintained-artifact coherence) in the base plugin routed by `ask-kb`—kept out
+  of `knowledge/` and never copied into optional sibling plugins.
+- **Broad domain foundations (`knowledge/`):** Subject baselines (e.g.,
+  [`knowledge/code-foundation/`](../../../../knowledge-base/plugins/knowledge-base/knowledge/code-foundation/))
+  stay canonical `knowledge/` leaves routed via cumulative or independent
+  co-selection—never copied into narrow Handbooks or chained via
+  Knowledge-to-Knowledge links.
+- **Repository-maintenance (`.agents/skills/<workflow>/references/` or
+  `.agents/references/`):** Strictly repository-coupled or
+  product-architecture-specific support, delegating one-way to the
+  [base plugin](../../../../knowledge-base/plugins/knowledge-base/).
+
+## Necessity, ownership, and footprint
+
+Product overlays (one-way delegation):
+
+- **[Necessity](../../../../knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md#verify-necessity-against-frontier-model-defaults):**
+  Step-selected decision or working-charter need beyond frontier defaults
+  without duplicating an owner.
+- **[Single-layer ownership](../../../../knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md#maintain-single-layer-ownership):**
+  Link foundation, canonical Knowledge, or upstream references via a brief
+  local premise; keep full doctrine at the owner.
+- **[Invocation footprint](../../../../knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md#evaluate-per-invocation-reading-footprint)
+  and
+  [baseline bundling](../../../../knowledge-base/plugins/knowledge-base/references/agents/selection-triggers.md#choose-baseline-and-bundled-resources):**
+  Count unconditional references in every consuming Skill's routine budget,
+  disclose situational branches conditionally, and justify any floor increase.
+- **[Ceremony-free prose](../../../../knowledge-base/plugins/knowledge-base/references/agents/skill-authoring.md#keep-procedures-coarse-and-ceremony-free):**
+  Crisp criteria, observable gates, and compact contracts; omit sprawling
+  templates and prose-only status taxonomies.

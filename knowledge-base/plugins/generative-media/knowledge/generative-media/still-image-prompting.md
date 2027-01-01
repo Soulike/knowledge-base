@@ -2,253 +2,173 @@
 
 ## Scope
 
-This document explains model-independent principles for expressing and
-evaluating a generated still image as a natural-language prompt and for
-diagnosing an existing generation attempt from its prompt, result, or paired
-iterations. It owns the distinctions among intent fit, visual-design quality,
-prompt-specification quality, and generator execution; semantic completeness
-and prioritization; multi-subject binding; image-reference semantics;
-constraints; and diagnosis of common prompt-alignment failures, without
-prescribing provider syntax or one universal prompt length or serialization.
+This document defines model-independent principles for expressing and evaluating
+a generated still image as a natural-language prompt and for diagnosing an
+existing generation attempt from its prompt, result, or paired iterations. It
+owns the separation among intent fit, visual design, prompt specification, and
+generator execution; semantic completeness and specificity; multi-subject
+binding; image-reference semantics; constraint framing; and prompt-alignment
+diagnosis, without prescribing provider syntax, length, or serialization.
 
 ## When to update
 
 Update this document when image-model capabilities, provider guidance,
-reference-image mechanisms, prompt-alignment research, or repeated practical
-failures change the model-independent advice for specifying or evaluating a
+reference-image mechanisms, prompt-alignment evidence, or repeated execution
+failures change the model-independent rules for specifying or evaluating a
 generated still image.
 
 ## Separate the picture, its specification, and its execution
 
-Evaluate four different questions:
+Separate four independent axes before attributing a flaw:
 
-1. **Intent fit:** Does the intended or generated frame answer the user's actual
-   goal, priorities, and hard constraints?
-2. **Visual-design quality:** Would the intended frame work as an image,
-   independent of a generator?
-3. **Prompt-specification quality:** Does the prompt express that design
-   completely, coherently, and without material ambiguity?
-4. **Generator execution:** Did the selected model honor the text and image
-   conditions within its own capabilities and stochastic variation?
+1. **Intent fit:** Does the intended or generated frame answer the user's goal,
+   priorities, and hard constraints?
+2. **Visual-design quality:** Does the frame work as an image independently of
+   any generator?
+3. **Prompt-specification quality:** Does the prompt state every material visual
+   decision coherently without binding ambiguity?
+4. **Generator execution:** Did the target model honor those conditions within
+   its capabilities and stochastic variance?
 
-A visually attractive output can depict the wrong scene. A complete prompt can
-still be executed poorly. A generator can also follow a weak visual design
-faithfully. Do not assume that adding words improves all three axes or that one
-failed output proves a prompt defect.
+An appealing output can depict the wrong scene; a complete prompt can execute
+poorly; a generator can render a weak design faithfully. A single failed sample
+is an observation, never proof of a wording defect.
 
-An existing attempt may provide a prompt, a generated result, or both. A prompt
-without a result supports prospective review. A result without its prompt
-supports professional visual critique and design of the next prompt, but not a
-claim about which original wording caused the failure. When both are available,
-compare the intended image, prompt, declared image inputs, result, and user
-criticism before assigning a cause.
-
-Pair multiple prompts, input contracts, results, and feedback by iteration.
-Repeated failures support a stronger causal hypothesis than one stochastic
-output; a problem that appears or disappears after one change can locate a
-likely cause; and a requirement that a later prompt accidentally drops is a
-regression rather than evidence that the earlier requirement was unnecessary.
-Preserve sound decisions and state the confidence and limits of every causal
-diagnosis.
+Bound causal claims to available evidence: a prompt alone supports prospective
+review only; a result alone supports visual critique and next-prompt design
+without blaming uninspected wording. With multiple attempts, pair prompts,
+declared input contracts, results, and feedback by iteration—repeated failures
+outweigh single stochastic outliers, a defect toggling across one edit isolates
+a likely lever, and a dropped requirement in a later draft is a regression, not
+evidence that the earlier constraint was unnecessary. State causal confidence
+and evidence limits explicitly.
 
 ## Write a visible contract
 
-Describe the final visible image rather than the conversation or sequence of
-instructions that produced it. Translate abstract intentions and backstory into
-observable subjects, actions, relationships, setting, composition, light,
-color, materials, and expression. Retain an abstract mood or theme only when it
-adds useful emphasis after its visible carriers are defined.
+Describe the final visible frame, omitting authoring conversation and
+instruction sequences. Convert abstract intent and backstory into observable
+carriers (subjects, actions, relationships, setting, composition, light, color,
+materials, expression); retain an abstract mood or theme only after its visible
+carriers are defined.
 
-Include the responsibilities that materially control this image:
-
-- the artifact and controlling visible idea;
-- the target orientation, aspect ratio, crop, and required negative space;
-- every important person and the attributes that belong to that person;
-- the chosen action instant and visible interactions;
-- spatial arrangement, viewpoint, depth, and visual hierarchy;
-- environment and contextual evidence;
-- medium-specific shape, line, value, color, rendering, optics, light, motion,
-  and material behavior; and
-- hard invariants and request-specific exclusions.
-
-This is an attention set, not a fixed schema. Omit dimensions that do not
-change the result, combine related information, and introduce unfamiliar
-dimensions when the image needs them.
-
-State the target canvas in visible terms, such as a vertical 2:3 composition or
-a wide 16:9 frame, even when the caller may also configure the ratio through a
-provider parameter. When image references are involved, make clear whether a
-reference controls composition and crop; otherwise its relevant content should
-adapt to the stated target canvas.
+Include every dimension that materially controls the frame—artifact form and
+controlling idea, target canvas (orientation, aspect ratio, crop, required
+negative space), bound people and attributes, action instant and interactions,
+viewpoint/depth/hierarchy, setting, medium behavior, and hard invariants—while
+omitting inert dimensions and adding image-specific ones. State target canvas in
+visible terms (e.g., vertical 2:3 or wide 16:9) even when aspect ratio is also
+set externally; when references exist, declare whether a reference controls
+composition and crop or adapts to the target canvas.
 
 ## Prefer sufficient specificity over length
 
-No prompt length, paragraph count, field order, or serialization is universally
-best across image models. Provider guidance ranges from short, direct phrases
-to detailed descriptive captions. Use the shortest expression that preserves
-every material visual decision and binding.
+No prompt length, paragraph layout, or field order is universally optimal:
+official guidance spans brief phrases
+([Midjourney prompt basics](https://docs.midjourney.com/hc/en-us/articles/32023408776205-Prompt-Basics))
+to descriptive captions
+([Google Cloud Imagen prompt guide](https://cloud.google.com/vertex-ai/generative-ai/docs/image/img-gen-prompt-guide)).
+Use the shortest wording that preserves every material decision and binding.
 
-Add a detail when it distinguishes the desired image from a plausible wrong
-one. Remove it when it merely repeats another phrase, conflicts with a stronger
-decision, adds invisible exposition, or competes with the focal idea without
-changing anything important.
+- **Signal filter:** Include a detail only when it separates the desired image
+  from a plausible wrong one; cut repetition, conflicting qualifiers, invisible
+  exposition, and focal distractions.
+- **Grouping and order:** Establish the controlling frame, keep each person's
+  identity and attributes adjacent to their action and placement, and group
+  medium, setting, and constraints cleanly. Assume no universal early-word
+  weighting unless the target model documents it.
+- **Observable language:** Generic quality tokens ("masterpiece," "best
+  quality," "4K") and decorative camera brands or arbitrary lens values are
+  provider-sensitive and never replace composition, light, material, line,
+  color, or focus decisions.
 
-Organize information for human and semantic clarity. Establish the whole frame
-and its controlling idea, then keep a person's identity and attributes near
-that person's action, relationship, and position. Group medium, environment,
-and constraint details coherently. Do not claim that early word position has a
-universal weighting effect unless the consuming model documents it.
+## Bind multiple people and generation feasibility
 
-Use concrete, observable language instead of generic quality incantations.
-Terms such as "masterpiece," "best quality," "4K," a camera brand, or an
-arbitrary lens value are provider-sensitive and cannot replace composition,
-light, material, line, color, or focus decisions.
+Text-to-image models routinely fail on exact counts, per-person attribute
+binding, left-right and depth placement, intricate physical contact, exact text
+or layout, competing multi-reference controls, and overloaded attention budgets
+where too many subjects, props, effects, and exclusions claim equal weight.
 
-## Bind multiple people and relationships explicitly
-
-Text-to-image systems have repeatedly shown difficulty with counts, attribute
-binding, spatial relationships, and complex compositions. Reduce avoidable
-ambiguity even though wording cannot eliminate model limitations.
-
-Give each person a stable, visually meaningful label. Attach appearance,
-clothing, accessories, expression, pose, props, and actions to the correct
-label. Name the actor, receiver, object, direction, depth, and contact point
-when a pronoun or loose clause could attach them to the wrong person.
-
-Make spatial statements mutually compatible. Resolve left and right from one
-viewpoint; distinguish foreground, middle ground, and background; and verify
-that gazes, hands, held objects, and body contact can coexist in one frame.
-Repeat a critical binding locally when separation would make ownership
-ambiguous, but do not duplicate the whole character description mechanically.
-
-When the prompt accumulates more people, references, props, interactions, and
-layout constraints than the image can prioritize, simplify or ask which
-requirements control. More explicit prose does not remove the generator's
-finite compositional capacity.
-
-## Preflight generation feasibility
-
-Before handing off a prompt, inspect the design for model-independent generation
-risks. Relevant risks include several separately identified people, exact
-counts, per-person attribute or wardrobe binding, complex physical contact,
-strict left-right or depth relationships, exact text or layout, and several
-reference images that simultaneously control identity, pose, composition, and
-style.
-
-Also inspect the prompt's attention budget. A frame can be visually coherent
-for a human artist yet ask a generator to preserve too many equally important
-people, props, effects, environmental details, and exclusions at once. Identify
-which requirements control and which can adapt before the model makes that
-choice implicitly.
-
-Mitigate a material risk by simplifying the frame, strengthening local subject
-bindings, reducing competing reference roles, relaxing exactness, prioritizing
-one interaction or focal relationship, or separating incompatible goals into
-different images. When mitigation would change a hard constraint or creative
-intent, present the trade-off to the user rather than silently weakening it.
-
-This preflight does not predict a particular model or guarantee execution.
-Disclose residual risk when a coherent prompt still depends on a capability
-that text alone cannot ensure, such as several exact identities, intricate
-contact, dense text, or rigid layout.
+- **Local binding:** Give each person a stable, visually meaningful label and
+  attach appearance, wardrobe, accessories, expression, pose, props, and actions
+  locally. Name actor, receiver, object, direction, depth, and contact point
+  where pronouns could drift; repeat only a critical binding locally when
+  separation creates ownership ambiguity.
+- **Spatial compatibility:** Resolve left and right from one viewpoint, separate
+  foreground/mid-ground/background, and verify gazes, hands, held objects, and
+  body contact can coexist in one frame.
+- **Capacity limits and hard gate:** More prose never expands finite
+  compositional capacity. Mitigate overload by simplifying the frame, tightening
+  local bindings, dropping competing reference roles, prioritizing one focal
+  interaction, relaxing non-essential exactness, or splitting incompatible goals
+  across images. **Hard gate:** surface any mitigation that alters creative
+  intent or a hard constraint to the user—never weaken constraints silently.
+  Disclose residual risk when a coherent prompt still relies on
+  text-unverifiable fidelity (multiple exact identities, intricate contact,
+  dense text, or rigid layout).
 
 ## Treat every image input as an explicit semantic contract
 
-Image-generation systems expose different mechanisms for general image
-conditioning, subject or identity reference, style reference, and structural
-controls such as pose, depth, edges, or composition. A portable prompt cannot
-infer that every supplied image has the same meaning or that every model can
-honor the intended role.
+Image conditioning varies across providers—general image prompts
+([Midjourney image prompts](https://docs.midjourney.com/hc/en-us/articles/32040250122381-Image-Prompts)),
+subject customization
+([Google Cloud subject customization](https://cloud.google.com/vertex-ai/generative-ai/docs/image/subject-customization)),
+style references, and structural controls (pose, depth, edges, or
+[composition reference](https://helpx.adobe.com/firefly/web/work-with-images/generate-images/match-image-composition-to-reference-image.html)).
+Never assume uniform semantics or support across models.
 
-For every available image, establish whether the image model will actually
-receive it and what it should control. Relevant roles can include identity,
-character design, wardrobe, pose, interaction, composition, setting, color,
-line, rendering style, material, or another named property. Also establish what
-must remain recognizable, what may adapt to the new frame, and what visible
-content should be ignored.
-
-An image available only for analysis must be translated into the relevant
-observable properties; the final prompt cannot depend on an undeclared image.
-A model-input image should not be needlessly transcribed when it is the
-authoritative source for identity or style. Text should establish its role,
-protect material invariants, resolve ambiguity, and describe intended changes.
-
-Reference-image fidelity is provider- and model-dependent. Exact identity,
-several separate identities, subject-plus-style combinations, or exact
-structural control may exceed a model's supported inputs or reliable capacity.
-State the intended contract and disclose uncertainty rather than promising
-fidelity.
+- **Analysis-only vs. model input:** Translate analysis-only images into
+  observable text; a prompt must never rely on an undeclared image.
+- **Declared role and adaptation:** For every model-input image, state what it
+  controls (identity, character design, wardrobe, pose, interaction,
+  composition, setting, color, line, style, or material), what must stay
+  recognizable, what adapts, and what is ignored. Avoid redundant transcription
+  when the image is authoritative for identity or style; use text for role,
+  invariants, disambiguation, and changes.
+- **Fidelity boundary:** Exact identity, multiple distinct identities,
+  subject-plus-style combinations, and exact structural controls are
+  model-dependent; state the contract and disclose uncertainty without promising
+  fidelity.
 
 ## Express constraints economically
 
-State the desired positive configuration first. Add explicit exclusions when
-they protect a hard boundary or a likely request-specific failure. Provider
-support for dedicated negative prompts, weights, and negation differs, so a
-model-independent natural-language prompt should not depend on one provider's
-negative syntax.
+State the desired positive configuration first; add explicit exclusions only for
+hard boundaries or likely request-specific failures (portable prose cannot rely
+on provider-specific negative prompts, weights, or negation syntax). Check
+exclusions for contradiction with positive requirements ("no background detail"
+vs. environmental portrait; "no overlap" vs. embrace; "no motion blur" vs. speed
+effect), and replace generic defect rosters with a clear target state or narrow
+composition-specific constraint.
 
-Check exclusions against positive requirements. "No background detail" can
-conflict with an environmental portrait; "no overlap" can conflict with an
-embrace; "no motion blur" can conflict with a photographic effect intended to
-show speed. Replace generic defect lists with a clear target state or a narrow
-constraint tied to the actual composition.
-
-When exact text must appear, quote the required wording and specify its visible
-placement and treatment. Text-rendering capability varies by model; keep the
-required text as short as the artifact permits and do not promise perfect
-rendering where the consuming model cannot establish it.
+For required text, quote exact wording with visible placement and treatment,
+keep it as short as the artifact allows, and disclose model-dependent rendering
+limits.
 
 ## Diagnose before rewriting
 
-Classify mismatches before revising a prompt:
+Classify mismatches along six causal axes before revising:
 
-- **Intent gap:** the desired result or priority was never established.
-- **Visual-design gap:** the requested frame, pose, relationship, hierarchy, or
-  medium treatment is weak or internally incompatible.
-- **Research gap:** a factual, cultural, physical, identity, or visual-reference
-  decision was guessed or left unresolved.
+- **Intent gap:** target goal or priority was never established.
+- **Visual-design gap:** frame, pose, relationship, hierarchy, or medium
+  treatment is weak or internally incompatible.
+- **Research gap:** a factual, cultural, physical, identity, or reference
+  decision was guessed or unresolved.
 - **Specification gap:** the prompt omits, contradicts, misbinds, or obscures a
   material decision.
-- **Input-contract gap:** an image's destination, role, invariant, or allowed
-  adaptation is absent or ambiguous.
-- **Execution gap:** the prompt states the requirement clearly, but the model
-  omits, swaps, deforms, or misplaces it.
+- **Input-contract gap:** an image's destination, role, invariant, or permitted
+  adaptation is missing or ambiguous.
+- **Execution gap:** prompt and inputs are clear, yet the model omits, swaps,
+  deforms, or misplaces the requirement.
 
-Common observable failures include missing or miscounted people, migrated
-clothing or props, wrong left-right or depth relationships, implausible contact,
-lost low-priority requirements, identity mixing, exact-layout failure, and text
-errors. Use these as diagnostic categories, not as proof that prompt wording
-caused the failure.
+Observable symptoms—miscounts, migrated wardrobe/props, inverted left-right or
+depth placement, implausible contact, dropped low-priority details, identity
+mixing, layout failure, and text errors—are diagnostic cues, never automatic
+proof of prompt blame. Separate craft defects (unclear hierarchy, unreadable
+action, incompatible geometry, accidental emptiness, conflicting light,
+incoherent medium) from user-owned aesthetic preferences (rich vs. restrained,
+soft vs. dramatic, realistic vs. exaggerated).
 
-Evaluate visual craft against the intended result before labeling a choice as a
-defect. Unclear hierarchy, unreadable action, incompatible geometry, accidental
-emptiness, conflicting light, or incoherent medium treatment can have
-explainable visual consequences. Rich versus restrained, soft versus dramatic,
-or realistic versus exaggerated treatment may instead be an aesthetic
-direction that requires user preference rather than correction.
-
-Prioritize the smallest high-impact causal set. Distinguish required corrections
-from optional refinements and generator-execution failures. Do not bury the next
-decision under an exhaustive list of minor imperfections unless the user asks
-for a complete critique.
-
-Rewrite the complete prompt when its semantic contract changes. Do not return a
-conversational patch such as "make it more dramatic" or mechanically append
-keywords. When the existing prompt already expresses a coherent design, report
-that finding; do not manufacture an improvement to disguise model variance or
-capability limits.
-
-## Sources
-
-- [Google Cloud: Image prompt and attribute guide](https://cloud.google.com/vertex-ai/generative-ai/docs/image/img-gen-prompt-guide)
-- [Adobe Firefly: Writing effective text prompts](https://helpx.adobe.com/firefly/web/work-with-images/generate-images/writing-effective-text-prompts.html)
-- [Midjourney: Prompt basics](https://docs.midjourney.com/hc/en-us/articles/32023408776205-Prompt-Basics)
-- [Midjourney: Image prompts](https://docs.midjourney.com/hc/en-us/articles/32040250122381-Image-Prompts)
-- [Google Cloud: Subject customization](https://cloud.google.com/vertex-ai/generative-ai/docs/image/subject-customization)
-- [Adobe Firefly: Composition reference](https://helpx.adobe.com/firefly/web/work-with-images/generate-images/match-image-composition-to-reference-image.html)
-- [T2I-CompBench++](https://arxiv.org/abs/2307.06350)
-- [GenEval](https://proceedings.neurips.cc/paper_files/paper/2023/hash/a3bf71c7c63f0c3bcb7ff67c67b1e7b1-Abstract-Datasets_and_Benchmarks.html)
-- [TIFA](https://arxiv.org/abs/2303.11897)
-- [ConceptMix](https://arxiv.org/abs/2408.14339)
-- [IP-Adapter](https://arxiv.org/abs/2308.06721)
-- [ControlNet](https://arxiv.org/abs/2302.05543)
+Target the smallest high-impact causal set, separating required fixes from
+optional refinements and execution limits. Rewrite one complete coherent prompt
+when the semantic contract changes (omit conversational patches and appended
+keywords); when the prompt is already coherent, report that finding directly
+without manufacturing edits to mask model variance or capability limits.

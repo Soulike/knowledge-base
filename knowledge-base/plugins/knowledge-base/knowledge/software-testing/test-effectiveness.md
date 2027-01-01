@@ -4,142 +4,110 @@
 
 This document defines how owed automated tests detect realistic faults:
 scenarios and scale, independent oracles, owning seams and doubles, external
-contracts, and mutation-based verification.
+contracts, and mutation verification.
 
 ## When to update
 
-Update this document when evidence from real defects, module decomposition,
-test-double failures, or mutation analysis changes criteria for fault-revealing
-scenarios, scale dimensions, independent oracles, owning seams,
-external-dependency test boundaries, or proving assertion strength.
+Update when defects, decomposition, test-double failures, or mutation analysis
+change criteria for fault scenarios, scale dimensions, independent oracles,
+owning seams, external-dependency boundaries, or assertion strength.
 
 ## Select fault-revealing scenarios
 
-Name the live contract and realistic defect, then vary only independently
-meaningful state: authority, derived store, persistence record, immutable
-artifact, cache, dependency, or async step. Uniformly healthy fixtures can miss
-the fault.
+Vary only independently meaningful state (authority, derived store, persistence,
+artifact, cache, dependency, async step) that alters an owned decision,
+capability, failure, or side effect. Target reachable degraded, partial, stale,
+absent, or contradictory states over uniformly healthy fixtures, Cartesian
+products, or impossible states.
 
-Choose reachable degraded, partial, stale, absent, or contradictory
-combinations exposing distinct live faults rather than a Cartesian product or
-impossible states. A combination earns coverage when it can occur and changes
-an owned decision, capability, failure, or side effect.
-
-Control every independently meaningful input. When a fallback, cache, or
-retained derived value exists, specify whether using it is permitted or
-forbidden rather than relying on fixture defaults. When a contract requires
-both a retained capability and absence of a secondary authority, fallback,
-mutation, or side effect, assert both alongside a positive control proving the
-fixture can exercise the capability.
-
-For orchestration forwarding collaborator results, a call assertion does not
-prove the value reached the downstream decision. Pick fixtures where omission,
-substitution, or swapped results change that decision and assert the semantic
-outcome; split scenarios only when one fixture cannot distinguish the values.
-Call assertions are supplemental unless interaction is the contract. For
-example, an alert suppressed only by archived rules but not current rules
-distinguishes correct forwarding from omission or substitution; identical
-decisions cannot.
-
-Input-shape validation or rejection on one entry path does not prove that
-freshness, identity, or precondition checks run elsewhere. Exercise each
-independently implemented admission or execution path that can omit a required
-check, asserting that stale or mismatched input changes the semantic outcome at
-the owner rather than merely being accepted or forwarded.
-
-Cover combinations at the narrowest owning seam; add a representative composed
-check when wiring can drop or substitute values. Avoid generic "unavailable"
-fixtures that hide a forbidden fallback or cache: exercise reachable partial
-failure and assert both the required outcome and that fallback did not run;
-include a reachable contradiction when derived data must not act as another
-authority.
+- **Fallbacks, contradictions, and positive controls:** Explicitly specify
+  whether fallbacks, caches, or derived values are permitted or forbidden. Avoid
+  generic "unavailable" fixtures that mask forbidden fallbacks: exercise
+  reachable partial failure (assert required outcome + fallback did not run) and
+  reachable contradictions when derived data is not authority. Pair negative
+  assertions (absence of secondary authority, fallback, mutation, or side
+  effect) with a positive control proving the fixture can exercise the
+  capability.
+- **Orchestration forwarding:** Call assertions do not prove collaborator values
+  reached downstream decisions. Pick fixtures where omission, substitution, or
+  swapped results alter the semantic outcome (e.g., an alert suppressed only by
+  archived rules, not current rules), splitting only when one fixture cannot
+  distinguish them; call assertions are supplemental unless interaction is the
+  contract.
+- **Multiple admission paths:** Validation on one entry path does not prove
+  freshness, identity, or precondition checks run elsewhere—exercise each
+  independently implemented admission/execution path and assert stale or
+  mismatched input alters the semantic outcome at the owner.
+- **Seam placement:** Cover combinations at the narrowest owning seam; add a
+  representative composed check when wiring can drop or substitute values.
 
 ### Treat scale and input shape as fault dimensions
 
-When a contract admits varying size or shape, model dimensions that expose a
-named fault missed by small fixtures: depth, fan-out, ordering, contention,
-early/late failure, cancellation position, or mixed work states. Accepting a
-collection alone creates no stress-test obligation.
-
-Use the smallest bounded deterministic fixture and assert contract invariants,
-not a copied trace or algorithm. Do not multiply fixtures for one fault and
-dimension. Elapsed time, throughput, memory, and operation growth need their
-own contract and metric under [Test execution cost](test-execution-cost.md),
-not diagnostic timeouts.
+Accepting a collection creates no stress-test obligation. Model size/shape only
+for named faults missed by small fixtures (depth, fan-out, ordering, contention,
+early/late failure, cancellation position, mixed states), using the smallest
+bounded deterministic fixture asserting contract invariants (no copied traces or
+algorithms, no duplicate fixtures per fault/dimension). Elapsed time,
+throughput, memory, and operation growth need their own contract and metric
+under [Test execution cost](test-execution-cost.md), not diagnostic timeouts.
 
 ## Use an independent oracle
 
-Derive expected results independently: calling production logic on both sides,
-importing the tested constant, reimplementing the algorithm, or comparing
-unverified artifacts mirrors defects. Reusable verification plumbing stays
-independent when each test passes independently derived expected values.
+Derive expectations independently (hand-derived outcomes, external contracts,
+invariants, or a simpler model on the smallest fault-revealing fixture). Calling
+production logic on both sides, importing tested constants, reimplementing the
+algorithm, or comparing unverified artifacts mirrors defects; shared
+verification helpers stay independent when each test supplies independent
+expectations.
 
-For snapshots, equality, and text matching, establish why a supported consumer
-or commitment requires fixed representation. A promised generated artifact
-needs equality protection against missed regeneration plus separate
-generator-correctness evidence; synchronization does not prove correctness.
-
-For justified output parity, validate documented exclusions, mask only those
-paths, and assert equality across all remaining governed fields and context.
-A fixed allowlist misses new fields; subset checks belong only to contracts
-coupling named fields.
-
-Use hand-derived outcomes, external contracts, invariants, or a simpler model
-on the smallest fault-revealing fixture, observing contract-required effects
-(retry attempts and outcome, not only configured count). Check a relevant
-permitted variation and realistic violation when judging assertion strength—a
-reasoning check, not a mandate to mutate every test. Exercise each reachable
-short-circuit outcome in compound guards, pair negative assertions with
-positive controls, and for persisted-shape migrations assert both replacement
-behavior and absence of consumed legacy fields.
+- **Snapshots and output parity:** Require a supported consumer commitment for
+  fixed representation. Promised generated artifacts need equality checks
+  against missed regeneration **plus** separate generator-correctness proof
+  (synchronization does not prove correctness). For justified output parity, validate documented
+  exclusions, mask only those paths, and assert equality across all remaining
+  governed fields and context—a fixed allowlist misses new fields (reserve
+  subset checks for named-field contracts).
+- **Observable effects and guard strength:** Assert contract-required effects
+  (actual retry attempts and outcome, not configured count), every reachable
+  short-circuit in compound guards, and persisted-shape migrations (replacement
+  behavior + absence of consumed legacy fields). Mentally test assertion
+  strength against one permitted variation and one realistic violation.
 
 ## Test at the owning seam
 
-Single-behavior cases are a readability guideline, not a rigid law. Group
-closely related assertions of one contract (such as rejection plus absence of a
-write), and split unrelated contracts with different failure owners when it
-helps diagnosis. Compact cases or direct tests at a narrower leaf boundary are
-preferable to dozens of boilerplate-heavy outer orchestration cases. Assert
-observable outcomes and contract invariants, not private layouts, exact call
-sequences, or fixed host paths and ports.
+Single-behavior cases are a readability heuristic, not law: group closely
+related assertions of one contract (e.g., rejection + no write) and split
+distinct failure owners when helpful. Prefer compact contract cases or direct
+leaf tests asserting observable outcomes and invariants over boilerplate-heavy
+outer orchestration suites, private layouts, exact call sequences, or fixed host
+paths/ports.
 
-Growing setup can signal a missing production seam or mixed responsibilities.
-Check whether a narrower interface or owning layer makes behavior directly
-testable before extracting a helper. Heavy custom mocking or HTTP-routing
-frameworks built to force leaf edge cases through an outer orchestrator are a
-design/seam bloat defect, not desirable deduplication. Prefer testing leaf
-logic directly or minimal local fakes; keep a representative composed test for
-real wiring risk.
-
-Place doubles at slow, nondeterministic, or external seams while keeping
-reviewed behavior real; a double above a depended-on side effect removes its
-subject. Reject unexpected inputs and model relevant responses and failures.
-When mock setup exceeds isolated behavior, use a real collaborator at the next
-stable seam or the narrower leaf.
+- **Seam health vs. harness bloat:** Growing setup signals a missing production
+  seam or mixed responsibilities—check for a narrower interface before
+  extracting helpers. Heavy custom mocking or HTTP-routing harnesses driving
+  leaf edge cases through an outer orchestrator are seam bloat; test leaf logic
+  directly or use minimal local fakes, keeping a representative composed test
+  for real wiring risk.
+- **Test doubles:** Place doubles at slow, nondeterministic, or external seams
+  while keeping reviewed behavior real (doubling above a depended-on side effect
+  removes the subject). Reject unexpected inputs and model realistic responses
+  and failures; when mock setup outweighs isolated behavior, use a real
+  collaborator at the next stable seam or narrower leaf.
 
 ### Stay within external dependencies' public contracts
 
-When tests cross an external dependency (UI library, ORM, router, SDK) to
-verify application behavior, interact and assert only through documented caller
-or user contracts. Avoid private markup, styling hooks/CSS classes, internal
-listener nodes, generated query aliases, or undocumented internal state that
-can change across compatible updates; assert application outcomes, wired
-inputs, and documented contract effects instead.
-
-For example, drive a UI control via its documented interface or accessible
-semantics and assert application state, wired inputs, and standard contract
-state rather than internal wrapper or visual-state classes, and assert an
-ORM-backed repository's documented outputs or persisted state rather than
-internal query aliases.
+Across external dependencies (UI libraries, ORMs, routers, SDKs), drive and
+assert only documented caller or user contracts (e.g., accessible semantics,
+wired inputs, persisted/contract state)—never private markup, wrapper/visual CSS
+classes, internal listener nodes, generated ORM query aliases, or undocumented
+internals that break across compatible updates.
 
 ## Prove the test has teeth
 
-Mutation analysis asks whether coverage fails when a plausible defect—wrong
-argument or constant, wrong branch, omitted state change or side effect, empty
-return, or missing boundary check—is introduced.
-
-A safe, reversible temporary mutation beats mental analysis when unsure, though
-copied logic, identical branches and observables, declaration restatement, or
-absent contracts establish redundancy directly. When retained coverage is
-claimed to catch the same fault, a realistic mutation proves it; a surviving
-mutation exposes unprotected behavior or a toothless assertion.
+Mutation analysis tests whether plausible defects (wrong argument, constant, or
+branch; omitted state change or side effect; empty return; missing boundary)
+turn the suite red. Use a safe, reversible temporary mutation when mental
+analysis is uncertain or claiming retained coverage catches the same fault—a
+surviving mutation exposes unprotected behavior or a toothless assertion. Copied
+logic, identical branches/observables, declaration restatement, or absent
+contracts establish redundancy directly.

@@ -2,177 +2,124 @@
 
 ## Scope
 
-This document defines framework-independent principles for measuring and
+This document defines framework-independent invariants for measuring and
 reducing automated-test runtime or resource cost without weakening behavioral
 protection or execution trust.
 
 ## When to update
 
-Update this document when real test-performance work exposes a missing
-measurement distinction, comparability requirement, cost owner, isolation
-constraint, or proof needed to accept a test-cost reduction.
+Update when test-performance work exposes a missing measurement distinction,
+comparability rule, cost owner, isolation constraint, or proof boundary.
 
 ## Choose the feedback goal
 
-Execution cost matters because it affects how often useful protection can run
-and how long a developer waits for actionable feedback. Choose a cost goal from
-the intended use: a local edit-and-check loop, a commit gate, and a broader
-integration run can have different budgets and required evidence. There is no
-universal duration that makes every test appropriate for each use.
-
-A fast test that removes the protected behavior is a poor trade. Keep necessary
-real integration evidence, and reduce avoidable setup, repeated journeys, and
-waiting where the contract permits it. Simple test construction can favor
-readability over small production-style optimizations while still respecting
-the suite's measured resource needs. Set the goal before attributing cost or
-claiming an improvement.
+Match cost budgets to the feedback loop (local edit loop, commit gate, broader
+integration run); no universal duration fits every test. Never trade protected
+behavior or required real integration evidence for speed—cut avoidable setup,
+repeated journeys, and idle waits where the contract permits, keeping readable
+tests over micro-optimizations within the suite's resource budget.
 
 ## Define the cost being compared
 
-"Faster" is not one metric. Distinguish wall-clock duration, summed worker time,
-CPU, memory, process or container use, and external-service consumption. Within
-an execution, separate import or compilation, environment creation, setup,
-hooks, test bodies, cleanup, and external-process work when the runner exposes
-them.
-
-A large test count does not identify the bottleneck. Attribute cost by test,
-file, fixture, environment, shard, or lifecycle phase so a small number of
-hotspots cannot hide inside an aggregate.
+"Faster" is multi-dimensional: separate wall-clock duration, summed worker time,
+CPU, memory, process/container usage, and external-service consumption, plus
+lifecycle phases (import/compile, env creation, setup, hooks, bodies, cleanup,
+external processes) when exposed. Attribute cost by test, file, fixture,
+environment, shard, or phase—test count alone hides hotspots.
 
 ## Require comparable evidence
 
-Control and candidate measurements must use exact source revisions and
-comparable dependencies, toolchains, runner configuration, concurrency,
-hardware class, and relevant environment. Choose warm-up, sample count,
-stopping rule, and aggregate before measuring noisy work.
-
-Interleave or randomize control and candidate runs when the environment may
-drift. Report distributions or repeated aggregates rather than selecting a
-single favorable run. A nondeterministic execution must first satisfy
-[Trustworthy test execution](trustworthy-test-execution.md); otherwise timing
-differences cannot be attributed to the proposed change.
-
-Local measurements support claims about the measured environment. Do not
-project them onto CI hardware, another platform, or another concurrency model
-without corresponding evidence.
+- **Matched protocol:** Pin each arm's exact source revision, hold non-treatment
+  inputs comparable (dependencies, toolchains, runner config, concurrency,
+  hardware class, relevant environment), record the evaluated revision or
+  configuration difference explicitly, and choose warm-up, sample count,
+  stopping rule, and aggregate beforehand for noisy work.
+- **Drift control and stability:** Interleave or randomize control and candidate
+  runs against drift, reporting distributions or repeated aggregates (never one
+  favorable run). Nondeterministic runs must satisfy
+  [Trustworthy test execution](trustworthy-test-execution.md) before attributing
+  timing deltas.
+- **Environment scope:** Local numbers prove claims only for the measured
+  environment—never project them onto CI hardware, other platforms, or different
+  concurrency models without matching evidence.
 
 ## Diagnose the cost owner
 
-Separate required production work from test-only work. Honest latency at a real
-integration seam is a product opportunity, not automatically test waste.
-Avoidable polling, repeated environment creation, over-broad fixtures,
-unnecessary compilation, duplicated setup, and idle waits can belong to the
-test system.
-
-Before changing a test, identify the behavior, assertions, real collaborators,
-and isolation boundary that must remain intact.
+Separate required production work (honest latency at a real seam is a product
+opportunity, not automatic test waste) from test-system overhead (avoidable
+polling, repeated env creation, over-broad fixtures, extra compilation,
+duplicated setup, idle waits). Keep protected behavior, assertions, real
+collaborators, and isolation boundaries intact.
 
 ## Separate journey phases by their evidence
 
-Before optimizing a slow integration or end-to-end test, divide its journey
-into precondition and state establishment, the protected transition, observation
-and assertions, and cleanup. For each phase, identify the named fault it can
-expose or the later evidence it only supports. Review expensive boundary
-crossings and repeated phases rather than inferring cost from test length or
-count alone.
+Evaluate slow integration/end-to-end phases (setup, protected transition,
+assertions, cleanup) by fault evidence and expensive boundary crossings over
+length or count:
 
-Establish supporting preconditions through the least expensive stable seam
-that preserves the relevant contract. An application API or fixture can replace
-UI navigation when that navigation is only setup. Keep the setup path when its
-routing, validation, persistence, hydration, or other wiring participates in
-the fault. A fixture's type correctness alone does not establish that it
-preserves those semantics. Keep the production collaborators and observable
-outcomes needed by the protected transition and its assertions.
-
-Match interaction fidelity to the protection. Exercise keyboard, pointer,
-drag-and-drop, focus, or popup mechanics when the mechanism or its integration
-with the resulting action is part of the contract. Otherwise use a stable
-direct operation and retain distinct mechanism coverage at its owning seam.
-Invoking an internal callback is not a substitute when event delivery or
-cross-boundary wiring is what the test protects.
-
-Synchronization changes must preserve the production completion path the test
-is intended to exercise. Apply
-[Trustworthy test execution](trustworthy-test-execution.md#synchronize-on-evidence)
-to timers, polling, fallbacks, wake signals, and lifecycle barriers; reaching
-the same final state through a different path can discard protection.
+- **Precondition seam:** Establish supporting preconditions at the cheapest
+  stable contract-preserving seam (e.g., API/fixture over UI navigation for pure
+  setup). Retain the full setup path whenever its routing, validation,
+  persistence, hydration, or wiring participates in the fault—type correctness
+  does not prove semantic equivalence. Keep real collaborators and observables
+  needed by the transition.
+- **Interaction fidelity:** Exercise keyboard, pointer, drag-and-drop, focus, or
+  popup mechanics when the mechanism or its action wiring is contractual; else
+  use a stable direct operation and keep mechanism coverage at its owning seam
+  (internal callbacks never substitute for event delivery or cross-boundary
+  wiring).
+- **Completion-path preservation:** Synchronization edits must preserve the
+  intended production completion path per
+  [Trustworthy test execution](trustworthy-test-execution.md#synchronize-on-evidence)
+  (timers, polling, fallbacks, wake signals, lifecycle barriers)—reaching the
+  same end state via another path drops protection.
 
 ## Repeat only the phases a matrix dimension can change
 
-Treat theme, viewport, locale, role, platform, and input mechanism as candidate
-dimensions. Establish which phases and interactions each dimension can change
-before multiplying a costly journey across its values. Presentation settings
-can alter composition or lifecycle, roles can alter authorization, and locale
-or platform can alter behavior. Their names alone do not establish independence.
-
-When a dimension changes only presentation, protect the business transition in
-a representative composed case and exercise the presentation matrix against
-immutable or independently recreated established state. Keep the actual
-renderer and any hydration or lifecycle behavior required by those assertions.
-Repeat an affected transition for dimensions that can change its behavior or
-integration; retain combinations that expose distinct interaction faults.
-
-For example, a response card is checked in two themes and at desktop and mobile
-widths. If those settings cannot alter submission or completion, one composed
-case can establish that transition while independently recreated response state
-supports the four presentation cases. A supporting setting can be established
-through the real application API, and a focused keyboard case can protect
-selection reachability. If the mobile composition changes recipient selection,
-submission, or completion, retain that affected composed transition at the
-mobile width. Sharing the output of a live test with later cases would instead
-create an ordering dependency.
+Theme, viewport, locale, role, platform, and input mechanism are not
+automatically independent: presentation settings can alter composition or
+lifecycle, roles alter authorization, and locale/platform alter behavior.
+Protect a business transition in one representative composed case and run
+presentation-only matrices against immutable or independently recreated state
+(retaining the real renderer and required hydration/lifecycle). Repeat
+transitions whenever a dimension alters behavior, composition, or integration
+(e.g., mobile layout changing selection or submission) and retain distinct
+interaction faults; sharing a live test's output across matrix cases creates an
+ordering defect.
 
 ## Preserve isolation while sharing cost
 
-Batching or reusing an external process, database, filesystem, container, or
-fixture is safe only when each test retains private mutable inputs, outputs, and
-cleanup. Shared construction may reduce setup cost, but shared mutable state can
-turn the saving into order dependence or flakiness.
-
-Keep a real process, transport, database, or filesystem when it is part of the
-owned contract. Replacing an effective integration test with a fast mock of
-itself reduces cost by discarding evidence.
+Reusing or batching external processes, DBs, filesystems, containers, or
+fixtures is safe only when each test keeps private mutable inputs, outputs, and
+cleanup—shared mutable state trades setup time for order dependence and
+flakiness. Keep real processes, transports, DBs, and filesystems when part of
+the contract; mocking an integration subject discards evidence.
 
 ## Overlap independent waits with intra-suite concurrency
 
-Many test runners execute cases within a file or suite sequentially by default.
-When authoring or revising multi-case suites that perform asynchronous work,
-real I/O, external process or service calls, or real-time waiting, default to
-considering bounded intra-suite concurrency—and running mutually independent
-setup or teardown steps concurrently while preserving dependency order across
-phases (such as stopping consumers before removing shared networks, volumes, or
-temp roots)—rather than leaving independent cases sequential out of habit.
+Many runners run cases within a file sequentially by default. For multi-case
+suites doing async work, real I/O, external process/service calls, or real-time
+waits, consider bounded intra-suite concurrency—and concurrent independent
+setup/teardown while preserving cross-phase order (e.g., stopping consumers
+before removing shared networks, volumes, or temp roots).
 
-When a subset of cases or a lifecycle phase genuinely needs ordering—such as
-tests sharing a non-partitionable resource, or a post-batch verification check
-owned by one composed test or shared fixture lifecycle—scope serialization
-narrowly to that group or phase rather than turning off concurrency for
-unrelated cases with separate fixtures. Do not introduce an ordering dependency
-between standalone selectable test cases.
-
-Keep cases sequential when concurrency is unsafe or brings no meaningful gain:
-pure in-memory synchronous unit checks, cases without
-[private mutable state](trustworthy-test-execution.md#own-execution-inputs),
-CPU-, browser-, or memory-heavy workloads without headroom, or suites whose
-runner hook and fixture model or project conventions make intra-suite
-concurrency counterproductive. Account for cross-file parallelism when bounding
-concurrency, and verify stability and wall-clock impact on the target
-environment rather than assuming concurrency is always faster or safer.
+- **Narrow serialization:** Serialize only the subset or phase that genuinely
+  needs ordering (non-partitionable shared resource, or post-batch verification
+  owned by one composed test or shared fixture lifecycle); never introduce
+  ordering dependencies between standalone selectable cases.
+- **Stay sequential when unsafe or unhelpful:** Pure in-memory sync unit checks,
+  cases lacking
+  [private mutable state](trustworthy-test-execution.md#own-execution-inputs),
+  headroom-limited CPU/browser/memory workloads, or suites whose runner
+  hook/fixture model or project conventions conflict with intra-suite
+  concurrency. Account for cross-file parallelism when bounding concurrency, and
+  verify stability and wall-clock impact on the target environment.
 
 ## Prove the reduction
 
-Compare the same metric and aggregate before and after the change. Report
-separate effects on test-body work, worker time, wall clock, and other measured
-resources when they differ. A valid reduction preserves the named behavioral
-protection.
-
-Removing actions, waits, or repeated transitions establishes which work was
-eliminated. Passing cases support only their exercised protection. Neither
-establishes a runtime improvement or its size without a comparable measurement;
-report unmeasured savings as an expected cost reduction.
-
-## References
-
-- Robert C. Martin, “Unit Tests,” chapter 9 in _Clean Code: A Handbook of Agile Software Craftsmanship_, ISBN 978-0-13-235088-4. Chinese edition: _代码整洁之道_, translated by 韩磊, 人民邮电出版社, 2010, ISBN 978-7-115-21687-8. The feedback goal is retained without a universal test duration or environment guarantee.
-- [Playwright API testing: establish server-side preconditions](https://playwright.dev/docs/api-testing)
-- [Playwright best practices: test isolation](https://playwright.dev/docs/best-practices#make-tests-as-isolated-as-possible)
+Compare identical metrics and aggregates pre/post, reporting test-body work,
+worker time, wall clock, and other resources separately when divergent while
+confirming preserved protection. Eliminated actions/waits prove only removed
+work and green runs prove only exercised protection—neither proves runtime
+savings or magnitude without comparable measurement (label unmeasured gains as
+expected reductions).

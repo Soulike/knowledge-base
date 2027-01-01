@@ -2,13 +2,11 @@
 
 ## Scope
 
-This document defines how to structure Node.js and TypeScript Model Context
-Protocol (MCP) servers so startup and transport wiring, per-connection or
-per-request server creation, deterministic tool registration, upstream service
-clients, model-facing presentation, and automated test seams stay decoupled and
-verifiable. It covers `@modelcontextprotocol/server` (v2) and
-`@modelcontextprotocol/sdk` (v1) server patterns without repeating general
-application-composition theory or model-facing tool copy rules.
+This document defines runtime boundaries, transport lifecycles, SDK isolation,
+and in-process protocol test seams for Node.js/TypeScript Model Context
+Protocol (MCP) servers using `@modelcontextprotocol/server` (v2) or
+`@modelcontextprotocol/sdk` (v1). General application-composition theory and
+model-facing tool copy rules belong to their owning documents.
 
 ## When to update
 
@@ -20,164 +18,110 @@ or auth boundaries, or in-process testing seams.
 
 ## Architecture overview
 
-Structure an MCP server in four one-way layers so transport startup, MCP
-protocol wiring, LLM-facing presentation, and upstream I/O can change and be
-tested independently:
-
-```text
-  Production entry point (index.ts / http.ts)
-  - Reads process.env, CLI flags, SERVER_VERSION; constructs long-lived deps
-  - Guards startup with isEntryPoint; binds stdio (stderr logs) or HTTP (Host/Origin/auth)
-        |
-        | calls once per stdio connection, 2025-era session, or sessionless HTTP request
-        v
-  Stateless server factory (server.ts: createServer(deps))
-  - Creates a fresh McpServer per call (no module-level session maps)
-  - Registers tools, resources, prompts, and per-instance cleanup()
-        |
-        | deterministic registration order
-        v
-  Feature-sliced tools & presenters (tools/index.ts -> tools/<tool>.ts -> presenters/)
-  - Owns @modelcontextprotocol/* SDK types, Zod schemas, ToolAnnotations
-  - Formats Markdown/structuredContent and maps domain errors to isError: true
-        |
-        | passes validated args + AbortSignal
-        v
-  Pure upstream services (services/)
-  - Owns HTTP/SDK calls, auth headers, timeouts, typed domain results & errors
-  - Zero @modelcontextprotocol/* imports, process.env reads, or LLM copy
-
-  Test seams:
-  - 2026-07-28 HTTP: Client (pinned/verified '2026-07-28' era) + StreamableHTTPClientTransport -> handler.fetch via createMcpHandler(() => createServer(stubDeps))
-  - 2025-era / v1:   Client <--> InMemoryTransport.createLinkedPair() <--> createServer(stubDeps) (bypasses HTTP handler factory)
-```
-
-Read each layer below for the specific invariants and failure modes it prevents.
+Keep dependencies strictly one-way across four boundaries: guarded entry point
+(`index.ts`/`http.ts`) → stateless `createServer(deps)` factory (`server.ts`) →
+feature-sliced MCP tool/presenter adapters (`tools/`, `presenters/`) → pure
+upstream domain clients (`services/`). Each boundary owns its specific
+invariants below.
 
 ## Keep startup and transport in a guarded entry point
 
-Keep `process.env` reads, CLI flag parsing, long-lived dependency setup,
-`SIGINT`/`SIGTERM` shutdown handlers, and transport binding (`stdio` or
-Streamable HTTP) in one startup boundary (`index.ts` and an optional `http.ts`
-adapter). Following
+Following
 [application composition](../software-design/application-composition.md#make-assembly-decisions-explicit),
-inject configuration and clients from startup rather than reading `process.env`
-inside tool handlers or service clients as an ad-hoc service locator.
+keep `process.env`, CLI flags, version metadata, long-lived clients,
+`SIGINT`/`SIGTERM` handlers, and transport binding in the startup boundary,
+injecting config and clients rather than reading `process.env` inside handlers
+or services:
 
-- **Guard binary execution with realpath checking:** Wrap transport startup in
-  an `isEntryPoint` check comparing `realpathSync(process.argv[1])` with
-  `realpathSync(fileURLToPath(import.meta.url))`. Importing the module from
-  tests or HTTP wrappers will not bind `stdin`/`stdout`, while symlinked CLI
-  bins (`npx` or `node_modules/.bin`) still start normally.
-- **Keep `stdout` pure under `stdio`:** Under `stdio`, `stdout` carries
-  JSON-RPC frames exclusively. Send all startup, request, and error logs to
-  `stderr` (`console.error`), because a single `console.log` corrupts the
-  protocol stream.
-- **Enforce host, origin, and auth boundaries on Streamable HTTP:** Bind
-  loopback (`127.0.0.1`) by default and validate `Host` and `Origin` headers to
-  prevent DNS rebinding attacks. When binding public interfaces, declare an
-  explicit `allowedHosts` allowlist and attach bearer/OAuth verification
-  middleware before the MCP HTTP handler, because `createMcpHandler` does not
-  authenticate requests by itself.
+- **Guard binary startup with `realpathSync`:** Compare
+  `realpathSync(process.argv[1])` with
+  `realpathSync(fileURLToPath(import.meta.url))` so imports from tests or HTTP
+  wrappers stay side-effect-free while symlinked CLI bins (`npx`,
+  `node_modules/.bin`) still launch.
+- **Keep `stdout` pure under `stdio`:** `stdout` carries JSON-RPC frames
+  exclusively; route all logs to `stderr` (`console.error`)—a single
+  `console.log` corrupts the stream.
+- **Enforce `Host`, `Origin`, and auth on Streamable HTTP:** Bind `127.0.0.1`
+  by default and validate `Host`/`Origin` against DNS rebinding. On public
+  interfaces, declare an explicit `allowedHosts` allowlist and attach
+  bearer/OAuth verification middleware ahead of the MCP handler—`createMcpHandler`
+  does not authenticate requests.
 
 ## Export a stateless `createServer(deps)` factory
 
-Export a `createServer(deps)` factory that constructs and returns a **fresh**
-`McpServer` instance on every call. Register every tool, resource, and prompt
-inside that factory, and read the advertised server version from one
-authoritative source (`version.ts` or package metadata) instead of scattering
-hardcoded version strings.
+Return a **fresh** `McpServer` on every `createServer(deps)` call, registering
+tools, resources, and prompts inside and sourcing the advertised server version
+from one authoritative module (`version.ts` or package metadata):
 
-- **Match `McpServer` lifetime to the transport contract:** `serveStdio` calls
-  `createServer` once per stdio connection, sessionful `2025`-era HTTP/SSE
-  transports call it once per session, and sessionless Streamable HTTP
-  (`createMcpHandler` on `2026-07-28`) calls it once per HTTP request. Never
-  share one module-level singleton `McpServer` across concurrent sessions or
-  across sessionless HTTP requests: a singleton passes sequential manual tests,
-  then fails with `-32603` internal server errors when overlapping sessions or
-  sessionless requests arrive.
-- **Inject shared resources via `deps`:** Construct expensive HTTP clients,
-  connection pools, caches, and intentionally process-shared state once in the
-  composition root and pass them through `deps` (alongside a per-instance
-  `cleanup()` hook when timers or subscriptions exist). Do not store
-  per-session state in module-level maps keyed by session ID.
+- **Lifecycle trap:** `serveStdio` calls `createServer` once per stdio
+  connection, `2025`-era sessionful HTTP/SSE once per session, and `2026-07-28`
+  sessionless Streamable HTTP (`createMcpHandler`) once per HTTP request (see
+  [MCP SDK v2 protocol versions](https://ts.sdk.modelcontextprotocol.io/v2/protocol-versions.md)).
+  Sharing a module-level singleton `McpServer` passes sequential manual checks
+  but fails with `-32603` internal server errors under overlapping sessions or
+  concurrent sessionless HTTP requests.
+- **Shared state via `deps`:** Construct expensive HTTP clients, pools, caches,
+  and intentionally process-shared state once at startup and inject via `deps`.
+  When an instance owns timers or subscriptions, return a per-instance
+  `cleanup()` hook from `createServer` for the transport boundary to run on
+  teardown. Never hold per-session state in module-level session-ID maps.
 
 ## Slice tools by feature and register deterministically
 
-Centralize registration in `tools/index.ts` and invoke each tool or cohesive
-domain module (`tools/<tool>.ts`) in a fixed order to preserve
+Register feature modules (`tools/<tool>.ts`) in a fixed order from
+`tools/index.ts` to preserve
 [MCP tool discovery and caching](tool-contracts.md#keep-tool-discovery-deterministic-and-collision-aware).
 
-Give each tool module a `registerXxxTool(server, deps)` function that owns its
-input and output schemas, `title`, `description`, `annotations`, and a thin
-handler (`args -> service -> presenter/error mapping`). Confine
-`@modelcontextprotocol/*` SDK imports and v1-versus-v2 differences—such as v2
-`zod/v4` `z.object`/`z.strictObject` and `ctx.mcpReq.signal` versus v1 raw Zod
-shapes and `extra.signal`—to this MCP layer.
+Each `registerXxxTool(server, deps)` owns schemas, `title`, `description`,
+`annotations`, and a thin handler (`args -> service -> presenter/error mapping`),
+isolating `@modelcontextprotocol/*` imports and v2-versus-v1 SDK differences
+(v2 `zod/v4` `z.object`/`z.strictObject` and `ctx.mcpReq.signal` vs v1 raw Zod
+shapes and `extra.signal`) to this layer.
 
 ## Separate pure upstream `services/` from presentation
 
-Place external HTTP or SDK calls, authentication headers, bounded timeouts, and
-upstream response validation inside pure domain clients under `services/`:
-
-- **Propagate cancellation and bound waits:** Pass the request `AbortSignal`
-  combined with a timeout (`AbortSignal.any([signal, AbortSignal.timeout(...)])`)
-  per
+- **Propagate cancellation and bound waits:** Combine request `AbortSignal`
+  with a timeout (`AbortSignal.any([signal, AbortSignal.timeout(...)])`) per
   [asynchronous operation cancellation](../software-design/asynchronous-operation-cancellation.md#carry-the-request-to-avoidable-work).
-- **Return typed domain results and errors:** Return validated domain objects
-  and typed errors (`status`, `code`, `retryable`, `message`) from `services/`.
-  Keep `services/` free of `@modelcontextprotocol/*` imports, `process.env`
-  reads, Markdown formatting, and LLM prompt or self-correction wording.
-- **Keep LLM presentation in the MCP adapter:** Format Markdown or text blocks,
-  assemble `structuredContent`, and map domain failures into `isError: true`
-  self-correction feedback (following
-  [agent tool interface design](../agents/tool-interface-design.md#return-actionable-honest-tool-execution-errors))
-  inside the tool module—or extract shared formatters into `presenters/` once
-  multiple tools reuse them.
+- **Keep `services/` protocol- and LLM-free:** Own external HTTP/SDK I/O, auth
+  headers, response validation, and typed domain results/errors (`status`,
+  `code`, `retryable`, `message`) with zero `@modelcontextprotocol/*` imports,
+  `process.env` reads, Markdown, or LLM copy.
+- **Keep presentation in MCP adapters:** Format text/Markdown, build
+  `structuredContent`, and map domain errors to `isError: true` self-correction
+  feedback per
+  [agent tool interface design](../agents/tool-interface-design.md#return-actionable-honest-tool-execution-errors)
+  inside tool modules, extracting `presenters/` only once multiple tools share
+  formatting.
 
 ## Test at the protocol seam and thin transport boundaries
 
-Choose the in-process protocol test seam that matches the protocol revision and
-SDK lifecycle, supplying injected external boundary doubles (such as a stub
-`fetch` or service client) and explicit test credentials without mutating
-`process.env`:
+Match the in-process protocol seam to the SDK/protocol era (see
+[MCP TypeScript SDK v2 testing](https://ts.sdk.modelcontextprotocol.io/v2/testing.md)),
+injecting boundary doubles (stub `fetch`/service client) and explicit test
+credentials without mutating `process.env`:
 
-- **Exercise `2026-07-28` servers through `handler.fetch`:**
-  In `@modelcontextprotocol/server` v2, build `const handler = createMcpHandler(() => createServer(stubDeps))`
-  and connect a `Client` and `StreamableHTTPClientTransport` (from
-  `@modelcontextprotocol/client`) whose `fetch` option calls
-  `handler.fetch(new Request(url, init))` directly in process with no open
-  socket. Because v2 `Client` defaults to the legacy `2025` `initialize`
-  handshake (and `createMcpHandler` serves legacy requests statelessly by
-  default), explicitly configure `versionNegotiation: { mode: { pin: "2026-07-28" } }`
-  —or `mode: "auto"` and assert `client.getProtocolEra() === "modern"` before
-  tool assertions—so tests genuinely exercise `2026-07-28` wire semantics.
-  Include an overlapping/concurrent request test on that handler to verify that
-  `createServer` returns a fresh `McpServer` per request rather than failing
-  with `-32603` on a shared singleton.
-- **Reserve `InMemoryTransport.createLinkedPair()` for `2025`-era and v1 coverage:**
-  `InMemoryTransport.createLinkedPair()` connects two `2025`-era (or SDK v1)
-  instances in memory to verify tools, schemas, `outputSchema`/`structuredContent`,
-  and `isError: true` mapping without spawning a process, but it bypasses
-  `createMcpHandler` and therefore cannot catch per-request HTTP factory reuse.
+- **`2026-07-28` HTTP seam (`handler.fetch`):** Connect `Client` +
+  `StreamableHTTPClientTransport` (`@modelcontextprotocol/client`) to
+  `createMcpHandler(() => createServer(stubDeps))` via a custom `fetch` calling
+  `handler.fetch(new Request(url, init))` in process (no socket):
+  - **Handshake trap:** v2 `Client` defaults to the legacy `2025` `initialize`
+    handshake (and `createMcpHandler` serves legacy requests statelessly by
+    default). Pass `versionNegotiation: { mode: { pin: "2026-07-28" } }`—or
+    `mode: "auto"` and assert `client.getProtocolEra() === "modern"` before
+    tool assertions—to exercise `2026-07-28` wire semantics.
+  - **Concurrency trap:** Fire overlapping/concurrent requests through the
+    handler to prove `createServer` returns a fresh `McpServer` per request
+    rather than failing with `-32603` on a shared singleton.
+- **`InMemoryTransport.createLinkedPair()` (`2025`-era and v1 only):** Covers
+  tools, schemas, `outputSchema`/`structuredContent`, and `isError: true` in
+  process, but bypasses `createMcpHandler` and cannot catch per-request HTTP
+  factory reuse.
 
-Keep startup and transport checks thin and focused at their owning boundaries
-per [test effectiveness](../software-testing/test-effectiveness.md#test-at-the-owning-seam):
-
-- Test `isEntryPoint` symlink resolution and transport startup error exit codes
-  in process without spawning processes for every tool behavior.
-- When Streamable HTTP is supported, test loopback binding, `Host`/`Origin`
-  rejection (`403`), non-MCP path `404` responses, and `SIGINT`/`SIGTERM`
-  shutdown on an ephemeral port (`port: 0`).
-- When distributing a `stdio` CLI binary, keep a minimal spawned-process smoke
-  test (`StdioClientTransport` or child process) verifying `bin` execution and
-  clean `stdout` framing.
-
-## References
-
-- [MCP Reference Servers (`everything` factory and `sequentialthinking` entrypoint/HTTP/tests)](https://github.com/modelcontextprotocol/servers)
-- [MCP TypeScript SDK v2: Test a server](https://ts.sdk.modelcontextprotocol.io/v2/testing.md)
-- [MCP TypeScript SDK v2: Protocol versions](https://ts.sdk.modelcontextprotocol.io/v2/protocol-versions.md)
-- [Anthropic MCP Builder: Node/TypeScript Server v2 Guide](https://github.com/anthropics/skills/blob/main/skills/mcp-builder/reference/node_mcp_server_v2.md)
-- [Anthropic MCP Builder: MCP Best Practices](https://github.com/anthropics/skills/blob/main/skills/mcp-builder/reference/mcp_best_practices.md)
-- [Model Context Protocol Specification: Tools (`2026-07-28`)](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)
+Keep transport checks thin at their owning seams per
+[test effectiveness](../software-testing/test-effectiveness.md#test-at-the-owning-seam):
+test `isEntryPoint` symlink resolution and exit codes in process; test
+Streamable HTTP loopback binding, `Host`/`Origin` `403`, non-MCP `404`, and
+`SIGINT`/`SIGTERM` shutdown on `port: 0`; and keep one spawned-process smoke
+test (`StdioClientTransport` or child process) for distributed `stdio` CLI
+binaries verifying `bin` execution and clean `stdout` framing.

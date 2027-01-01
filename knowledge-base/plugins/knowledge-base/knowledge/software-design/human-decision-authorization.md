@@ -2,10 +2,10 @@
 
 ## Scope
 
-This document defines how a human approval, consent, or confirmation binds later
-software effects to the target, action scope, and proposal the person reviewed,
-and how that authority survives transport without transferring to replacement
-content.
+This document defines how human approval, consent, or confirmation binds later
+software effects to the reviewed target, action scope, and proposal content,
+and prevents that authority from transferring to replacement content across
+transport or execution.
 
 ## When to update
 
@@ -15,108 +15,73 @@ decision identity, authority lifetime, and enforcement at the effect owner.
 
 ## Define what the decision authorizes
 
-Establish the canonical target, permitted actions, and relevant state or
-proposal presented to the person. A decision about one proposal authorizes that
-proposal within its stated scope. A stable target or request identifier names
-the logical decision slot; it does not identify which content was reviewed.
-Different generations can retain the same target and action identifiers while
-changing their parameters, consequences, or relevant preconditions.
+Bind each decision to the canonical target, permitted action scope, and
+reviewed proposal state using an owner-controlled immutable identity, content
+binding, or monotonic generation. A stable request or target identifier names a
+logical decision slot, not the reviewed content—later generations can reuse the
+same target and action IDs while changing parameters, consequences, or
+preconditions.
 
-Represent the reviewed proposal with an immutable identity, content binding,
-or generation whose meaning the decision owner controls. Advance a generation
-when a change invalidates what the person reviewed. Unrelated cache eviction,
-refresh, or presentation changes do not invalidate approval unless they change
-that same semantic basis. Avoid reusing an identity for different content,
-including after a record is deleted and recreated.
-
-Some decisions explicitly grant a range of actions or standing authority rather
-than approval of one snapshot. Preserve that declared scope and lifetime;
-do not infer a broader grant from an approval of one proposal. Authentication,
-the person's permission to authorize the action, and current execution policy
-remain separate requirements. A matching generation establishes neither
-identity nor permission by itself.
+- **Advancement and non-reuse:** Advance the generation whenever a change
+  invalidates what the person reviewed (unrelated cache eviction, refresh, or
+  presentation changes do not). Never reuse an identity for different content,
+  including after delete-and-recreate.
+- **Explicit scope and separate auth checks:** Preserve declared scope and
+  lifetime for standing or ranged grants without widening single-proposal
+  approvals. Authentication, user authorization, and current execution policy
+  remain separate requirements—a matching generation proves none of them.
 
 ## Carry the binding to the decision owner
 
-Every supported command that relies on the human decision must carry enough
-identity to recover and check the reviewed proposal at the boundary that owns
-the protected decision state or effect. This includes preflight checks,
-execution, and responses that consume, dismiss, or otherwise change a pending
-decision. Verify the canonical target, action scope, decision identity, and
-applicable authority lifetime there.
+Every supported command relying on the decision (preflight, execution,
+consumption, dismissal, or pending-decision updates) must carry the proposal
+identity to the boundary that owns the protected decision state or effect and
+verify canonical target, action scope, identity/generation, and authority
+lifetime there.
 
-A schema can establish that a generation is present and well formed. It cannot
-establish freshness when a handler discards that value and looks up whichever
-proposal is current under the stable request identifier. Trace the accepted
-identity through adapters and handlers to the comparison that admits the
-protected effect. Caller-side validation and a disabled control do not replace
-that comparison.
+**Traps:** Schema validation proves only that a generation field is present and
+well formed—it fails silently if handlers discard that value and load whichever
+proposal is currently stored under the stable request ID. Caller-side checks
+and disabled UI controls never replace owner-side comparison.
 
-Reject missing, stale, mismatched, or no-longer-authorized decisions before
-consuming the current decision, invoking protected callbacks, writing protected
-state, or starting effects that rely on the approval. A stale command must leave
-the replacement decision intact. Diagnostic logging can record rejection
-without granting or consuming authority. Define a recoverable result so the
-caller can obtain the current proposal and request a new decision rather than
-silently applying the old response to replacement content.
+**Hard gate — Fail-safe rejection:** Reject missing, stale, mismatched, or
+expired/revoked decisions _before_ consuming the current decision, invoking
+protected callbacks, writing protected state, or starting effects, leaving any
+replacement decision intact (diagnostic logging may record rejection without
+consuming authority). Return a recoverable outcome so callers can fetch the
+current proposal for a fresh decision.
 
 ## Keep the checked proposal bound through execution
 
-Make the freshness check and the protected state transition one enforceable
-boundary. A check followed by an asynchronous gap and a lookup of current
-content permits substitution after the check. Use an atomic conditional
-transition, transaction, or equivalent owner-controlled mechanism, or bind
-execution to the exact immutable proposal that passed the check while enforcing
-its relevant mutable preconditions. An immutable payload alone does not make
-revoked or superseded authority valid.
+Make the freshness check and protected state transition one enforceable
+boundary (an atomic conditional transition or transaction, or executing the
+exact checked immutable payload while enforcing mutable preconditions). A check
+followed by an async gap and a lookup of "current" content allows substitution
+after approval, and an immutable payload alone does not override revoked or
+superseded authority.
 
-A successful preflight check is evidence at that observation point. Recheck or
-carry an enforceable precondition into later execution; do not treat an earlier
-success as permission to execute whatever is current. Define when a decision
-is consumed or expires and how retries recognize an already admitted result
-without authorizing replacement content.
+Treat preflight success as point-in-time evidence only: recheck or carry an
+enforceable precondition into execution, and define consumption, expiry, and
+idempotent retry recognition without authorizing replacement content.
 
-Stale-command rejection and stale-completion fencing protect different
-boundaries. An obsolete command can arrive after replacement even when no
-executions overlap. When previously admitted work can continue after its
-authority changes, apply
-[Overlapping mutation admission](overlapping-mutation-admission.md) to carry
-the applicable fence to the mutation boundary and prevent that work's later
-effects from violating the replacement's authority. Rejecting new stale
-commands alone does not stop work already in progress.
+**Stale commands vs. stale completions:** Rejecting new stale commands stops
+obsolete requests arriving after supersession, not already-admitted work still
+in flight. When admitted work can outlive an authority change, apply
+[Overlapping mutation admission](overlapping-mutation-admission.md) to fence
+late effects at the mutation boundary.
 
 ## Verify authorization binding
 
-Use a supersession fixture: create decision A, replace it with B under the
-same stable request and logical action identifiers with changed
-approval-relevant content (different request IDs miss the substitution fault),
-submit a schema-valid stale command for A through the supported path, and assert
+Verify with a supersession fixture: create proposal A, replace it with B under
+the _same_ stable request and logical action IDs with changed approval-relevant
+content (distinct request IDs miss the substitution fault), submit a
+schema-valid stale command for A through the supported path, and assert
 rejection at the decision owner before protected callbacks, persistence,
-effects, or consumption while B remains current and unchanged—then prove a
-valid response for B proceeds.
+effects, or consumption while B stays pending and unchanged—then confirm a
+valid command for B succeeds.
 
-Exercise each independently implemented admission or execution path that can
-omit the freshness comparison, keeping detailed checks at the owner and a
-representative composed check when transport can drop or substitute the
-identity, and assert that a stale value changes the semantic outcome at the
-owner rather than merely passing schema parsing or dismissal. Keep
-stale-command rejection tests distinct from tests holding old in-flight work to
-prove late completion cannot overwrite a replacement.
-
-## Example: a stable request with replacement content
-
-A person reviews request X, generation 10, for an update. Before they respond,
-the proposal changes and generation 11 replaces it under request X. The target
-and logical action identifiers remain the same, but approval-relevant content
-differs.
-
-An old tab submits approval for X, generation 10. Looking up X and executing
-generation 11 would apply the person's response to content they did not review.
-The owner instead rejects the stale response before protected effects or
-decision consumption, leaving generation 11 pending. A response for generation
-11 can proceed only when its scope, authority, and execution preconditions also
-hold at the owning boundary.
-
-## References
-
-- [OWASP Transaction Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html)
+Exercise each independently implemented admission or execution path that could
+omit the freshness check (plus a representative composed check when transport
+can drop or substitute the identity), asserting semantic rejection at the owner
+rather than mere schema parsing or dismissal. Keep stale-command rejection tests
+separate from tests holding in-flight work to prove stale-completion fencing.

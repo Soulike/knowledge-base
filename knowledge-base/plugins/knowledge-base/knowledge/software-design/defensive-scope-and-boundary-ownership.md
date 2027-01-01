@@ -2,12 +2,10 @@
 
 ## Scope
 
-This document defines how modules divide external translation from domain
-policy, when reachable owned effects justify defensive behavior, and how staged
-or migration obligations establish and retire code. It gives criteria for
-admitting, moving, deferring, or removing guards, fallbacks, compatibility
-branches, validations, and adapters, and for keeping tests at production
-ownership.
+This document defines how modules separate external translation from domain
+policy, admit defensive behavior through reachable owned effects, justify and
+retire staged or migration obligations, and keep test ownership aligned with
+production boundaries.
 
 ## When to update
 
@@ -17,131 +15,113 @@ reachable runtime states, external contracts, and semantic owners.
 
 ## Keep translation and policy with their owners
 
-At an external integration seam, start from current local and upstream
-contracts. An adapter translates the external technology or contract: it may
-invoke it, decode unchecked output, map relevant failures, and handle protocol
-details promised to callers. These are possible responsibilities, not a
-mandatory checklist. Give callers the capability they need rather than a
-provider's whole interface: a live mutable collection for a lookup-only
-consumer also exposes deletion. Use a restricted view or local interface when
-it isolates an actual mismatch; a stable standard representation or public
-record may already fit without another wrapper.
+At an external seam (ports and adapters), an adapter owns only the translation
+current callers need: invoking the external contract, decoding unchecked output,
+mapping relevant failures, and encapsulating promised protocol details. Expose
+the narrow capability callers need (never leak a live mutable collection to a
+lookup-only consumer), and skip extra wrappers when a stable standard type or
+public record already fits.
 
-Keep domain policy with its [semantic owner](../code-foundation/module-responsibility-and-interfaces.md#organize-a-module-around-owned-meaning):
+Keep domain policy—eligibility, trust classification, migration normalization,
+presentation—at its
+[semantic owner](../code-foundation/module-responsibility-and-interfaces.md#organize-a-module-around-owned-meaning),
 the module whose contract states the decision and whose consumers depend on it.
-Eligibility, trust classification, migration normalization, and presentation
-belong there unless translation itself is the owned decision. Sharing a domain
-object or anticipating a future caller does not transfer ownership.
+Sharing a domain object or anticipating a future caller does not transfer
+ownership.
 
 ### Rely on the supported contract and establish uncertain assumptions
 
-Compare validation ownership constraint by constraint on each supported
-execution path. Rely on a dependency when its configured, supported behavior
-enforces the requirement before unsafe interpretation or effect. Keep local
-checks for stricter requirements, coercion or normalization differences, or
-paths that bypass enforcement. When the original value or type matters, check
-it before the dependency can coerce or normalize it. Translate recognized
-dependency failures when that mapping satisfies the local failure contract; a
-different response format alone does not justify duplicate validation. Do not
-reimplement an upstream accepted-input language: it can reject supported
-inputs, accept unsupported ones, or drift independently.
+Assign validation constraint by constraint on each execution path:
 
-Do not model missing methods or version states merely because a dynamic
-language could express them; establish that the supported runtime, loading
-path, or compatibility contract can actually produce them. When documentation
-leaves a material dependency behavior uncertain, a focused experiment under an
-identified version, configuration, and initial state can establish the
-operation and observable result the application needs. It does not prove the
-whole dependency contract or every deployment. Exploratory probes do not
-automatically belong in the permanent suite: retain boundary protection that
-exercises the application's invocation and the outputs, failures, or effects
-it relies on. [Test effectiveness](../software-testing/test-effectiveness.md#test-at-the-owning-seam)
-distinguishes a mock from evidence that the real provider accepts the call.
+- **Rely on the dependency** when its configured, supported behavior enforces
+  the constraint before any unsafe interpretation or effect. Translate its
+  failures to match the local failure contract; differing error formats never
+  justify duplicating validation.
+- **Keep local checks** only for stricter rules, coercion/normalization
+  differences (check the original type or value _before_ the dependency coerces
+  it), or paths that bypass the dependency. For example, with an API passing
+  integer dates to a coercing parser while partial queries bypass it, enforce
+  strict integer checks before parsing, translate calendar errors on the full
+  path, and retain month bounds only on the partial path without duplicating
+  calendar logic.
+- **Never reimplement an upstream input grammar:** duplicated grammars reject
+  valid inputs, accept unsupported ones, or silently drift.
+
+Do not guard missing methods or version states solely because a dynamic language
+can express them; establish that a supported runtime, loader, or compatibility
+contract can produce them. When documentation leaves a material dependency
+behavior uncertain, run a focused probe under an identified version,
+configuration, and initial state to verify the exact operation needed (not the
+entire dependency contract). Keep exploratory probes out of the permanent suite;
+retain boundary tests exercising the application's real invocation and
+relied-upon outputs, failures, or effects—[Test effectiveness](../software-testing/test-effectiveness.md#test-at-the-owning-seam)
+distinguishes mocks from evidence that the real provider accepts the call.
 
 ## Admit defensive behavior through a reachable owned effect
 
-Before adding a guard, fallback, normalization, compatibility branch, or error
-state, trace the producer, admitting interface, supported execution path,
-incorrect interpretation or effect, and module that owns preventing or
-defining that result. Keep handling when that trace reaches the current
-contract. Unchecked network, file, database, deserialized, or human-authored
-values can require runtime decoding even when types describe their expected
-shape. A privileged filesystem mutation, for example, belongs to the module
-that interprets the pathname and performs the effect.
+Admit a guard, fallback, normalization, compatibility branch, or error state
+only when a concrete trace connects producer → admitting interface → supported
+execution path → wrong interpretation or effect → owning module. Unchecked
+network, file, database, deserialized, or human-authored inputs require runtime
+decoding even when static types describe their shape. A privileged sink (such
+as a module interpreting a pathname to perform a filesystem mutation) owns its
+validation even when callers check earlier for user feedback.
 
-Apply the [two-tier module-boundary doctrine](../code-foundation/module-responsibility-and-interfaces.md#make-each-module-self-contained-across-its-interface):
-strict boundaries own their protection; closed application-internal modules
-can rely on the real entry's validation when their deployment excludes
-untrusted local competing actors.
+Apply the
+[two-tier module-boundary doctrine](../code-foundation/module-responsibility-and-interfaces.md#make-each-module-self-contained-across-its-interface):
+strict boundaries own their protection, while closed application-internal
+modules rely on the validated entry boundary when deployment excludes untrusted
+local competing actors.
 
-Defer a guard when its producer is hypothetical, a genuine boundary excludes
-the state, or another module owns the policy. A module's own interface/types,
-module-internal encapsulation, or an invoked dependency can exclude a state;
-inside a closed application, its validated entry boundary can do so too.
-Current external callers merely avoiding a value does not exclude it from a
-strict boundary. A test that constructs an impossible value does not make it
-part of the production interface.
+Defer guards when the producer is hypothetical, another module owns the policy,
+or a genuine boundary excludes the state (the module's own interface/types,
+internal encapsulation, an invoked dependency, or a closed application's
+validated entry). Two recurring traps:
+
+- Current external callers merely avoiding a value does not exclude it from a
+  strict boundary.
+- A test constructing an impossible value does not make that value part of the
+  production interface.
 
 ## Justify responsibilities throughout staged changes
 
-An explicitly approved stage can establish an interface or compatibility path
-before a later stage switches consumers. Define the responsibility, intended
-consumer or cutover, and contract the current stage must leave ready. A
-possible future consumer supplies none of these; defer presumed validation,
-migration, trust, or compatibility policy until a real requirement identifies
-the owner. An unavailable external API can still justify a local interface and
-test substitute for agreed local behavior, not a claim that the eventual
-provider supports it.
+An explicitly approved migration stage (parallel change) can introduce an
+interface or compatibility path before cutover when its responsibility, named
+consumer or cutover, and ready-state contract are defined. Hypothetical future
+consumers supply none of these (YAGNI); defer presumed validation, trust, or
+compatibility policy until a real requirement identifies its owner. An
+unavailable external API justifies a local interface and test substitute for
+agreed local behavior, not claims about what the eventual provider supports.
 
-When an obligation changes or ends, reassess related active code and unchanged
-support artifacts: if the system had started with the migrated design, what
-current requirement would justify this code? Trace reference chains to a
-supported consumer or explicit obligation; a fixture reconstructing an obsolete
-entry path or a selection layer kept alive by its own callers does not itself
-establish a need. Remove behavior whose only obligation ended; if the
-capability remains but its inherited arrangement does not, collapse that
-arrangement while preserving the current contract.
+When an obligation ends, apply the counterfactual test across active code and
+unchanged supporting artifacts: _if the system had started with the migrated
+design, what current requirement would justify this code?_ Trace references to a
+supported consumer or explicit obligation—obsolete fixtures and selection layers
+kept alive solely by their own callers do not establish a need. Remove code
+whose obligation ended, and collapse inherited transitional arrangements while
+preserving live contracts.
 
-Supported older clients, persisted formats, security, reliability, operational
-commitments, rollback, and approved intermediate stages can retain obligations.
-Preserve affected code when a potentially real obligation remains unresolved
-and identify the missing evidence or decision. Bound the assessment to the
-changed obligation and affected dependencies.
+Real ongoing obligations—supported older clients, persisted formats, security,
+reliability, operational commitments, rollback, or approved intermediate
+stages—still justify retention. When an obligation may remain live but evidence
+is missing, preserve the code and surface the unresolved decision. Bound the
+audit to the changed obligation and affected dependencies.
 
 ## Let tests follow production ownership
 
-Establish whether the behavior is required, reachable, and owned at the
-tested seam; a proposed test cannot grant production a new responsibility.
-When ownership shifts, [reassess tests](../software-testing/test-coverage-obligations.md#reassess-tests-after-ownership-shifts)
-for the new owner while preserving wiring and locally owned behavior.
+Confirm a behavior is required, reachable, and owned at the tested seam; a test
+cannot grant production a new responsibility. When ownership shifts,
+[reassess tests](../software-testing/test-coverage-obligations.md#reassess-tests-after-ownership-shifts)
+for the new owner while keeping wiring and locally owned behavior covered.
 
 ## Decide where proposed behavior belongs
 
-For a proposed branch, type, export, validation, fallback, compatibility rule,
-or test, identify its current requirement or approved stage, semantic decision
-and owner, independent reason to change, and real admitting interface/path.
-Check whether an invoked dependency or another domain module already owns it.
-If the module disappeared, would complexity spread to callers, remain with
-another owner, or disappear because no current capability needs it? Evaluate
-[caller leverage](../code-foundation/module-responsibility-and-interfaces.md#measure-depth-by-caller-leverage):
-a thin adapter may still earn its place by isolating a live external contract.
-Otherwise move the behavior to its owner, rely on the authoritative dependency,
-include it in a defined stage, or defer it.
-
-## Compare boundary cases
-
-| Situation                                                                                                                                          | Owning decision and result                                                                                                                                                                              |
-| -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A typed SDK adapter calls supported methods and decodes unchecked responses; a hypothetical future consumer might want trust scoring.              | Keep current translation and relevant failure mapping; defer speculative policy and do not reproduce the SDK's input grammar.                                                                           |
-| An API accepts integer dates through a coercing parser, while partial queries bypass it.                                                           | The API owns strict types and integer checks before parsing; translate parser calendar failures on the complete path and retain month bounds on the partial path. Do not duplicate calendar validation. |
-| A filesystem module interprets a pathname and performs a privileged mutation that can escape the intended resource set.                            | The sink owns validation even if a caller checks earlier for feedback.                                                                                                                                  |
-| An internal unit in a single-operator private container receives a status pathname from controlled configuration or a validated application entry. | Validate once at the real boundary; do not add hypothetical competing-actor hardening inside the unit.                                                                                                  |
-| An approved stage defines an interface before a named consumer switches.                                                                           | Keep the defined interface ready; omit behavior imagined for other consumers.                                                                                                                           |
-
-## References
-
-- James Grenning, “Boundaries,” chapter 8 in _Clean Code: A Handbook of Agile Software Craftsmanship_, ISBN 978-0-13-235088-4.
-- [Alistair Cockburn, “Hexagonal Architecture: The Original 2005 Article”](https://alistair.cockburn.us/hexagonal-architecture)
-- [Martin Fowler, “Yagni”](https://martinfowler.com/bliki/Yagni.html)
-- [Danilo Sato, “Parallel Change”](https://martinfowler.com/bliki/ParallelChange.html)
-- [Ian Cartwright, Rob Horn, and James Lewis, “Transitional Architecture”](https://martinfowler.com/articles/patterns-legacy-displacement/transitional-architecture.html)
+Place a proposed branch, type, export, guard, fallback, compatibility rule, or
+test at the module whose current requirement, approved stage, and independent
+reason to change own it—deferring or delegating whenever a dependency or peer
+module already enforces it. Apply the deletion counterfactual: if this module
+disappeared, would complexity spread to callers, stay with another owner, or
+vanish because no live capability needs it? Measure
+[caller leverage](../code-foundation/module-responsibility-and-interfaces.md#measure-depth-by-caller-leverage)—a
+thin adapter earns its keep when isolating a live external contract—otherwise
+move, rely on the dependency, scope to an approved stage, or defer.

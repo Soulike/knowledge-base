@@ -2,7 +2,7 @@
 
 ## Scope
 
-This document provides a project-independent reference for choosing compiler and ESLint correctness checks beyond a recommended baseline, primarily for TypeScript with explicit JavaScript applicability. It owns preset coverage, recommended and optional checks, compatible configuration examples, suppression controls, and verification of effective enforcement.
+This document provides a project-independent reference for selecting, configuring, and verifying compiler and ESLint correctness checks beyond a recommended baseline, primarily for TypeScript with explicit JavaScript applicability boundaries.
 
 ## When to update
 
@@ -10,33 +10,31 @@ Update this document when supported major versions, compiler defaults, ESLint pr
 
 ## Baseline and supported versions
 
-Choose checks for their ability to catch common mistakes at a reasonable cost. [Coding principles](coding-principles.md) owns the underlying rules and safe alternatives, including the requirement for explicit user approval before an Agent uses a diagnostic suppression.
+Choose checks for catching common mistakes at reasonable cost; [Coding principles](coding-principles.md) owns the underlying rules, safe alternatives, and explicit user-approval gate before an Agent adds any suppression.
 
-Support the latest two TypeScript majors and ESLint majors, using the latest stable release within each major. Compare defaults against the older supported major and identify newer-major differences. Select rule-plugin versions from their official compatibility ranges rather than assuming every version combination works.
+Support the latest two TypeScript and ESLint majors (latest stable in each), comparing defaults against the older major, and select plugin versions strictly within official compatibility ranges (never upgrading to unsupported compiler/plugin pairs). Recheck compatibility when shifting the two-major window.
 
-The verified baseline on 2026-11-05 is:
+**Verified baseline (2026-11-05):**
 
-- **TypeScript**: Majors 6/7; defaults compared against 6, with compiler examples checked on 6.0.3 and 7.0.2. TS 6 defaults strict checking on; keep `strict: true` explicit and inspect individual overrides.
-- **ESLint**: Majors 9/10; recommended rules compared against 9. Use a corresponding supported `@eslint/js` version. ESLint 10 adds `no-unassigned-vars`, `no-useless-assignment`, and `preserve-caught-error` to recommended.
-- **typescript-eslint**: Verified with 8.72.1; select a compatible release. Its declared range is TypeScript `>=4.8.4 <6.1.0` and ESLint `^8.57.0 || ^9.0.0 || ^10.0.0`. TS 7 typed lint is not yet officially supported by this release.
+- **TypeScript:** Majors 6/7; defaults compared against 6, compiler checks verified on **6.0.3** and **7.0.2**. TS 6 defaults `strict` and `noUncheckedSideEffectImports` on ([TS 6 defaults](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html)); keep `strict: true` explicit and inspect overrides.
+- **ESLint:** Majors 9/10; recommended rules compared against 9 with matching `@eslint/js`. ESLint 10 adds `no-unassigned-vars`, `no-useless-assignment`, and `preserve-caught-error` to recommended ([ESLint 10 migration](https://eslint.org/docs/latest/use/migrate-to-10.0.0)).
+- **typescript-eslint:** Verified on **8.72.1** ([compatibility](https://registry.npmjs.org/typescript-eslint/8.72.1): TS `>=4.8.4 <6.1.0`, ESLint `^8.57.0 || ^9.0.0 || ^10.0.0`). **TS 7 typed lint is not yet officially supported** by this release.
 
-The comparison baseline is `strict: true`, `@eslint/js` recommended, and typescript-eslint `recommendedTypeChecked`, with typed linting correctly configured. TypeScript's bare defaults, generated initial configuration, and typescript-eslint's untyped `recommended` are different baselines. This reference does not recommend upgrading to an unsupported compiler/plugin combination. Recheck compatibility when moving the two-major window. [TS 6 defaults](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html), [ESLint 10 changes](https://eslint.org/docs/latest/use/migrate-to-10.0.0), [typescript-eslint package compatibility](https://registry.npmjs.org/typescript-eslint/8.72.1).
+Comparison baseline: `strict: true`, `@eslint/js` `recommended`, and typescript-eslint `recommendedTypeChecked` with typed linting configured (distinct from bare TS defaults, `tsc --init`, or untyped `recommended`).
 
 ### Already covered by the baseline
 
-Keep these protections, but do not count them as extra rules:
+Keep these baseline protections without recounting them as extra rules ([preset docs](https://typescript-eslint.io/users/configs/), [v8.72.1 preset source](https://github.com/typescript-eslint/typescript-eslint/tree/v8.72.1/packages/eslint-plugin/src/configs/flat)):
 
-- **Strict nullability, initialization, implicit any, and catch variables**: The TS strict family provides these checks unless overridden; it does not include exact optional properties, unchecked indexed access, or Promise catch-callback parameters.
-- **Explicit `any` and TS error-suppression comments**: `no-explicit-any` and `ban-ts-comment` are already recommended. The latter bans ts-ignore/ts-nocheck but permits described ts-expect-error by default.
-- **Propagation of `any`**: Typed recommended includes `no-unsafe-assignment`, `no-unsafe-argument`, `no-unsafe-call`, `no-unsafe-member-access`, and `no-unsafe-return`. These do not validate declarations or external data.
-- **Promise mistakes**: Typed recommended includes `no-floating-promises`, `no-misused-promises`, and `await-thenable`. Floating-Promise checking defaults to `ignoreVoid: true`, so `void task()` passes without handling rejections; tightening that option is an optional check below.
-- **Other existing correctness checks**: Recommended presets already cover unsafe optional chaining, accidental switch fallthrough, async Promise executors, unbound methods, invalid plus/template operations, and unnecessary type assertions. The last checks redundancy, not assertion safety.
+- **TS `strict`:** nullability, initialization, implicit `any`, `catch` variables—excludes `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, and Promise `.catch()` callback parameters.
+- **Explicit `any` & TS comments:** `no-explicit-any`, `ban-ts-comment` (bans `@ts-ignore`/`@ts-nocheck`, permits described `@ts-expect-error` by default).
+- **`recommendedTypeChecked`:** `no-unsafe-{assignment,argument,call,member-access,return}` (cannot validate declarations/external data); `no-floating-promises` (default `ignoreVoid: true`, so bare `void task()` passes unhandled), `no-misused-promises`, `await-thenable`; unsafe optional chaining, switch fallthrough, async Promise executors, unbound methods, invalid `+`/template ops, and `no-unnecessary-type-assertion` (redundancy only, not assertion safety).
 
-[Shared preset documentation](https://typescript-eslint.io/users/configs/) and the [released preset source](https://github.com/typescript-eslint/typescript-eslint/tree/v8.72.1/packages/eslint-plugin/src/configs/flat) define membership. `strictTypeChecked` includes more opinionated checks and tighter options; it is not every correctness rule and can change outside major releases. Select its useful increments deliberately rather than treating it as an interchangeable baseline.
+`strictTypeChecked` is more opinionated, is not a complete correctness superset, and can change outside major releases; adopt increments selectively.
 
 ## Recommended compiler increments
 
-For TypeScript, add these to the strict baseline:
+Add these to `strict: true` (TS 6 already defaults `noUncheckedSideEffectImports` on); compiler checks preserve declared-model distinctions, not model truth:
 
 ```json
 {
@@ -51,29 +49,27 @@ For TypeScript, add these to the strict baseline:
 }
 ```
 
-- [`exactOptionalPropertyTypes`](https://www.typescriptlang.org/tsconfig/exactOptionalPropertyTypes.html): Preserves omitted property versus explicitly assigned undefined. Object assembly and dependency types may need correction. It cannot decide whether a field is optional in the domain.
-- [`noUncheckedIndexedAccess`](https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html): Adds undefined to potentially missing array and open-dictionary reads. A general array length test does not always prove a particular access safe.
-- [`noImplicitReturns`](https://www.typescriptlang.org/tsconfig/noImplicitReturns.html): Finds functions that return results on some paths but omit a return on others. It does not require every function to return a value or prove switch exhaustiveness.
-- [`noImplicitOverride`](https://www.typescriptlang.org/tsconfig/noImplicitOverride.html): Requires explicit override intent so base-class changes reveal lost overrides. It does not prove the overriding implementation is correct.
-- [`allowUnreachableCode: false`](https://www.typescriptlang.org/tsconfig/allowUnreachableCode.html): Makes syntactically unreachable statements compiler errors. This fills a real gap: typescript-eslint disables core no-unreachable for TS, while TS defaults to editor suggestions. It does not prove type-dependent unreachability.
-
-TS 6 also defaults `noUncheckedSideEffectImports` on; it is not an extra increment at this baseline. Compiler checks preserve distinctions in the declared model, not the truth of that model.
+- [`exactOptionalPropertyTypes`](https://www.typescriptlang.org/tsconfig/exactOptionalPropertyTypes.html): May require fixing object-assembly/dependency types; cannot judge domain optionality.
+- [`noUncheckedIndexedAccess`](https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html): General `.length` checks do not always prove a specific indexed access safe.
+- [`noImplicitReturns`](https://www.typescriptlang.org/tsconfig/noImplicitReturns.html): Neither forces every function to return nor proves switch exhaustiveness.
+- [`noImplicitOverride`](https://www.typescriptlang.org/tsconfig/noImplicitOverride.html): Does not prove override correctness.
+- [`allowUnreachableCode: false`](https://www.typescriptlang.org/tsconfig/allowUnreachableCode.html): Fills a real gap—typescript-eslint disables core `no-unreachable` for TS while TS defaults to editor suggestions (syntactic only, not type-dependent unreachability).
 
 ## Recommended ESLint increments
 
-These additions are relative to typed recommended; each entry notes whether `strictTypeChecked` in 8.72.1 already enables it (none are in the baseline).
+Additions beyond `recommendedTypeChecked` (v8.72.1); several are omitted even by `strictTypeChecked` (membership noted per rule):
 
-- [`switch-exhaustiveness-check`](https://typescript-eslint.io/rules/switch-exhaustiveness-check/) (not in `strictTypeChecked`): Enumerate closed union/enum members. Keep `considerDefaultExhaustiveForUnions: false`; use `allowDefaultCaseForExhaustiveSwitch: false` to reject redundant catch-alls. External values still need validation.
-- [`no-non-null-assertion`](https://typescript-eslint.io/rules/no-non-null-assertion/) (in `strictTypeChecked`): Rejects expression `value!`; it does not cover declaration assertions such as `field!: T` or `let value!: T`.
-- [`no-unsafe-type-assertion`](https://typescript-eslint.io/rules/no-unsafe-type-assertion/) (not in `strictTypeChecked`): Rejects narrowing assertions and common unsafe `as unknown as T`, `as any as T`, and `as never as T` bridges. Allows safe widening; it is not a syntactic ban on every chain. Introduced in 8.15.0.
-- [`strict-boolean-expressions`](https://typescript-eslint.io/rules/strict-boolean-expressions/) (not in `strictTypeChecked`): Use default options: allow ordinary string/number truthiness and nullable-object presence tests, but require explicit treatment of nullable strings/numbers/booleans and any. This avoids conflating absence with meaningful falsy values.
-- [`no-unnecessary-condition`](https://typescript-eslint.io/rules/no-unnecessary-condition/) (in `strictTypeChecked`): Finds conditions or optional chains contradicted by declared types. Use accurate types and unchecked-index checking first; erroneous declarations can otherwise make necessary runtime checks look redundant.
-- [`return-await`](https://typescript-eslint.io/rules/return-await/) with `error-handling-correctness-only` (in `strictTypeChecked`): Requires awaiting where the current error-handling scope needs settlement, without requiring every returned Promise to be awaited.
-- [`use-unknown-in-catch-callback-variable`](https://typescript-eslint.io/rules/use-unknown-in-catch-callback-variable/) (in `strictTypeChecked`): Requires unknown for Promise rejection callback parameters, where TS strict catch-variable checking does not apply. Narrow before reading properties.
+- [`switch-exhaustiveness-check`](https://typescript-eslint.io/rules/switch-exhaustiveness-check/) _(not in `strictTypeChecked`)_: Set `considerDefaultExhaustiveForUnions: false` and `allowDefaultCaseForExhaustiveSwitch: false` to reject redundant catch-alls; external inputs still require validation.
+- [`no-non-null-assertion`](https://typescript-eslint.io/rules/no-non-null-assertion/) _(in `strictTypeChecked`)_: Expression `value!` only; misses declaration assertions (`field!: T`, `let value!: T`).
+- [`no-unsafe-type-assertion`](https://typescript-eslint.io/rules/no-unsafe-type-assertion/) _(not in `strictTypeChecked`, added 8.15.0)_: Bans narrowing assertions and common `as unknown/any/never as T` bridges while allowing safe widening; not a syntactic ban on every chain.
+- [`strict-boolean-expressions`](https://typescript-eslint.io/rules/strict-boolean-expressions/) _(not in `strictTypeChecked`)_: Default options allow ordinary string/number truthiness and nullable-object presence while flagging nullable strings/numbers/booleans and `any`.
+- [`no-unnecessary-condition`](https://typescript-eslint.io/rules/no-unnecessary-condition/) _(in `strictTypeChecked`)_: Requires accurate types and `noUncheckedIndexedAccess` first; wrong declarations otherwise misflag needed runtime guards as redundant.
+- [`return-await`](https://typescript-eslint.io/rules/return-await/) _(in `strictTypeChecked`)_: `"error-handling-correctness-only"` requires `await` only inside error-handling scopes.
+- [`use-unknown-in-catch-callback-variable`](https://typescript-eslint.io/rules/use-unknown-in-catch-callback-variable/) _(in `strictTypeChecked`)_: Covers Promise `.catch(...)` parameters missed by TS strict catch checking.
 
 ### Flat configuration example
 
-This TypeScript example targets a compatible typescript-eslint 8.72.1 toolchain and the latest stable ESLint 9 or 10, with the matching `@eslint/js` package. Use a Node runtime supported by that ESLint release and exposing `import.meta.dirname`. The example uses stable v8 `projectService`; files must belong to an appropriate TS project. Merge the policy into the project's existing configuration rather than replacing unrelated rules.
+Targets typescript-eslint 8.72.1, latest stable ESLint 9/10 with matching `@eslint/js`, a supported Node runtime with `import.meta.dirname`, and stable v8 `projectService` (files must belong to a TS project). Merge into existing config rather than replacing unrelated rules:
 
 ```js
 import js from "@eslint/js";
@@ -121,52 +117,35 @@ export default defineConfig({
 });
 ```
 
-The selector rejects directly nested ordinary assertions, including angle-bracket forms and `as const as T`, while allowing standalone `as const` and `satisfies`. It does not detect every indirect bridge through other expressions or variables; the unsafe-assertion rule adds useful type-aware coverage. TypeScript's parser already supplies the AST, so no separate parser implementation is needed.
-
-`no-restricted-syntax` can carry the selector list at the final local layer;
-preserve the complete list if the project already uses it. For policy
-distributed across independently layered configurations, use a separately named
-rule per [Composable ESLint policy rules](../eslint/composable-policy-rules.md).
+The selector uses the TS parser's AST to ban directly nested `as`, angle-bracket, and `as const as T` assertions while allowing standalone `as const` and `satisfies`; `no-unsafe-type-assertion` adds type-aware coverage for indirect bridges via variables/expressions. Keep `no-restricted-syntax` at a final local layer (preserving existing selectors); across layered configs, use a dedicated named rule per [Composable ESLint policy rules](../eslint/composable-policy-rules.md).
 
 ## Optional stricter or project-dependent checks
 
-- [`consistent-type-assertions`](https://typescript-eslint.io/rules/consistent-type-assertions/) with `assertionStyle: "never"`: Enable when a project wants all ordinary as/angle-bracket assertions to fail by default. It retains const assertions but increases the need for authorized local exceptions. This stronger policy is optional; the recommended unsafe-assertion check remains enabled.
-- [`noPropertyAccessFromIndexSignature`](https://www.typescriptlang.org/tsconfig/noPropertyAccessFromIndexSignature.html): Enable when bracket syntax should signal access accepted only by an open index signature. Misspelled bracket keys remain possible; unchecked indexed access provides the missing-value protection.
-- [`no-unnecessary-type-parameters`](https://typescript-eslint.io/rules/no-unnecessary-type-parameters/): Flag generics that do not express a useful relationship. Public API compatibility and legitimate abstractions may need judgment. Already included in `strictTypeChecked`.
-- [`no-floating-promises`](https://typescript-eslint.io/rules/no-floating-promises/) with `ignoreVoid: false`: Rejects bare `void task()` so unawaited Promises require an explicit handling path. Most valuable in runtimes such as Node.js services or CLIs where an unhandled rejection terminates or destabilizes the process; not enabled in `strictTypeChecked`. Pair it with `allowForKnownSafeCalls` or `allowForKnownSafePromises` for APIs that are safe to float.
-- `checkThenables: true` on `no-floating-promises`: Enable when the project uses `PromiseLike`/thenable APIs beyond standard Promise types. Verify their actual contract before choosing allowlists or exceptions.
-- [`noFallthroughCasesInSwitch`](https://www.typescriptlang.org/tsconfig/noFallthroughCasesInSwitch.html): Add compiler-side redundancy for a policy already covered by baseline ESLint `no-fallthrough`. Empty grouped labels remain valid; decide intentional fallthrough explicitly.
+- [`consistent-type-assertions`](https://typescript-eslint.io/rules/consistent-type-assertions/) (`assertionStyle: "never"`): Bans all ordinary `as`/angle-bracket assertions (keeps `as const`); increases exception churn; retain `no-unsafe-type-assertion`.
+- [`noPropertyAccessFromIndexSignature`](https://www.typescriptlang.org/tsconfig/noPropertyAccessFromIndexSignature.html): Signals index-signature reads via brackets; misspelled keys stay possible (`noUncheckedIndexedAccess` owns missing-value safety).
+- [`no-unnecessary-type-parameters`](https://typescript-eslint.io/rules/no-unnecessary-type-parameters/) _(in `strictTypeChecked`)_: Weigh public API compatibility and legitimate abstractions.
+- [`no-floating-promises`](https://typescript-eslint.io/rules/no-floating-promises/) (`ignoreVoid: false`, _not in `strictTypeChecked`_): Rejects bare `void task()`—high value in Node.js services/CLIs where unhandled rejections crash/destabilize; pair with `allowForKnownSafeCalls`/`allowForKnownSafePromises`. Add `checkThenables: true` for custom `PromiseLike` APIs after verifying their contracts.
+- [`noFallthroughCasesInSwitch`](https://www.typescriptlang.org/tsconfig/noFallthroughCasesInSwitch.html): Compiler redundancy for baseline `no-fallthrough`; empty grouped labels stay valid.
 
-Do not add full-function return annotations, unused-symbol checks, or stricter primitive-to-string policies merely to make this list longer. Choose them for their own contract or maintenance benefit; several already overlap existing lint coverage.
+Adopt blanket return annotations, unused-symbol checks, or stricter primitive-to-string rules only for their own contract/maintenance value—several overlap existing lint coverage.
 
 ## JavaScript applicability
 
-- **Core syntax rules (such as accidental fallthrough and unsafe optional chaining)**: Use an ESLint configuration matching the JS files; no type information is needed.
-- **Promise misuse, unsafe `any` propagation, conditions, and other typed rules**: Supply type information from the typescript-eslint parser/project service, plus accurate inference or JSDoc. This does not automatically enable compiler diagnostics.
-- **Compiler checks on JS**: Enable `allowJs` and `checkJs`, or the appropriate file-level ts-check setup, with JS files included in the TS project. Some intent uses JSDoc, such as `@override`. JS inference is more permissive in several areas, so verify representative cases.
-- **TS assertion and property-modeling syntax**: JS does not have ordinary TS `as`/`!`/`override` syntax. Rules visiting those AST nodes do not provide equivalent protection for JSDoc casts. Optional-property and index guarantees depend on the actual JSDoc/declaration model.
+Maintain a separate JS config; widening the TS file glob does not give JS strict-TS checking ([JS checking](https://www.typescriptlang.org/docs/handbook/type-checking-javascript-files.html), [typed linting](https://typescript-eslint.io/getting-started/typed-linting/)):
 
-The example above deliberately selects TS files; retain a separate matching JS configuration and enable only the applicable typed checks when that project supplies type information. Do not assume that changing the file glob makes JS equivalent to strict TypeScript. [JavaScript checking](https://www.typescriptlang.org/docs/handbook/type-checking-javascript-files.html) and [typed linting](https://typescript-eslint.io/getting-started/typed-linting/) describe these separate mechanisms.
+- **Core syntax rules** (fallthrough, unsafe optional chaining): Match JS files; no type info needed.
+- **Typed lint rules** (Promise misuse, `any` propagation, conditions): Need typescript-eslint parser/`projectService` plus inference or JSDoc; does not enable compiler diagnostics.
+- **Compiler checks on JS:** Need `allowJs` + `checkJs` (or file-level `// @ts-check`) with JS in the TS project and JSDoc tags like `@override`; JS inference is more permissive, so verify representative cases.
+- **TS assertion/property syntax:** JS lacks `as`/`!`/`override` AST nodes, so those rules do not guard JSDoc casts; optional/index guarantees depend on actual JSDoc/declarations.
 
 ## Keep exceptional suppression authorized and visible
 
-The [coding principles](coding-principles.md#diagnostic-suppressions-require-explicit-user-approval) govern Agent approval for suppressions, including described ts-expect-error in negative type tests.
+An Agent requires explicit user approval before adding any diagnostic suppression—including described `@ts-expect-error` in negative type tests ([Coding principles](coding-principles.md#diagnostic-suppressions-require-explicit-user-approval) owns the full approval criteria).
 
-`reportUnusedDisableDirectives: "error"` detects stale ESLint disable directives. `ban-ts-comment` checks TS directives, not ESLint disable comments; its default described-expect-error allowance does not establish approval or prove a description true. A project may choose additional comment-policy checks when justified, but no custom approval checker is required here.
-
-ESLint bulk suppressions are a separate channel: the default suppressions file can apply without an inline explanation. Keep assertion exceptions local and reviewable; do not use bulk suppressions for the assertion-policy rules. See [ESLint rule configuration](https://eslint.org/docs/latest/use/configure/rules) and [bulk suppression behavior](https://eslint.org/docs/latest/use/suppressions).
+`reportUnusedDisableDirectives: "error"` catches stale ESLint disable directives ([ESLint rule config](https://eslint.org/docs/latest/use/configure/rules)). `ban-ts-comment` checks TS directives (not ESLint comments), and its default described-`@ts-expect-error` allowance proves neither user approval nor description truth; no custom approval checker is required. ESLint [bulk suppressions](https://eslint.org/docs/latest/use/suppressions) apply via a separate file without inline rationale—never use them for assertion-policy rules.
 
 ## Verify the effective enforcement
 
-Run the compiler and ESLint in CI, with warnings treated as failures:
+Run `tsc --noEmit` and `eslint . --max-warnings 0` in CI. Inspect representative files across every file kind and config layer with `eslint --print-config` and run valid/invalid fixtures through both tools: ESLint 10 resolves config from the checked file's directory, so a green run can silently skip files or drop type info.
 
-```sh
-tsc --noEmit
-eslint . --max-warnings 0
-```
-
-Inspect representative files with `eslint --print-config` and run small valid/invalid examples through the actual compiler and linter. Include each intended file kind and configuration layer. ESLint 10 finds configuration starting from the checked file's directory; verify the effective result rather than relying on a successful command that skipped files or lacked type information.
-
-If the project owns a custom rule, verify it with `RuleTester` and an integration case that composes the exported policy with another configuration. Cover prohibited syntax, valid near misses, parser versions, and unchanged restrictions after composition. Do not introduce a custom rule solely to claim complete coverage of every possible bridge.
-
-Review still owns whether absence is valid in the domain, a validator establishes its declared facts, an assertion has real evidence, and an exception was explicitly approved. Static checks do not prove these decisions.
+Verify project-owned custom rules with `RuleTester` plus a composition integration test (prohibited syntax, valid near misses, parser versions, preserved restrictions after composition); avoid writing custom rules just to chase exhaustive bridge coverage. Static checks never prove domain optionality, validator soundness, runtime assertion evidence, or explicit user approval—review still owns those decisions.

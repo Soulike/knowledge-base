@@ -62,9 +62,10 @@ no POSIX `openat`, `fstatat`, `renameat`, `linkat`, or `unlinkat` equivalents:
 Node.js can pass `O_NOFOLLOW` on a full path, not pin a directory handle for
 relative final-name resolution. Rechecking parent `dev`/`ino` before and after
 `open()` detects persistent swaps where `dev`/`ino` identify directories, but
-only narrows the race against a swap-and-restore; document this residual, or
-delegate to a trusted component exposing platform containment / remove
-untrusted write access to parent dirs.
+only narrows the race against a swap-and-restore. State this residual
+explicitly; if the security boundary requires closing it, delegate to a trusted
+component exposing platform containment or redesign so untrusted actors cannot
+mutate parent directories.
 
 ## Use pathname primitives for directory-entry effects
 

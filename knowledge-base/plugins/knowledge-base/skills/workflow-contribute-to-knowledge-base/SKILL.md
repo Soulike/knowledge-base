@@ -15,7 +15,7 @@ canonical repository. Treat installed plugin files as read-only context.
    the canonical repository. If the active workspace is already within a
    source checkout of that repository, stop this Skill as `inapplicable`.
 2. Read
-   [Knowledge-base contribution issue](../../references/agents/knowledge-base-contribution-issue.md),
+   [Knowledge-base contribution issue](references/contribution-issue.md),
    then establish the proposed contribution and publication authority. Accept
    either a proposal already selected in conversation or a direct request
    (including a draft-only request). An explicit request to publish a clearly

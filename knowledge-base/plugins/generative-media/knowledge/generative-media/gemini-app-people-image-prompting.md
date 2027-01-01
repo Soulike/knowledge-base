@@ -39,10 +39,10 @@ every model or sample omits nails. Apply the mitigation only when all three hold
 - anatomy, grooming, character design, or styling makes fingernails or toenails
   visibly relevant.
 
-Skip nail wording for gloved hands, closed footwear, fully occluded digits, or
-small figures. Respect camera angle: require anatomically present nails where
-the angle reveals them, without forcing every nail toward the camera or forcing
-bare feet solely to expose toenails.
+Skip nail wording for nails hidden by gloves or closed footwear, fully occluded
+digits, or figures too small for nails to resolve. Respect camera angle: require
+anatomically present nails where the angle reveals them, without forcing every
+nail toward the camera or forcing bare feet solely to expose toenails.
 
 ## Add one positive, locally bound visual requirement
 

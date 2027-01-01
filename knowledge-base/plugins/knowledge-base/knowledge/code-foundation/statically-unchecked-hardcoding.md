@@ -2,134 +2,107 @@
 
 ## Scope
 
-This document defines how to recognize, evaluate, and prevent statically
-unchecked hardcoding in code, scripts, automation, configuration, and tests—
-where volatile external or cross-boundary facts are embedded as plain literals,
-implicit orderings, or copied inventories whose breakage passes compilers, type
-checkers, and ordinary linters silently. It covers distinguishing authoritative
-definitions from secondary copies, judging whether upstream changes remain
-detectable, and shifting unchecked literal coupling leftward into static
-bindings, generated or mechanically verified artifacts, runtime discovery or
-injection, or fail-fast boundary parsing.
+This document defines how to distinguish authoritative literals from statically
+unchecked silent-drift coupling in code, scripts, automation, configuration,
+and tests, and how to pick the lightest shift-left binding or fail-fast check
+that makes upstream changes detectable.
 
 ## When to update
 
-Update this document when evidence from production regressions, build or
-automation drift, mirrored-snapshot failures, or language and tooling capabilities
-changes the classification of statically unchecked literal coupling, the
-boundary between legitimate literals and silent-drift copies, or the
-shift-left mechanisms that prevent silent breakage.
+Update this document when regressions, automation drift, mirrored-snapshot
+failures, or tooling capabilities change how silent-drift hardcoding is
+classified, separated from legitimate literals, or prevented.
 
 ## Recognize statically unchecked literal coupling
 
-A compiler or type checker verifies symbols and types inside one language's
-checked graph. It cannot verify whether a raw string, ordered array, or copied
-key still matches a filesystem path, another module's directory layout, a
-workflow's stage sequence, an external schema's field names, or an automation
-pipeline's target inventory. When a consumer hardcodes such a volatile
-out-of-band fact as an ordinary literal, renaming, moving, reordering, adding,
-or removing the owning source leaves static checks green and turns an ordinary
-refactor into a silent runtime, operational, or coverage defect.
+Compilers and type checkers verify one language's symbol graph, not raw
+strings, ordered arrays, or copied keys referring to filesystem paths,
+directory layouts, stage sequences, external schemas, or automation target
+inventories. Upstream renames, moves, reorderings, additions, or removals
+leave static checks green and turn routine refactors into silent runtime,
+operational, or coverage defects.
 
-Evaluate literal coupling across six recurring blind spots whenever writing or
-changing code, scripts, build pipelines, or tests:
+Six recurring blind spots across code, scripts, pipelines, and tests:
 
-- **Filesystem and repository layout literals:** Hardcoded relative traversals
-  (`../..`), absolute paths, working-directory-relative asset or fixture paths,
-  cross-package source paths, and unverified directory globs embedded in
-  consumers instead of resolved through module/package boundaries, injected
-  roots, or authoritative manifests.
-- **Procedural steps, ordering, and command orchestration:** Hardcoded arrays
-  of stage names, pipeline steps, positional indices (`parts[2]`), subcommand
-  chains, or job/step identifiers duplicated in callers, build scripts, or CI
-  workflows rather than derived from a shared registry, typed contract, or
-  declared entrypoint.
-- **Stringly-typed cross-boundary contracts:** Raw route templates, scattered
-  environment-variable or config keys accessed deep inside business logic,
-  unvalidated JSON/YAML/database field strings, or raw event, tool, plugin, and
-  selector names decoupled from an owning schema or typed contract.
-- **Secondary snapshot copies and repeated inventories:** Lists of supported
-  commands, flags, fields, file targets, roles, plugins, or options hand-copied
-  from another authoritative file into local arrays, maps, or allowlists, so
-  adding or renaming an entry upstream leaves the consumer silently stale or
-  incomplete.
-- **Mirrored test snapshots and internal-layout assertions:** Tests that copy
-  the same upstream path table, step list, or key inventory as production code
-  or assert private file layouts, exact internal step sequences, fixed ports,
-  or host paths instead of observable contracts.
-- **Implicit host and environment assumptions:** Hardcoded OS paths (`/tmp`,
-  drive letters), fixed binary locations, literal default branch names,
-  hardcoded runner directories, or fixed locale and timezone assumptions
-  embedded inside portable code or automation.
+- **Filesystem and layout literals:** relative traversals (`../..`), absolute
+  or `cwd`-relative asset/fixture paths, cross-package source paths, unverified
+  globs.
+- **Orchestration and ordering:** duplicated stage/step arrays, positional
+  indices (`parts[2]`), subcommand chains, CI job/step IDs.
+- **Stringly-typed cross-boundary contracts:** raw route templates, scattered
+  env/config keys in business logic, unvalidated JSON/YAML/DB field strings,
+  raw event, tool, plugin, or selector names.
+- **Secondary copied inventories:** hand-copied lists of commands, flags,
+  fields, targets, roles, plugins, or options drifting from their owning file.
+- **Mirrored test snapshots and internal-layout assertions:** tests duplicating
+  production's copied inventory or asserting private file layouts, internal
+  step order, fixed ports, or host paths.
+- **Implicit host/environment assumptions:** `/tmp`, drive letters, fixed
+  binary paths, literal default branch names, runner directories, fixed
+  locale/timezone.
 
 ## Separate silent-drift hardcoding from legitimate literals
 
-Not every literal is a defect. Treating all strings, paths, or arrays as
-forbidden "magic values" creates pointless indirection while missing real
-cross-boundary drift. Evaluate any literal or implicit sequence with three
-questions:
+Banning every literal as a "magic value" adds indirection without catching real
+drift. Judge each literal or sequence by three tests:
 
-1. **Authoritative ownership:** Is this location the single authoritative
-   definition of the value (such as a schema declaration, a package manifest, a
-   route table, or an isolated external-protocol adapter), or is it a secondary
-   reference or copy of a volatile fact owned elsewhere? Authoritative
-   definitions belong where their owning contract lives.
-2. **Break-on-drift visibility:** If the referenced path, layout, step order,
-   key, or upstream inventory legitimately changes tomorrow (renamed, moved,
-   reordered, added, or removed), will an existing compiler, type checker,
-   deterministic build or lint check, or contract test fail deterministically?
-   When everything stays green—or falls into a silent fallback such as an empty
-   glob exiting `0` or a default value masking a missing key—the literal creates
-   a silent-drift hazard.
-3. **Necessity and containment:** When an external boundary cannot share static
-   types or discovery metadata (for example, an external wire header, CLI
-   entrypoint name, or fixed bootstrap manifest filename), keep the literal
-   explicit once at the narrowest owning adapter or bootstrap boundary rather
-   than repeating it across callers.
+1. **Authoritative ownership:** Single authoritative definition (schema,
+   package manifest, route table, isolated protocol adapter) vs. secondary copy
+   of an elsewhere-owned volatile fact.
+2. **Break-on-drift visibility:** On upstream rename, move, reorder, addition,
+   or removal, does a compiler, type checker, deterministic build/lint check,
+   or contract test fail loudly—or stay green (including silent fallbacks like
+   an empty glob exiting `0` or a default masking a missing key)?
+3. **Necessity and containment:** When an external boundary shares no static
+   types or discovery metadata (wire header, CLI entrypoint, fixed bootstrap
+   manifest filename), keep the literal once at the narrowest owning adapter or
+   bootstrap boundary.
 
-A literal that is the sole authoritative definition, a bounded external
-protocol entrypoint at its owning adapter, a reference protected by an active
-deterministic check, or a self-contained illustrative test input is legitimate.
-A secondary copy or unchecked consumer literal that stays green on upstream
-drift is a defect whenever a clearer binding or guard is available within
-scope.
+Sole authoritative definitions, bounded adapter entrypoints, deterministically
+checked references, and self-contained illustrative test inputs are legitimate;
+secondary copies and unchecked literals staying green on upstream drift are
+defects whenever a clearer binding or guard is in scope.
 
 ## Shift unchecked coupling leftward
 
-Choose the highest practical mechanism on this ladder so drift fails at compile
-time, build time, or startup rather than silently during execution:
+Choose the highest practical—and lightest effective—level closing the drift
+window (omit codegen or custom lint when an L1 import or L3 parameter removes
+the literal directly):
 
-| Priority | Mechanism                                               | When to use                                                                                                                             | Typical shift-left techniques                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| -------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **L1**   | **Static symbol and module-resolution binding**         | The producer and consumer live in the same language, workspace, or build graph.                                                         | Shared imports and typed exports; package entrypoints, static module or JSON imports, bundler-checked asset imports, or compile-time file inclusion; typed unions or constants exported by the owner.                                                                                                                                                                                                                                                                   |
-| **L2**   | **Authoritative schema, generation, and sync gates**    | Two artifacts cross language, format, or tool boundaries (code ↔ schema, code ↔ CI, docs ↔ code, manifest ↔ runtime).                   | Schema-first type and validator generation (JSON Schema, OpenAPI, IDL); deriving secondary files from one manifest with a zero-drift CI check; custom AST lint rules forbidding raw paths, bare env lookups, or regex scraping of structured files.                                                                                                                                                                                                                     |
-| **L3**   | **Explicit runtime discovery and dependency injection** | The set of targets, plugins, steps, or paths is open or varies by environment, checkout, or deployment.                                 | Convention- or manifest-based discovery instead of hand-maintained target lists; passing resolved roots, registries, or step definitions through constructors or parameters rather than hardcoding globals inside operations.                                                                                                                                                                                                                                           |
-| **L4**   | **Fail-fast boundary parsing and contract checks**      | An external boundary cannot be verified statically or generated at build time (env vars, external configs, remote APIs, external CLIs). | Parse all required environment, config, and path inputs once at startup or the owning boundary into validated domain types, failing loudly on missing required inputs, values invalid under the governing contract (rejecting empty values when that contract forbids them), and unmatched targets (no silent empty-glob `0` exits or defaulting away missing contract keys); protect cross-service assumptions with consumer-driven contract or drift-sensitive tests. |
+- **L1 — Static symbol and module binding** (same language/workspace/build
+  graph): shared typed imports/exports, package entrypoints, static
+  module/JSON/asset imports, compile-time inclusion, owner-exported typed
+  unions/constants.
+- **L2 — Authoritative schema, generation, and sync gates** (cross-language,
+  format, or tool seams: code↔schema, code↔CI, docs↔code, manifest↔runtime):
+  schema-first type/validator generation (JSON Schema, OpenAPI, IDL),
+  manifest-derived artifacts with zero-drift CI checks, custom AST lint rules
+  forbidding raw paths, bare env lookups, or regex scraping.
+- **L3 — Explicit runtime discovery and dependency injection** (open or
+  environment-varying target/plugin/step/path sets): convention- or
+  manifest-based discovery; injecting resolved roots, registries, or step
+  definitions via constructors or parameters.
+- **L4 — Fail-fast boundary parsing and contract checks** (unverifiable
+  external boundaries: env vars, external configs, remote APIs, CLIs): parse
+  required inputs once at startup or the owning boundary into validated domain
+  types, failing loudly on missing required inputs, contract-invalid values
+  (including forbidden empty values), and unmatched targets; protect
+  cross-service assumptions with contract or drift-sensitive tests.
 
-Apply the lightest level that actually closes the silent-drift window. Do not
-add code generation or a custom lint rule when a plain shared import (L1) or a
-parameter (L3) eliminates the literal directly. Conversely, when a project
-relies on cross-artifact conventions that compilers cannot inspect—such as
-documentation links, directory inventories, or multi-step automation gates—pair
-the convention with an automated build-time synchronization check (L2) or an
-unconditional fail-fast startup check (L4) so drift cannot pass unnoticed.
-Similarly, module-relative runtime URL resolution (such as `import.meta.url`)
-eliminates working-directory (`cwd`) coupling without verifying target file
-existence statically; pair it with an L2 build-time check or an L4 startup
-fail-fast load when drift must not pass silently.
+**Traps:** pair cross-artifact conventions invisible to compilers (doc links,
+directory inventories, automation gates) with L2 build-time sync checks or L4
+unconditional startup fail-fast checks. Module-relative runtime URL resolution
+(such as `import.meta.url`) removes `cwd` coupling without statically verifying
+target existence—pair it with an L2 build check or L4 startup fail-fast load
+when drift cannot pass silently.
 
 ## Keep tests and automation resilient to drift
 
-Automation scripts and tests share unchecked literal coupling with production
-code, with two distinct failure modes:
-
-- **Empty or partial silent passes in automation:** A build script, linter
-  wrapper, or CI step that hardcodes a target list or glob can silently stop
-  checking renamed or newly added files while exiting `0`. Derive targets from
-  the authoritative manifest or convention-based discovery, and fail closed
-  when an expected target set resolves to empty or omits registered entries.
-- **Mirrored hardcoding between production and tests:** Independent copies of
-  the same upstream inventory make a local production edit fail the test while
-  an upstream rename or addition leaves both green. Bind production and tests
-  to an authoritative schema or independent contract fixture so upstream drift
-  is observable.
+- **Silent empty/partial automation passes:** Hardcoded target lists or globs
+  stop checking renamed or added files while exiting `0`. Derive targets from
+  authoritative manifests or convention discovery and fail closed when expected
+  targets resolve empty or omit registered entries.
+- **Mirrored production/test hardcoding:** Independent copies make local
+  production edits fail tests while upstream renames or additions leave both
+  green. Bind production and tests to an authoritative schema or independent
+  contract fixture so upstream drift fails visibly.

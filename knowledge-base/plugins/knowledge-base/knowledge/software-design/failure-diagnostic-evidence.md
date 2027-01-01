@@ -2,12 +2,9 @@
 
 ## Scope
 
-This document explains how to design checks and failure handling so the
-information they leave behind helps someone locate the problem and take a
-useful step toward fixing it. It covers the selection, timely capture, bounded
-collection, and final availability of diagnostic evidence after a check reports
-a finding or an operation fails, including information used only by internal
-operators.
+This document defines how checks and operations design, capture, bound,
+preserve, and deliver diagnostic evidence—including internal operator
+records—so responders can locate a problem and take a concrete next step.
 
 ## When to update
 
@@ -17,99 +14,65 @@ finding or failure can be investigated.
 
 ## Design failure information with the check
 
-When a check rejects work or fails a workflow, someone needs to work out what
-must change before the work can proceed. Design the information they will need
-at the same time as the check. Waiting for a real failure can be too late to
-collect it, leaving the person responsible with a failure they cannot
-investigate or fix.
+Design diagnostic evidence alongside the check or operation; waiting for a live
+failure is too late to recover transient state. A check that enforces policy
+(for example, blocking forbidden traffic) can succeed while failing a workflow,
+and an exit status or total finding count proves detection without identifying
+the affected execution, object, or origin.
 
-Diagnostic evidence is the recorded information used to investigate what
-happened, such as an event record, a trace, or an identifier that locates related
-records. A check can work correctly while reporting a finding: a guard that
-blocks forbidden traffic has enforced its policy, even if the workflow then
-fails. Evidence that the guard detected traffic does not by itself identify
-the affected connections or explain their origin.
-
-Identify who will respond and what they need to fix the problem or begin
-troubleshooting. They may need to locate a particular execution, distinguish
-affected objects, compare expected and observed behavior, or choose the next
-inspection. Select the smallest set of facts that supports that step. An exit
-status or total count can establish that a check found a problem while leaving
-that next step impossible. The needed context depends on the check and
-available records; there is no universal field list.
-
-Inspect existing logs, traces, and correlation identifiers before adding
-collection. A correlation identifier links an event to other records. It is
-sufficient when those records contain the needed facts and the investigator
-can still access them when the investigation begins. A printed identifier
-alone does not establish that its supporting records exist, remain available,
-or are accessible to that investigator.
+Select the smallest set of facts the intended responder needs for their next
+step (locating the run, distinguishing affected objects, comparing expected vs.
+observed behavior, or choosing the next inspection)—there is no universal field
+list. Reuse existing logs, traces, or correlation identifiers only when the
+referenced records hold the needed facts, survive teardown, and remain
+accessible to that responder when investigation begins; a printed identifier
+alone proves none of these.
 
 ## Capture facts while they exist
 
-For each necessary fact, establish where it exists and what can destroy it.
-Process exit can remove in-memory context, cleanup can delete temporary files,
-and teardown can remove the environment that holds execution or connection
-state. Capture necessary transient context before that boundary and retain it
-somewhere that survives until the intended investigation. A failure handler
-that runs after the context disappears cannot recover it merely by adding
-more logging.
-
-For example, a network guard may retain only a rejected-connection count before
-destroying its temporary environment. If the investigator needs to identify
-the affected execution and destinations, the design must retain sufficient
-safe connection and execution context before teardown. Existing retained
-traces can supply it; otherwise bounded metadata collection may be needed.
-The count proves detection. The additional context supports investigation;
-neither alone proves why the traffic occurred.
+Identify every destruction boundary for required facts—process exit wiping
+in-memory state, cleanup deleting temporary files, teardown destroying
+ephemeral execution or connection environments—and capture or retain needed
+context _before_ that boundary. Post-teardown logging cannot recover destroyed
+context (for example, a network guard that records only a rejected-connection
+count before tearing down its temporary environment loses the destinations and
+execution identity needed to investigate).
 
 ## Keep collection bounded and appropriate for its audience
 
-Set limits for collection volume, duration, and resource use that fit the
-investigation. Keep total findings distinct from retained samples, and make
-sampling, truncation, unavailable fields, and collection failures visible.
-An incomplete sample must not appear to be a complete account. Choose the
-limits from the expected use and operational constraints rather than treating
-unlimited output as the definition of useful diagnostics.
+Bound collection volume, duration, and resource use to fit investigation and
+operational constraints. Keep total finding counts distinct from retained
+samples, and expose sampling, truncation, unavailable fields, and collection
+failures explicitly—an incomplete sample must never look complete.
 
-Collect only necessary information that the receiving channel is authorized
-to hold. Exclude secrets, unnecessary personal data, and payload contents that
-the investigation does not require; protect access to retained operational
-details. Treat values originating in the checked work as untrusted when
-recording or rendering them. If details also reach a user-facing result,
-apply the [separation between primary messages and supporting
-details](user-facing-failure-communication.md#separate-the-primary-message-from-supporting-details)
-so the user receives the result and safe next action without unnecessary
-internal disclosure.
+Enforce channel authorization: exclude secrets, unnecessary personal data, and
+unneeded payloads, protect retained operational access, and treat values from
+checked work as untrusted when recording or rendering. When details also reach
+user-facing output, apply the
+[separation between primary messages and supporting details](user-facing-failure-communication.md#separate-the-primary-message-from-supporting-details)
+so users receive the result and safe next action without unnecessary internal
+disclosure.
 
 ## Preserve the finding when diagnostics fail
 
-Treat evidence collection, retention, and delivery as operations that can fail.
-If the check already rejected work or the operation already failed, a later
-diagnostic or cleanup error must not erase that primary outcome. Keep the
-original finding or failure visible, and report which evidence could not be
-obtained or delivered. Successful cleanup or artifact publication does not
-turn the original result into success.
+Treat evidence collection, retention, and delivery as fallible operations. A
+diagnostic or cleanup failure must never erase or mask an earlier check
+rejection or operation failure, and successful cleanup or artifact upload never
+turns a failure into success—keep the primary outcome visible and report what
+evidence could not be captured or delivered.
 
-A partial diagnostic record can still support a useful next step. State what
-it establishes and what remains unknown rather than substituting a guessed
-cause. A later run that does not reproduce an intermittent finding can verify
-parts of the collection mechanism, but does not establish the original cause
-or prove that it was fixed.
+With partial evidence, state what is established and what remains unknown
+rather than guessing a root cause. A non-reproducing rerun can exercise
+collection mechanics without proving the original cause or that the defect is
+fixed.
 
 ## Verify the evidence the investigator can actually use
 
-Inspect a representative finding or failure at the final accessible log,
-record store, or artifact. Follow it through command wrappers, output capture,
-serialization, cleanup, and publication as applicable. A collector producing
-the right local output does not establish that the retained artifact contains
-it or that its referenced records survive teardown.
-
-Check that the intended investigator can find the affected operation and take
-the selected next step using the delivered evidence. Include supported limits,
-missing evidence, and diagnostic failure paths when they can change that
-decision or conceal the primary result.
-
-Completion means the available evidence supports the intended investigation
-step and makes material gaps explicit. It does not require a known root cause
-for every finding or failure.
+Inspect a representative failure at the _final_ accessible log, store, or
+artifact—after command wrappers, output capture, serialization, cleanup, and
+publication. Local collector output does not prove the retained artifact
+contains it or that referenced records survive teardown. Cover collection
+limits, missing-evidence paths, and diagnostic failures when they can alter the
+responder's next step or obscure the primary outcome. Completion means the
+delivered evidence supports the next investigation step with material gaps
+explicit, not that every failure has a proven root cause.

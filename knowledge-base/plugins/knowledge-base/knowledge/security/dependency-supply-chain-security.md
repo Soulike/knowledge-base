@@ -2,44 +2,81 @@
 
 ## Scope
 
-This document explains how to make and verify third-party dependency decisions across package ecosystems, from adoption and installation to updates, removal, and vulnerability remediation. It focuses on the trust and compatibility of the artifacts selected by the resolved dependency graph and the privileges they receive.
+This document defines third-party dependency trust, resolved-graph integrity,
+installation privilege, compatibility verification, finding triage, and
+remediation invariants across package ecosystems.
 
 ## When to update
 
-Update this document when package-manager behavior, a supply-chain incident, a dependency remediation, or vulnerability-triage evidence changes how manifest intent, resolved occurrences, artifact provenance, installation effects, compatibility, reachability, or exceptions must be established.
+Update this document when package-manager behavior, a supply-chain incident, a
+dependency remediation, or vulnerability-triage evidence changes how manifest
+intent, resolved occurrences, artifact provenance, installation effects,
+compatibility, reachability, or exceptions must be established.
 
 ## Admit only a necessary dependency
 
-Add a dependency only when its capability is needed and its ownership and maintenance are credible enough for the boundary it will enter. When comparing a new dependency with a local implementation, weigh the dependency's supply-chain, compatibility, and exit costs against the correctness, edge-case coverage, and ongoing maintenance burden of custom code. A small local implementation is not automatically safer or cheaper.
-
-Evaluate the privilege the dependency and its installation receive, the sensitivity of data it processes, its release and incident history, and the cost of removing or replacing it. A convenient API is not by itself evidence that the new supply-chain and update surface is justified.
+Admit a dependency only for a needed capability whose ownership, maintenance,
+runtime and install privilege, data sensitivity, release/incident history, and
+exit cost fit the trust boundary it enters. Weigh supply-chain and
+compatibility cost against custom-code correctness, edge-case coverage, and
+maintenance burden—a small local implementation is not automatically safer or
+cheaper, and API convenience alone never justifies new supply-chain surface.
 
 ## Separate intent from the resolved graph
 
-A manifest states what a project requests; a lockfile or equivalent resolution records what installations receive. Review both. A direct version change can leave a vulnerable transitive occurrence elsewhere, while a lockfile-only change can hide which declared dependency introduced it.
+Review both the **manifest** (declared intent) and the **lockfile / resolved
+graph** (installed artifacts): a direct upgrade can leave a vulnerable
+transitive occurrence elsewhere, while a lockfile-only edit hides which
+declared dependency pulls it in. Trace every affected resolved node through its
+top-level parent to every runtime, build, test, and release consumer; remove
+unused declarations and regenerate resolution via the package manager rather
+than editing individual resolved entries.
 
-For each material dependency, trace every affected resolved node through its top-level parent to every runtime, build, test, or release consumer. Keep the graph reproducible and reviewable. Remove unused dependencies and regenerate resolution metadata through the ecosystem's package manager rather than treating individual resolved entries as independent declarations.
-
-An override changes the graph without changing each consumer's stated intent. Keep it narrow, prove every affected consumer is compatible, and use it only when removal or a supported parent or direct-dependency update cannot express the secure graph.
+**Overrides** alter resolution without updating consumers' stated ranges: keep
+them narrow, verify compatibility across every affected consumer, and use them
+only when removal or a supported direct/parent upgrade cannot yield a secure
+graph.
 
 ## Treat supply-chain inputs as untrusted
 
-Package names, versions, registry responses, manifests, archives, signatures, integrity fields, and generated lockfile content all cross a trust boundary. Accept artifacts only through the configured source, provenance, and integrity controls. An installation failure is not a reason to widen a registry or integrity exception.
+Package names, versions, registry responses, manifests, archives, signatures,
+integrity hashes, and generated lockfiles all cross a trust boundary. Enforce
+configured source, provenance, and integrity controls; an install failure never
+justifies widening registry or integrity exceptions.
 
-Install-time code is a privileged effect. Keep automatic lifecycle execution disabled by default and permit native builds, generators, or other package-supplied code only through a narrow reviewed allowlist or equivalently enforceable policy. Review what executes, under which identity, with which network, filesystem, credential, and environment access.
+**Hard gate — Install-time code is privileged:** Keep automatic lifecycle
+script execution disabled by default, permitting native builds, generators, or
+package-supplied code only through a narrow, reviewed allowlist or enforceable
+policy after inspecting executed code, identity, and network, filesystem,
+credential, and environment access.
 
 ## Establish freshness and compatibility independently
 
-A clean installation proves that a graph can currently be fetched and installed; it does not prove that the selected releases satisfy the project's freshness or security policy. Evaluate the configured policy at the merge or release boundary and record the evidence used.
-
-For an update, inspect advisories, behavior changes, runtime and toolchain requirements, and every consumer of the resolved version. Forcing a secure-looking transitive release that violates a parent's supported range or runtime contract can replace a reported vulnerability with an untested incompatibility.
+A clean install proves artifacts are fetchable and installable, not that
+selected versions satisfy freshness or security policy—evaluate policy at the
+merge or release boundary and record the evidence. For upgrades, check
+advisories, behavioral changes, runtime/toolchain requirements, and every
+consumer of the resolved version; forcing a patched transitive outside a
+parent's supported range or runtime contract trades a reported vulnerability for
+an untested breakage.
 
 ## Establish package-specific finding evidence
 
-Treat scanner, audit, and advisory concerns as leads until package-specific evidence establishes them. Confirm every affected resolved node, the vulnerable behavior, reachability, attacker preconditions, impact, existing controls, and the advisory or release evidence that defines the affected range. Preserve enough graph and consumer detail to reevaluate a disposition when the package or deployment changes.
+Treat scanner, audit, and advisory alerts as leads until package-specific
+evidence confirms every affected resolved node, vulnerable behavior,
+reachability, attacker preconditions, impact, existing controls, and the
+advisory/release affected range. Preserve enough graph and consumer detail to
+reevaluate the disposition if packages or deployment change.
 
 ## Prefer structural remediation
 
-Remove an unused dependency chain when its top-level parent and every consumer are proven unnecessary. Otherwise prefer a supported direct or parent upgrade that moves every affected occurrence outside the vulnerable range. Use containment when the vulnerable behavior can be excluded at an owned boundary and no compatible update exists; make the residual risk explicit.
+Prefer removing an unused dependency chain (once its top-level parent and all
+consumers are proven unnecessary), otherwise upgrading a supported direct or
+parent release to move _every_ affected occurrence outside the vulnerable
+range. Use owned-boundary containment only when no compatible update exists,
+with residual risk stated explicitly.
 
-After remediation, prove the selected nodes are absent or outside the affected range, compare security-audit output with the prior baseline, and validate all affected consumers. Unrelated findings remain visible but should not silently expand or obscure the selected remediation scope.
+Verify remediation by proving affected nodes are absent or outside the
+vulnerable range, comparing audit output against the prior baseline, and
+validating every affected consumer; keep unrelated findings visible without
+silently expanding remediation scope.

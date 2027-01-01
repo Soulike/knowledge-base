@@ -3,10 +3,8 @@
 ## Scope
 
 This document defines how to choose between a runtime or platform API and an
-external command for a required capability in application or automation code.
-It owns the semantic-fit assessment, the costs of command interpretation and
-execution, and the justification for retaining that interface when code is
-introduced, reviewed, or migrated into a language runtime.
+external command, evaluate command-boundary and lifecycle costs, isolate
+retained command execution at its owning seam, and verify selected semantics.
 
 ## When to update
 
@@ -16,129 +14,88 @@ cost, justified retention, or verification of the selected interface.
 
 ## Start from the capability
 
-Identify what the operation must accomplish, who consumes its result or
-effects, and which inputs, outputs, failures, lifecycle, performance, and
-supported environments belong to that contract. Use inherited commands to
-discover those requirements and integration points. Their presence in the old
-implementation does not establish that the target design needs the same
-executable or invocation structure.
+Define the required capability—inputs, outputs, failures, lifecycle,
+performance, and supported environments—and use inherited commands only to
+discover requirements, not as justification to preserve the executable. Prefer
+a built-in runtime or platform API when it delivers the required semantics
+across supported environments without an extra command boundary.
 
-Compare available runtime and platform APIs with the command against that
-contract. Prefer a built-in API when it supplies the required semantics across
-the supported environments and removes an unnecessary command boundary.
-Verify semantic fit rather than matching an operation name: error behavior,
-redirects, streaming, cancellation, resource ownership, and compatibility can
-change the result. Preserve current requirements rather than every incidental
-behavior of an inherited utility.
-
-Removing an executable dependency does not establish portability. Check the
-selected API's actual availability and behavior for the runtime versions and
-platforms the application supports.
+Verify actual semantics beyond operation names (error behavior, redirects,
+streaming, cancellation, resource ownership, compatibility) and confirm API
+availability across all target runtime versions and platforms—dropping a CLI
+does not automatically establish portability. Preserve live requirements rather
+than every incidental quirk of an inherited utility.
 
 ## Account for the command boundary
 
-A command adds executable discovery, version and platform expectations,
-utility-specific argument grammar, environment and locale inputs, process
-lifetime, exit status, and interpretation of stdout and stderr. Constructed
-shell text adds shell parsing and quoting. Pass an argument vector without a
-shell where the execution interface permits it; the utility still interprets
-its own options and operands.
+External commands carry executable discovery, version/platform expectations,
+utility-specific option and operand grammar, environment and locale inputs,
+process lifetime, exit statuses, and stdout/stderr parsing—even behind a terse
+subprocess wrapper. Constructed shell strings additionally introduce shell
+parsing and quoting hazards.
 
-An argument vector preserves each argument as a separate value through the
-launch interface. An array-shaped parameter does not establish that contract.
-Follow the launch interface's documented argument-handling contract rather than
-assuming that source-language quoting preserves argument boundaries. Any later
-shell, interpreter, or utility still applies its own grammar.
+- **Argument-vector trap:** Pass an argument vector without a shell whenever
+  the launch interface permits, but do not assume an array parameter guarantees
+  preserved argument boundaries (naive space-joining turns `a b` and `中文`
+  into `a b 中文`). Follow the launch API's documented encoding/escaping
+  contract, and remember downstream shells, interpreters, or utilities still
+  apply their own grammar.
+- **Cold-spawn daemon trap:** Never assume nominally read-only, status, or
+  metadata subcommands (`--version`, `list`, `info`, `status`) of a
+  daemon-backed CLI are side-effect-free. Client-daemon CLIs frequently
+  cold-spawn a detached background daemon inheriting cwd and environment and
+  creating state directories or sockets when none is listening (for example,
+  `pm2 --version` or `pm2 jlist`, `adb devices`, `bazel info`, or `git status`
+  with `core.fsmonitor`). Verify actual invocation lifecycle rather than
+  inferring purity from the subcommand name.
 
-For example, suppose a launcher receives two values, `a b` and `中文`. Joining
-them with a space produces `a b 中文`, which no longer records where one value
-ends and the next begins. An interface that accepts separate argument values
-must preserve those boundaries through any required encoding or escaping.
-Verify the child's received values through the actual launch path rather than
-treating successful list construction as proof.
-
-Do not assume that nominally read-only, status, or metadata subcommands (such
-as `--version`, `list`, `info`, or `status`) of a daemon-backed CLI are
-side-effect-free. Client-daemon CLIs can automatically cold-spawn a detached
-background daemon whenever no daemon is already listening, inheriting the
-caller's working directory and environment and creating state directories or
-sockets (for example, `pm2 --version` or `pm2 jlist`, `adb devices`,
-`bazel info`, or `git status` with `core.fsmonitor` enabled). Verify the CLI's
-actual invocation lifecycle rather than inferring purity from the subcommand
-name.
-
-These costs belong in the comparison even when an existing subprocess helper
-makes invocation short. Conversely, a supported command can be the appropriate
-interface when the runtime lacks the capability or required semantics, the
-executable's behavior must itself be exercised, or the command is a justified
-integration choice under the current operational and maintenance constraints.
-
-Requiring a real external system does not by itself require its CLI. An API and
-a command may both reach that system. Establish why the selected interface
-satisfies the contract at an acceptable ownership cost rather than using the
-system's existence as the command's justification.
+Retaining an external command is justified when the runtime lacks the required
+capability or semantics, the executable's own behavior is under test/contract,
+or operational and maintenance constraints favor it. Requiring a real external
+system does not itself justify its CLI when an API also reaches that system.
 
 ## Keep retained execution with its owner
 
-Keep command translation at the seam that owns the external contract; apply
+Place command translation at the external-contract seam per
 [Defensive scope and boundary ownership](defensive-scope-and-boundary-ownership.md#keep-translation-and-policy-with-their-owners).
+Make executable availability, supported versions/hosts, argument and output
+parsing, exit statuses, diagnostics, output draining, and cleanup explicit
+(spawning a process is not completion).
 
-Make executable availability, supported versions and hosts, argument and output
-interpretation, relevant exit statuses, and diagnostic preservation explicit
-where they affect callers. Account for output consumption and resource cleanup
-as part of execution rather than treating a successful spawn as completion.
-
-Define lifetime from the operation's contract. A bounded operation needs its
-deadline to reach the work that can consume the budget; a deliberately
-long-running process needs an owner and a shutdown condition. Apply
+Align lifetime with the contract: propagate deadlines through bounded work,
+give deliberately long-running processes an explicit owner and shutdown
+condition, and apply
 [Asynchronous operation cancellation](asynchronous-operation-cancellation.md)
-to carry cancellation to the owned work and establish its required completion
-before dependent cleanup or reuse. Requesting cancellation or sending a
-termination signal does not establish that execution and effects have ended.
+to carry cancellation to owned work and await its completion boundary before
+dependent cleanup or reuse—a cancellation request or termination signal does
+not prove execution and effects have ended.
 
-When starting a persistent background daemon is not an intended effect of a
-daemon-backed CLI invocation, treat the call as side-effecting and account for
-it explicitly. Prefer a non-spawning interface or mode (such as a `--batch` or
-no-daemon flag, package metadata, or direct socket or PID inspection) when it
-satisfies the contract. When the CLI itself must be invoked, isolate its daemon
-state (such as a dedicated state directory or socket namespace) or contain
-detached descendants inside an OS job or container, and shut down only the
-caller-owned daemon on completion—without disrupting an unrelated pre-existing
-daemon owned by the host or user. Waiting for the direct CLI child to exit or
-terminating only that child does not stop a detached daemon. Unintended
-background daemons can hold open handles to temporary or disposable working
-directories (causing cleanup failures such as `EBUSY` on Windows), preserve a
-stripped or test-specific environment that breaks later operations, or leave a
-warm daemon running that silently masks cold-start defects in subsequent steps.
+When starting a persistent background daemon is unintended, treat the CLI call
+as side-effecting: prefer a non-spawning mode or interface (`--batch`/no-daemon
+flag, package metadata, direct socket or PID inspection). If the CLI must run,
+isolate daemon state (dedicated state directory or socket namespace) or contain
+detached descendants in an OS job or container, and shut down _only_ the
+caller-owned daemon on completion without disrupting pre-existing host or user
+daemons. Waiting for or terminating the direct CLI child does not stop a
+detached daemon—leaked daemons hold open handles locking disposable working
+directories (causing cleanup failures such as `EBUSY` on Windows), preserve
+stripped/test environments that break later runs, or leave a warm daemon that
+silently masks cold-start defects.
 
 ## Verify the selected semantics
 
-For argument transport, exercise the application's actual launch path with a
-real child that reports the arguments it received. Compare their count and
-values with the intended inputs, including representative admitted values
-containing spaces and Unicode. Include empty values, embedded quotes, or
-backslashes when those forms belong to the supported contract. Checking only
-the array supplied to a wrapper cannot show whether a later launch interface
-split or changed its elements.
-
-Check both APIs and commands at the seam that owns the required behavior. For
-an HTTP readiness operation, a deadline may need to cover connection, headers,
-response-body consumption, and repeated attempts. If earlier work consumed the
-remaining budget, do not start another attempt. Verify how the selected
-interface interprets a computed timeout: zero, rounding, units, and defaults can
-change an intended expiry into a different lifetime.
-
-Preserve relevant diagnostics and test the required failure, cancellation, and
-cleanup outcomes as well as success. When a preflight, version, or read-only
-check invokes a daemon-backed CLI, verify that it does not leave an unowned
-background daemon running, lock temporary directories, or mutate ambient daemon
-state. When a compatibility claim depends on host command or interpreter behavior,
-exercise the real supported integration on that platform and report unavailable
-platform evidence as unverified.
-
-For example, moving orchestration into a language runtime can replace separate
-HTTP and structured-data utilities with runtime operations when their semantics
-fit. A harness whose contract includes exercising an installed container CLI
-retains that CLI and its real integration coverage. A harness concerned only
-with daemon behavior must still compare interfaces; either choice needs a
-current justification beyond surviving the shell implementation.
+- **Argument transport:** Exercise the actual launch path with a real child
+  reporting received argument count and exact values—including spaces, Unicode,
+  and empty, quoted, or backslash inputs when admitted by the contract.
+  Asserting only the array passed to a wrapper misses downstream splitting or
+  re-encoding.
+- **Deadlines and timeouts:** Verify end-to-end budgets across every phase (for
+  example, HTTP readiness covering connect, headers, body consumption, and
+  retries), stopping new attempts once budget is spent, and check how the API
+  interprets zero, rounding, units, and defaults.
+- **Failures, cancellation, and daemon leaks:** Test required failure,
+  cancellation, and cleanup outcomes alongside success. For preflight, version,
+  or read-only calls to daemon-backed CLIs, assert no unowned background daemon
+  remains, no temp directory is locked, and ambient daemon state is untouched.
+  Exercise real host integrations for platform-dependent claims, and report
+  unavailable platforms as unverified.

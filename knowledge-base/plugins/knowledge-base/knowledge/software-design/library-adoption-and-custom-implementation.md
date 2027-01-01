@@ -3,171 +3,125 @@
 ## Scope
 
 This document defines how to separate domain-owned logic from general-purpose
-technical capabilities, evaluate built-in, already-declared, and mature
-ecosystem solutions against custom code, verify version and target-runtime
-compatibility from authoritative evidence, and govern build-versus-adopt
-decisions and justified custom ownership across design, implementation,
-maintenance, and review. It covers capability ownership and candidate
-evaluation rather than deep package-graph vulnerability remediation or
-adapter-internal policy placement.
+technical capabilities, prioritize built-in, declared, and ecosystem solutions
+against custom code, verify version and host compatibility from authoritative
+evidence, and govern build-versus-adopt decisions and justified custom
+ownership.
 
 ## When to update
 
 Update this document when engineering or review evidence changes the durable
 criteria for distinguishing domain logic from general-purpose capabilities,
-ordering already-available versus external candidates, verifying version and
-host-runtime support, weighing total ownership and supply-chain cost, or
+prioritizing already-available versus external candidates, verifying version
+and host-runtime support, weighing total ownership and supply-chain cost, or
 justifying and recording custom implementation constraints.
 
 ## Separate domain-owned logic from general-purpose capabilities
 
-Distinguish **domain-owned logic** (product decisions, business rules, and
-owned test expectations) from **general-purpose technical capabilities**
-(reusable machinery, host-framework mechanisms, structured-format parsing or
-validation, external integrations—including clients or SDKs targeting a single
-external platform—and non-trivial test harnesses that mount, drive, or observe
-framework-managed components or lifecycles). Keep domain decisions at their
-[semantic owner](../code-foundation/module-responsibility-and-interfaces.md#organize-a-module-around-owned-meaning)
-while evaluating established solutions for the technical capability.
+Keep **domain-owned logic** (product rules, business decisions, owned test
+expectations) at its
+[semantic owner](../code-foundation/module-responsibility-and-interfaces.md#organize-a-module-around-owned-meaning),
+and evaluate established solutions for **general-purpose technical
+capabilities** (reusable machinery, host-framework mechanisms,
+structured-format parsing or validation, external integrations including
+single-platform clients/SDKs, and non-trivial test harnesses mounting or
+driving framework lifecycles). Narrow, self-contained trivial helpers with no
+external-specification or cross-platform edge-case surface stay ceremony-free.
 
-Surface build-versus-adopt decisions during design and proposal discussions
-**before** freezing packaging, zero-dependency, or no-install CI boundaries.
-Packaging and CI-install boundaries belong inside the total-ownership-cost
-comparison rather than acting as unquestioned premises that force hand-rolling
-external protocols or platform machinery.
-
-Keep narrow, self-contained trivial helpers with no external-specification or
-cross-platform edge-case surface ceremony-free.
-
-Reopen the ownership choice using current evidence—independent of effort or
-patch rounds already spent—whenever a helper that started small grows to absorb
-external-specification details, platform or runtime quirks, or repeated
-edge-case patches (such as missed syntax, grammar, schema, protocol, or format
-cases), or whenever a stronger established option becomes available.
+Surface build-versus-adopt choices _before_ freezing packaging,
+zero-dependency, or no-install CI boundaries—those constraints belong inside
+total ownership cost rather than acting as unquestioned premises forcing
+hand-rolled protocols. Reopen ownership on current evidence (ignoring sunk
+effort or prior patch rounds) whenever a small helper grows to absorb
+external-spec or platform quirks, accumulates repeated edge-case patches
+(syntax, grammar, schema, protocol, format), or faces a stronger established
+alternative.
 
 ## Evaluate already-available solutions before broadening
 
-Before searching for new external dependencies or writing custom machinery,
-check options already available in the project and runtime:
+Exhaust already-available options before evaluating new external dependencies
+or writing custom machinery:
 
-1. **Enclosing host-runtime and framework capabilities:** When authoring
-   extensions, plugins, rules, loaders, or fixtures inside an existing host
-   framework or tool (such as a linter plugin API, bundler hook, or test-runner
-   runtime), inspect the host runtime's built-in APIs, hooks, lifecycle
-   services, and declarative capabilities (such as schema or option validators)
-   as first-class candidates. Host runtimes often invoke extensions without a
-   direct source import and may live in development or workspace dependencies
-   rather than runtime imports.
-2. **Existing repository utilities, standard library, and platform APIs:** Check
-   shared repository utilities alongside language standard-library and platform
-   APIs.
-3. **Directly declared mature packages:** Inspect the consuming package's or
-   application's dependency manifests and imports for directly declared mature
-   packages providing the capability. Use resolved lockfile metadata only to
-   establish the installed version of a directly declared package—never promote
-   a transitive-only dependency into this fast path.
+- **Enclosing host-runtime and framework APIs:** For plugins, rules, loaders,
+  or fixtures inside a host tool (linter, bundler, test runner), inspect the
+  host's built-in APIs, hooks, lifecycle services, and declarative validators
+  first—hosts often invoke extensions without a direct source import and may
+  live in development or workspace dependencies.
+- **Repository utilities, standard library, and platform APIs:** Check native
+  primitives alongside directly declared utilities so a third-party helper does
+  not shadow a simpler native option unless it is the project's established
+  owner or adds required semantics.
+- **Directly declared mature packages:** Inspect consuming manifests and
+  imports; use lockfiles only to establish installed versions of directly
+  declared dependencies. Never treat a transitive-only dependency as
+  already-available—it requires full evaluation and direct declaration.
 
-Check built-in host, standard-library, and platform options alongside directly
-declared utility packages so an existing third-party helper does not shadow a
-simpler native primitive. Prefer a native primitive when it satisfies the
-constraints cleanly, unless an existing declared package is already the
-project's established owner or supplies needed semantics the native primitive
-lacks.
-
-Treat existing custom implementations and adapters as context to discover
-requirements and consumers, not as evidence that continued custom ownership or
-patching an incomplete helper is the right choice.
-
-When no already-available candidate fits, broaden to **official SDKs** and then
-**mature ecosystem packages** matching the required behavior and supported
-environment. Treat any package present only as a transitive dependency as a new
-dependency candidate requiring full evaluation and direct declaration before
-use.
+Existing custom helpers and adapters supply requirements context, never
+justification to keep patching an incomplete custom implementation. When no
+already-available option fits, broaden to **official SDKs** and then **mature
+ecosystem packages**.
 
 ## Verify versions, host compatibility, and evidence
 
-For every credible candidate—whether a built-in host API, directly declared
-package, official SDK, or third-party library:
+Verify every credible candidate (built-in host API, declared package, official
+SDK, or third-party library) against primary evidence:
 
-1. **Verify against current authoritative sources:** Establish the installed or
-   proposed version and latest stable version from official release or
-   package-registry metadata (and the installed host version when targeting a
-   host framework or plugin runtime). Verify the supported API for the exact
-   version and target runtime from source code or versioned official
-   documentation. Use memory only to identify sources to inspect—never rely on
-   memory of earlier compatibility gaps to skip checking an installed host API,
-   and never assume feature parity across releases or hosts.
-2. **Probe uncertain host parity locally:** When documentation leaves
-   capability support or compatibility-layer parity uncertain (for a host
-   built-in API or a third-party utility executed inside that host), verify the
-   exact required operation and observable result with a minimal local probe
-   against the installed host version before adopting or rejecting it. Keep
-   exploratory probes separate from permanent protection per
-   [Defensive scope and boundary ownership](defensive-scope-and-boundary-ownership.md#rely-on-the-supported-contract-and-establish-uncertain-assumptions).
-3. **Respect offline and restricted-lookup limits:** Verify existing repository
-   utilities, standard-library or host APIs, and directly declared dependencies
-   from local evidence. When network or registry lookup is unavailable (such as
-   in an offline or restricted review environment), evaluate or challenge
-   undocumented custom machinery from observable complexity, external-spec or
-   platform surface, and exposed defects and require an adoption evaluation
-   without fabricating unverified external package names, versions, or
-   target-runtime compatibility claims.
+- **Exact version and API support:** Confirm installed, proposed, and latest
+  stable versions (plus installed host version for plugins/extensions) from
+  official release/registry metadata, source, or versioned docs. Use memory
+  only to locate sources—never rely on memory of past compatibility gaps to
+  skip checking an installed host API, and never assume parity across releases
+  or hosts.
+- **Uncertain host parity:** When docs leave capability or compatibility-layer
+  support uncertain, verify the exact operation with a minimal local probe
+  against the installed host before adopting or rejecting it; keep exploratory
+  probes separate from permanent protection per
+  [Defensive scope and boundary ownership](defensive-scope-and-boundary-ownership.md#rely-on-the-supported-contract-and-establish-uncertain-assumptions).
+- **Offline or restricted lookup:** Verify local utilities, host/stdlib APIs,
+  and declared packages from local evidence. Without registry/network access,
+  challenge undocumented custom machinery from observable complexity,
+  external-spec surface, and defects and require an adoption evaluation without
+  fabricating unverified external package names, versions, or compatibility
+  claims.
 
 ## Weigh total ownership cost, supply-chain exposure, and custom boundaries
 
-Compare credible external candidates against a local implementation on **total
-ownership cost**:
+Compare external candidates against custom code on **total ownership cost**:
+standards/edge-case coverage, adoption and maintainership (evidence of
+exercised edge cases, not automatic fit), docs/types/runtime compatibility,
+performance/footprint/licensing, integration/exit cost, and **supply-chain
+exposure** (privilege, install hooks, data sensitivity, incident history,
+provenance/integrity under project policy).
 
-- API and standards coverage, edge-case maturity, and correctness;
-- real-world adoption, maintainership, and release health (treating broad
-  adoption as evidence of exercised edge cases and shared maintenance, not
-  automatic proof of project fit);
-- documentation, type support, target-runtime and host compatibility,
-  performance, footprint, and licensing;
-- integration complexity, migration effort, and exit cost; and
-- **supply-chain exposure:** evaluate the privilege granted to the dependency
-  and its install-time hooks, sensitivity of data it handles, release and
-  incident history, and provenance or integrity controls under the active
-  project's dependency policy.
-
-Count direct raw HTTP calls, hand-written protocol, authentication, pagination,
-or webhook clients, ad-hoc regex or string parsers and validators for
-structured or standard formats, and local wrappers reproducing a host runtime's
-or SDK's supported behavior as **custom implementation** in this comparison.
-Distinguish that custom machinery from a **thin translation adapter** wrapping
-an authoritative SDK or external client solely to translate representations,
-map failures, or isolate technology volatility.
-
-Prefer an established solution when it satisfies the project's constraints at
-lower total ownership cost than custom code. When an external command is
-involved or is a candidate, evaluate semantic fit and command-boundary costs
-using
+Count raw HTTP calls, hand-written protocol/auth/pagination/webhook clients,
+ad-hoc regex/string parsers for structured formats, and wrappers duplicating
+host or SDK behavior as **custom implementation**—distinct from a **thin
+translation adapter** wrapping an authoritative SDK solely for representation
+or failure translation or volatility isolation. Prefer the established solution
+when it satisfies constraints at lower total ownership cost; for
+external-command candidates, also evaluate semantic fit and command-boundary
+costs via
 [Runtime APIs and external commands](runtime-apis-and-external-commands.md#start-from-the-capability).
 
 ## Govern adoption decisions and justified custom ownership
 
-Follow the active project's dependency policy, supported environments, and
-architectural decisions first.
+Project dependency policy, supported environments, and ADRs govern first:
 
-- **Already-available fit:** When a built-in host API, standard-library or
-  platform primitive, existing repository utility, or directly declared package
-  satisfies the constraints without altering an external contract or exceeding
-  authorized scope, select its supported interface without adding a dependency.
-- **Decision-owner approval before new dependencies or non-trivial custom code:**
-  When no already-available option fits and neither the decision owner nor
-  governing project policy has already selected the approach, present the
-  comparison (material options, verified evidence, tradeoffs, and a
-  recommendation) to the decision owner before adding a dependency or
-  implementing or continuing a non-trivial custom substitute. A request for the
-  capability itself does not implicitly authorize custom implementation.
-- **Justified custom ownership:** Accept custom implementation only when
-  investigated options fail a **concrete, checkable hard constraint** verified
-  against primary sources or repository contracts (such as target-runtime
-  incompatibility, a measured bundle or cold-start ceiling, security or
-  supply-chain policy, or missing required semantics)—never vague preference or
-  sunk effort—or when the decision owner explicitly selects custom code after
-  seeing the comparison. Keep the custom surface limited to the required
-  capability, and record non-obvious constraints absent from an existing
-  repository contract or architectural decision record briefly in a maintained
-  artifact (code commentary, package documentation, or an ADR) so future
-  maintainers and reviewers can verify why custom ownership is intentional.
+- **Already-available fit:** Use a qualifying built-in host API, stdlib/platform
+  primitive, repo utility, or directly declared package without adding a
+  dependency when it preserves external contracts and authorized scope.
+- **Hard gate — Decision-owner approval:** When no already-available candidate
+  fits and neither policy nor the decision owner has selected an approach,
+  present verified options, tradeoffs, and a recommendation to the decision
+  owner _before_ adding a new dependency or implementing/continuing a
+  non-trivial custom substitute. Requesting a capability never implicitly
+  authorizes custom implementation.
+- **Hard gate — Justified custom ownership:** Accept custom machinery only when
+  investigated options fail a concrete, checkable hard constraint verified
+  against primary sources or repository contracts (target-runtime
+  incompatibility, measured bundle/cold-start ceiling, security/supply-chain
+  policy, or missing required semantics)—never vague preference or sunk
+  effort—or upon explicit decision-owner approval after reviewing the
+  comparison. Bound custom code to the required capability, and record
+  non-obvious constraints absent from existing contracts or ADRs briefly in a
+  maintained artifact (commentary, package doc, or ADR).

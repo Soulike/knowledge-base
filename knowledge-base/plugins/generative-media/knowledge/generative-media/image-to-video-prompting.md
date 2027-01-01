@@ -2,272 +2,173 @@
 
 ## Scope
 
-This document explains how to specify and evaluate a generated video
-conditioned on one or more supplied images, independently of a particular model
-or provider. It owns the distinction among shot design, prompt expression,
-invocation controls, and model execution; the relationship between image
-conditions and temporal text; model-independent generation risks; and
-evidence-bounded diagnosis of unsatisfactory results.
+This document defines model-independent principles for specifying and evaluating
+a generated video conditioned on one or more supplied images. It owns the
+separation among shot design, prompt specification, invocation controls, and
+model execution; source-image role semantics and temporal text contracts;
+model-independent feasibility risks; and evidence-bounded diagnosis of
+unsatisfactory results.
 
 ## When to update
 
 Update this document when image-to-video capabilities, evaluation evidence, or
 cross-model prompting practice changes the durable relationship among image
-conditions, natural-language motion specification, external generation
-controls, temporal quality, and failure diagnosis.
+conditions, natural-language motion specification, external generation controls,
+temporal quality, and failure diagnosis.
 
 ## Separate the shot, its specification, and its execution
 
-Evaluate four different objects before deciding that a prompt is good or bad:
+Separate four independent layers before assigning blame:
 
-1. **Shot design:** Is the intended performance, motion, staging, camera,
-   timing, continuity, and end state coherent?
+1. **Shot design:** Are performance, motion, staging, camera, timing,
+   continuity, and end state coherent?
 2. **Prompt specification:** Does the text express every material temporal
-   decision without ambiguity or contradiction?
-3. **Invocation contract:** Will the model receive the intended images in
-   supported roles, together with matching duration, aspect ratio, audio mode,
-   and other necessary external controls?
-4. **Model execution:** Did the selected generator honor those conditions
-   within its capabilities and stochastic variation?
+   decision without contradiction or binding ambiguity?
+3. **Invocation contract:** Does the model receive the intended images in
+   supported roles alongside matching duration, aspect ratio, audio mode, and
+   external controls?
+4. **Model execution:** Did the target generator honor those conditions within
+   its capabilities and stochastic variance?
 
-A coherent prompt can be executed poorly. A generator can also follow an
-incoherent shot faithfully, or receive the wrong inputs despite correct prose.
-One failed result establishes an observation, not its cause.
-
-An existing attempt may provide a prompt, generated video, or both. A prompt
-without a result supports prospective review but not observed execution
-findings. A video without its prompt supports professional critique and design
-of the next shot but not a claim about the original wording. Pair multiple
-prompts, input contracts, results, controls, and feedback by iteration before
-using a change between attempts as causal evidence.
+A coherent prompt can fail execution; a generator can render an incoherent shot
+faithfully or receive mismatched inputs despite accurate prose. One failed
+sample establishes an observation, never its cause. A prompt alone supports
+prospective review only; a video alone supports shot critique and next-shot
+design without blaming uninspected wording. Across attempts, pair prompts, input
+contracts, controls, outputs, and feedback by iteration before treating a change
+as causal evidence.
 
 ## Understand image conditions before prompting
 
-An image-to-video system may distinguish an initial frame, final frame,
-identity or asset reference, style reference, and other image roles. Support
-and combinations vary, so file type alone does not establish what an image
-means or whether a target model can receive it.
+Supported image roles and valid combinations (initial frame, final frame,
+identity/asset reference, style reference) vary by model; file type never
+establishes role or support. Separate analysis-only evidence from actual model
+inputs and state each input's contribution alongside capability limits.
 
-Prompt design therefore depends on an explicit source-material plan that
-distinguishes analysis evidence from actual model inputs and states what each
-declared image contributes. The plan must also account for capability
-differences: an intended final frame, identity reference, or style image does
-not establish that a selected model can accept that role or combine it with the
-other intended inputs.
-
-When an image is declared as the initial frame, it is authoritative for the
-visible state at the start of the video, subject to an explicitly chosen crop
-or reframing. It does not imply that every visible property must remain frozen.
-Describe a transformation when a person, object, environment, light, weather
-condition, or visual state should change over time.
-
-When the selected model and mode support reference-only generation, as in
-[Google's reference-image example](https://ai.google.dev/gemini-api/docs/veo#using-reference-images),
-specify the intended opening state in text without requiring an extra
-initial-frame image. Identity, wardrobe, asset, or style references constrain
-their declared properties; they do not establish opening pose, framing, or
-composition unless assigned those roles as well. A final-frame input likewise
-constrains its declared ending rather than supplying the opening state.
-
-Use each image for its declared role rather than routinely transcribing it.
-Restate a visible property when it participates in motion or interaction,
-distinguishes one actor from another, conflicts with the requested development,
-or must remain stable through a high-risk change. A blanket prohibition on
-visual description can omit essential binding and continuity; a full recap
-wastes attention and can introduce contradictions.
-
-Reference-video support is neither universal nor one coherent capability. A
-portable image-to-video prompt cannot depend on the target model receiving a
-failed video, performance reference, or camera reference. Relevant timing,
-trajectory, performance, composition, and camera behavior must remain
-expressible in text even when a specialized provider workflow can consume the
-video directly.
+- **Initial frame:** Authoritative for the visible opening state (subject to
+  explicit crop or reframing), never a freeze order—specify intended changes to
+  subjects, objects, setting, light, or weather explicitly.
+- **Reference-only generation:** Where supported (as in
+  [Google's reference-image example](https://ai.google.dev/gemini-api/docs/veo#using-reference-images)),
+  specify the opening state in text without an initial frame. Identity,
+  wardrobe, asset, or style references govern only their assigned
+  properties—never opening pose, framing, or composition unless assigned those
+  roles.
+- **Final frame:** Constrains the declared ending; never supplies the opening
+  state.
+- **Selective restatement trap:** Avoid both banning visual description (which
+  drops binding and continuity anchors) and full image transcription (which
+  wastes attention and invites contradiction). Restate a visible property only
+  when it drives motion/interaction, disambiguates actors, conflicts with
+  planned change, or must survive a high-risk transition.
+- **Reference-video boundary:** Reference-video ingestion is non-universal and
+  inconsistent. Keep portable prompts independent of the model receiving a
+  failed video, performance reference, or camera reference by expressing needed
+  timing, trajectories, performance, composition, and camera behavior in text.
 
 ## Write a temporal visible contract
 
-Describe one observable progression from the intended opening state to a clear
-end state. Derive the opening from a declared initial frame when provided;
-otherwise specify it in text under the declared reference roles. Include the
-dimensions that materially control this video:
+Describe one observable progression from opening state (derived from a declared
+initial frame or written under declared references) to an explicit **end
+state**. Cover the dimensions that materially control this shot—duration,
+orientation/aspect ratio and relation to any initial frame, controlling event,
+bound actors/objects, consequential trajectory/speed/pause/follow-through,
+ordering and sync across primary and supporting layers, camera relationship,
+continuity vs. intentional change, observable end state, and conditional
+audio—omitting inert dimensions. Convert abstract shifts into visible
+progression ("becoming confident" becomes posture shift, steadier gaze,
+controlled breath, deliberate pace, and settled pose) before retaining abstract
+mood.
 
-- the target duration, orientation, aspect ratio, and intended continuous-shot
-  relationship to a declared initial frame when present;
-- the controlling action, change, or emotional development;
-- every important actor and affected person or object;
-- direction, trajectory, speed, magnitude, acceleration, pause, and
-  follow-through when changing them would alter the result;
-- temporal order and synchronization among primary and supporting motion;
-- performance, expression, gaze, contact, environmental response, and other
-  moving layers that carry the intended shot;
-- camera behavior and its evolving relationship to the subject;
-- continuity requirements and intentional transformations;
-- the observable state of the subject, camera, environment, and applicable
-  sound at the end; and
-- dialogue, effects, ambience, or music only when generated audio belongs to
-  the intended artifact.
+- **Duration as an action budget:** Fit one controlling event plus legible
+  supporting changes into the allotted duration; never mask overload with abrupt
+  compression, omitted endings, or simultaneous unrelated actions. Express
+  temporal order at the lightest granularity that keeps sequence unambiguous
+  (direct progression for one action; natural ordering cues or approximate
+  seconds only where sequence or pacing would otherwise blur), keeping
+  simultaneous secondary motion bound to its primary event.
+- **Canvas and technical controls:** State orientation and aspect ratio visibly
+  even when configured externally—an input image's shape does not universally
+  fix the output canvas. Resolve how crop, extension, or reframing affects
+  people, movement paths, look room, protected regions, and ending framing (or
+  opening framing for reference-only mode). Mention resolution, frame rate,
+  shutter character, slow motion, or time lapse in prose only when they alter
+  visible motion or a real delivery need; leave provider ranges and field names
+  at the invocation layer.
 
-This is an attention set rather than a fixed schema. Omit properties that do
-not change the result, combine related information, and introduce other
-temporal dimensions when the requested shot needs them.
+## Bind motion, camera, continuity, and conditional audio
 
-Translate abstract intentions into visible development. "She becomes
-confident" may require a changing posture, steadier gaze, controlled breath,
-deliberate pace, and a completed pose. Retain an abstract mood or theme only
-after the performance, motion, camera, light, and environment that carry it are
-defined.
+- **Actors and interactions:** Use stable visible labels binding actor,
+  receiver, shared object, direction, contact point, trajectory, and end state
+  locally. Across multiple people, distinguish simultaneous from sequential
+  action and keep left-right, depth, gaze, overlap, and contact geometry
+  compatible throughout motion.
+- **Camera and geometry:** Couple camera and subject motion; state a fixed
+  camera positively when stationary, and specify direction, energy/speed,
+  framing relation, and stopping state for camera moves. Confirm camera path,
+  subject path, visible space, duration, and ending coexist geometrically—prose
+  cannot rescue impossible space.
+- **Continuity and mandatory end state:** Express key invariants (identity,
+  anatomy, wardrobe, held objects, line/color treatment, geometry, light
+  direction, contact) positively without generic negative-prompt lists.
+  Continuity permits living secondary motion (hair, cloth, reflections, shadows,
+  weather, handheld motion) while identity and world hold; state intentional
+  transformations as controlled transitions so broad stability cues do not block
+  them. Every action, transition, camera move, or loop requires a clear end
+  state (completes, settles, holds, exits, reaches target framing, or returns
+  near start)—beginning a change without reaching its end state is a failed
+  temporal contract.
+- **Conditional audio:** Native synchronized audio is model- and mode-dependent;
+  confirm audio belongs in the artifact and align invocation controls first.
+  Bind dialogue, action sounds, ambience, off-screen sources, and music to the
+  visual progression; verbatim dialogue requires speaker, exact wording,
+  language, delivery, and speech density compatible with duration and mouth
+  movement.
 
-## Use duration and canvas as real constraints
+## Feasibility risks and hard gates
 
-Duration is an action budget as well as an external generation control. Fit one
-controlling event and only the supporting changes that can remain legible in
-the available time. Do not conceal overload by compressing every event into
-abrupt motion, omitting an ending, or asking the model to perform several
-unrelated actions simultaneously.
+Model-independent failure risk spikes with: multiple separately bound actors or
+actions; intricate touch, occlusion, or object transfer; large pose, viewpoint,
+wardrobe, identity, or setting shifts; high-speed motion with sparse
+intermediate evidence; competing camera and subject motion; strict paths,
+counts, text, or final framing; multiple images controlling overlapping
+properties; and dense audio-visual events in short durations.
 
-For a simple action, describe its development and end state without inventing
-time segments. For several ordered actions, use natural phases such as "at the
-start," "then," and "by the end." Add approximate seconds only when tighter
-allocation materially clarifies the result. Describe simultaneous supporting
-motion with the event it supports rather than turning every layer into a
-separate step.
-
-State the intended orientation and aspect ratio in visible terms even when the
-caller must also configure them through a provider control. An input image's
-shape does not universally determine the output canvas. For a declared initial
-frame, resolve how a crop, extension, or reframing affects the people, action
-path, look room, protected areas, and ending composition. For reference-only
-generation, define the opening composition on the target canvas while retaining
-the references' assigned properties and permitted adaptations.
-
-Resolution, frame rate, shutter character, slow motion, time lapse, and similar
-technical properties belong in the semantic contract only when they change the
-visible motion or a real delivery requirement. Provider-specific value ranges
-and field names belong to the invocation layer.
-
-## Bind motion and interaction explicitly
-
-Give each important person or object a stable, visible label. Attach actions,
-expressions, gaze, props, trajectories, transformations, and ending states to
-the correct label. Name the actor, receiver, shared object, direction, contact
-point, and temporal relationship when a loose pronoun or clause could bind them
-incorrectly.
-
-For multiple people, distinguish simultaneous from sequential action and keep
-left-right, foreground-background, gaze, overlap, and contact relationships
-compatible as they change. More prose cannot guarantee correct binding, but an
-ambiguous contract makes a wrong assignment acceptable.
-
-Describe camera and subject motion together. State a stable camera positively
-when no movement is intended. For a moving camera, specify its direction,
-energy or speed, framing relationship, and stopping state when they matter.
-Check that the camera path, subject path, visible space, duration, and desired
-ending can coexist; clear wording cannot rescue an impossible geometry.
-
-## Protect continuity selectively
-
-Protect the invariants that matter during the planned change, such as character
-identity, anatomy, wardrobe, held objects, line and color treatment, environment
-geometry, light direction, or physical contact. Express the desired stable
-state directly rather than appending a generic defect or negative-prompt list.
-
-Continuity is not the same as stillness. Hair, clothing, reflections, shadows,
-particles, weather, background layers, and handheld motion may all change while
-the intended identity and world remain coherent. Likewise, an intentional
-transformation should be specified as a controlled transition rather than
-blocked by an overbroad request to preserve everything.
-
-Always define the end state when the shot includes an action, transition, camera
-move, or loop. State whether the motion completes, settles, holds, exits the
-frame, reaches a target composition, or returns near the initial state. Beginning
-a requested change without reaching its intended result is a failed temporal
-contract.
-
-## Make generated audio conditional
-
-Native synchronized audio support varies by image-to-video model and product
-mode. Establish whether audio belongs to the intended artifact before
-researching or specifying it. When audio is selected, confirm that the chosen
-model and mode support it and align the invocation controls with that choice.
-
-When audio is included, bind dialogue, action sounds, ambience, off-screen
-sources, and music to the same temporal progression as the visuals. Exact
-dialogue needs a speaker, verbatim wording, language, delivery, and feasible
-timing. Visible causes and their sounds should agree, and speech density must
-fit both the duration and intended mouth movement.
-
-## Preflight generation feasibility
-
-Inspect the settled shot for model-independent risks before handing it off.
-Material risks include:
-
-- several separately identified people or exact action assignments;
-- intricate touch, occlusion, object transfer, or changing physical contact;
-- large pose, viewpoint, wardrobe, identity, or environment transformations;
-- fast or high-magnitude motion that leaves little temporal evidence between
-  states;
-- competing camera and subject movement;
-- strict paths, counts, spatial relationships, text, or final composition;
-- several image inputs that attempt to control overlapping properties; and
-- dense visual and audio events within a short duration.
-
-Mitigate a risk by simplifying the action budget, strengthening local bindings,
-reducing competing material roles, choosing more suitable images for their
-declared roles, relaxing unnecessary exactness, or prioritizing one interaction
-or transition.
-When mitigation changes creative intent or a hard constraint, expose the
-trade-off rather than weakening it silently.
-
-This preflight does not predict a particular model. Disclose residual risk when
-a coherent contract still depends on behavior that prose and declared images
-cannot ensure.
+Mitigate risk by trimming the action budget, tightening local bindings, removing
+overlapping image roles, choosing better-matched inputs, relaxing non-essential
+exactness, or prioritizing one interaction. **Hard gate:** surface any
+mitigation that alters creative intent, image roles, or a hard constraint to the
+user—never weaken constraints silently. Disclose residual risk whenever a
+coherent contract still exceeds what prose and declared inputs can guarantee.
 
 ## Diagnose the observed video before rewriting
 
-Inspect the complete accessible video and localize important evidence in time.
-Evaluate:
+Inspect the full accessible video end-to-end and localize failures in time
+across: opening-state and image-role fidelity (after any declared crop or
+reframing, with no undeclared reference-composition import), intent/prompt
+alignment, actor/contact binding, sequence and end-state completion,
+subject/world continuity, temporal smoothness (flicker, jumps, deformation),
+dynamic fit (preserving intentional stillness while rejecting static output for
+dynamic requests), frame-wise medium clarity, and conditional audio sync.
 
-1. **Opening-state and image-role fidelity:** whether the video begins with the
-   intended people, pose, composition, setting, and style, and respects every
-   image's declared role. When an initial frame is supplied, check fidelity
-   after any approved reframing; for reference-only generation, check the
-   specified opening without importing undeclared composition from a reference.
-2. **Intent and prompt alignment:** whether the requested action, performance,
-   camera, visual treatment, and applicable sound occur.
-3. **Actor and interaction binding:** whether each action, property, and contact
-   belongs to the correct person or object.
-4. **Order and transition completion:** whether events occur in the intended
-   relationship and reach the required end state.
-5. **Subject and environment continuity:** whether identity, anatomy, clothing,
-   objects, geometry, light, and other intended invariants remain coherent.
-6. **Temporal quality:** whether trajectories, local details, and motion remain
-   smooth and free of unintended flicker, jumps, or deformation.
-7. **Dynamic fit:** whether the amount of meaningful motion matches the shot,
-   without treating intentional stillness as a defect or static output as
-   success for a dynamic request.
-8. **Frame-wise quality:** whether individual frames retain the required visual
-   clarity and medium treatment.
-9. **Audio and synchronization:** whether selected sound is intelligible,
-   correctly assigned, and timed with visible events.
+Assign the smallest supported causal gap across seven axes:
 
-Classify the smallest supported cause:
-
-- **Intent gap:** the intended result or priority was never established.
-- **Shot-design gap:** the performance, action budget, staging, timing, camera,
-  or end state is weak or internally incompatible.
+- **Intent gap:** target goal or priority was never established.
+- **Shot-design gap:** performance, action budget, staging, timing, camera, or
+  end state is weak or incompatible.
 - **Research gap:** a factual, cultural, physical, performance, photographic,
-  animation, or reference decision was guessed or left unresolved.
-- **Source-material gap:** a declared input conflicts with the intended motion,
-  crop, identity, interaction, or continuity.
+  animation, or reference decision was guessed or unresolved.
+- **Source-material gap:** a declared input conflicts with planned motion, crop,
+  identity, interaction, or continuity.
 - **Specification gap:** the prompt omits, contradicts, misbinds, or obscures a
   material temporal decision.
-- **Invocation gap:** model inputs or external controls do not match the
-  intended semantic contract.
-- **Execution gap:** the design, inputs, prompt, and invocation are coherent,
-  but the generator still fails a requested behavior or quality threshold.
+- **Invocation gap:** delivered inputs or external controls mismatch the
+  semantic contract.
+- **Execution gap:** design, inputs, prompt, and invocation are coherent, yet
+  the generator fails a requested behavior or quality threshold.
 
-State diagnosis confidence and distinguish required corrections from optional
-refinements. Rewrite the complete prompt when its semantic contract changes;
-do not return a conversational patch or mechanically append prohibitions. When
-the available evidence points only to model variance or capability limits,
-report that boundary and recommend an execution response instead of inventing
-a textual defect.
+State confidence and separate required fixes from optional refinements. Rewrite
+one complete coherent prompt when the semantic contract changes (omit
+conversational patches and appended prohibitions); when evidence points only to
+model variance or capability limits, report that boundary and recommend an
+execution response without inventing a textual defect.

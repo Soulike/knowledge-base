@@ -2,8 +2,8 @@
 
 Evaluate maintained docs, knowledge articles, domain records, specs, source
 commentary, and Agent-facing instructions for factual accuracy, current-state
-clarity, trigger precision, runtime executability, and sustainable maintenance
-boundaries.
+clarity, calibrated density, trigger precision, runtime executability, and
+sustainable maintenance boundaries.
 
 ## What to inspect
 
@@ -16,13 +16,15 @@ boundaries.
   (`AGENTS.md`/`CLAUDE.md`), checklists, `*.agent.md`, prompts, and disclosed
   references, measure UTF-8 byte lengths directly against repository and
   target-client ceilings.
-- **Fresh-reader continuity and diff echoes:** Read complete scoped sections as
-  a fresh reader without author or edit context; in change reviews, also
-  compare `-` and `+` lines for revision-contrast echoes, stacked
+- **Fresh-reader continuity, density, and diff echoes:** Read complete scoped
+  sections as a fresh reader without author or edit context; in change reviews,
+  also compare `-` and `+` lines for revision-contrast echoes, stacked
   qualifications, and additive restatements. Verify independent reader
-  justification for standalone docs/sections. For layered documentation, trace
-  specialized claims to their concrete delta and any brief local premise with an
-  inline link to the upstream owner; see
+  justification and information density matched to stated reader prerequisites
+  (concise reminders for mature principles, full precision for non-obvious
+  empirical/protocol facts). For layered documentation, trace specialized
+  claims to their concrete delta and any brief local premise with an inline
+  link to the upstream owner; see
   [Layered single ownership and concise premises](../../../knowledge/documentation/maintained-document-quality.md#layered-single-ownership-and-concise-premises).
 
 ## Defect signals
@@ -47,9 +49,12 @@ boundaries.
   symbol inventories owned in source/manifests; temporary snapshots prescribed
   as fixed requirements; restated rules owned elsewhere, including specialized
   layers copying co-selected or upstream general, cross-platform, or foundation
-  invariants, decision gates, rationale, taxonomy, or examples; additive
-  intra-document restatements or padded rewrites; or substantive/repeating
-  low-signal filler.
+  invariants, decision gates, rationale, taxonomy, or examples; textbook or
+  official-documentation paraphrase replaceable by a concise reminder naming
+  canonical concepts or linking selectively on demand; authoring-research
+  bibliographies without reader lookup or traceability value; additive
+  intra-document restatements or padded rewrites; or repeating low-signal
+  filler.
 - **Agent trigger, disclosure, budget, and hardcoding traps:** Overlapping,
   synonym-padded, or vague (`"when relevant"`) selection triggers; missing,
   unverifiable, or contradictory completion/stopping rules; verifiable no-op
@@ -57,11 +62,14 @@ boundaries.
   or unnecessary runtime hardcoding (peer/external Skill names, live-catalog
   tool/subagent names, self-describing input fields, internal limits, or
   private paths not required by a hard contract).
-- **Procedural over-specification in Agent workflows:** Multi-label prose-only
-  state taxonomies, cross-file coupling to invented prose status names, deeply
-  nested branch matrices, cross-turn prose bookkeeping, or elaborate
-  partial-salvage/crash-recovery choreography on optional or low-stakes paths.
-- **Low-value commentary:** Source comments merely restating syntax instead of
+- **Procedural over-specification:** In Agent workflows, multi-label prose-only
+  state taxonomies, cross-file coupling to invented status names, deeply nested
+  branch matrices, cross-turn prose bookkeeping, or elaborate
+  partial-salvage/crash-recovery choreography on optional or low-stakes paths;
+  in reference and knowledge documents, rigid multi-step execution recipes,
+  approval choreography, or sprawling checklists where applicability
+  conditions, invariants, hard gates, and failure modes belong.
+- **Low-value commentary:** Source comments merely restating syntax without
   non-obvious invariants.
 
 ## Severity calibration
@@ -75,10 +83,14 @@ boundaries.
   with its concrete remediation evidence: name the misrouting scenario for
   trigger overlaps; cite present text, corroborating `-` lines when applicable,
   and a current-state rewrite for revision-contrast residue; aggregate minor
-  filler into one `Medium` finding with concrete deletion, linking, or
-  consolidation; provide a principle-first decoupled rewrite for unnecessary
-  hardcoding; and outline the simpler phase, invariant, observable-state,
-  fail-closed, or tool-backed structure for procedural over-specification.
+  filler, textbook/official-doc paraphrase, or research-trail bibliographies
+  into one `Medium` finding with concrete deletion, reminder tightening,
+  selective on-demand linking, or consolidation; provide a principle-first
+  decoupled rewrite for unnecessary hardcoding; and outline the simpler phase,
+  invariant, observable-state, fail-closed, or tool-backed structure (for Agent
+  workflows) or applicability-condition, invariant, hard-gate, and failure-mode
+  form (for reference and knowledge documents) for procedural
+  over-specification.
 - **`Low` (optional):** Strictly reserved for a single isolated minor wording,
   formatting, or readability polish on already accurate, coherent, concise,
   decoupled, within-budget prose, or non-misleading syntax-restating comments.

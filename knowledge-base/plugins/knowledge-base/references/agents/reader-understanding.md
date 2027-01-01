@@ -2,47 +2,47 @@
 
 ## Scope
 
-Use this reference as the shared risk-based standard for deciding when
-maintained documentation, Skills, or supporting references need a weak-model
-or blind reader probe to expose author blind spots—implicit prerequisites,
-silent reasoning jumps, ambiguous boundaries, or confusing selection
-triggers—and how to run and interpret that probe.
+Shared risk-based standard for deciding when maintained documentation, Skills,
+or supporting references warrant a weak-model or blind reader probe to expose
+author blind spots—non-obvious applicability conditions, silent reasoning
+jumps, ambiguous boundaries, traps, implicit non-standard prerequisites, or
+confusing selection triggers—and how to run and interpret that probe.
 
-Low-risk edits need no probe. Probes test whether the text supplies enough
-context for an unfamiliar or weaker reader; they do not turn every edit into an
-end-to-end compliance exam or require weaker models to overcome genuine
-capability limits.
+Low-risk edits need no probe. Probes verify whether the text supplies enough
+context for non-obvious boundaries, applicability conditions, and exceptions
+beyond the audience's stated prerequisites (established discipline fundamentals
+and widely recognized canonical concepts).
 
 ## When to update
 
-Update this reference when authoring or review experience shows that a probe
-trigger criterion, lightweight probe format, or blind-spot attribution rule
-needs adjustment.
+Update when authoring or review experience shows that a probe trigger
+criterion, lightweight probe format, or blind-spot attribution rule needs
+adjustment.
 
 ## Assess probe risk
 
-Both authors and reviewers apply the same standard to decide whether a probe is
-warranted:
+Both authors and reviewers apply the same standard:
 
-- **Blind selection or routing probe:** Warranted when adding a Skill, or
+- **Blind selection or routing probe:** Warranted when adding a Skill or
   substantively changing a Skill `description` or internal conditional routing
   rule where overlap, false positives, or missed triggers among real candidates
   are plausible.
 - **Weak-model reading probe (maintained documentation and non-trigger
-  references):** Warranted when adding or substantively revising maintained
-  documentation or supporting references that introduce or reshape abstract
-  distinctions, easily confused boundaries, dense causal reasoning, or implicit
-  domain prerequisites where a strong author may silently bridge unstated
-  steps.
+  references):** Warranted when adding, substantively revising, or heavily
+  compressing documentation or supporting references that introduce, reshape,
+  or condense abstract distinctions, easily confused boundaries, non-obvious
+  applicability conditions, exceptions, traps, dense causal reasoning, or
+  implicit non-standard prerequisites where a strong author may silently bridge
+  unstated steps.
 - **Weak-model behavior probe (Skills):** Warranted when adding or substantively
   revising Workflow or guidance Skills with complex procedures, non-obvious
   preconditions, multi-state stopping or recovery paths, or subtle branching
   rules where weaker readers tend to skip checks or guess missing preconditions.
-- **Low risk (skip probing by default):** Mechanical or editorial cleanups,
-  link or route repairs, version or metadata updates, pure deletions or
-  simplifications that introduce no new concepts or boundaries, direct factual
-  or API updates, and self-contained rules whose conditions, actions, and
-  exceptions are already explicit.
+- **Low risk (skip probing by default):** Mechanical or light editorial
+  cleanups, link or route repairs, version or metadata updates, pure deletions
+  or straightforward simplifications introducing no new concepts or boundary
+  compression risk, direct factual or API updates, and self-contained rules
+  whose conditions, actions, and exceptions remain explicit.
 
 ## Run lightweight probes
 
@@ -54,46 +54,49 @@ selection), or author conclusions.
   [Check selection from requests](selection-triggers.md#check-selection-from-requests)
   using real candidate metadata or current body conditions in a fresh context.
 - **Maintained documentation or reference reading probe (single-turn
-  preferred):** Give a fresh, materially weaker model (such as a fast or
-  lightweight tier model available in the environment that still supports any
-  needed tools, rather than merely rewording with the authoring model) the
-  complete target document and ask it to:
-  1. paraphrase the core rules, applicability boundaries, and prerequisites in
-     its own words (catches silent misinterpretation when a model feels
-     confident yet misreads the boundary); and
-  2. report any unexplained terms, causal jumps, missing prerequisites, or
-     exceptions it had to guess.
+  preferred):** Treat established discipline fundamentals and widely recognized
+  canonical concepts for the document's domain as stated reader prerequisites.
+  Give a fresh, materially weaker model (a fast or lightweight tier model
+  available in the environment supporting any needed tools) the complete target
+  document and ask it to:
+  1. paraphrase the core rules, non-obvious applicability boundaries,
+     exceptions, traps, and required non-standard prerequisites in its own
+     words (catching silent misinterpretation when a model feels confident yet
+     misreads a boundary); and
+  2. report any locally specialized or ambiguous terms, causal jumps, missing
+     prerequisites, or exceptions it had to guess.
      Include 1–2 brief, realistic boundary cases only when the edit specifically
-     distinguishes two easily confused cases and paraphrase alone may not show
-     whether that distinction landed. Do not force open-ended engineering tasks on
-     documentation reading probes.
+     distinguishes easily confused cases and paraphrase alone may not show
+     whether that distinction landed. Focus reading probes strictly on boundary
+     and exception comprehension.
 - **Skill behavior probe:** Run a targeted risky scenario (or blind selection
   plus targeted execution) in a fresh context with a materially weaker model,
-  and ask what felt ambiguous, unstated, or inferred.
+  asking what felt ambiguous, unstated, or inferred.
 
 ## Attribute findings and repair
 
-Inspect any probe confusion, misstated boundary, or skipped step against the
-authoritative guidance and the reader's actual path before deciding how to act.
-For Skills, use
+Inspect probe confusion, misstated boundaries, or skipped steps against the
+authoritative guidance and reader path before acting. For Skills, apply
 [Review the composed bundle](skill-authoring.md#review-the-composed-bundle)
 to check disclosure timing and procedural executability.
 
-- **Document blind spot (repair the guidance):** If the probe failed or
-  guessed because guidance was missing, ambiguous, disclosed too late, or
-  depended on an unreliable procedure such as prose-only state tracking, fix
-  the premise, route, or procedure at its authoritative owner. Re-probe the
-  affected passage or scenario in a fresh context. Repair the guidance
-  directly rather than hardcoding runtime-discoverable schemas, tool or
-  subagent names, internal constants, or unrelated peer lists to pass a
-  particular probe. For an optional, reversible, or low-stakes path, prefer
-  tightening a simple fail-closed boundary per
+- **Document blind spot (repair the guidance):** When the probe failed or
+  guessed because a non-obvious boundary, applicability condition, exception,
+  trap, or locally specialized term was missing, ambiguous, disclosed too late,
+  or relied on prose-only state tracking, fix the premise, route, or procedure
+  at its authoritative owner and re-probe the affected passage or scenario in a
+  fresh context. Naming widely recognized canonical discipline concepts (with
+  optional selective on-demand authoritative links) satisfies stated reader
+  prerequisites when the document's own boundary and exception rules are clear.
+  Repair the guidance directly without hardcoding runtime-discoverable schemas,
+  tool or subagent names, internal constants, or unrelated peer lists. For
+  optional, reversible, or low-stakes paths, prefer a simple fail-closed
+  boundary per
   [Write Skill instructions](skill-authoring.md#write-skill-instructions).
-- **Model capability boundary (stop):** Attribute a reasoning miss to model
-  capability only if the needed guidance was explicit, unambiguous, available
-  before the decision it governed, and reliably executable with complexity
-  proportionate to the task. Stop without repeating probes on unchanged
-  guidance to chase a pass.
+- **Model capability boundary (stop):** Attribute a miss to model capability
+  only when the needed guidance was explicit, unambiguous, available before the
+  decision it governed, and reliably executable with complexity proportionate
+  to the task. Stop without repeating probes on unchanged guidance.
 
 ## Summarize probe decisions
 

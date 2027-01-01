@@ -2,216 +2,144 @@
 
 ## Scope
 
-This document defines the authority, synchronization, and validation
-responsibilities created when maintained documentation describes executable,
-versioned, or operated software. It covers public contracts, implementation and
-runtime behavior, declarations and machine-readable descriptions, generated
-references, executable evidence, source commentary, operational guidance,
-decision records, and documentation impact from software changes.
+This document defines authority, synchronization, and validation rules for
+maintained documentation describing executable, versioned, or operated
+software: public contracts, runtime behavior, machine-readable declarations,
+generated references, executable evidence, source commentary, runbooks,
+decision records, and software-change documentation impact.
 
 ## When to update
 
-Update this document when evidence changes the durable relationship among
-software contracts, implementation or runtime behavior, machine-enforced
-descriptions, generated documentation, executable evidence, operational
-response, decision history, or software-change impact.
+Update this document when evidence changes how software contracts, runtime
+behavior, machine-enforced descriptions, generated references, executable
+evidence, operational guidance, decision history, or software-change impact
+interact.
 
 ## Assign authority by claim facet
 
-Identify the exact software claim facet a reader depends on, then establish
-which source owns it and which evidence can show whether it currently holds.
-[Maintained document quality](maintained-document-quality.md#establish-authority-and-evidence)
-owns the general authority and evidence model.
+Every material claim needs an owning authority
+([Establish authority and evidence](maintained-document-quality.md#establish-authority-and-evidence));
+for software, assign authority and evidence by the exact claim facet:
 
-| Artifact                                           | What it can establish                                                                                         | What it does not establish by itself                                                     |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Public API specification or contract documentation | Caller-visible guarantees, constraints, failures, and compatibility commitments assigned to it by the project | Whether each implementation currently conforms                                           |
-| Implementation and observed runtime                | What one version and environment does                                                                         | Whether that behavior is intended, supported, portable, or promised                      |
-| Type or interface declaration                      | Names, signatures, types, and represented structure                                                           | Rationale, temporal behavior, side effects, operational limits, or many relationships    |
-| Enforced schema or configuration                   | Constraints and defaults the consuming system actually validates or applies                                   | Meaning or behavior not enforced by that consumer                                        |
-| Parser metadata and derived CLI help               | Options, operands, usage, and defaults generated from the parser's owned data                                 | Goal-oriented choice, interactions, or operational consequences omitted by the generator |
-| Generated reference                                | A mechanically derived view of its inputs at generation time                                                  | Missing semantics or unsuitable exposed detail                                           |
-| Test or executable example                         | Evidence for the exercised cases and environment                                                              | The complete intended contract, unsupported cases, or rationale                          |
-| Maintained prose                                   | Concepts, intent, decisions, task guidance, failure models, and relationships assigned to it                  | Automatic synchronization with executable behavior                                       |
+| Artifact                          | Establishes                                                                        | Does not establish alone                                                  |
+| --------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Public API spec / contract doc    | Caller-visible guarantees, constraints, failures, and compatibility commitments    | Current implementation conformance                                        |
+| Implementation / observed runtime | Behavior of one version and environment                                            | Intent, support status, portability, or contractual promise               |
+| Type / interface declaration      | Names, signatures, types, and represented structure                                | Rationale, temporal behavior, side effects, operational limits, relations |
+| Enforced schema / config          | Constraints and defaults the consumer actually validates or applies                | Semantics or defaults ignored by that consumer                            |
+| Parser metadata / derived CLI     | Options, operands, usage, and defaults derived from parser data                    | Goal-oriented choices, interactions, or ungenerated operational effects   |
+| Generated reference               | Mechanical projection of inputs at generation time                                 | Omitted semantics or unsuitable exposed detail                            |
+| Test / executable example         | Behavior for exercised cases and environment                                       | Complete contract, unsupported cases, or rationale                        |
+| Maintained prose                  | Concepts, intent, decisions, task guidance, failure models, assigned relationships | Automatic sync with executable behavior                                   |
 
-Establish the basis and scope of each obligation from a supported consumer,
-public guarantee, compatibility commitment, or accepted project decision.
-State required values and outcomes separately from the mechanisms that produce
-them; prescribe a mechanism only when the owning contract requires it.
-Distinguish obligations from recommendations and example-specific choices. A
-concrete recipe can prescribe names and values; make clear which prerequisites
-belong to that recipe and which belong to the underlying interface. Readers
-adapting the example retain the choices that the interface permits.
-
-When sources disagree, determine whether the defect belongs to the
-implementation, documentation, generator, test, or an unresolved contract
-decision. Evaluate a stated requirement's basis as well as whether the code
-implements it. Do not silently choose the implementation merely because it
-executes, or the prose merely because it states an intention.
-
-Treat a declared field according to what its consumer enforces. A schema
-annotation, example, or stated default does not prove validation or defaulting
-behavior. Conversely, a machine-enforced constraint can own its represented
-facet while leaving rationale, cross-field meaning, and operational consequences
-to maintained explanation.
+- **Ground obligations:** Base each requirement on a supported consumer, public
+  guarantee, compatibility commitment, or accepted decision. Separate required
+  outcomes from producing mechanisms (prescribe a mechanism only when the
+  contract requires it), and separate obligations, recommendations, and
+  recipe-specific choices so examples preserve all interface-permitted choices.
+- **Resolve conflicts:** When sources disagree, locate the defect among
+  implementation, docs, generator, test, or an unresolved contract decision—
+  weighing requirement basis alongside code conformance without defaulting to
+  executing code or prose.
+- **Check enforcement:** Treat declared fields by what consumers enforce;
+  schema annotations, examples, and documented defaults never prove validation
+  or defaulting. Machine-enforced constraints own their represented facet;
+  prose owns rationale, cross-field meaning, and operational consequences.
 
 ### Point to authorities instead of hand-copying volatile snapshots
 
-Point maintained prose, architecture explanations, and specifications to the
-owner of volatile file-path tables, directory trees, workflow steps,
-configuration keys, or component lists. Readers, including coding Agents, can
-copy stale paths or keys from specifications into statically unchecked code.
+Point specs, READMEs, and architecture docs to the owner of volatile file-path
+tables, directory trees, workflow steps, config keys, or component lists so
+readers and coding Agents avoid copying stale identifiers into statically
+unchecked code. Express volatile sets through:
 
-Express specifications, READMEs, and architectural explanations through:
+- the **authoritative source** (schema, manifest, registry, entrypoint), linked
+  with a mechanically checked reference where supported;
+- the **discovery, derivation, or resolution mechanism**; and
+- the **contract invariants** holding across incidental layout or step changes.
 
-- the **authoritative source** that owns the volatile set (such as a schema,
-  manifest, registry, or package entrypoint), linked through a mechanically
-  checked reference when supported;
-- the **discovery, derivation, or resolution mechanism** implementers and
-  callers should use; and
-- the **contract invariants** that must hold regardless of incidental layout or
-  step changes.
-
-Retain a concrete path, list, or step sequence in prose only when the document
-itself is the authoritative contract definition, when generation or automated
-checks keep it synchronized with its source, when it names a required bootstrap
-or contract entrypoint, or when it is clearly marked as a small illustrative
-example that preserves the choices permitted by the contract.
+Keep a concrete path, list, or step sequence in prose only when the document
+owns the contract, generation/checks keep it synced, it names a required
+bootstrap or contract entrypoint, or it is explicitly marked as a minimal
+illustrative example preserving contract-permitted choices.
 
 ## Separate public contracts from implementation commentary
 
-Public reference documentation owns a systematic caller-facing surface when a
-project assigns it contractual authority. Cover observable behavior, inputs,
-outputs, boundaries, defaults, side effects, failures, lifecycle status, and
-compatibility commitments without turning incidental implementation detail into
-a promise.
+Public reference docs with contractual authority cover observable behavior,
+inputs, outputs, boundaries, defaults, side effects, failures, lifecycle
+status, and compatibility commitments without promoting incidental
+implementation detail into promises.
 
-Reader confusion can expose missing information or a design problem. Ambiguous
-names, mixed responsibilities, or unnecessary distinctions may warrant a design
-finding before more prose preserves the confusion. Explain necessary complexity
-and supported architectural distinctions; needing an explanation does not by
-itself establish a design defect. Reporting a design finding does not authorize
-an implementation change.
+Reader confusion can signal missing docs or a design defect (ambiguous names,
+mixed responsibilities, unnecessary distinctions). Surface design findings
+before adding prose that normalizes confusion, while explaining necessary
+complexity and supported distinctions; a design finding alone grants no
+implementation-change authority.
 
-A docstring can serve either responsibility. Its location beside a declaration
-does not decide whether it is a public contract, generated-reference input, or
-maintainer explanation; the language and active project's contract do. Update
-or remove commentary when the implementation or public contract invalidates it.
+Docstring placement beside a declaration never decides whether it is a public
+contract, generator input, or maintainer note—the language and project contract
+do. Update or remove commentary whenever code or contract changes invalidate
+it.
 
 ### Keep implementation comments useful and local
 
-Source comments explain non-obvious local intent, assumptions, invariants,
-ownership, synchronization, lifetime, tradeoffs, or failure modes. Place them
-beside the smallest implementation boundary that supplies their context and
-can make them stale. Do not restate mechanics already apparent from the code.
+Comment non-obvious local intent, assumptions, invariants, ownership,
+synchronization, lifetime, tradeoffs, or failure modes at the smallest
+implementation boundary supplying context and invalidation:
 
-Choose a comment by the information its reader needs:
-
-| Situation                                                                          | Response                                                                                           |
-| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| The comment only translates an obscure name or a tangled expression.               | Prefer making the code express that intent when an authorized change can do so clearly.            |
-| The code shows what happens but not why a constraint or unusual step is necessary. | Explain the constraint, reason, and consequence of removing it.                                    |
-| A dependency's required interpretation cannot be expressed clearly at the call.    | State the relevant interpretation and verify it against that dependency's actual contract.         |
-| The information describes a default or policy owned elsewhere.                     | Keep the authoritative explanation at its owner; describe only the local relationship needed here. |
-| The text records obsolete implementation, authorship, or a sequence of edits.      | Use the maintained change record or version history instead of retaining source clutter.           |
-
-Make warnings concrete enough to guide a decision. For example, “the caller
-owns this file handle, so this helper must leave it open” identifies the
-resource, owner, and forbidden effect. “Be careful here” leaves the next reader
-guessing. A rationale explains the intended constraint; it does not prove that
-the implementation currently satisfies it. Check that separately.
-
-An accurate explanation can still be too far from the code or too ambiguous to
-use. Identify which value, step, or relationship it describes. Do not promise
-that an unrelated setter chooses a default, or imply that all failures mean a
-missing file when other failure causes remain possible. A name, public API
-summary, and implementation comment may serve different readers: repeating a
-declaration can be wasteful locally while a systematic public reference still
-needs that declaration's caller-facing contract.
-
-Treat TODOs as outstanding work, not evidence that a missing capability exists.
-State the unresolved condition and enough context to find its tracked decision
-when one exists. Revisit the TODO when that condition changes; remove or update
-it when the work is completed or unnecessary. A comment about a possible
-future improvement does not authorize speculative behavior today.
-
-Remove commented-out abandoned implementations when version history preserves
-their legitimate recovery need. Keep an intentional example or explanation
-only when it helps the current reader understand a live decision. Decorative
-banners, closing-brace labels, repeated signatures, and unrelated historical
-essays rarely supply that help. Preserve required notices and tool-consumed
-annotations according to their actual contracts rather than treating them as
-ordinary prose noise.
-
-Use the markup supported by the documentation consumer, and check both the
-source reading experience and any generated presentation. Neither a blanket
-ban on markup nor a rule to document every private member establishes usefulness.
-During code changes, review the associated commentary as a whole for outdated
-claims, misleading timing or failure descriptions, and lost local context.
+- **Explain why, not syntax:** Clarify obscure names or tangled code directly
+  when authorized; comment why a non-obvious constraint or step exists and what
+  breaks if removed. Verify and state non-obvious dependency contracts at the
+  call; keep external policies/defaults at their owner and note only the local
+  relationship.
+- **Make warnings concrete and scoped:** Name the exact value, step, resource,
+  owner, and forbidden effect (e.g., "caller owns this file handle; helper must
+  leave it open"). Avoid implying defaults from unrelated setters or collapsing
+  distinct failure causes into one; rationale states intended constraint, not
+  proven conformance.
+- **Separate local comments from public references:** Repeating a declaration
+  adds noise locally even when systematic public reference docs need its full
+  caller contract.
+- **Bound TODOs and hygiene:** State unresolved condition and tracking link in
+  TODOs (neither proof of capability nor license for speculative behavior) and
+  revisit/remove when conditions change. Keep obsolete code, edit history, and
+  authorship in VCS; drop commented-out code, banners, closing-brace labels,
+  and repeated signatures while preserving required notices and tool-consumed
+  annotations per contract. Match consumer-supported markup, verify source and
+  rendered views, and audit associated comments as a whole on code changes.
 
 ## Derive and test documentation carefully
 
-Generate reference facts from declarations, schemas, interface descriptions,
-parser metadata, or other executable sources when those inputs own the facts
-and generation is part of their update path. Review the generated result for
-omitted semantics, misleading organization, unsafe examples, and internal
-detail that should not become public.
+Generate reference facts from declarations, schemas, IDLs, or parser metadata
+when inputs own them and generation shares their update path; review output for
+omitted semantics, misleading layout, unsafe examples, and leaked internals.
 
-Validate executable examples when drift or reader reuse carries a meaningful
-cost. Preserve choices the contract permits and check that the example is
-representative, safe, and comprehensible.
-[Maintained document quality](maintained-document-quality.md#validate-the-result)
-owns general reader and document validation.
-
-Enforce equality between artifacts when a generation relationship,
-compatibility commitment, or deliberate promise to publish a matching example
-gives it reader or product value. Update the promise and its validation
-together when that need changes.
-
-Treat tests as evidence for their exercised cases and asserted relationships.
-An equality check protects a justified synchronization promise; compilation,
-execution, and output comparisons establish only their exercised cases and
-assertions.
+Validate executable examples when drift or reuse carries real cost
+(representative, safe, comprehensible, preserving contract-permitted choices;
+[Validate the result](maintained-document-quality.md#validate-the-result) owns
+general validation). Enforce cross-artifact equality only for a justified
+generation, compatibility, or published-example promise, updating promise and
+check together. Compilation, execution, and output checks establish only their
+exercised cases and assertions.
 
 ## Give operational and decision records distinct jobs
 
-A software runbook or playbook owns response under concrete operational
-conditions. State the trigger, affected system and impact, prerequisites and
-access, safe diagnostics, mitigation, recovery or resolution, verification,
-escalation, and stop conditions that responders need. Reassess it when alerts,
-topology, dependencies, permissions, commands, or production behavior change.
-When responders repeatedly execute a deterministic procedure, consider moving
-that behavior into automation while retaining the judgment and failure handling
-that still need guidance.
-
-An architectural decision record owns why a consequential decision was made in
-its original context, the alternatives considered, and the consequences. Keep
-its historical state and mark rejection or supersession rather than rewriting
-it as though the latest choice was always in force. A current architecture
-explanation instead owns the coherent present model.
+- **Runbooks/playbooks:** Own concrete operational response—trigger, affected
+  system/impact, prerequisites/access, safe diagnostics, mitigation, recovery,
+  verification, escalation, stop conditions. Reassess on alert, topology,
+  dependency, permission, command, or behavior change; automate repeated
+  deterministic procedures while keeping judgment and failure handling.
+- **Architectural decision records:** Own historical decision context,
+  alternatives, and consequences; mark rejection or supersession to preserve
+  history, leaving the coherent present model to current architecture docs.
 
 ## Treat documentation impact as software-change impact
 
-For every change to implementation, public interfaces, configuration semantics,
-schemas, CLI behavior, feature exposure, deprecation, operational procedure, or
-test or example expectations, identify which maintained claims and generated
-views can become false. For each affected facet:
-
-1. identify its authority and current consumers;
-2. determine whether the update can be derived or checked mechanically;
-3. update the explanations, task guidance, migration material, and operational
-   procedures that still require human judgment; and
-4. define the publication point at which software behavior and documentation
-   become consistent for readers.
-
-Deliver documentation with the behavior when readers can encounter the change
-immediately. Versioned products or staged releases may need separate publication
-mechanics, but they still require an explicit synchronization point.
-
-## Source for implementation-comment judgment
-
-Robert C. Martin, “Comments,” chapter 4 in _Clean Code: A Handbook of Agile
-Software Craftsmanship_, ISBN 978-0-13-235088-4. Chinese edition: _代码整洁之道_,
-translated by 韩磊, 人民邮电出版社, 2010, ISBN 978-7-115-21687-8. Its comment
-examples inform the local judgment above; the document's claim-authority model
-also preserves the independently useful role of public contracts and rationale.
+Changes to implementation, public interfaces, config semantics, schemas, CLI
+behavior, feature exposure, deprecation, operations, or test/example
+expectations can invalidate maintained claims and generated views. For each
+affected facet, resolve its owning authority and consumers, mechanical
+derivation/checking path, required human-judgment updates (explanations, task
+guidance, migration, operations), and publication synchronization point: ship
+docs with behavior when immediately visible, or bind versioned/staged releases
+to an explicit synchronization point.

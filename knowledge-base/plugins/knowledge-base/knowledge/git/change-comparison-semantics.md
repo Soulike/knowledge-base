@@ -2,147 +2,107 @@
 
 ## Scope
 
-This document defines how to translate a task that depends on a Git change set
-into the revisions or derived trees that must be compared, satisfy the Git
-history preconditions required to resolve those endpoints, and preserve that
-comparison through file selection, analysis, review, and downstream decisions.
-It focuses on pull-request and branch comparisons whose plausible endpoint
-choices can produce different results.
+This document defines how to map a Git change-set task to the exact revisions or
+derived trees to compare, satisfy history preconditions for endpoint resolution,
+and hold one comparison contract across file selection, baseline reads, review,
+and validation—focusing on pull-request and branch comparisons where plausible
+endpoints diverge.
 
 ## When to update
 
-Update this document when Git comparison semantics, repository-hosting change
-models, or a real diff-dependent failure exposes a missing distinction among
-task intent, revision identity, comparison endpoints, history preconditions, or
-validation evidence.
+Update this document when Git comparison semantics, hosting change models, or a
+diff-dependent failure exposes a missing distinction among task intent, revision
+identity, comparison endpoints, history preconditions, or validation evidence.
 
 ## Define the question before selecting revisions
 
-A request involving a pull request or branch does not by itself establish one
-universal diff. Before running `git diff` or writing change-detection logic,
-state the question that the comparison must answer, the subject revision, and
-the two trees or commits whose relationship supplies that answer. Ask for
-clarification only when plausible interpretations would change the selected
-changes or a consequential downstream decision.
+Pin the task question and immutable commit or tree endpoints before running
+`git diff` or change-detection logic; clarify only when plausible
+interpretations change the selected diff or a consequential decision.
 
-Common questions require different comparisons:
+| Question                                   | Comparison                                                                          |
+| ------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Branch contribution since divergence?      | `merge-base(target, head)..head` (`git diff target...head`)                         |
+| Exact diff between two revisions?          | Direct tree diff (`git diff A B` / `git diff A..B`)                                 |
+| Effect of integrating onto current target? | Current target tree vs. actual or simulated integration result                      |
+| Review change set?                         | Exact comparison defined by that review's task contract (immutable endpoints/trees) |
 
-| Question                                                           | Comparison that answers it                                                                                                    |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| What did this branch contribute after it diverged from its target? | The merge base of target and head against the head tree (`merge-base(target, head)..head` / `git diff target...head`).        |
-| How do these two exact revisions differ?                           | The first revision's tree directly against the second revision's tree (`git diff A B` / `git diff A..B`).                     |
-| What would integrating this change do to the current target?       | The current target tree against the actual or faithfully simulated integration result.                                        |
-| What change set should a review evaluate?                          | The exact comparison promised by that review's task contract, using immutable identities for both endpoints or derived trees. |
-
-Treat branch names, default branches, and ambient checkout state as ways to
-discover revisions rather than as comparison semantics. Once selected, carry
-immutable commit identities so a moving branch cannot silently change the
-subject or starting point.
+Treat branch names, default branches, and ambient checkout state strictly as
+discovery mechanisms; carry resolved immutable commit SHAs so a moving branch
+cannot shift either endpoint.
 
 ## Keep revision identities distinct
 
-Use precise names for the identities participating in the task:
+- **target tip:** current commit on the receiving branch
+- **head:** proposed or analyzed source revision
+- **merge base:** best common ancestor for a three-way comparison
+- **integration result:** tree produced by an actual or simulated merge, rebase,
+  squash, or other integration policy
 
-- the **target tip** is the current commit of the branch that would receive the
-  change;
-- the **head** is the source revision being proposed or analyzed;
-- the **merge base** is a best common ancestor used for a three-way comparison;
-  and
-- an **integration result** is the tree produced by an actual or simulated
-  merge, rebase, squash, or other integration policy.
+A field named `base` may denote a target ref, its tip, a merge base, or a
+platform-specific starting point; verify its contract explicitly.
 
-These identities can coincide in a linear history and diverge later. A field or
-variable called `base` may mean a target ref, its current tip, a merge base, or
-another product-specific starting point. Establish its contract instead of
-inferring its identity from the name. Hosted pull-request pages, compare pages,
-event payloads, and synthetic merge refs may also expose different identities;
-consult the platform's current contract when reproducing one of those views or
-events.
+**Two-dot vs. three-dot semantics ([`git-diff`](https://git-scm.com/docs/git-diff)):**
+In `git diff`, dot notation selects endpoints (not revision-walking commit
+ranges): `A B` and `A..B` compare trees `A` and `B` directly, while `A...B`
+compares `merge-base(A, B)` to `B`.
 
-Git's diff syntax reflects two common comparisons. `git diff A B` and
-`git diff A..B` compare the trees at `A` and `B` directly, while
-`git diff A...B` compares `merge-base(A, B)` with `B`. In `git diff`, the dot
-forms select endpoints rather than the commit ranges used by revision-walking
-commands ([Git diff documentation](https://git-scm.com/docs/git-diff)).
+**PR payload trap:** PR APIs and event payloads typically expose **target tip**
+(`base` SHA) and `head` SHA, not the merge base. Passing them to two-dot
+`git diff <base> <head>` or `git diff <base>..<head>` reverses post-fork target
+commits—producing phantom deletions, reversed target edits, and broken inline
+comment anchors on three-dot hosted diffs—while passing linear-history tests
+where target tip equals merge base. For branch contribution or three-dot hosted
+PR diffs, resolve `merge-base(target_tip, head)..head`.
 
-Pull-request event payloads and APIs commonly supply the **target tip**
-(`base` SHA) alongside `head` SHA rather than a merge base. Passing those two
-SHAs directly to two-dot `git diff <base> <head>` or `git diff <base>..<head>`
-reverses every commit landed on the target branch after the pull request
-forked—surfacing post-fork target additions as phantom deletions, reversing
-target edits, and breaking inline comment anchors on three-dot hosted diffs—all
-while passing linear-history tests where target tip and merge base are equal.
-When the task answers "what did this pull request contribute?" or reproduces a
-three-dot hosted pull-request diff, resolve and compare
-`merge-base(target_tip, head)..head` instead.
-
-Platform and graph boundaries still apply. Hosting platforms whose pull-request
-view compares a synthetic merge commit or uses a three-side comparison follow
-their own documented diff contract rather than plain single-merge-base
-three-dot diffs. Likewise, a merge base is a best common ancestor and
-criss-cross merge histories can have more than one
-([Git merge-base documentation](https://git-scm.com/docs/git-merge-base)):
-`git diff A...B` emits a warning and picks one ancestor, so workflows needing
-deterministic handling of multiple merge bases must inspect
-`git merge-base --all` or follow the hosting platform's contract explicitly.
+**Platform and graph boundaries:** Platforms comparing a synthetic merge commit
+or three-side PR diff follow their own documented contract, not single-merge-base
+three-dot diffs; hosted PR pages, compare views, payloads, and workflow
+checkouts can also expose distinct derived revisions. Criss-cross merges can
+have multiple merge bases ([`git-merge-base`](https://git-scm.com/docs/git-merge-base)):
+`git diff A...B` warns and picks one, so deterministic handling requires
+`git merge-base --all` or the platform's contract.
 
 ## Require reachable common-ancestor history for merge-base comparisons
 
-Resolving `merge-base(target_tip, head)` or running `git diff A...B` locally
-requires Git history deep enough to reach a common ancestor of both endpoints.
-Shallow checkouts (such as `--depth=1` or default single-commit CI fetches) and
-unrelated or orphan histories lack a reachable common ancestor:
-`git merge-base` exits `1` with empty output, and `git diff A...B` fails with
-exit `128` (`no merge base`).
+Local `merge-base(target_tip, head)` or `git diff A...B` requires history deep
+enough to reach a common ancestor. Shallow checkouts (`--depth=1`, default
+single-commit CI fetches) and unrelated or orphan histories lack one:
+`git merge-base` exits `1` with empty output, and `git diff A...B` exits `128`
+(`no merge base`).
 
-Workflows computing three-dot pull-request diffs locally must fetch enough
-history for both endpoints and **fail closed** when no merge base can be
-resolved. Never silently fall back to two-dot `target_tip..head` (which
-reintroduces phantom target-branch reversions), and never substitute an
-unchecked empty `$(git merge-base ...)` command output into `git diff` (which
-changes the operands Git compares).
+**Hard gate:** Fetch sufficient history for both endpoints and **fail closed**
+when no merge base resolves. Never silently degrade to two-dot
+`target_tip..head` (reintroducing phantom target reversions), and never pass an
+unchecked empty `$(git merge-base ...)` to `git diff` (silently altering Git's
+operands).
 
 ## Apply one comparison contract to each decision
 
-Every input to one diff-dependent decision must describe the same comparison.
-If a check identifies changed files from the merge base to the head, then reads
-a manifest, policy, version, or other baseline value to judge those changes,
-read that baseline from the revision selected by the same task question. Mixing
-a merge-base file set with metadata from the moving target tip creates a result
-that neither comparison defines.
-
-A larger workflow may legitimately answer several questions with different
-comparisons. Name each comparison, keep its inputs and conclusions separate,
-and transfer a fact between them only when its revision identity remains valid.
-For example, deciding what a pull request contributed and deciding whether a
-release identifier conflicts with current external state are separate decisions
-even when one workflow performs both.
-
-For an automated review, bind the prompt, checkout or object reads, changed-file
-selection, annotations, and final verdict to the review's selected comparison.
-A successful review run proves that the process completed; it does not prove
-that the process reviewed the intended change set. A hosting platform may
-expose its pull-request file view and workflow checkout through different
-derived revisions. Inspect both contracts rather than assuming that ambient
-revision names identify the review subject; GitHub, for example, documents
-[pull-request comparisons](https://docs.github.com/en/pull-requests/reference/branches#three-dot-and-two-dot-git-diff-comparisons)
-and
-[Actions pull-request event identities](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)
-separately.
+- **Uniform baselines:** Changed-file selection (`merge-base..head`) and any
+  baseline manifest, policy, or version read to judge those files must share one
+  comparison; mixing merge-base files with moving target-tip metadata produces
+  an undefined hybrid.
+- **Multi-question workflows:** Keep distinct comparisons separate (for example,
+  PR contribution vs. whether a release identifier conflicts with current
+  external state), transferring facts across them only while revision identity
+  remains valid.
+- **Automated reviews:** Bind prompt context, checkout/object reads, changed
+  files, annotations, and verdict to the declared comparison—run completion
+  alone does not verify that the intended diff was reviewed. Inspect both hosted
+  PR view and workflow checkout contracts (for example, GitHub documents
+  [pull-request comparisons](https://docs.github.com/en/pull-requests/reference/branches#three-dot-and-two-dot-git-diff-comparisons)
+  and
+  [Actions `pull_request` event identities](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)
+  separately).
 
 ## Validate with histories that distinguish the choices
 
-A linear history often makes the target tip and merge base identical, allowing
-an incorrect two-dot comparison or mixed baseline to pass ordinary tests. Use a
-small divergent history where the target advances independently after the
-source branch diverges, then assert the exact revision identities, selected
-files or hunks, baseline values, and downstream result required by the task.
-
-Choose the expected behavior from the question rather than from the
-implementation. A contribution-scoped result should remain stable when only
-the target advances; a current-tree comparison should change. For workflows
-that compute a merge base locally, also test a shallow or unrelated history
-where no common ancestor is reachable and verify that the check fails closed
-instead of silently degrading to a two-dot diff. For review automation, verify
-the compared identities and representative change set as well as publication or
-verdict success.
+Linear histories equate target tip with merge base, masking two-dot and
+mixed-baseline bugs. Validate against a divergent history where the target
+advances independently after fork, asserting exact identities, selected
+files/hunks, baseline values, and downstream results (contribution-scoped
+results remain stable as only target advances; current-tree comparisons change).
+For local merge-base logic, also exercise a shallow or unrelated history to
+verify fail-closed failure; for review automation, assert compared identities
+and representative changes alongside run completion.

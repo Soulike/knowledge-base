@@ -2,9 +2,9 @@
 
 ## Scope
 
-This document explains PNG publication guidance for diagrams in Azure DevOps
-pull request descriptions, the attachment and image-embedding contracts that
-support it, and how to verify that reviewers can see the intended diagrams.
+This document defines PNG publication guidance for diagrams in Azure DevOps pull
+request descriptions, the supporting attachment and Markdown image-embedding
+contracts, and verification boundaries for reviewer visibility.
 
 ## When to update
 
@@ -14,45 +14,42 @@ embedding, or when new evidence changes the tested syntax or environment scope.
 
 ## Publish PNG attachments
 
-Publish diagrams in Azure DevOps PR descriptions as PNG attachments. Keep
-Mermaid as the editable source, render it locally to PNG, and inspect the image
-before uploading it to the target PR. Embed the PNG in the description so the
-published diagram does not depend on native Mermaid rendering.
+Publish diagrams in Azure DevOps PR descriptions as PNG attachments so rendering
+does not depend on native Mermaid support: keep Mermaid as editable source,
+render locally to PNG, inspect the image before uploading it to the target PR,
+and embed the returned download URL in Markdown image syntax (for example,
+`![Architecture before the change](ATTACHMENT_DOWNLOAD_URL)`). A local PNG path
+is inaccessible to reviewers.
 
-Microsoft's [image guidance](https://learn.microsoft.com/en-us/azure/devops/project/wiki/markdown-guidance?view=azure-devops#images)
-includes pull requests among the surfaces that support Markdown images. The
+Microsoft's
+[image guidance](https://learn.microsoft.com/en-us/azure/devops/project/wiki/markdown-guidance?view=azure-devops#images)
+lists pull requests among surfaces supporting Markdown images. The
 [PR attachment creation API](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-request-attachments/create?view=azure-devops-rest-7.1)
 accepts a binary upload with media type `application/octet-stream` and returns
 an attachment object whose `url` downloads the attachment.
 
-Use the returned download URL in Markdown image syntax, such as
-`![Architecture before the change](ATTACHMENT_DOWNLOAD_URL)`. Replace the
-placeholder with the URL returned by the upload; a local PNG path does not give
-reviewers access to the image.
-
 ## Verify the description reviewers see
 
-Check the displayed PR description after saving it. Confirm that the intended
-diagrams are visible and readable in the reviewer's access context. If direct
-inspection is unavailable, distinguish a reader's confirmation from an outcome
-that has not yet been observed.
+Check the displayed PR description after saving to confirm diagrams are visible
+and readable in the reviewer's access context; when direct inspection is
+unavailable, distinguish reader confirmation from an unobserved outcome.
 
-Keep the evidence at each boundary separate: local visual inspection checks
-the generated diagram, downloading and comparing an attachment checks its
-content, and reading back the description checks stored Markdown. None of
-those alone proves that the PR page rendered the image for its readers.
+Keep verification boundaries distinct: local visual inspection checks the
+generated PNG, downloading and comparing the attachment checks its content, and
+reading back the description checks stored Markdown. None of those alone proves
+that the PR page rendered the image for its readers.
 
 ## Basis for the PNG recommendation
 
 A [contribution report verified on 2026-10-16](https://github.com/Soulike/knowledge-base/issues/186)
-records fenced `mermaid` blocks appearing as source code in a PR description.
-Locally inspected PNGs were uploaded as PR attachments, downloaded and compared
-with the originals, and embedded in the description; reader feedback confirmed
-that the diagrams were visible. The report does not identify Azure DevOps
-Services versus Server or a product version, and other Mermaid syntaxes were
-not tested.
+records fenced `mermaid` blocks rendering as source code in a PR description,
+while locally inspected PNGs uploaded as PR attachments, downloaded and compared
+with the originals, and embedded in the description were confirmed visible by
+reader feedback. The report does not identify Azure DevOps Services versus
+Server or a product version, and other Mermaid syntaxes were untested.
 
-Microsoft's [Sprint 274 release notes](https://learn.microsoft.com/en-us/azure/devops/release-notes/2026/wiki/sprint-274-update)
-also announced standard fenced Mermaid support for Markdown editors, explicitly
-mentioning PRs. The guidance above chooses PNG for publication; it does not
-claim that every Azure DevOps deployment lacks native Mermaid support.
+Microsoft's
+[Sprint 274 release notes](https://learn.microsoft.com/en-us/azure/devops/release-notes/2026/wiki/sprint-274-update)
+announced standard fenced Mermaid support for Markdown editors, explicitly
+mentioning PRs. This guidance chooses PNG for publication reliability without
+claiming that every Azure DevOps deployment lacks native Mermaid support.

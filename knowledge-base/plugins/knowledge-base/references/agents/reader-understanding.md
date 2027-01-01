@@ -35,8 +35,9 @@ Shared author and reviewer standard:
 
 ## Run lightweight probes
 
-Run probes fresh via [Agent behavioral evaluation](behavioral-evaluation.md)
-withholding expected answers, target names, and author conclusions:
+Run probes fresh via [Agent behavioral evaluation](behavioral-evaluation.md),
+withholding expected answers, author conclusions, and (for selection) which
+candidate is under evaluation:
 
 - **Selection/routing:** Apply
   [Check selection from requests](selection-triggers.md#check-selection-from-requests)

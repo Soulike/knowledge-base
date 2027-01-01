@@ -213,8 +213,11 @@ For many homogeneous services or strict declarative reproducibility, consider:
 ## Converge iterative changes before delivery
 
 - **Context-path parity:** Context-root and `.dockerignore` mismatches are a
-  primary refactoring failure mode; every `COPY`, `--mount=type=bind`, and Bake
-  `context` path must resolve from the real invocation directory.
+  primary refactoring failure mode; verify that caller-supplied build contexts
+  (CLI context arguments, local `--build-context` paths, and Bake `context`)
+  resolve from the real invocation directory, and that every `COPY` and
+  `--mount=type=bind` source resolves relative to its selected context or stage
+  (`--from` / `from`, defaulting to the build-context root).
 - **No stacked patch layers:** Fold diagnostic fixes into their owning stage so
   compensating `RUN` patches never accumulate at the bottom.
 - **Cache-independent build and startup:** Targets must pass a clean build
